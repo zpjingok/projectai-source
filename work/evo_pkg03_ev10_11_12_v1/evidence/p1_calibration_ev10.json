@@ -1,0 +1,505 @@
+{
+  "all_environments_summary": {
+    "EV10_G1_N0": {
+      "full_promotion_count": 7,
+      "nominal_reject_count": 67,
+      "verdict": "PASS",
+      "wall_seconds": 242.281
+    },
+    "EV10_G1_N1": {
+      "full_promotion_count": 4,
+      "nominal_reject_count": 66,
+      "verdict": "PASS",
+      "wall_seconds": 277.712
+    },
+    "EV10_G1_N2": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 38,
+      "verdict": "PASS",
+      "wall_seconds": 264.379
+    },
+    "EV10_G1_N2_step": {
+      "full_promotion_count": 23,
+      "nominal_reject_count": 102,
+      "verdict": "PASS",
+      "wall_seconds": 306.588
+    },
+    "EV10_G1_N3": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 38,
+      "verdict": "PASS",
+      "wall_seconds": 262.758
+    },
+    "EV10_G1_N4": {
+      "full_promotion_count": 4,
+      "nominal_reject_count": 46,
+      "verdict": "PASS",
+      "wall_seconds": 261.287
+    },
+    "EV10_G1_P1_2delta": {
+      "full_promotion_count": 1972,
+      "nominal_reject_count": 1997,
+      "verdict": "PASS",
+      "wall_seconds": 258.146
+    },
+    "EV10_G1_P1_delta": {
+      "full_promotion_count": 732,
+      "nominal_reject_count": 1552,
+      "verdict": "FAIL",
+      "wall_seconds": 271.728
+    },
+    "EV10_G1_P2_neg_ctrl": {
+      "full_promotion_count": 1,
+      "nominal_reject_count": 45,
+      "verdict": "PASS",
+      "wall_seconds": 251.204
+    },
+    "EV10_G1_v3A": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 71,
+      "verdict": "PASS",
+      "wall_seconds": 1468.769
+    },
+    "EV10_G1_v3B": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 91,
+      "verdict": "PASS",
+      "wall_seconds": 1916.923
+    }
+  },
+  "audit_summary": {
+    "counts": {
+      "denied_attempts_blocked": 0,
+      "e01_readonly_metadata": 1,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 16,
+      "sentinel_blocked_count": 0,
+      "static_audit_readonly": 0,
+      "subprocess_allowed": 0,
+      "system_runtime": 2,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 1034,
+      "whitelisted_d10_parquet": 0
+    },
+    "is_subprocess": false,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "proc_tag": "run_p1_pkg03_EV10",
+    "repo_other_allowed": 0,
+    "total_logged_events": 1053,
+    "unauthorized_production_opens": 0
+  },
+  "calibration_content_sha256": "729f2c07b6d86ff8d92f1bc73801a7df40405f69291d4735293a77f42f629c46",
+  "card": "EV10",
+  "completed_at_utc": "2026-12-18T09:15:57Z",
+  "environments": {
+    "EV10_G1_N0": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.04232332864277025,
+        "k": 67,
+        "low": 0.02646527647063865,
+        "mc_se": 0.004023540107914919,
+        "n": 2000,
+        "rate": 0.0335,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_N0",
+      "full_promotion_count": 7,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.007207196253241609,
+        "k": 7,
+        "low": 0.0016964316970424502,
+        "mc_se": 0.0013205585939290994,
+        "n": 2000,
+        "rate": 0.0035,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": 2.661884221443358e-05,
+      "median_delta_auc": 0.0,
+      "n_rounds": 2000,
+      "nominal_reject_count": 67,
+      "seed_base": 23561216,
+      "std_delta_auc": 0.006534057813513102,
+      "verdict": "PASS",
+      "wall_seconds": 242.281
+    },
+    "EV10_G1_N1": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.04176776946040029,
+        "k": 66,
+        "low": 0.026022752700289857,
+        "mc_se": 0.003994433626936364,
+        "n": 2000,
+        "rate": 0.033,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_N1",
+      "full_promotion_count": 4,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0051313517850767425,
+        "k": 4,
+        "low": 0.0007780273070510766,
+        "mc_se": 0.0009989994994993741,
+        "n": 2000,
+        "rate": 0.002,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": -0.0005101313941881345,
+      "median_delta_auc": -0.0004219820346443165,
+      "n_rounds": 2000,
+      "nominal_reject_count": 66,
+      "seed_base": 23661216,
+      "std_delta_auc": 0.005250636322607416,
+      "verdict": "PASS",
+      "wall_seconds": 277.712
+    },
+    "EV10_G1_N2": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.025970414566263676,
+        "k": 38,
+        "low": 0.013873784918301543,
+        "mc_se": 0.003052785613173647,
+        "n": 2000,
+        "rate": 0.019,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_N2",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": -0.000714093014917057,
+      "median_delta_auc": -0.0006381220742367327,
+      "n_rounds": 2000,
+      "nominal_reject_count": 38,
+      "seed_base": 23761216,
+      "std_delta_auc": 0.002870621184335907,
+      "verdict": "PASS",
+      "wall_seconds": 264.379
+    },
+    "EV10_G1_N2_step": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.061531538541249334,
+        "k": 102,
+        "low": 0.0421899699173157,
+        "mc_se": 0.004919298730510275,
+        "n": 2000,
+        "rate": 0.051,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_N2_step",
+      "full_promotion_count": 23,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.017197727907571174,
+        "k": 23,
+        "low": 0.0076752272862128405,
+        "mc_se": 0.0023840878758971955,
+        "n": 2000,
+        "rate": 0.0115,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": -0.00012731359229755914,
+      "median_delta_auc": -0.0003628312131010933,
+      "n_rounds": 2000,
+      "nominal_reject_count": 102,
+      "seed_base": 23861216,
+      "std_delta_auc": 0.0071585647946801065,
+      "verdict": "PASS",
+      "wall_seconds": 306.588
+    },
+    "EV10_G1_N3": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.025970414566263676,
+        "k": 38,
+        "low": 0.013873784918301543,
+        "mc_se": 0.003052785613173647,
+        "n": 2000,
+        "rate": 0.019,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_N3",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": -0.00067031354253019,
+      "median_delta_auc": -0.000627483244449667,
+      "n_rounds": 2000,
+      "nominal_reject_count": 38,
+      "seed_base": 23961216,
+      "std_delta_auc": 0.0035079454965279916,
+      "verdict": "PASS",
+      "wall_seconds": 262.758
+    },
+    "EV10_G1_N4": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.030541207128235007,
+        "k": 46,
+        "low": 0.017287655978080192,
+        "mc_se": 0.003351939736928455,
+        "n": 2000,
+        "rate": 0.023,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_N4",
+      "full_promotion_count": 4,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0051313517850767425,
+        "k": 4,
+        "low": 0.0007780273070510766,
+        "mc_se": 0.0009989994994993741,
+        "n": 2000,
+        "rate": 0.002,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": -0.000576495819910021,
+      "median_delta_auc": -0.0006344420053212008,
+      "n_rounds": 2000,
+      "nominal_reject_count": 46,
+      "seed_base": 24061216,
+      "std_delta_auc": 0.0040501726484921214,
+      "verdict": "PASS",
+      "wall_seconds": 261.287
+    },
+    "EV10_G1_P1_2delta": {
+      "binding_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.9902962168537797,
+        "k": 1972,
+        "low": 0.9798404131888425,
+        "mc_se": 0.0026271657732240663,
+        "n": 2000,
+        "rate": 0.986,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FULL_PROMOTION_AT_2DELTA (binding)",
+      "env_name": "EV10_G1_P1_2delta",
+      "full_promotion_count": 1972,
+      "gamma": 0.3090625,
+      "informational_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.9994897364163615,
+        "k": 1997,
+        "low": 0.9955989674442296,
+        "mc_se": 0.0008653756409790912,
+        "n": 2000,
+        "rate": 0.9985,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "NOMINAL_REJECTION_AT_2DELTA (informational)",
+      "mean_delta_auc": 0.03234112870736411,
+      "median_delta_auc": 0.03227418070008299,
+      "n_rounds": 2000,
+      "nominal_reject_count": 1997,
+      "seed_base": 24261216,
+      "std_delta_auc": 0.007208456946673734,
+      "verdict": "PASS",
+      "wall_seconds": 258.146
+    },
+    "EV10_G1_P1_delta": {
+      "binding_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.7937331176729793,
+        "k": 1552,
+        "low": 0.7572086722277692,
+        "mc_se": 0.009322660564452617,
+        "n": 2000,
+        "rate": 0.776,
+        "verdict": "FAIL"
+      },
+      "binding_gate_kind": "POWER_NOMINAL_REJECTION_AT_DELTA (binding)",
+      "env_name": "EV10_G1_P1_delta",
+      "full_promotion_count": 732,
+      "gamma": 0.19609375,
+      "informational_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.3873496629315238,
+        "k": 732,
+        "low": 0.34516410573985196,
+        "mc_se": 0.010771350890208711,
+        "n": 2000,
+        "rate": 0.366,
+        "verdict": "FAIL"
+      },
+      "informational_gate_kind": "FULL_PROMOTION_AT_DELTA (informational, ADV-RT-U20-06)",
+      "mean_delta_auc": 0.013664363383849847,
+      "median_delta_auc": 0.013571452046820615,
+      "n_rounds": 2000,
+      "nominal_reject_count": 1552,
+      "seed_base": 24161216,
+      "std_delta_auc": 0.0054430279094108535,
+      "verdict": "FAIL",
+      "wall_seconds": 271.728
+    },
+    "EV10_G1_P2_neg_ctrl": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.029972904669595946,
+        "k": 45,
+        "low": 0.016857875484000504,
+        "mc_se": 0.0033161536454151216,
+        "n": 2000,
+        "rate": 0.0225,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_P2_neg_ctrl",
+      "full_promotion_count": 1,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0028268625032661053,
+        "k": 1,
+        "low": 8.826773070547112e-05,
+        "mc_se": 0.0004998749843710925,
+        "n": 2000,
+        "rate": 0.0005,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": -0.0005648215111254975,
+      "median_delta_auc": -0.00046531382802514343,
+      "n_rounds": 2000,
+      "nominal_reject_count": 45,
+      "seed_base": 24361216,
+      "std_delta_auc": 0.003844626847230237,
+      "verdict": "PASS",
+      "wall_seconds": 251.204
+    },
+    "EV10_G1_v3A": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.04454106069401969,
+        "k": 71,
+        "low": 0.028239876230264187,
+        "mc_se": 0.004137617067830226,
+        "n": 2000,
+        "rate": 0.0355,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_v3A",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": -0.00012270672395503583,
+      "median_delta_auc": 0.0,
+      "n_rounds": 2000,
+      "nominal_reject_count": 71,
+      "seed_base": 23361216,
+      "std_delta_auc": 0.0030172699077149947,
+      "v3A_exchangeable_audit": {
+        "abs_mean_le_0p003": true,
+        "abs_median_le_0p003": true,
+        "all_passed": true,
+        "valid_weight_ratio": 1.0
+      },
+      "verdict": "PASS",
+      "wall_seconds": 1468.769
+    },
+    "EV10_G1_v3B": {
+      "binding_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.05553732462845716,
+        "k": 91,
+        "low": 0.03720527135020167,
+        "mc_se": 0.004659922209651144,
+        "n": 2000,
+        "rate": 0.0455,
+        "verdict": "PASS"
+      },
+      "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION (binding)",
+      "env_name": "EV10_G1_v3B",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "informational_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "informational_gate_kind": "FALSE_FULL_PROMOTION (informational)",
+      "mean_delta_auc": -0.00032320100032790633,
+      "median_delta_auc": -0.0001467302972194412,
+      "n_rounds": 2000,
+      "nominal_reject_count": 91,
+      "seed_base": 23461216,
+      "std_delta_auc": 0.002158679255530915,
+      "verdict": "PASS",
+      "wall_seconds": 1916.923
+    }
+  },
+  "max_workers_used": 4,
+  "n_fail": 1,
+  "n_hold": 0,
+  "n_pass": 10,
+  "n_rounds_per_env": 2000,
+  "outer_y_physically_blinded_verified": true,
+  "p1_verdict": "CALIBRATION_FAIL",
+  "p2_unblinding_authorized": false,
+  "peak_rss_bytes": 1235517440,
+  "schema_version": "PKG03_P1_CALIBRATION_N3V3_V1",
+  "seed_root": 20261216,
+  "total_cpu_core_hours": 7.253505,
+  "total_cpu_seconds": 26112.617,
+  "wall_seconds": 5785.39
+}

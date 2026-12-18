@@ -1,6 +1,6 @@
 # `D-88` · `LC5-EVO-D1.2` 纯 Antigravity 双隔离 Subagent 本地闭环与五大云端 Gemini 必审关口表
 
-- **生效日期与基线**：`2026-12-17`（更新于 `2026-12-18`）｜ 基线合同锚点 `origin/codex/stop-r2p1-closure-archive @ ac93aefb6fe14dd1941b3144b2221b010fc1f209` ｜ **`CP-1 = ACCEPTED_BY_CLOUD_GEMINI @ df29943b`**（`ACCEPT_EV01_PACKAGE_01_BLIND_G0`，解锁 `CP-2`）
+- **生效日期与基线**：`2026-12-17`（更新于 `2026-12-18`）｜ 基线合同锚点 `origin/codex/stop-r2p1-closure-archive @ ac93aefb6fe14dd1941b3144b2221b010fc1f209` ｜ **`CP-1 = ACCEPTED_BY_CLOUD_GEMINI @ df29943b`** ｜ **`CP-2 = ACCEPTED_BY_CLOUD_GEMINI @ 787ee7f8`** ｜ **`CP-3 = LOCAL_TRIPLE_REDTEAM_PASSED_HARD_STOP (NEXT_NONE)`**（待云端 Gemini `CP-3` 终审并签发 `CP-4`）
 - **运行机制**：全程 **0 Codex 额度依赖**；关口内部由 Antigravity `/swarm` 派生职责物理分离的 **`Subagent-Builder`**（独占目录施工）与 **`Subagent-RedTeam`**（零历史共享的全新空白上下文红队初审）完成本地闭环；**未到关口本地闭环流转，一到关口立即硬停机（`NEXT_NONE`）、推送 GitHub 并输出可复制给云端 Gemini 的独立终审提示词**。
 
 ---
@@ -10,8 +10,8 @@
 | 关口 ID | 覆盖工单范围 | 本地双隔离闭环要求 | 到站动作与放行权限 |
 | :--- | :--- | :--- | :--- |
 | **`CP-1`**（`ACCEPTED_BY_CLOUD_GEMINI @ df29943b`） | **包 `01` 收官（已闭环归档）**：`01a_rev2 / EV00` + `01b`（`CZCE.OI` `60m` `< 1704067200`）+ `01c`（`D10` 全 `10` 品种 `60m` `< 1704067200` 盲容量与纯 `S` 参数化 `MDE`） | 已完成本地双红队签收与云端双次空目录重放终审（`ACCEPT_EV01_PACKAGE_01_BLIND_G0`；`D10` 主干达门、`5` 个子支 `BLIND_STOP/HOLD`、`0` 修复项） | **已通过并归档只读**（包 `01` 预算关账，不跨包结转；已解锁 `CP-2`） |
-| **`CP-2`**（已达站硬停机 · 待云端终审） | **包 `02` 收官**：`02a / EV02`（正式书面授权 `work/evo_ev02_core_v2_isolation_v1/src/core_v2/` 公共核心 `17` 项等价隔离修复与父子开文件审计）→ `02b / EV03`（`work/evo_ev03_fill_bridge_v1/` `FILL_BRIDGE_G0` 真实成交桥、双口径摩擦单调性与 `< 1e-9` 现金守恒） | 4 棒串行已闭环：`builder-ev02 -> redteam-ev02(PASS_LOCAL_REDTEAM, 0 阻断) -> builder-ev03 -> redteam-ev03(PASS_LOCAL_REDTEAM, 0 阻断)`；前置草案 `work/evo_ev02_02a_core_v2_v1/` 与 `work/evo_ev03_02b_fill_bridge_v1/`（`@ 9d260d72`）永久只读封存，`0` 复用、`0` 修改，沉没成本 `87.85 min / 0.5202 core-h` 已透明入账 | **已达站硬停机（`NEXT_NONE`）** → `git push` → 待云端 Gemini `CP-2` 独立终审并签发 `CP-3`（严禁擅启 `U20`） |
-| **`CP-3`** | **最早科学答案段**：`U20` 同池全棒母基准 + 包 `03`（`EV10 / EV11 / EV12`）+ 包 `04`（`EV16` 急逆分解与预警） | 严守 `P0 -> P1(Control-N3_v3 2,000 轮校准) -> P2(一次外折评分)` 与双隔离 `Builder -> RedTeam` 本地核验 | **到站硬停机（`NEXT_NONE`）** → `git push` → 交云端 Gemini 终审并按存活项签发 `CP-4` |
+| **`CP-2`**（`ACCEPTED_BY_CLOUD_GEMINI @ 787ee7f8`） | **包 `02` 收官（已闭环归档）**：`02a / EV02`（`work/evo_ev02_core_v2_isolation_v1/src/core_v2/` `17/17` 等价隔离与父子开文件审计）+ `02b / EV03`（`work/evo_ev03_fill_bridge_v1/` `FILL_BRIDGE_G0` 真实成交桥、`6,425` 笔 `50` 位 `Decimal` 零残差守恒、双口径 `0t/1t/2t` 严格单调与 Top-3 跳空穿仓手算核验） | 4 棒本地串行双红队与云端空白双目录离线重放、`7/7` 云端对抗反例（`CP2-GEM-CE-01..07`）全部通过（`0` 阻断；前置草案 `@ 9d260d72` 永久只读封存、沉没 `87.85 min / 0.5202 core-h` 透明入账；包 `02` 正式 `69.7339 min / 2.3245 core-h`，全口径 `157.5839 min / 2.8447 core-h`）；云端附 `2` 条非阻塞加固 `ADV-CP2-GEM-01..02` | **已通过并归档只读**（纯 `G0` 认证 `6` 项能力、`7` 项未认证动作保持 `BLOCKED`；包 `02` 关账；当前 `NEXT_NONE`，待云端 Gemini 签发 `CP-3` 工单） |
+| **`CP-3`**（已达站硬停机 · 待云端终审） | **最早科学答案段**：容器 `3A`（`work/evo_u20_mother_baseline_v1/` `U20` 同池母基准）→ 容器 `3B`（`work/evo_pkg03_ev10_11_12_v1/` 包 `03`：`EV10 / EV11 / EV12` + `§10.3 DEFERRED_BUDGET`）→ 容器 `3C`（`work/evo_pkg04_ev16_shock_v1/` 包 `04`：`EV16` 冲击波 `G2` + `3` 张分解表） | 6 棒严格串行单机闭环全部 `PASS_LOCAL_REDTEAM`（`0` 阻断；`m_U = 6` 全族 Holm `0/6` 拒绝：`EV10` `P1` 未过禁揭盲 `p=1.0`、`EV11` `P2` 失败 `p=0.689016`、`EV16` `P2` 失败 `p=0.445878`、`EV12` `KNOWLEDGE_ONLY` 无稳定族、`SEC10_3` `DEFERRED_BUDGET` `p=1.0`、`EV13/14` `CP-4` 预留 `p=1.0`）；`runs/evolution_ledger.jsonl` 前 `319` 行（`212,541` B / `3f95d236...`）零改动并追加 `320..331`（`trial_id = 411..422`） | **已达站硬停机（`NEXT_NONE`）** → `git push` → 交云端 Gemini `CP-3` 独立终审并按存活项签发 `CP-4`（严禁擅启 `CP-4`） |
 | **`CP-4`** | **跨周期与行动层段**：按 `CP-3` 存活项执行包 `05`（`EV14 / EV13`）+ `X20` 只读桥 + 包 `06 / 07 / 08`（`EV21 / EV30 / EV32`，注意落实 `ADV-EV30-01` 按品种释放 `held_symbols`） | 仅在 `CP-2` 成交桥与对应前件签收后运行真实动作层；每单双隔离 `Builder -> RedTeam` 本地核验 | **到站硬停机（`NEXT_NONE`）** → `git push` → 交云端 Gemini 终审并按存活项签发 `CP-5` |
 | **`CP-5`** | **二期存活项与终审前总账段**：二期存活项（包 `09–12`）+ `V40–V43`（含 `EV37` 全试次总账，**严禁触碰 `OOT_2025 / Vault_2026`**） | 汇总全试次账本与 `WRC/SPA` 终审前置证据，空白上下文 `RedTeam` 全链对账 | **闭卷开盒前硬停机（`NEXT_NONE`）** → `git push` → 交云端 Gemini 终审与 ZPJ 本人裁决 |
 
@@ -48,3 +48,16 @@
   3. `evidence/detectable_effect.json`（严格使用纯 `S` 域预设覆盖、事件率、组内相关 `ICC` 与方差情景网格，禁从 `D` 偷算真实基率；给出 `D1.2 §8` 校正预算含 `Holm m` 下的 `MDE` 曲线——首个达标档、区间与不达标档；若任一子支确定的容量上界低于 `D1.2 §3.4` 必要门，如实标记 `BLIND_STOP` 与科学 `HOLD`）。
   4. `evidence/cost_envelope.json` + 标准 `RC2.1 §12.3` 全套治理证据、纯标准库离线重放与防篡改脚本、轻量 `EV01_01C_REVIEW.zip` 与 `EV01_01C_SUMMARY.md`。
 - **预算硬顶**：`01b + 01c` 含各自 RedTeam 合计 `<= 180.00 min` 墙钟 / `<= 12.0000` 核时（包 `01` `M` 总额 `240.00 min / 16.0000 核时`，已扣 `01a` `32.52 min / <= 0.8350 核时`，为云端 Gemini `CP-1` 终审保留 `>= 27.48 min / >= 3.1650 核时`）。
+
+---
+
+## 四、`CP-3` 三大独立 `L` 档容器收官决算（`NEXT_NONE` · 待云端 Gemini 终审）
+
+| 容器 | 独占目录 | Builder 墙钟 / 核时 | RedTeam 墙钟 / 核时 | 本地合计 / `L` 档上限 (`720 min / 72 core-h`) | 红队结论 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`3A` (`U20`)** | `work/evo_u20_mother_baseline_v1/` | `132.28 min / 5.803 core-h` | `~15.0 min / <0.30 core-h` | `147.28 min (20.5%) / 6.10 core-h (8.5%)` | **`PASS_LOCAL_REDTEAM`** (`0` 阻断) |
+| **`3B` (包 `03`)** | `work/evo_pkg03_ev10_11_12_v1/` | `217.43 min / 12.558 core-h` | `8.2 min / <0.05 core-h` | `225.63 min (31.3%) / 12.61 core-h (17.5%)` | **`PASS_LOCAL_REDTEAM`** (`0` 阻断) |
+| **`3C` (包 `04`)** | `work/evo_pkg04_ev16_shock_v1/` | `53.85 min / 2.658 core-h` | `~6.0 min / ~0.02 core-h` | `59.85 min (8.3%) / 2.68 core-h (3.7%)` | **`PASS_LOCAL_REDTEAM`** (`0` 阻断) |
+
+- **`m_U = 6` 全族 Holm / Bonferroni (`1 - 0.05/6`) 裁决总表（`0/6` 拒绝）**：`EV16`（槽 4，`p = 0.445878`，`G2_SLOT_FAIL`）、`EV11`（槽 2，`p = 0.689016`，`G2_SLOT_FAIL`）、`EV10`（槽 1，`P1 CALIBRATION_FAIL 1,552/2,000`，`0` 外折揭盲，`p = 1.0`）、`EV13`（槽 5，`CP-4` 预留，`p = 1.0`）、`EV14`（槽 3，`CP-4` 预留，`p = 1.0`）、`SEC10_3`（槽 6，`DEFERRED_BUDGET`，`p = 1.0`）；非投票项 `U20`（`ΔAUC(U1-V1) = -0.000260`）、`EV12`（`KNOWLEDGE_ONLY`，`4/4` 折无稳定族退回连续描述）。
+- **科学试验账本与保护边界**：`runs/evolution_ledger.jsonl` 共 `331` 行（`227,694` B，SHA-256 `8df1cd39aeedb36a6e0f4d4218dd4a5d2904cb50c8b7a1ce9273d4fde226360f`），前 `319` 行（`212,541` B）SHA-256 `3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a` 逐字节不变，追加 `L320..L331`（`trial_id = 411..422`）；`e08_backtest/core_v1/FROZEN.sha256` `11/11 OK`，`0` 二进制张量入 Git。

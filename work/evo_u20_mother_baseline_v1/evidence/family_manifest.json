@@ -1,0 +1,162 @@
+{
+  "alpha_bonferroni_one_sided_first_slot": 0.008333333333333333,
+  "alpha_family_holm": 0.05,
+  "confidence_level_one_sided_bonferroni": 0.9916666666666667,
+  "exploratory_count_D_initial": 0,
+  "exploratory_count_D_notes": "Tracks total exploratory / non-voting diagnostic evaluations in U family; U20 anchor evaluations logged transparently without consuming any of the 6 voting slots.",
+  "family_manifest_content_sha256": "ad45cb1dc93409eb5026a667281bb02cc86efc4d90bb30cb39cf27ec04467960",
+  "family_name": "NEW_U_PREDICTION_FAMILY",
+  "frozen_before_any_p2_unblinding": true,
+  "m_U": 6,
+  "m_U_floor_never_shrink": true,
+  "non_voting_entries": [
+    {
+      "card": "U20",
+      "checkpoint": "CP-3",
+      "container": "3A",
+      "entry_id": "NON_VOTING_U20",
+      "promotion_slots": 0,
+      "reason": "Provides frozen D10 60m mother pool, V0/V1/U1 outer forecasts, and baseline anchor for 3B/3C.",
+      "role": "MOTHER_BASELINE_ANCHOR",
+      "status": "IN_PROGRESS_PRE_UNBLIND",
+      "voting": false
+    },
+    {
+      "card": "EV12",
+      "checkpoint": "CP-3",
+      "container": "3B",
+      "entry_id": "NON_VOTING_EV12",
+      "promotion_slots": 0,
+      "reason": "Unsupervised k-medoids nameless family discovery & reverse census; strictly non-voting explanatory appendix.",
+      "role": "KNOWLEDGE_ONLY",
+      "status": "PENDING_CONTAINER_3B",
+      "voting": false
+    }
+  ],
+  "non_voting_entries_count": 2,
+  "registered_at_utc": "2026-12-18T04:44:47Z",
+  "schema_version": "LC5_EVO_D1_2_FAMILY_MANIFEST_V1",
+  "voting_slots": [
+    {
+      "can_shrink_m_u": false,
+      "card": "EV10",
+      "checkpoint": "CP-3",
+      "container": "3B",
+      "delta_min": 0.015,
+      "gate": "G1",
+      "p_value": 1.0,
+      "primary_metric": "mean_4yr_wave_weighted_delta_auc",
+      "secondary_gates": [
+        "brier_not_worse",
+        "at_least_3_of_4_years_same_sign",
+        "leave_top_symbol_out_retention_ge_60pct",
+        "beats_shuffled_order_control"
+      ],
+      "slot_id": "U_SLOT_01_EV10",
+      "status": "PENDING_CONTAINER_3B",
+      "voting_slots_consumed": 1
+    },
+    {
+      "can_shrink_m_u": false,
+      "card": "EV11",
+      "checkpoint": "CP-3",
+      "container": "3B",
+      "delta_min": {
+        "brier_skill": 0.02,
+        "delta_macro_ovr_auc": 0.02,
+        "min_single_class_delta_auc": -0.01
+      },
+      "gate": "G2",
+      "p_value": 1.0,
+      "primary_metric": "delta_macro_ovr_auc_and_brier_skill_4state",
+      "secondary_gates": [
+        "no_single_class_drop_gt_minus_0p010",
+        "10_bin_reliability_and_calibration_slope_reported",
+        "leave_top_symbol_out_retention_ge_60pct"
+      ],
+      "slot_id": "U_SLOT_02_EV11",
+      "status": "PENDING_CONTAINER_3B",
+      "voting_slots_consumed": 1
+    },
+    {
+      "can_shrink_m_u": false,
+      "card": "EV14",
+      "checkpoint": "CP-4",
+      "container": "05",
+      "delta_min": {
+        "brier_skill": 0.02,
+        "delta_macro_ovr_auc": 0.02,
+        "min_single_class_delta_auc": -0.01
+      },
+      "gate": "G2",
+      "p_value": 1.0,
+      "primary_metric": "delta_macro_ovr_auc_and_brier_skill_240m_h8",
+      "secondary_gates": [
+        "full_pool_and_complete_4x60m_subset_consistent"
+      ],
+      "slot_id": "U_SLOT_03_EV14",
+      "status": "RESERVED_CP4",
+      "voting_slots_consumed": 1
+    },
+    {
+      "can_shrink_m_u": false,
+      "card": "EV16",
+      "checkpoint": "CP-3",
+      "container": "3C",
+      "delta_min": {
+        "brier_skill": 0.02,
+        "delta_macro_ovr_auc": 0.02,
+        "min_single_class_delta_auc": -0.01
+      },
+      "gate": "G2",
+      "p_value": 1.0,
+      "primary_metric": "delta_macro_ovr_auc_and_brier_skill_d8_ge_1p5",
+      "secondary_gates": [
+        "no_single_class_drop_gt_minus_0p010",
+        "ap_over_pi_ge_1p25_and_q80_lift_ge_1p50_for_action_handoff",
+        "three_required_decomposition_tables_delivered"
+      ],
+      "slot_id": "U_SLOT_04_EV16",
+      "status": "PENDING_CONTAINER_3C",
+      "voting_slots_consumed": 1
+    },
+    {
+      "can_shrink_m_u": false,
+      "card": "EV13",
+      "checkpoint": "CP-4",
+      "container": "05",
+      "delta_min": {
+        "brier_skill": 0.02,
+        "delta_macro_ovr_auc": 0.02,
+        "min_single_class_delta_auc": -0.01
+      },
+      "gate": "G2",
+      "p_value": 1.0,
+      "primary_metric": "delta_macro_ovr_auc_and_brier_skill_htf_equal_span",
+      "secondary_gates": [
+        "must_beat_equal_span_60m_reaggregation"
+      ],
+      "slot_id": "U_SLOT_05_EV13",
+      "status": "RESERVED_CP4",
+      "voting_slots_consumed": 1
+    },
+    {
+      "can_shrink_m_u": false,
+      "card": "SEC10_3",
+      "checkpoint": "CP-3",
+      "container": "3B",
+      "delta_min": 0.015,
+      "gate": "G1",
+      "p_value": 1.0,
+      "primary_metric": "mean_4yr_wave_weighted_delta_auc_nested_8_32_128_512",
+      "secondary_gates": [
+        "intersection_union_vs_short_equal_history_and_mismatch_controls",
+        "deferred_budget_retains_p_1p0_never_shrinks_m_u"
+      ],
+      "slot_id": "U_SLOT_06_SEC10_3",
+      "status": "PENDING_CONTAINER_3B_OR_DEFERRED_BUDGET",
+      "voting_slots_consumed": 1
+    }
+  ],
+  "voting_slots_count": 6
+}

@@ -1,0 +1,1633 @@
+{
+  "ambiguous_same_bar_sensitivity": {
+    "n_ambiguous_same_bar_outer_2020_2023": 19,
+    "primary_ambig_as_down_0": {
+      "delta_auc_U1_minus_V0": 0.004761695958067552,
+      "delta_auc_U1_minus_V1": -0.0002603272397412454,
+      "delta_auc_V1_minus_V0": 0.005022023197808798
+    },
+    "sensitivity_ambig_as_up_1": {
+      "delta_auc_U1_minus_V0": 0.004687859755267698,
+      "delta_auc_U1_minus_V1": -0.00023683005971138205,
+      "delta_auc_V1_minus_V0": 0.00492468981497908
+    },
+    "sensitivity_drop_ambig": {
+      "delta_auc_U1_minus_V0": 0.004733617058871875,
+      "delta_auc_U1_minus_V1": -0.0002505306539434121,
+      "delta_auc_V1_minus_V0": 0.004984147712815287
+    },
+    "sign_flipped_between_ambig_bounds_U1_vs_V1": false
+  },
+  "audit_summary": {
+    "counts": {
+      "denied_attempts_blocked": 0,
+      "e01_readonly_metadata": 0,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 8,
+      "sentinel_blocked_count": 0,
+      "static_audit_readonly": 0,
+      "subprocess_allowed": 0,
+      "system_runtime": 2,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 1049,
+      "whitelisted_d10_parquet": 0
+    },
+    "is_subprocess": false,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "proc_tag": "score_p2_u20_step2b_readonly",
+    "repo_other_allowed": 0,
+    "total_logged_events": 1059,
+    "unauthorized_production_opens": 0
+  },
+  "bootstrap_B": 20000,
+  "cpu_seconds": 1067.2411,
+  "family_m_U": 6,
+  "forecasts_parquet_sha256": "66a10fdba011ff04061a4a413492f0f1c0d8b280cfbf66d8ae613c0e784245c0",
+  "g1_comparisons": {
+    "U1_vs_V0": {
+      "conservative_3scheme": {
+        "brier_skill_lb_1s_95_bonf_m6": -0.0005263775247269213,
+        "brier_skill_max_p_one_sided": 0.4358282085895705,
+        "delta_auc_lb_1s_95_bonf_m6": -0.007618096927461824,
+        "delta_auc_lb_1s_95_nominal": -0.0038129554729109325,
+        "delta_auc_max_p_one_sided": 0.1719914004299785,
+        "delta_auc_ub_1s_95_nominal": 0.013113669698323041
+      },
+      "per_year": {
+        "2020": {
+          "auc_base": 0.5,
+          "auc_cand": 0.5133356106969003,
+          "brier_base": 0.24058880641089744,
+          "brier_cand": 0.2405682846622429,
+          "brier_skill": 8.529801930812209e-05,
+          "delta_auc": 0.013335610696900257
+        },
+        "2021": {
+          "auc_base": 0.4998854969280056,
+          "auc_cand": 0.5108184476645732,
+          "brier_base": 0.24143541243917963,
+          "brier_cand": 0.24135666173687084,
+          "brier_skill": 0.000326177098517455,
+          "delta_auc": 0.010932950736567582
+        },
+        "2022": {
+          "auc_base": 0.5,
+          "auc_cand": 0.5048985342891574,
+          "brier_base": 0.2412370048832544,
+          "brier_cand": 0.2412307165826977,
+          "brier_skill": 2.606689864903533e-05,
+          "delta_auc": 0.00489853428915743
+        },
+        "2023": {
+          "auc_base": 0.5064659127466518,
+          "auc_cand": 0.4963456008562967,
+          "brier_base": 0.2402743944054736,
+          "brier_cand": 0.240349823111899,
+          "brier_skill": -0.0003139273604748638,
+          "delta_auc": -0.01012031189035506
+        }
+      },
+      "point_brier_skill": 3.127237283950812e-05,
+      "point_delta_auc": 0.0047616959580675244,
+      "point_mean_auc_base": 0.5015878524186643,
+      "point_mean_auc_cand": 0.5063495483767319,
+      "point_mean_brier_base": 0.24088390453470127,
+      "point_mean_brier_cand": 0.2408763715234276,
+      "schemes": {
+        "block_32": {
+          "brier_skill": {
+            "boot_se": 0.00016832912886695155,
+            "ci_95_two_sided": [
+              -0.00029902133909073814,
+              0.0003613362567354558
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0003706222366377021,
+            "lb_1s_95_nominal": -0.00024432910775182835,
+            "p_one_sided_centered": 0.42697865106744665,
+            "point": 3.127237283950812e-05
+          },
+          "clusters_per_year": {
+            "2020": 405,
+            "2021": 485,
+            "2022": 485,
+            "2023": 482
+          },
+          "delta_auc": {
+            "boot_se": 0.0038668553373622057,
+            "ci_95_two_sided": [
+              -0.002891287384416427,
+              0.012312125914626383
+            ],
+            "lb_1s_95_bonferroni_m6": -0.004525060771696293,
+            "lb_1s_95_nominal": -0.0016241024282245239,
+            "p_one_sided_centered": 0.11089445527723614,
+            "point": 0.0047616959580675244,
+            "ub_1s_95_nominal": 0.011096294005117541
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "symbol_x_30d": {
+          "brier_skill": {
+            "boot_se": 0.00017981763477485776,
+            "ci_95_two_sided": [
+              -0.0003193096561112274,
+              0.0003875139318333238
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0003918250019235644,
+            "lb_1s_95_nominal": -0.00026099924775818684,
+            "p_one_sided_centered": 0.42637868106594673,
+            "point": 3.127237283950812e-05
+          },
+          "clusters_per_year": {
+            "2020": 117,
+            "2021": 123,
+            "2022": 129,
+            "2023": 129
+          },
+          "delta_auc": {
+            "boot_se": 0.004017010229345676,
+            "ci_95_two_sided": [
+              -0.0031086363192210733,
+              0.012643416112510367
+            ],
+            "lb_1s_95_bonferroni_m6": -0.004833617079158853,
+            "lb_1s_95_nominal": -0.0018095546708007696,
+            "p_one_sided_centered": 0.1184940752962352,
+            "point": 0.0047616959580675244,
+            "ub_1s_95_nominal": 0.01138017761689051
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "sync_30d": {
+          "brier_skill": {
+            "boot_se": 0.00023336588482317068,
+            "ci_95_two_sided": [
+              -0.00042608361759078337,
+              0.00048196737629855
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0005263775247269213,
+            "lb_1s_95_nominal": -0.0003562267126973384,
+            "p_one_sided_centered": 0.4358282085895705,
+            "point": 3.127237283950812e-05
+          },
+          "clusters_per_year": {
+            "2020": 13,
+            "2021": 13,
+            "2022": 13,
+            "2023": 13
+          },
+          "delta_auc": {
+            "boot_se": 0.005126403700833158,
+            "ci_95_two_sided": [
+              -0.00539666091880496,
+              0.014690817867084344
+            ],
+            "lb_1s_95_bonferroni_m6": -0.007618096927461824,
+            "lb_1s_95_nominal": -0.0038129554729109325,
+            "p_one_sided_centered": 0.1719914004299785,
+            "point": 0.0047616959580675244,
+            "ub_1s_95_nominal": 0.013113669698323041
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        }
+      }
+    },
+    "U1_vs_V1": {
+      "conservative_3scheme": {
+        "brier_skill_lb_1s_95_bonf_m6": -0.00012229777435610785,
+        "brier_skill_max_p_one_sided": 0.8251087445627718,
+        "delta_auc_lb_1s_95_bonf_m6": -0.0020993126040382234,
+        "delta_auc_lb_1s_95_nominal": -0.001529244581069692,
+        "delta_auc_max_p_one_sided": 0.6462676866156692,
+        "delta_auc_ub_1s_95_nominal": 0.0010226678593969341
+      },
+      "per_year": {
+        "2020": {
+          "auc_base": 0.5116485784228513,
+          "auc_cand": 0.5133356106969003,
+          "brier_base": 0.24056591161257077,
+          "brier_cand": 0.2405682846622429,
+          "brier_skill": -9.864446945950789e-06,
+          "delta_auc": 0.001687032274048983
+        },
+        "2021": {
+          "auc_base": 0.5105768666448421,
+          "auc_cand": 0.5108184476645732,
+          "brier_base": 0.2413572281364993,
+          "brier_cand": 0.24135666173687084,
+          "brier_skill": 2.346727433155671e-06,
+          "delta_auc": 0.00024158101973104085
+        },
+        "2022": {
+          "auc_base": 0.5044843050427189,
+          "auc_cand": 0.5048985342891574,
+          "brier_base": 0.24124951712673603,
+          "brier_cand": 0.2412307165826977,
+          "brier_skill": 7.792987220134329e-05,
+          "delta_auc": 0.00041422924643852443
+        },
+        "2023": {
+          "auc_base": 0.49972975235548023,
+          "auc_cand": 0.4963456008562967,
+          "brier_base": 0.24030394620514645,
+          "brier_cand": 0.240349823111899,
+          "brier_skill": -0.00019091199906218215,
+          "delta_auc": -0.0033841514991835298
+        }
+      },
+      "point_brier_skill": -2.997790778258569e-05,
+      "point_delta_auc": -0.00026032723974134253,
+      "point_mean_auc_base": 0.5066098756164732,
+      "point_mean_auc_cand": 0.5063495483767319,
+      "point_mean_brier_base": 0.24086915077023813,
+      "point_mean_brier_cand": 0.2408763715234276,
+      "schemes": {
+        "block_32": {
+          "brier_skill": {
+            "boot_se": 3.1978793285332664e-05,
+            "ci_95_two_sided": [
+              -9.314105433786967e-05,
+              3.331695313304181e-05
+            ],
+            "lb_1s_95_bonferroni_m6": -0.00010604521525740725,
+            "lb_1s_95_nominal": -8.261668686919688e-05,
+            "p_one_sided_centered": 0.8251087445627718,
+            "point": -2.997790778258569e-05
+          },
+          "clusters_per_year": {
+            "2020": 405,
+            "2021": 485,
+            "2022": 485,
+            "2023": 482
+          },
+          "delta_auc": {
+            "boot_se": 0.0006855014380336717,
+            "ci_95_two_sided": [
+              -0.0016049191886162197,
+              0.0010778620850170426
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0019088418349421385,
+            "lb_1s_95_nominal": -0.0013881225111079573,
+            "p_one_sided_centered": 0.6462676866156692,
+            "point": -0.00026032723974134253,
+            "ub_1s_95_nominal": 0.0008605901507696133
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "symbol_x_30d": {
+          "brier_skill": {
+            "boot_se": 3.325399135980689e-05,
+            "ci_95_two_sided": [
+              -9.498208387911377e-05,
+              3.577032152977664e-05
+            ],
+            "lb_1s_95_bonferroni_m6": -0.00010905967611430368,
+            "lb_1s_95_nominal": -8.444195159738043e-05,
+            "p_one_sided_centered": 0.8193090345482726,
+            "point": -2.997790778258569e-05
+          },
+          "clusters_per_year": {
+            "2020": 117,
+            "2021": 123,
+            "2022": 129,
+            "2023": 129
+          },
+          "delta_auc": {
+            "boot_se": 0.0007055181850907251,
+            "ci_95_two_sided": [
+              -0.0016430555672134685,
+              0.0011237018153185776
+            ],
+            "lb_1s_95_bonferroni_m6": -0.001943638311035479,
+            "lb_1s_95_nominal": -0.0014209141483499089,
+            "p_one_sided_centered": 0.6420178991050447,
+            "point": -0.00026032723974134253,
+            "ub_1s_95_nominal": 0.0008859414804909275
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "sync_30d": {
+          "brier_skill": {
+            "boot_se": 3.9050618368679504e-05,
+            "ci_95_two_sided": [
+              -0.00010597009588499407,
+              4.756167760716079e-05
+            ],
+            "lb_1s_95_bonferroni_m6": -0.00012229777435610785,
+            "lb_1s_95_nominal": -9.387688282191942e-05,
+            "p_one_sided_centered": 0.7810609469526524,
+            "point": -2.997790778258569e-05
+          },
+          "clusters_per_year": {
+            "2020": 13,
+            "2021": 13,
+            "2022": 13,
+            "2023": 13
+          },
+          "delta_auc": {
+            "boot_se": 0.0007759271715073316,
+            "ci_95_two_sided": [
+              -0.0017768265106520929,
+              0.0012705997111176527
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0020993126040382234,
+            "lb_1s_95_nominal": -0.001529244581069692,
+            "p_one_sided_centered": 0.6313184340782961,
+            "point": -0.00026032723974134253,
+            "ub_1s_95_nominal": 0.0010226678593969341
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        }
+      }
+    },
+    "V1_vs_V0": {
+      "conservative_3scheme": {
+        "brier_skill_lb_1s_95_bonf_m6": -0.00042766113564143653,
+        "brier_skill_max_p_one_sided": 0.38503074846257684,
+        "delta_auc_lb_1s_95_bonf_m6": -0.0060733301333703695,
+        "delta_auc_lb_1s_95_nominal": -0.0026959999435404677,
+        "delta_auc_max_p_one_sided": 0.13504324783760813,
+        "delta_auc_ub_1s_95_nominal": 0.012491126845453478
+      },
+      "per_year": {
+        "2020": {
+          "auc_base": 0.5,
+          "auc_cand": 0.5116485784228513,
+          "brier_base": 0.24058880641089744,
+          "brier_cand": 0.24056591161257077,
+          "brier_skill": 9.51615275383011e-05,
+          "delta_auc": 0.011648578422851275
+        },
+        "2021": {
+          "auc_base": 0.4998854969280056,
+          "auc_cand": 0.5105768666448421,
+          "brier_base": 0.24143541243917963,
+          "brier_cand": 0.2413572281364993,
+          "brier_skill": 0.00032383113102774086,
+          "delta_auc": 0.01069136971683654
+        },
+        "2022": {
+          "auc_base": 0.5,
+          "auc_cand": 0.5044843050427189,
+          "brier_base": 0.2412370048832544,
+          "brier_cand": 0.24124951712673603,
+          "brier_skill": -5.186701554227291e-05,
+          "delta_auc": 0.004484305042718906
+        },
+        "2023": {
+          "auc_base": 0.5064659127466518,
+          "auc_cand": 0.49972975235548023,
+          "brier_base": 0.2402743944054736,
+          "brier_cand": 0.24030394620514645,
+          "brier_skill": -0.00012299188078679357,
+          "delta_auc": -0.006736160391171531
+        }
+      },
+      "point_brier_skill": 6.124844452204403e-05,
+      "point_delta_auc": 0.005022023197808867,
+      "point_mean_auc_base": 0.5015878524186643,
+      "point_mean_auc_cand": 0.5066098756164732,
+      "point_mean_brier_base": 0.24088390453470127,
+      "point_mean_brier_cand": 0.24086915077023813,
+      "schemes": {
+        "block_32": {
+          "brier_skill": {
+            "boot_se": 0.00015083957600255747,
+            "ci_95_two_sided": [
+              -0.00023518600725261907,
+              0.0003542979277596114
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0002999799269580846,
+            "lb_1s_95_nominal": -0.00018881960178155355,
+            "p_one_sided_centered": 0.34113294335283234,
+            "point": 6.124844452204403e-05
+          },
+          "clusters_per_year": {
+            "2020": 405,
+            "2021": 485,
+            "2022": 485,
+            "2023": 482
+          },
+          "delta_auc": {
+            "boot_se": 0.00348276745254835,
+            "ci_95_two_sided": [
+              -0.00185720475228167,
+              0.011849154532510512
+            ],
+            "lb_1s_95_bonferroni_m6": -0.003347314971826641,
+            "lb_1s_95_nominal": -0.0007320321191085687,
+            "p_one_sided_centered": 0.07624618769061547,
+            "point": 0.005022023197808867,
+            "ub_1s_95_nominal": 0.010807222396369168
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "symbol_x_30d": {
+          "brier_skill": {
+            "boot_se": 0.0001615502563675115,
+            "ci_95_two_sided": [
+              -0.000250352697190237,
+              0.00038029511211589134
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0003233140108981939,
+            "lb_1s_95_nominal": -0.00020261782624986235,
+            "p_one_sided_centered": 0.352032398380081,
+            "point": 6.124844452204403e-05
+          },
+          "clusters_per_year": {
+            "2020": 117,
+            "2021": 123,
+            "2022": 129,
+            "2023": 129
+          },
+          "delta_auc": {
+            "boot_se": 0.0036581252052366934,
+            "ci_95_two_sided": [
+              -0.0021236167488525464,
+              0.012164798977318874
+            ],
+            "lb_1s_95_bonferroni_m6": -0.003691912053312885,
+            "lb_1s_95_nominal": -0.001024040845841366,
+            "p_one_sided_centered": 0.0839458027098645,
+            "point": 0.005022023197808867,
+            "ub_1s_95_nominal": 0.011041399758990352
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "sync_30d": {
+          "brier_skill": {
+            "boot_se": 0.0002067720228184134,
+            "ci_95_two_sided": [
+              -0.0003411500999744799,
+              0.00046832393929401657
+            ],
+            "lb_1s_95_bonferroni_m6": -0.00042766113564143653,
+            "lb_1s_95_nominal": -0.00027985712672876637,
+            "p_one_sided_centered": 0.38503074846257684,
+            "point": 6.124844452204403e-05
+          },
+          "clusters_per_year": {
+            "2020": 13,
+            "2021": 13,
+            "2022": 13,
+            "2023": 13
+          },
+          "delta_auc": {
+            "boot_se": 0.0045902707072364565,
+            "ci_95_two_sided": [
+              -0.0041574903252855275,
+              0.013909505817571272
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0060733301333703695,
+            "lb_1s_95_nominal": -0.0026959999435404677,
+            "p_one_sided_centered": 0.13504324783760813,
+            "point": 0.005022023197808867,
+            "ub_1s_95_nominal": 0.012491126845453478
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        }
+      }
+    }
+  },
+  "g1_reliability_10bin": {
+    "U1": {
+      "bins": [
+        {
+          "bin": 0,
+          "hi": 0.1,
+          "lo": 0.0,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 1,
+          "hi": 0.2,
+          "lo": 0.1,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 2,
+          "hi": 0.3,
+          "lo": 0.2,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 3,
+          "hi": 0.4,
+          "lo": 0.3,
+          "mean_obs": 0.4036888105268494,
+          "mean_pred": 0.39604090123416186,
+          "n_rows": 56418,
+          "sum_w": 883.0616
+        },
+        {
+          "bin": 4,
+          "hi": 0.5,
+          "lo": 0.4,
+          "mean_obs": 0.40523931748822395,
+          "mean_pred": 0.4066461175746107,
+          "n_rows": 62124,
+          "sum_w": 973.9384
+        },
+        {
+          "bin": 5,
+          "hi": 0.6,
+          "lo": 0.5,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 6,
+          "hi": 0.7,
+          "lo": 0.6,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 7,
+          "hi": 0.8,
+          "lo": 0.7,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 8,
+          "hi": 0.9,
+          "lo": 0.8,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 9,
+          "hi": 1.0,
+          "lo": 0.9,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        }
+      ],
+      "calibration_slope_prob": 0.47904189967284755,
+      "mean_obs": 0.4045020029409519,
+      "mean_pred": 0.4016030055605581
+    },
+    "V0": {
+      "bins": [
+        {
+          "bin": 0,
+          "hi": 0.1,
+          "lo": 0.0,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 1,
+          "hi": 0.2,
+          "lo": 0.1,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 2,
+          "hi": 0.3,
+          "lo": 0.2,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 3,
+          "hi": 0.4,
+          "lo": 0.3,
+          "mean_obs": 0.4052028848637479,
+          "mean_pred": 0.3989280341622225,
+          "n_rows": 56906,
+          "sum_w": 890.0
+        },
+        {
+          "bin": 4,
+          "hi": 0.5,
+          "lo": 0.4,
+          "mean_obs": 0.40385693064385947,
+          "mean_pred": 0.40261062595390923,
+          "n_rows": 61636,
+          "sum_w": 967.0
+        },
+        {
+          "bin": 5,
+          "hi": 0.6,
+          "lo": 0.5,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 6,
+          "hi": 0.7,
+          "lo": 0.6,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 7,
+          "hi": 0.8,
+          "lo": 0.7,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 8,
+          "hi": 0.9,
+          "lo": 0.8,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 9,
+          "hi": 1.0,
+          "lo": 0.9,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        }
+      ],
+      "calibration_slope_prob": 0.03108967634284755,
+      "mean_obs": 0.4045020029409519,
+      "mean_pred": 0.40084567889166606
+    },
+    "V1": {
+      "bins": [
+        {
+          "bin": 0,
+          "hi": 0.1,
+          "lo": 0.0,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 1,
+          "hi": 0.2,
+          "lo": 0.1,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 2,
+          "hi": 0.3,
+          "lo": 0.2,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 3,
+          "hi": 0.4,
+          "lo": 0.3,
+          "mean_obs": 0.40312355228671437,
+          "mean_pred": 0.39602911755304565,
+          "n_rows": 53328,
+          "sum_w": 834.6829
+        },
+        {
+          "bin": 4,
+          "hi": 0.5,
+          "lo": 0.4,
+          "mean_obs": 0.4056274553688449,
+          "mean_pred": 0.4063335303483367,
+          "n_rows": 65214,
+          "sum_w": 1022.3171
+        },
+        {
+          "bin": 5,
+          "hi": 0.6,
+          "lo": 0.5,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 6,
+          "hi": 0.7,
+          "lo": 0.6,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 7,
+          "hi": 0.8,
+          "lo": 0.7,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 8,
+          "hi": 0.9,
+          "lo": 0.8,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        },
+        {
+          "bin": 9,
+          "hi": 1.0,
+          "lo": 0.9,
+          "mean_obs": null,
+          "mean_pred": null,
+          "n_rows": 0,
+          "sum_w": 0.0
+        }
+      ],
+      "calibration_slope_prob": 0.5518522328872807,
+      "mean_obs": 0.4045020029409519,
+      "mean_pred": 0.40170191082550544
+    }
+  },
+  "g2_comparisons": {
+    "U1_vs_V0": {
+      "active_ovr_classes": [
+        0,
+        1
+      ],
+      "all_4_columns_retained_in_brier_and_logloss": true,
+      "conservative_3scheme": {
+        "brier_skill_4state_lb_1s_95_bonf_m6": -0.0007284844728267551,
+        "brier_skill_4state_max_p_one_sided": 0.5011749412529374,
+        "delta_macro_ovr_auc_lb_1s_95_bonf_m6": -0.008596804470480345,
+        "delta_macro_ovr_auc_max_p_one_sided": 0.3001349932503375
+      },
+      "min_active_class_delta_auc": 0.0022810168311035717,
+      "per_class_delta_auc": {
+        "0": 0.0023458607266251957,
+        "1": 0.0022810168311035717,
+        "2": 0.12493278109753732,
+        "3": -0.27947779857315413
+      },
+      "per_year": {
+        "2020": {
+          "brier_4state_base": 0.4824167781639924,
+          "brier_4state_cand": 0.48226545637672913,
+          "brier_skill_4state": 0.00031367438719520635,
+          "delta_macro_ovr_auc": 0.008327385534489196,
+          "logloss_4state_base": 0.682820439266775,
+          "logloss_4state_cand": 0.682657730214309,
+          "macro_ovr_auc_base": 0.5049448390677567,
+          "macro_ovr_auc_cand": 0.5132722246022459,
+          "per_class_auc_base": {
+            "0": 0.5045353934498468,
+            "1": 0.5053542846856666,
+            "2": 0.7617057307015674,
+            "3": 0.7451706571845291
+          },
+          "per_class_auc_cand": {
+            "0": 0.5131742249997991,
+            "1": 0.5133702242046926,
+            "2": 0.7639328658232387,
+            "3": 0.35918081934256735
+          }
+        },
+        "2021": {
+          "brier_4state_base": 0.4834627905230181,
+          "brier_4state_cand": 0.48326111121921456,
+          "brier_skill_4state": 0.0004171557930763292,
+          "delta_macro_ovr_auc": 0.010177972260870638,
+          "logloss_4state_base": 0.6805337095390558,
+          "logloss_4state_cand": 0.6803226788788006,
+          "macro_ovr_auc_base": 0.4997113371514223,
+          "macro_ovr_auc_cand": 0.5098893094122929,
+          "per_class_auc_base": {
+            "0": 0.49975272514561175,
+            "1": 0.49966994915723284,
+            "2": 0.6741811510408244,
+            "3": null
+          },
+          "per_class_auc_cand": {
+            "0": 0.509849439054712,
+            "1": 0.5099291797698737,
+            "2": 0.7295882669865189,
+            "3": null
+          }
+        },
+        "2022": {
+          "brier_4state_base": 0.4833795753433622,
+          "brier_4state_cand": 0.48345866996463244,
+          "brier_skill_4state": -0.0001636283891681689,
+          "delta_macro_ovr_auc": 0.00040901358622524864,
+          "logloss_4state_base": 0.6823292991960912,
+          "logloss_4state_cand": 0.6824052284034339,
+          "macro_ovr_auc_base": 0.5042443580162644,
+          "macro_ovr_auc_cand": 0.5046533716024897,
+          "per_class_auc_base": {
+            "0": 0.5041146497123881,
+            "1": 0.5043740663201408,
+            "2": 0.580800895101804,
+            "3": 0.9421113386597288
+          },
+          "per_class_auc_cand": {
+            "0": 0.504597212974306,
+            "1": 0.5047095302306733,
+            "2": 0.8144100339807164,
+            "3": 0.7691455793553824
+          }
+        },
+        "2023": {
+          "brier_4state_base": 0.4809221940382168,
+          "brier_4state_cand": 0.4811945235520385,
+          "brier_skill_4state": -0.0005662652237672372,
+          "delta_macro_ovr_auc": -0.009660616266127464,
+          "logloss_4state_base": 0.6765080978214179,
+          "logloss_4state_cand": 0.6767926826329608,
+          "macro_ovr_auc_base": 0.5065351802805335,
+          "macro_ovr_auc_cand": 0.496874564014406,
+          "per_class_auc_base": {
+            "0": 0.5067678959257885,
+            "1": 0.5063024646352784,
+            "2": 0.3211279705597008,
+            "3": null
+          },
+          "per_class_auc_cand": {
+            "0": 0.4969332301113187,
+            "1": 0.49681589791749325,
+            "2": 0.5296157050035719,
+            "3": null
+          }
+        }
+      },
+      "point_brier_skill_4state": 8.169988713335741e-07,
+      "point_delta_macro_ovr_auc": 0.002313438778864363,
+      "point_mean_brier_4state_base": 0.4825453345171473,
+      "point_mean_brier_4state_cand": 0.48254494027815364,
+      "point_mean_logloss_4state_base": 0.680547886455835,
+      "point_mean_logloss_4state_cand": 0.680544580032376,
+      "point_mean_macro_ovr_auc_base": 0.5038589286289943,
+      "point_mean_macro_ovr_auc_cand": 0.5061723674078586,
+      "schemes": {
+        "block_32": {
+          "brier_skill_4state": {
+            "boot_se": 0.00023489120125623662,
+            "ci_95_two_sided": [
+              -0.00045979379912846615,
+              0.00046047966899539984
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0005650073060164943,
+            "lb_1s_95_nominal": -0.00038383567609358017,
+            "p_one_sided_centered": 0.5011749412529374,
+            "point": 8.169988713335741e-07
+          },
+          "clusters_per_year": {
+            "2020": 405,
+            "2021": 485,
+            "2022": 485,
+            "2023": 482
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.0036611962061194247,
+            "ci_95_two_sided": [
+              -0.004882238539743858,
+              0.009472040216126052
+            ],
+            "lb_1s_95_bonferroni_m6": -0.006543591754683265,
+            "lb_1s_95_nominal": -0.0037065598616514454,
+            "p_one_sided_centered": 0.2663366831658417,
+            "point": 0.002313438778864363
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "symbol_x_30d": {
+          "brier_skill_4state": {
+            "boot_se": 0.0002455902075160862,
+            "ci_95_two_sided": [
+              -0.00047883562493162836,
+              0.00047941293663231166
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0005864988290919359,
+            "lb_1s_95_nominal": -0.0004074847490105449,
+            "p_one_sided_centered": 0.48997550122493877,
+            "point": 8.169988713335741e-07
+          },
+          "clusters_per_year": {
+            "2020": 117,
+            "2021": 123,
+            "2022": 129,
+            "2023": 129
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.003779944317058744,
+            "ci_95_two_sided": [
+              -0.005069255482514667,
+              0.009736961047807344
+            ],
+            "lb_1s_95_bonferroni_m6": -0.006737763210238051,
+            "lb_1s_95_nominal": -0.003933839535119854,
+            "p_one_sided_centered": 0.2616369181540923,
+            "point": 0.002313438778864363
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "sync_30d": {
+          "brier_skill_4state": {
+            "boot_se": 0.00030929965286933126,
+            "ci_95_two_sided": [
+              -0.0005983649691920556,
+              0.0006021836574988058
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0007284844728267551,
+            "lb_1s_95_nominal": -0.0005100053776204927,
+            "p_one_sided_centered": 0.4870256487175641,
+            "point": 8.169988713335741e-07
+          },
+          "clusters_per_year": {
+            "2020": 13,
+            "2021": 13,
+            "2022": 13,
+            "2023": 13
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.004617807868559203,
+            "ci_95_two_sided": [
+              -0.006678369094572663,
+              0.011330113620128581
+            ],
+            "lb_1s_95_bonferroni_m6": -0.008596804470480345,
+            "lb_1s_95_nominal": -0.005354852467725387,
+            "p_one_sided_centered": 0.3001349932503375,
+            "point": 0.002313438778864363
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        }
+      }
+    },
+    "U1_vs_V1": {
+      "active_ovr_classes": [
+        0,
+        1
+      ],
+      "all_4_columns_retained_in_brier_and_logloss": true,
+      "conservative_3scheme": {
+        "brier_skill_4state_lb_1s_95_bonf_m6": -0.0002251780838703421,
+        "brier_skill_4state_max_p_one_sided": 0.9301034948252588,
+        "delta_macro_ovr_auc_lb_1s_95_bonf_m6": -0.0018851996248507288,
+        "delta_macro_ovr_auc_max_p_one_sided": 0.7614119294035299
+      },
+      "min_active_class_delta_auc": -0.0004124833271333256,
+      "per_class_delta_auc": {
+        "0": -0.0004124833271333256,
+        "1": -0.0003921879193314326,
+        "2": 0.011687666081893769,
+        "3": 0.009652866807978944
+      },
+      "per_year": {
+        "2020": {
+          "brier_4state_base": 0.4822545299863279,
+          "brier_4state_cand": 0.48226545637672913,
+          "brier_skill_4state": -2.2656895315220638e-05,
+          "delta_macro_ovr_auc": 0.0008827305597476354,
+          "logloss_4state_base": 0.6826476398571357,
+          "logloss_4state_cand": 0.682657730214309,
+          "macro_ovr_auc_base": 0.5123894940424982,
+          "macro_ovr_auc_cand": 0.5132722246022459,
+          "per_class_auc_base": {
+            "0": 0.5123335502266373,
+            "1": 0.5124454378583592,
+            "2": 0.7663764966780519,
+            "3": 0.34814418296409105
+          },
+          "per_class_auc_cand": {
+            "0": 0.5131742249997991,
+            "1": 0.5133702242046926,
+            "2": 0.7639328658232387,
+            "3": 0.35918081934256735
+          }
+        },
+        "2021": {
+          "brier_4state_base": 0.48324529482797224,
+          "brier_4state_cand": 0.48326111121921456,
+          "brier_skill_4state": -3.2729529726660544e-05,
+          "delta_macro_ovr_auc": 0.00011646680431620648,
+          "logloss_4state_base": 0.6803046426275728,
+          "logloss_4state_cand": 0.6803226788788006,
+          "macro_ovr_auc_base": 0.5097728426079767,
+          "macro_ovr_auc_cand": 0.5098893094122929,
+          "per_class_auc_base": {
+            "0": 0.5097253259200714,
+            "1": 0.5098203592958821,
+            "2": 0.7156005425088549,
+            "3": null
+          },
+          "per_class_auc_cand": {
+            "0": 0.509849439054712,
+            "1": 0.5099291797698737,
+            "2": 0.7295882669865189,
+            "3": null
+          }
+        },
+        "2022": {
+          "brier_4state_base": 0.4834855492176634,
+          "brier_4state_cand": 0.48345866996463244,
+          "brier_skill_4state": 5.5594739231557e-05,
+          "delta_macro_ovr_auc": 0.0005464798693601836,
+          "logloss_4state_base": 0.6824353781533075,
+          "logloss_4state_cand": 0.6824052284034339,
+          "macro_ovr_auc_base": 0.5041068917331295,
+          "macro_ovr_auc_cand": 0.5046533716024897,
+          "per_class_auc_base": {
+            "0": 0.5040638457213311,
+            "1": 0.5041499377449278,
+            "2": 0.8115087806540133,
+            "3": 0.7608764821179008
+          },
+          "per_class_auc_cand": {
+            "0": 0.504597212974306,
+            "1": 0.5047095302306733,
+            "2": 0.8144100339807164,
+            "3": 0.7691455793553824
+          }
+        },
+        "2023": {
+          "brier_4state_base": 0.4810549919127618,
+          "brier_4state_cand": 0.4811945235520385,
+          "brier_skill_4state": -0.0002900534068297489,
+          "delta_macro_ovr_auc": -0.0031550197263535695,
+          "logloss_4state_base": 0.6766467135861719,
+          "logloss_4state_cand": 0.6767926826329608,
+          "macro_ovr_auc_base": 0.5000295837407596,
+          "macro_ovr_auc_cand": 0.496874564014406,
+          "per_class_auc_base": {
+            "0": 0.5000813185806294,
+            "1": 0.4999778489008896,
+            "2": 0.49731038762555085,
+            "3": null
+          },
+          "per_class_auc_cand": {
+            "0": 0.4969332301113187,
+            "1": 0.49681589791749325,
+            "2": 0.5296157050035719,
+            "3": null
+          }
+        }
+      },
+      "point_brier_skill_4state": -7.222396502615247e-05,
+      "point_delta_macro_ovr_auc": -0.0004023356232323305,
+      "point_mean_brier_4state_base": 0.48251009148618135,
+      "point_mean_brier_4state_cand": 0.48254494027815364,
+      "point_mean_logloss_4state_base": 0.680508593556047,
+      "point_mean_logloss_4state_cand": 0.680544580032376,
+      "point_mean_macro_ovr_auc_base": 0.506574703031091,
+      "point_mean_macro_ovr_auc_cand": 0.5061723674078586,
+      "schemes": {
+        "block_32": {
+          "brier_skill_4state": {
+            "boot_se": 4.8925352261546664e-05,
+            "ci_95_two_sided": [
+              -0.00016891028494455117,
+              2.239421208114762e-05
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0001907439364516946,
+            "lb_1s_95_nominal": -0.00015276789947982206,
+            "p_one_sided_centered": 0.9301034948252588,
+            "point": -7.222396502615247e-05
+          },
+          "clusters_per_year": {
+            "2020": 405,
+            "2021": 485,
+            "2022": 485,
+            "2023": 482
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.0005565915903256396,
+            "ci_95_two_sided": [
+              -0.0014990841155313745,
+              0.0006901887341158949
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0017271790219956767,
+            "lb_1s_95_nominal": -0.0013137337181007062,
+            "p_one_sided_centered": 0.7614119294035299,
+            "point": -0.0004023356232323305
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "symbol_x_30d": {
+          "brier_skill_4state": {
+            "boot_se": 5.111606071937008e-05,
+            "ci_95_two_sided": [
+              -0.00017251362686520054,
+              2.8187856303979462e-05
+            ],
+            "lb_1s_95_bonferroni_m6": -0.00019546030679891505,
+            "lb_1s_95_nominal": -0.00015571727607193163,
+            "p_one_sided_centered": 0.9239038048097595,
+            "point": -7.222396502615247e-05
+          },
+          "clusters_per_year": {
+            "2020": 117,
+            "2021": 123,
+            "2022": 129,
+            "2023": 129
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.0005813438638378227,
+            "ci_95_two_sided": [
+              -0.0015439140022185812,
+              0.0007254147611434171
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0017744387412900586,
+            "lb_1s_95_nominal": -0.0013593290483985313,
+            "p_one_sided_centered": 0.7545122743862807,
+            "point": -0.0004023356232323305
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "sync_30d": {
+          "brier_skill_4state": {
+            "boot_se": 6.237205402754355e-05,
+            "ci_95_two_sided": [
+              -0.00019539276120770778,
+              5.017538260530524e-05
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0002251780838703421,
+            "lb_1s_95_nominal": -0.00017485705380769766,
+            "p_one_sided_centered": 0.8758062096895155,
+            "point": -7.222396502615247e-05
+          },
+          "clusters_per_year": {
+            "2020": 13,
+            "2021": 13,
+            "2022": 13,
+            "2023": 13
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.0006215816689390966,
+            "ci_95_two_sided": [
+              -0.0015963588119689686,
+              0.0008373638716148655
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0018851996248507288,
+            "lb_1s_95_nominal": -0.0014052599440574388,
+            "p_one_sided_centered": 0.7432628368581571,
+            "point": -0.0004023356232323305
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        }
+      }
+    },
+    "V1_vs_V0": {
+      "active_ovr_classes": [
+        0,
+        1
+      ],
+      "all_4_columns_retained_in_brier_and_logloss": true,
+      "conservative_3scheme": {
+        "brier_skill_4state_lb_1s_95_bonf_m6": -0.0005413839976211402,
+        "brier_skill_4state_max_p_one_sided": 0.3844307784610769,
+        "delta_macro_ovr_auc_lb_1s_95_bonf_m6": -0.007285062947361147,
+        "delta_macro_ovr_auc_max_p_one_sided": 0.2598870056497175
+      },
+      "min_active_class_delta_auc": 0.0026732047504350043,
+      "per_class_delta_auc": {
+        "0": 0.0027583440537585213,
+        "1": 0.0026732047504350043,
+        "2": 0.11324511501564355,
+        "3": -0.2891306653811331
+      },
+      "per_year": {
+        "2020": {
+          "brier_4state_base": 0.4824167781639924,
+          "brier_4state_cand": 0.4822545299863279,
+          "brier_skill_4state": 0.0003363236624605026,
+          "delta_macro_ovr_auc": 0.00744465497474156,
+          "logloss_4state_base": 0.682820439266775,
+          "logloss_4state_cand": 0.6826476398571357,
+          "macro_ovr_auc_base": 0.5049448390677567,
+          "macro_ovr_auc_cand": 0.5123894940424982,
+          "per_class_auc_base": {
+            "0": 0.5045353934498468,
+            "1": 0.5053542846856666,
+            "2": 0.7617057307015674,
+            "3": 0.7451706571845291
+          },
+          "per_class_auc_cand": {
+            "0": 0.5123335502266373,
+            "1": 0.5124454378583592,
+            "2": 0.7663764966780519,
+            "3": 0.34814418296409105
+          }
+        },
+        "2021": {
+          "brier_4state_base": 0.4834627905230181,
+          "brier_4state_cand": 0.48324529482797224,
+          "brier_skill_4state": 0.0004498705987499019,
+          "delta_macro_ovr_auc": 0.010061505456554432,
+          "logloss_4state_base": 0.6805337095390558,
+          "logloss_4state_cand": 0.6803046426275728,
+          "macro_ovr_auc_base": 0.4997113371514223,
+          "macro_ovr_auc_cand": 0.5097728426079767,
+          "per_class_auc_base": {
+            "0": 0.49975272514561175,
+            "1": 0.49966994915723284,
+            "2": 0.6741811510408244,
+            "3": null
+          },
+          "per_class_auc_cand": {
+            "0": 0.5097253259200714,
+            "1": 0.5098203592958821,
+            "2": 0.7156005425088549,
+            "3": null
+          }
+        },
+        "2022": {
+          "brier_4state_base": 0.4833795753433622,
+          "brier_4state_cand": 0.4834855492176634,
+          "brier_skill_4state": -0.0002192353167300709,
+          "delta_macro_ovr_auc": -0.00013746628313493492,
+          "logloss_4state_base": 0.6823292991960912,
+          "logloss_4state_cand": 0.6824353781533075,
+          "macro_ovr_auc_base": 0.5042443580162644,
+          "macro_ovr_auc_cand": 0.5041068917331295,
+          "per_class_auc_base": {
+            "0": 0.5041146497123881,
+            "1": 0.5043740663201408,
+            "2": 0.580800895101804,
+            "3": 0.9421113386597288
+          },
+          "per_class_auc_cand": {
+            "0": 0.5040638457213311,
+            "1": 0.5041499377449278,
+            "2": 0.8115087806540133,
+            "3": 0.7608764821179008
+          }
+        },
+        "2023": {
+          "brier_4state_base": 0.4809221940382168,
+          "brier_4state_cand": 0.4810549919127618,
+          "brier_skill_4state": -0.00027613172399032493,
+          "delta_macro_ovr_auc": -0.006505596539773895,
+          "logloss_4state_base": 0.6765080978214179,
+          "logloss_4state_cand": 0.6766467135861719,
+          "macro_ovr_auc_base": 0.5065351802805335,
+          "macro_ovr_auc_cand": 0.5000295837407596,
+          "per_class_auc_base": {
+            "0": 0.5067678959257885,
+            "1": 0.5063024646352784,
+            "2": 0.3211279705597008,
+            "3": null
+          },
+          "per_class_auc_cand": {
+            "0": 0.5000813185806294,
+            "1": 0.4999778489008896,
+            "2": 0.49731038762555085,
+            "3": null
+          }
+        }
+      },
+      "point_brier_skill_4state": 7.303568897054635e-05,
+      "point_delta_macro_ovr_auc": 0.0027157744020966934,
+      "point_mean_brier_4state_base": 0.4825453345171473,
+      "point_mean_brier_4state_cand": 0.48251009148618135,
+      "point_mean_logloss_4state_base": 0.680547886455835,
+      "point_mean_logloss_4state_cand": 0.680508593556047,
+      "point_mean_macro_ovr_auc_base": 0.5038589286289943,
+      "point_mean_macro_ovr_auc_cand": 0.506574703031091,
+      "schemes": {
+        "block_32": {
+          "brier_skill_4state": {
+            "boot_se": 0.00020301756559982853,
+            "ci_95_two_sided": [
+              -0.00032712358943808305,
+              0.0004676124170501862
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0004081459568541594,
+            "lb_1s_95_nominal": -0.0002633069403446986,
+            "p_one_sided_centered": 0.3559322033898305,
+            "point": 7.303568897054635e-05
+          },
+          "clusters_per_year": {
+            "2020": 405,
+            "2021": 485,
+            "2022": 485,
+            "2023": 482
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.0034211958950061453,
+            "ci_95_two_sided": [
+              -0.004043725351204865,
+              0.009352503389389767
+            ],
+            "lb_1s_95_bonferroni_m6": -0.005442162000840498,
+            "lb_1s_95_nominal": -0.002927431859401325,
+            "p_one_sided_centered": 0.20928953552322385,
+            "point": 0.0027157744020966934
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "symbol_x_30d": {
+          "brier_skill_4state": {
+            "boot_se": 0.00021151499382705922,
+            "ci_95_two_sided": [
+              -0.00034365353329042226,
+              0.0004873754018552056
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0004325563559798129,
+            "lb_1s_95_nominal": -0.00027637164819713787,
+            "p_one_sided_centered": 0.3632318384080796,
+            "point": 7.303568897054635e-05
+          },
+          "clusters_per_year": {
+            "2020": 117,
+            "2021": 123,
+            "2022": 129,
+            "2023": 129
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.003531601535507119,
+            "ci_95_two_sided": [
+              -0.004299538463487613,
+              0.009606675215173546
+            ],
+            "lb_1s_95_bonferroni_m6": -0.005849046754954152,
+            "lb_1s_95_nominal": -0.0031140326487039127,
+            "p_one_sided_centered": 0.2192890355482226,
+            "point": 0.0027157744020966934
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        },
+        "sync_30d": {
+          "brier_skill_4state": {
+            "boot_se": 0.00026142510988953576,
+            "ci_95_two_sided": [
+              -0.0004326502156397072,
+              0.0005888983848984312
+            ],
+            "lb_1s_95_bonferroni_m6": -0.0005413839976211402,
+            "lb_1s_95_nominal": -0.0003536048708951078,
+            "p_one_sided_centered": 0.3844307784610769,
+            "point": 7.303568897054635e-05
+          },
+          "clusters_per_year": {
+            "2020": 13,
+            "2021": 13,
+            "2022": 13,
+            "2023": 13
+          },
+          "delta_macro_ovr_auc": {
+            "boot_se": 0.00426119236914212,
+            "ci_95_two_sided": [
+              -0.005615381030414166,
+              0.010962492751759092
+            ],
+            "lb_1s_95_bonferroni_m6": -0.007285062947361147,
+            "lb_1s_95_nominal": -0.004342653042716116,
+            "p_one_sided_centered": 0.2598870056497175,
+            "point": 0.0027157744020966934
+          },
+          "n_boot_requested": 20000,
+          "n_valid": 20000,
+          "valid_rate": 1.0
+        }
+      }
+    }
+  },
+  "leave_top_symbol_out": {
+    "g1_U1_vs_V1_all_symbols": {
+      "CZCE.OI": {
+        "delta_auc_excluding_symbol": -0.0005059146656320873,
+        "retention_ratio": 1.9433796714272273
+      },
+      "CZCE.SA": {
+        "delta_auc_excluding_symbol": -0.0004929736726010381,
+        "retention_ratio": 1.8936691876380274
+      },
+      "DCE.jm": {
+        "delta_auc_excluding_symbol": -0.00021196377052752624,
+        "retention_ratio": 0.8142204816450651
+      },
+      "DCE.lh": {
+        "delta_auc_excluding_symbol": -0.0003040154122058575,
+        "retention_ratio": 1.1678202116225829
+      },
+      "DCE.p": {
+        "delta_auc_excluding_symbol": -0.0005340503105510652,
+        "retention_ratio": 2.0514576618324307
+      },
+      "INE.sc": {
+        "delta_auc_excluding_symbol": -0.00041814061316489126,
+        "retention_ratio": 1.6062115266168453
+      },
+      "SHFE.ni": {
+        "delta_auc_excluding_symbol": -0.0002089324732056086,
+        "retention_ratio": 0.8025763013244444
+      },
+      "SHFE.ru": {
+        "delta_auc_excluding_symbol": 8.524879988583423e-05,
+        "retention_ratio": -0.3274678438204785
+      },
+      "SHFE.sn": {
+        "delta_auc_excluding_symbol": -0.00021382770689536146,
+        "retention_ratio": 0.8213804560284111
+      },
+      "SHFE.sp": {
+        "delta_auc_excluding_symbol": 0.00020645199565369476,
+        "retention_ratio": -0.7930479955106602
+      }
+    },
+    "g1_U1_vs_V1_excluding_top": {
+      "delta_auc_excluding_symbol": -0.0005340503105510652,
+      "retention_ratio": 2.0514576618324307
+    },
+    "g1_U1_vs_V1_top_symbol": "DCE.p",
+    "g2_U1_vs_V1_all_symbols": {
+      "CZCE.OI": {
+        "brier_skill_excluding_symbol": -8.370933929580104e-05,
+        "brier_skill_retention_ratio": 1.1590244216790049,
+        "delta_macro_ovr_auc_excluding_symbol": -0.0005811328097136623,
+        "macro_auc_retention_ratio": 1.4443980998870798
+      },
+      "CZCE.SA": {
+        "brier_skill_excluding_symbol": -8.370946299440796e-05,
+        "brier_skill_retention_ratio": 1.1590261343876171,
+        "delta_macro_ovr_auc_excluding_symbol": -0.000574074261510564,
+        "macro_auc_retention_ratio": 1.4268541694083654
+      },
+      "DCE.jm": {
+        "brier_skill_excluding_symbol": -8.003627434183258e-05,
+        "brier_skill_retention_ratio": 1.1081678264666202,
+        "delta_macro_ovr_auc_excluding_symbol": -0.0003959119965065844,
+        "macro_auc_retention_ratio": 0.9840341586605251
+      },
+      "DCE.lh": {
+        "brier_skill_excluding_symbol": -8.044274158058862e-05,
+        "brier_skill_retention_ratio": 1.1137956985809365,
+        "delta_macro_ovr_auc_excluding_symbol": -0.00036356551686286126,
+        "macro_auc_retention_ratio": 0.9036374008893533
+      },
+      "DCE.p": {
+        "brier_skill_excluding_symbol": -8.703271727128481e-05,
+        "brier_skill_retention_ratio": 1.2050393140250615,
+        "delta_macro_ovr_auc_excluding_symbol": -0.0006150135616350347,
+        "macro_auc_retention_ratio": 1.5286082716068428
+      },
+      "INE.sc": {
+        "brier_skill_excluding_symbol": -7.708445195175884e-05,
+        "brier_skill_retention_ratio": 1.0672974257761447,
+        "delta_macro_ovr_auc_excluding_symbol": -0.0004516162423184311,
+        "macro_auc_retention_ratio": 1.12248634284527
+      },
+      "SHFE.ni": {
+        "brier_skill_excluding_symbol": -8.848701571739781e-05,
+        "brier_skill_retention_ratio": 1.2251752681448111,
+        "delta_macro_ovr_auc_excluding_symbol": -0.0004423399114029808,
+        "macro_auc_retention_ratio": 1.0994301420521981
+      },
+      "SHFE.ru": {
+        "brier_skill_excluding_symbol": -5.1632611460794564e-05,
+        "brier_skill_retention_ratio": 0.7148958305196658,
+        "delta_macro_ovr_auc_excluding_symbol": -0.0002057489497904047,
+        "macro_auc_retention_ratio": 0.5113863598192846
+      },
+      "SHFE.sn": {
+        "brier_skill_excluding_symbol": -5.079923204487358e-05,
+        "brier_skill_retention_ratio": 0.7033570093594149,
+        "delta_macro_ovr_auc_excluding_symbol": -0.0004000816366447543,
+        "macro_auc_retention_ratio": 0.9943977454209303
+      },
+      "SHFE.sp": {
+        "brier_skill_excluding_symbol": -3.914265058702071e-05,
+        "brier_skill_retention_ratio": 0.541962083815906,
+        "delta_macro_ovr_auc_excluding_symbol": 4.860290220023988e-06,
+        "macro_auc_retention_ratio": -0.012080188627039351
+      }
+    },
+    "g2_U1_vs_V1_excluding_top": {
+      "brier_skill_excluding_symbol": -8.703271727128481e-05,
+      "brier_skill_retention_ratio": 1.2050393140250615,
+      "delta_macro_ovr_auc_excluding_symbol": -0.0006150135616350347,
+      "macro_auc_retention_ratio": 1.5286082716068428
+    },
+    "g2_U1_vs_V1_top_symbol": "DCE.p"
+  },
+  "mother_pool_parquet_sha256": "8ba0af05a5cbdba8ee61ec1a32ebfc634c5bf91e50efaac0e0a9c7b4f8ac4967",
+  "outer_class_counts": {
+    "active_ovr_classes_prelocked_from_p0": [
+      0,
+      1
+    ],
+    "by_year": {
+      "2020": {
+        "AMBIGUOUS_SAME_BAR": 8,
+        "CLEAN_ADVANCE": 10426,
+        "EARLY_BREAKDOWN": 15428,
+        "UNRESOLVED_DRIFT": 20
+      },
+      "2021": {
+        "AMBIGUOUS_SAME_BAR": 0,
+        "CLEAN_ADVANCE": 12632,
+        "EARLY_BREAKDOWN": 18375,
+        "UNRESOLVED_DRIFT": 17
+      },
+      "2022": {
+        "AMBIGUOUS_SAME_BAR": 11,
+        "CLEAN_ADVANCE": 12602,
+        "EARLY_BREAKDOWN": 18389,
+        "UNRESOLVED_DRIFT": 14
+      },
+      "2023": {
+        "AMBIGUOUS_SAME_BAR": 0,
+        "CLEAN_ADVANCE": 12292,
+        "EARLY_BREAKDOWN": 18319,
+        "UNRESOLVED_DRIFT": 9
+      }
+    },
+    "pooled_2020_2023": {
+      "AMBIGUOUS_SAME_BAR": 19,
+      "CLEAN_ADVANCE": 47952,
+      "EARLY_BREAKDOWN": 70511,
+      "UNRESOLVED_DRIFT": 60
+    }
+  },
+  "outer_scorable_endpoints": 118542,
+  "outer_unique_block_32": 1857,
+  "outer_unique_symbol_x_30d": 486,
+  "outer_unique_sync_30d": 50,
+  "peak_rss_bytes": 655769600,
+  "schema_version": "U20_P2_OUTER_SCORES_V1",
+  "scored_at_utc": "2026-12-18T06:51:32Z",
+  "scores_content_sha256": "d0c553bcaec2d29aa6398cca8e94c765bdbb2024926f3e01a1a4992cdbd935d2",
+  "single_unblind_scoring_pass": true,
+  "wall_seconds": 1094.6623
+}

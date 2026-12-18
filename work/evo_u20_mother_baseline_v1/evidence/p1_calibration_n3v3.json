@@ -1,0 +1,879 @@
+{
+  "all_environments_summary": {
+    "G1_N0": {
+      "full_promotion_count": 12,
+      "nominal_reject_count": 71,
+      "verdict": "PASS",
+      "wall_seconds": 99.337
+    },
+    "G1_N1": {
+      "full_promotion_count": 1,
+      "nominal_reject_count": 5,
+      "verdict": "PASS",
+      "wall_seconds": 119.396
+    },
+    "G1_N2": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 6,
+      "verdict": "PASS",
+      "wall_seconds": 120.199
+    },
+    "G1_N2_step": {
+      "full_promotion_count": 10,
+      "nominal_reject_count": 87,
+      "verdict": "PASS",
+      "wall_seconds": 128.365
+    },
+    "G1_N3": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 5,
+      "verdict": "PASS",
+      "wall_seconds": 134.163
+    },
+    "G1_N4": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 5,
+      "verdict": "PASS",
+      "wall_seconds": 137.891
+    },
+    "G1_P1_2delta": {
+      "full_promotion_count": 1944,
+      "nominal_reject_count": 1993,
+      "verdict": "PASS",
+      "wall_seconds": 129.392
+    },
+    "G1_P1_delta": {
+      "full_promotion_count": 1063,
+      "nominal_reject_count": 1744,
+      "verdict": "PASS",
+      "wall_seconds": 128.237
+    },
+    "G1_P2_neg_ctrl": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 4,
+      "verdict": "PASS",
+      "wall_seconds": 115.824
+    },
+    "G1_v3A": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 69,
+      "verdict": "PASS",
+      "wall_seconds": 558.619
+    },
+    "G1_v3B": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 65,
+      "verdict": "PASS",
+      "wall_seconds": 826.494
+    },
+    "G2_N0": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 3,
+      "verdict": "PASS",
+      "wall_seconds": 218.878
+    },
+    "G2_N1": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 1,
+      "verdict": "PASS",
+      "wall_seconds": 266.16
+    },
+    "G2_N2": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 0,
+      "verdict": "PASS",
+      "wall_seconds": 253.689
+    },
+    "G2_N2_step": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 4,
+      "verdict": "PASS",
+      "wall_seconds": 231.921
+    },
+    "G2_N3": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 0,
+      "verdict": "PASS",
+      "wall_seconds": 259.698
+    },
+    "G2_N4": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 1,
+      "verdict": "PASS",
+      "wall_seconds": 284.968
+    },
+    "G2_P1_2delta": {
+      "full_promotion_count": 2000,
+      "nominal_reject_count": 2000,
+      "verdict": "PASS",
+      "wall_seconds": 244.095
+    },
+    "G2_P1_delta": {
+      "full_promotion_count": 1240,
+      "nominal_reject_count": 1963,
+      "verdict": "PASS",
+      "wall_seconds": 256.708
+    },
+    "G2_P2_neg_ctrl": {
+      "full_promotion_count": 0,
+      "nominal_reject_count": 1,
+      "verdict": "PASS",
+      "wall_seconds": 279.956
+    }
+  },
+  "audit_summary": {
+    "counts": {
+      "denied_attempts_blocked": 0,
+      "e01_readonly_metadata": 0,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 8,
+      "sentinel_blocked_count": 0,
+      "static_audit_readonly": 0,
+      "subprocess_allowed": 0,
+      "system_runtime": 2,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 1036,
+      "whitelisted_d10_parquet": 0
+    },
+    "is_subprocess": false,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "proc_tag": "run_p1_u20",
+    "repo_other_allowed": 0,
+    "total_logged_events": 1046,
+    "unauthorized_production_opens": 0
+  },
+  "calibration_content_sha256": "719ab14fe9d0148b5efa834cdd29befc56fbee41d1fdf3d2611b99c8b5c20f02",
+  "children_cpu_seconds": 19333.3295,
+  "completed_at_utc": "2026-12-18T06:23:43Z",
+  "environments_count": 20,
+  "g1_environments": {
+    "G1_N0": {
+      "env_name": "G1_N0",
+      "full_promotion_count": 12,
+      "gamma": 0.0,
+      "mean_delta_auc": -0.00020224262378459854,
+      "median_delta_auc": -0.00026149075674815336,
+      "n_rounds": 2000,
+      "nominal_reject_count": 71,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.04454106069401969,
+        "k": 71,
+        "low": 0.028239876230264187,
+        "mc_se": 0.004137617067830226,
+        "n": 2000,
+        "rate": 0.0355,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.01045844833694151,
+        "k": 12,
+        "low": 0.003435594376936286,
+        "mc_se": 0.0017268468374467957,
+        "n": 2000,
+        "rate": 0.006,
+        "verdict": "PASS"
+      },
+      "seed_base": 20561216,
+      "std_delta_auc": 0.006416200167439914,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 99.337
+    },
+    "G1_N1": {
+      "env_name": "G1_N1",
+      "full_promotion_count": 1,
+      "gamma": 0.0,
+      "mean_delta_auc": -0.003271339403648243,
+      "median_delta_auc": -0.003157935848596652,
+      "n_rounds": 2000,
+      "nominal_reject_count": 5,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.005839153316432626,
+        "k": 5,
+        "low": 0.0010683087284139381,
+        "mc_se": 0.001116635571706365,
+        "n": 2000,
+        "rate": 0.0025,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0028268625032661053,
+        "k": 1,
+        "low": 8.826773070547112e-05,
+        "mc_se": 0.0004998749843710925,
+        "n": 2000,
+        "rate": 0.0005,
+        "verdict": "PASS"
+      },
+      "seed_base": 20661216,
+      "std_delta_auc": 0.0037601970244931977,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 119.396
+    },
+    "G1_N2": {
+      "env_name": "G1_N2",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "mean_delta_auc": -0.0022292746392002403,
+      "median_delta_auc": -0.0021287411807059953,
+      "n_rounds": 2000,
+      "nominal_reject_count": 6,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.006529915073935175,
+        "k": 6,
+        "low": 0.001375629923630137,
+        "mc_se": 0.0012229063741758812,
+        "n": 2000,
+        "rate": 0.003,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 20761216,
+      "std_delta_auc": 0.0021353627678944885,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 120.199
+    },
+    "G1_N2_step": {
+      "env_name": "G1_N2_step",
+      "full_promotion_count": 10,
+      "gamma": 0.0,
+      "mean_delta_auc": -0.00024787483304583504,
+      "median_delta_auc": -0.00046703299092432093,
+      "n_rounds": 2000,
+      "nominal_reject_count": 87,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.053348976309239515,
+        "k": 87,
+        "low": 0.03540128785854432,
+        "mc_se": 0.004561126505590478,
+        "n": 2000,
+        "rate": 0.0435,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.009179695949941696,
+        "k": 10,
+        "low": 0.002718180858498604,
+        "mc_se": 0.0015771810295587506,
+        "n": 2000,
+        "rate": 0.005,
+        "verdict": "PASS"
+      },
+      "seed_base": 20861216,
+      "std_delta_auc": 0.0056943904519425985,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 128.365
+    },
+    "G1_N3": {
+      "env_name": "G1_N3",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "mean_delta_auc": -0.002639813029988185,
+      "median_delta_auc": -0.0025219156796076336,
+      "n_rounds": 2000,
+      "nominal_reject_count": 5,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.005839153316432626,
+        "k": 5,
+        "low": 0.0010683087284139381,
+        "mc_se": 0.001116635571706365,
+        "n": 2000,
+        "rate": 0.0025,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 20961216,
+      "std_delta_auc": 0.0025198834097501966,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 134.163
+    },
+    "G1_N4": {
+      "env_name": "G1_N4",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "mean_delta_auc": -0.002733253945634007,
+      "median_delta_auc": -0.002635721955796755,
+      "n_rounds": 2000,
+      "nominal_reject_count": 5,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.005839153316432626,
+        "k": 5,
+        "low": 0.0010683087284139381,
+        "mc_se": 0.001116635571706365,
+        "n": 2000,
+        "rate": 0.0025,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 21061216,
+      "std_delta_auc": 0.0027386424607186237,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 137.891
+    },
+    "G1_P1_2delta": {
+      "env_name": "G1_P1_2delta",
+      "full_promotion_count": 1944,
+      "gamma": 0.310546875,
+      "mean_delta_auc": 0.03067596275606507,
+      "median_delta_auc": 0.030509233570780656,
+      "n_rounds": 2000,
+      "nominal_reject_count": 1993,
+      "primary_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.9783747900521558,
+        "k": 1944,
+        "low": 0.9638155173143415,
+        "mc_se": 0.0036889022757454573,
+        "n": 2000,
+        "rate": 0.972,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.9983035683029576,
+        "k": 1993,
+        "low": 0.9927928037467585,
+        "mc_se": 0.0013205585939290896,
+        "n": 2000,
+        "rate": 0.9965,
+        "verdict": "PASS"
+      },
+      "seed_base": 21261216,
+      "std_delta_auc": 0.007085263865866421,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 129.392
+    },
+    "G1_P1_delta": {
+      "env_name": "G1_P1_delta",
+      "full_promotion_count": 1063,
+      "gamma": 0.21992187500000002,
+      "mean_delta_auc": 0.016025604775442417,
+      "median_delta_auc": 0.01582307752489527,
+      "n_rounds": 2000,
+      "nominal_reject_count": 1744,
+      "primary_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.8859320528542534,
+        "k": 1744,
+        "low": 0.8566416639684946,
+        "mc_se": 0.007470475219154402,
+        "n": 2000,
+        "rate": 0.872,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.5532882577451971,
+        "k": 1063,
+        "low": 0.5095909682760839,
+        "mc_se": 0.011158130443761625,
+        "n": 2000,
+        "rate": 0.5315,
+        "verdict": "FAIL"
+      },
+      "seed_base": 21161216,
+      "std_delta_auc": 0.005592242120945988,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 128.237
+    },
+    "G1_P2_neg_ctrl": {
+      "env_name": "G1_P2_neg_ctrl",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "mean_delta_auc": -0.002676859445753752,
+      "median_delta_auc": -0.002635544855935368,
+      "n_rounds": 2000,
+      "nominal_reject_count": 4,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0051313517850767425,
+        "k": 4,
+        "low": 0.0007780273070510766,
+        "mc_se": 0.0009989994994993741,
+        "n": 2000,
+        "rate": 0.002,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 21361216,
+      "std_delta_auc": 0.0025516535062828226,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 115.824
+    },
+    "G1_v3A": {
+      "env_name": "G1_v3A",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "mean_delta_auc": 0.00013864514618600006,
+      "median_delta_auc": 0.0,
+      "n_rounds": 2000,
+      "nominal_reject_count": 69,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.04343307687112462,
+        "k": 69,
+        "low": 0.02735169414772177,
+        "mc_se": 0.004081038470781672,
+        "n": 2000,
+        "rate": 0.0345,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 20361216,
+      "std_delta_auc": 0.002098631203587875,
+      "task": "G1",
+      "v3A_exchangeable_audit": {
+        "abs_mean_delta_auc_le_0p003": true,
+        "abs_median_delta_auc_le_0p003": true,
+        "all_v3A_extra_checks_passed": true,
+        "singleton_blocks": 0,
+        "valid_weight_ge_80pct": true,
+        "valid_weight_ratio": 1.0
+      },
+      "verdict": "PASS",
+      "wall_seconds": 558.619
+    },
+    "G1_v3B": {
+      "env_name": "G1_v3B",
+      "full_promotion_count": 0,
+      "gamma": 0.0,
+      "mean_delta_auc": -0.00046406486872839004,
+      "median_delta_auc": -0.00018651674012637454,
+      "n_rounds": 2000,
+      "nominal_reject_count": 65,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.04121174038180095,
+        "k": 65,
+        "low": 0.02558069882617045,
+        "mc_se": 0.003965081966365891,
+        "n": 2000,
+        "rate": 0.0325,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 20461216,
+      "std_delta_auc": 0.001646722226761297,
+      "task": "G1",
+      "verdict": "PASS",
+      "wall_seconds": 826.494
+    }
+  },
+  "g2_environments": {
+    "G2_N0": {
+      "env_name": "G2_N0",
+      "full_promotion_count": 0,
+      "gamma_drift": 0.0,
+      "mean_brier_skill": -0.0006593820551115417,
+      "mean_delta_macro_ovr_auc": -0.0001716808897337549,
+      "mean_min_single_class_delta_auc": -0.005934012639124257,
+      "median_brier_skill": -0.0006345794162717633,
+      "median_delta_macro_ovr_auc": -0.0005107123616596711,
+      "n_rounds": 2000,
+      "nominal_reject_count": 3,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0044010325557705746,
+        "k": 3,
+        "low": 0.0005102635836384958,
+        "mc_se": 0.0008653756409791069,
+        "n": 2000,
+        "rate": 0.0015,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 22361216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 218.878
+    },
+    "G2_N1": {
+      "env_name": "G2_N1",
+      "full_promotion_count": 0,
+      "gamma_drift": 0.0,
+      "mean_brier_skill": -0.0013954479415386474,
+      "mean_delta_macro_ovr_auc": -0.002669606993833562,
+      "mean_min_single_class_delta_auc": -0.00521960983023846,
+      "median_brier_skill": -0.0013482868840978268,
+      "median_delta_macro_ovr_auc": -0.002659707261397276,
+      "n_rounds": 2000,
+      "nominal_reject_count": 1,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0028268625032661053,
+        "k": 1,
+        "low": 8.826773070547112e-05,
+        "mc_se": 0.0004998749843710925,
+        "n": 2000,
+        "rate": 0.0005,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 22461216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 266.16
+    },
+    "G2_N2": {
+      "env_name": "G2_N2",
+      "full_promotion_count": 0,
+      "gamma_drift": 0.0,
+      "mean_brier_skill": -0.0017320829688888077,
+      "mean_delta_macro_ovr_auc": -0.002529746391383891,
+      "mean_min_single_class_delta_auc": -0.005507927404067829,
+      "median_brier_skill": -0.0016617512581376115,
+      "median_delta_macro_ovr_auc": -0.002479489437805154,
+      "n_rounds": 2000,
+      "nominal_reject_count": 0,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 22561216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 253.689
+    },
+    "G2_N2_step": {
+      "env_name": "G2_N2_step",
+      "full_promotion_count": 0,
+      "gamma_drift": 0.0,
+      "mean_brier_skill": -0.0006697461659033924,
+      "mean_delta_macro_ovr_auc": -0.002423309082971138,
+      "mean_min_single_class_delta_auc": -0.0062809863437153415,
+      "median_brier_skill": -0.0006265815466195424,
+      "median_delta_macro_ovr_auc": -0.0026239182518318594,
+      "n_rounds": 2000,
+      "nominal_reject_count": 4,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0051313517850767425,
+        "k": 4,
+        "low": 0.0007780273070510766,
+        "mc_se": 0.0009989994994993741,
+        "n": 2000,
+        "rate": 0.002,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 22661216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 231.921
+    },
+    "G2_N3": {
+      "env_name": "G2_N3",
+      "full_promotion_count": 0,
+      "gamma_drift": 0.0,
+      "mean_brier_skill": -0.0013411358902572785,
+      "mean_delta_macro_ovr_auc": -0.0027348190923534798,
+      "mean_min_single_class_delta_auc": -0.005308037714557849,
+      "median_brier_skill": -0.0012844002565202128,
+      "median_delta_macro_ovr_auc": -0.0026910257108961845,
+      "n_rounds": 2000,
+      "nominal_reject_count": 0,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 22761216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 259.698
+    },
+    "G2_N4": {
+      "env_name": "G2_N4",
+      "full_promotion_count": 0,
+      "gamma_drift": 0.0,
+      "mean_brier_skill": -0.0007058522517230222,
+      "mean_delta_macro_ovr_auc": -0.0035109092344407936,
+      "mean_min_single_class_delta_auc": -0.0070732254510334,
+      "median_brier_skill": -0.0007086688429969179,
+      "median_delta_macro_ovr_auc": -0.0034139002458455636,
+      "n_rounds": 2000,
+      "nominal_reject_count": 1,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0028268625032661053,
+        "k": 1,
+        "low": 8.826773070547112e-05,
+        "mc_se": 0.0004998749843710925,
+        "n": 2000,
+        "rate": 0.0005,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 22861216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 284.968
+    },
+    "G2_P1_2delta": {
+      "env_name": "G2_P1_2delta",
+      "full_promotion_count": 2000,
+      "gamma_drift": 0.0165625,
+      "mean_brier_skill": 0.04247150099539823,
+      "mean_delta_macro_ovr_auc": 0.07302876037983734,
+      "mean_min_single_class_delta_auc": 0.021355681157965618,
+      "median_brier_skill": 0.042274064831512914,
+      "median_delta_macro_ovr_auc": 0.07280350850707837,
+      "n_rounds": 2000,
+      "nominal_reject_count": 2000,
+      "primary_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 1.0,
+        "k": 2000,
+        "low": 0.9980829527187471,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 1.0,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 1.0,
+        "k": 2000,
+        "low": 0.9980829527187471,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 1.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 23061216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 244.095
+    },
+    "G2_P1_delta": {
+      "env_name": "G2_P1_delta",
+      "full_promotion_count": 1240,
+      "gamma_drift": 0.01005859375,
+      "mean_brier_skill": 0.021375659699226356,
+      "mean_delta_macro_ovr_auc": 0.04015313600673744,
+      "mean_min_single_class_delta_auc": 0.008492541267445702,
+      "median_brier_skill": 0.02121426680655014,
+      "median_delta_macro_ovr_auc": 0.04016655808617182,
+      "n_rounds": 2000,
+      "nominal_reject_count": 1963,
+      "primary_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.9865486501858901,
+        "k": 1963,
+        "low": 0.9746052332822636,
+        "mc_se": 0.003013117156700015,
+        "n": 2000,
+        "rate": 0.9815,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "POWER_GE1636_PASS_1565_1635_HOLD_LE1564_FAIL",
+        "high": 0.6410234072333699,
+        "k": 1240,
+        "low": 0.5985165014191295,
+        "mc_se": 0.010853570840972108,
+        "n": 2000,
+        "rate": 0.62,
+        "verdict": "FAIL"
+      },
+      "seed_base": 22961216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 256.708
+    },
+    "G2_P2_neg_ctrl": {
+      "env_name": "G2_P2_neg_ctrl",
+      "full_promotion_count": 0,
+      "gamma_drift": 0.0,
+      "mean_brier_skill": -0.0006370099635229782,
+      "mean_delta_macro_ovr_auc": -0.003566109926022749,
+      "mean_min_single_class_delta_auc": -0.007386201064804681,
+      "median_brier_skill": -0.0006320909063257663,
+      "median_delta_macro_ovr_auc": -0.0035335803730333418,
+      "n_rounds": 2000,
+      "nominal_reject_count": 1,
+      "primary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.0028268625032661053,
+        "k": 1,
+        "low": 8.826773070547112e-05,
+        "mc_se": 0.0004998749843710925,
+        "n": 2000,
+        "rate": 0.0005,
+        "verdict": "PASS"
+      },
+      "secondary_gate": {
+        "gate_kind": "FALSE_POSITIVE_MAX_126_PASS_127_173_HOLD_GE174_FAIL",
+        "high": 0.001917047281252829,
+        "k": 0,
+        "low": 0.0,
+        "mc_se": 0.0,
+        "n": 2000,
+        "rate": 0.0,
+        "verdict": "PASS"
+      },
+      "seed_base": 23161216,
+      "task": "G2",
+      "verdict": "PASS",
+      "wall_seconds": 279.956
+    }
+  },
+  "max_workers_used": 4,
+  "n_fail": 0,
+  "n_hold": 0,
+  "n_pass": 20,
+  "n_rounds_per_env": 2000,
+  "outer_y_physically_blinded_verified": true,
+  "p1_verdict": "CALIBRATION_PASS",
+  "p2_unblinding_authorized": true,
+  "parent_cpu_seconds": 2.6532,
+  "peak_rss_bytes": 881049600,
+  "schema_version": "U20_P1_CALIBRATION_N3V3_V1",
+  "seed_root": 20261216,
+  "total_cpu_core_hours": 5.371106,
+  "total_cpu_seconds": 19335.9827,
+  "wall_seconds": 4796.7124,
+  "wilson_z_95": 1.95996398454
+}

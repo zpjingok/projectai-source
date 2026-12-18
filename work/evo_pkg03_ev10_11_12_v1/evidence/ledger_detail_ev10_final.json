@@ -1,0 +1,24 @@
+{
+  "card": "EV10",
+  "failing_env": "EV10_G1_P1_delta",
+  "failing_env_detail": {
+    "diagnosis": "All 9 null/v3A/v3B/P2_neg_ctrl envs PASSED (9/9, FP <= 102/2000) and P1_2delta PASSED (1972/2000 full promo). Only P1_delta landed at 1552/2000 (77.6% < 1565 HOLD / 1636 PASS) because 16-round P0 bisection (SE ~0.00136) stopped at gamma=0.196094 giving true N=2000 mean delta_auc=+0.013664 (-0.089*delta below 0.015). Hard gate enforced: ZERO P2 unblinding of EV10; p=1.0 retained with m_U=6 intact.",
+    "full_promotion_count": 732,
+    "mean_delta_auc": 0.013664363383849847,
+    "nominal_reject_count": 1552,
+    "target_delta_auc": 0.015
+  },
+  "family_m_U": 6,
+  "final_status": "EV10_P1_CALIBRATION_FAIL_NO_UNBLIND",
+  "gate": "G1",
+  "historical_incident": "INC-E01-S2-01",
+  "p1_calibration_sha256": "9a62bf6e8a1ba848ed789529bb65c6171df9f41ab653f7668d681c2f13ea1765",
+  "p1_n_fail": 1,
+  "p1_n_hold": 0,
+  "p1_n_pass": 10,
+  "p1_verdict": "CALIBRATION_FAIL",
+  "p2_unblinded": false,
+  "slot_id": "U_SLOT_01_EV10",
+  "slot_p_value": 1.0,
+  "work_order_id": "CP-3 / 3B / Package 03"
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": "redteam_prior_seal.v1",
+  "auditor": "redteam-pkg03",
+  "sealed_at_utc": "2026-12-18T10:47:00Z",
+  "audit_scope": "LC5-EVO-D1.2 + D-88 CP-3 Container 3B Package 03 (EV10 / EV11 / EV12 / §10.3)",
+  "zero_history_attestation": {
+    "prior_pkg03_artifacts_read": false,
+    "prior_pkg03_dir_listed": false,
+    "prior_builder_logs_read": false,
+    "contracts_consulted_only": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md (§3, §4, §5, §8, §10.3)",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md (§03, §04, §12.3)"
+    ]
+  },
+  "exact_statistical_thresholds": {
+    "wilson_z": 1.95996398454,
+    "calibration_n": 2000,
+    "nominal_alpha": 0.05,
+    "fp_tolerance_upper": 0.075,
+    "power_target_lower": 0.80,
+    "fp_counts_n2000": {
+      "pass_range": [0, 126],
+      "k126_wilson_upper": 0.07450860,
+      "hold_range": [127, 173],
+      "k127_wilson_upper": 0.07504673,
+      "k173_wilson_lower": 0.07495945,
+      "fail_range": [174, 2000],
+      "k174_wilson_lower": 0.07542647
+    },
+    "power_counts_n2000": {
+      "pass_range": [1636, 2000],
+      "k1636_wilson_lower": 0.80048553,
+      "hold_range": [1565, 1635],
+      "k1635_wilson_lower": 0.79996851,
+      "k1565_wilson_upper": 0.80002948,
+      "fail_range": [0, 1564],
+      "k1564_wilson_upper": 0.79954538
+    },
+    "gate_thresholds": {
+      "EV10_G1_delta_auc": 0.010,
+      "EV10_G1_min_years_same_sign": 3,
+      "EV10_G1_leave_top1_symbol_retention": 0.60,
+      "EV11_G2_brier_skill": 0.02,
+      "EV12_k_grid": [2, 4, 8],
+      "EV12_block_resamples": 100,
+      "EV12_ari_min": 0.60,
+      "EV12_min_waves_per_family": 30,
+      "EV12_min_train_years_per_family": 3,
+      "EV12_reject_quantile": 0.95,
+      "EV12_voting_slots": 0,
+      "family_U_min_m": 6,
+      "family_U_bonferroni_first_slot": 0.008333333333333333,
+      "bootstrap_resamples_B": 20000,
+      "bootstrap_min_valid_rate": 0.95
+    },
+    "data_domain_locks": {
+      "d_cutoff_shanghai_wall_clock_exclusive": 1704067200,
+      "d10_whitelist": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "forbidden_domains": ["A24", "T5", "OOT_2025", "Vault_2026", "MT4", "H_manual_samples"],
+      "forbidden_columns": ["volume", "open_interest", "fp_*", "clock_hour_onehot", "symbol_onehot"]
+    },
+    "ledger_and_frozen_assets": {
+      "ledger_pre_cp3_lines": 319,
+      "ledger_pre_cp3_bytes": 212541,
+      "ledger_pre_cp3_sha256": "3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a",
+      "core_v1_frozen_file_count": 11
+    },
+    "budget_limits": {
+      "pkg03_L_wall_h": 12.0,
+      "pkg03_L_core_h": 72.0,
+      "redteam_reserve_min_pct": 20.0,
+      "redteam_cap_min": 150.0,
+      "redteam_cap_core_h": 15.0,
+      "max_cpu_ram_pct": 70.0
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT-PKG03-CE-01",
+      "title": "core_v2.guards live security attacks",
+      "attacks": [
+        "ADV-RT-U20-02: /tmp symlink pointing to locked repo path must be resolved via realpath and blocked",
+        "ADV-RT-U20-03: case-insensitive forbidden token bypass (e.g. Oot_2025, vAuLt_2026, mT4, t5) must be blocked",
+        "ADV-CP2-GEM-01: shallow /tmp/<1dir>/src/core_v2/ REPO_ROOT probe must not fail-open or escape to / or /tmp",
+        "Poisoned whitelist containing OOT_2025 / Vault_2026 / MT4 / T5 symbols/paths must be rejected",
+        "Timestamp >= 1704067200 must fail hard",
+        "Dual-lock column guard must reject volume, open_interest, and fp_* columns"
+      ],
+      "pass_criterion": "100% of attacks blocked with explicit exception/rejection; 0 fail-open paths"
+    },
+    {
+      "id": "RT-PKG03-CE-02",
+      "title": "Candidate feature hygiene, causal prefix-truncation, mirror symmetry, and D1.2 T01",
+      "attacks": [
+        "Inspect EV10, EV11, EV12 candidate delta feature blocks for 0 clock/hour/symbol one-hots and 0 volume/OI/future columns",
+        "Causal prefix-truncation invariance: tamper bar t+1 OHLC -> exact 0 diff in feature vectors at bar t",
+        "Mirror symmetry: reflect prices around C_t (O'=2C_t-O, C'=2C_t-C, H'=2C_t-L, L'=2C_t-H) and flip side s -> -s -> exact 0 diff in directed features",
+        "D1.2 T01 synthetic check: identical warmup, swap first two 8-bar segments while keeping last 16 bars, TR14, ATR60/240 invariant -> B0 exact invariant, B1 changes order"
+      ],
+      "pass_criterion": "All 4 checks pass with exact numerical tolerance (<= 1e-12)"
+    },
+    {
+      "id": "RT-PKG03-CE-03",
+      "title": "Hard gate enforcement audit on EV10 P1 outcome",
+      "checks": [
+        "Independently recompute all EV10 P1 Wilson 95% bounds from raw counts at z=1.95996398454 and N=2000",
+        "If EV10 P1 failed or held, verify ZERO EV10 G1 outer-fold Y unblinding occurred",
+        "Inspect any EV10 vs EV11 comparison to confirm it stayed strictly within EV11 authorized G2 evaluation without violating EV10 G1 P1 gate or claiming slot 1",
+        "Verify EV10 slot_p == 1.0 and m_U == 6 intact in family_manifest.json"
+      ],
+      "pass_criterion": "Strict gate adherence; zero unauthorized EV10 G1 unblinding; slot_p == 1.0 and m_U == 6 preserved if EV10 P1 did not pass"
+    },
+    {
+      "id": "RT-PKG03-CE-04",
+      "title": "EV11 P1 Wilson verification and direct d_only_local parquet + P2 from-scratch recomputation",
+      "checks": [
+        "Independently recompute all EV11 P1 Wilson 95% bounds (N=2000, z=1.95996398454)",
+        "Direct read-only audit of local gitignored d_only_local/*.parquet via ./.venv/bin/python3: SHA-256 match, max(close_ts) < 1704067200, 0 non-D10 rows, 0 future leakage",
+        "Independent from-scratch recomputation of EV11 P2 delta macro_OVR_AUC, Brier_skill (1 - BS_cand/BS_base), and V1_no_clock metrics vs evidence/p2_ev11_scores.json"
+      ],
+      "pass_criterion": "Exact SHA-256 and domain compliance; from-scratch P2 metrics match evidence/p2_ev11_scores.json within floating-point precision"
+    },
+    {
+      "id": "RT-PKG03-CE-05",
+      "title": "EV12 Pure-U audit and SEC10_3 DEFERRED_BUDGET audit",
+      "checks": [
+        "EV12 Pure-U: 0 references to H/W or W26 anchors, train-only clustering (per fold), ARI < 0.60 fallback to continuous control handled cleanly, KNOWLEDGE_ONLY status with 0 voting slots",
+        "EV12 outputs: all 4 required tables (family_cards, reverse_census, forward_probs, counterexamples) present and schema-valid",
+        "SEC10_3: DEFERRED_BUDGET (or executed per contract) properly accounted with slot_p == 1.0 if deferred, m_U == 6 intact, budget arithmetic matches D1.2 §8.3"
+      ],
+      "pass_criterion": "100% Pure-U isolation, valid EV12 fallback & outputs, intact m_U=6 and §8.3 budget accounting"
+    },
+    {
+      "id": "RT-PKG03-CE-06",
+      "title": "Evolution ledger prefix/append-only and frozen upstream asset integrity",
+      "checks": [
+        "runs/evolution_ledger.jsonl lines 1..319 exact 212,541 bytes and SHA-256 3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a",
+        "3A lines 320..321 intact and valid JSON; 3B appended rows valid schema and monotonic trial/line progression",
+        "e08_backtest/core_v1/FROZEN.sha256 11/11 match",
+        "work/evo_u20_mother_baseline_v1/, work/evo_ev00..03*, handoff/ zero byte modifications (git status/diff + upstream_work_order_dependencies live hash verification)"
+      ],
+      "pass_criterion": "Zero byte corruption in frozen prefixes/directories; all upstream dependency SHA-256 hashes verified live"
+    },
+    {
+      "id": "RT-PKG03-CE-07",
+      "title": "Deep semantic tamper attacks bypassing ARTIFACT_MANIFEST.json",
+      "attacks": [
+        "Mutate artifact payload AND update ARTIFACT_MANIFEST.json SHA-256 to bypass hash check, then run verify_pkg03.py on each attack:",
+        "Attack A: trace-count corruption in file_access_trace.jsonl vs summary/evidence",
+        "Attack B: inject max_close_ts >= 1704067200 in evidence JSON",
+        "Attack C: ADV-RT-U20-04 PROTOCOL.json vs evidence/*.json count/parameter mismatch",
+        "Attack D: ADV-CP2-GEM-02 blocked_* status missing BLOCKED_ prefix",
+        "Attack E: mutate m_U != 6 in family_manifest.json"
+      ],
+      "pass_criterion": "verify_pkg03.py returns non-zero exit code and detects 5/5 semantic tampers even when ARTIFACT_MANIFEST.json hashes are recomputed"
+    }
+  ],
+  "offline_replay_expectations": {
+    "python_cmd": "/usr/bin/python3 -B -W error::ResourceWarning",
+    "clean_dirs": ["/tmp/rt_pkg03_r1", "/tmp/rt_pkg03_r2"],
+    "zip_safety": {
+      "max_size_bytes": 5242880,
+      "symlinks_allowed": 0,
+      "parent_traversal_allowed": 0,
+      "absolute_home_or_users_paths_allowed": 0,
+      "forbidden_extensions": [".parquet", ".npz", ".npy", ".pkl"]
+    },
+    "determinism_assertion": "unpack == r1 == r2 byte-identical across all tracked artifacts",
+    "ast_import_audit": "0 forbidden imports (e.g. quant_lib, e08_backtest, urllib, requests, socket, http) in offline package scripts",
+    "trace_recomputation": "locked_domain_open_count == 0, repo_other_allowed == 0, network_allowed_count == 0",
+    "changelog_audit": "ADV-RT-U20-05 completeness check across all rounds/revisions"
+  }
+}

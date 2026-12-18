@@ -1,0 +1,39 @@
+{
+  "card": "EV11",
+  "family_m_U": 6,
+  "final_status": "EV11_FAIL_PENDING_REVIEW",
+  "forecasts_sha256": "b89a7430e4a4b155a972f15f07bbdfda42a347043378121cdb605bef11f783b3",
+  "gates": {
+    "bonferroni_m6_lb_brier_gt_0": false,
+    "bonferroni_m6_lb_macro_gt_0": false,
+    "brier_skill_ge_0p020": false,
+    "delta_macro_ovr_auc_ge_0p020": false,
+    "iu_vs_U20_V1_macro_and_brier_lb_gt_0": false,
+    "loso_retention_ge_0p60": false,
+    "no_active_class_drop_gt_0p010": true
+  },
+  "historical_incident": "INC-E01-S2-01",
+  "holm_partial_p_values": {
+    "EV10": 1.0,
+    "EV11": 0.6890155492225388,
+    "EV13": 1.0,
+    "EV14": 1.0,
+    "EV16": 1.0,
+    "SEC10_3": 1.0
+  },
+  "key_metrics": {
+    "lb_brier_bonf_m6": -0.0004209901901257566,
+    "lb_macro_bonf_m6": -0.003475925916574869,
+    "point_brier_skill": -2.565501464668607e-05,
+    "point_delta_macro_ovr_auc": 0.002131462141628404,
+    "v1_no_clock_delta_macro": 0.0008433753198821559
+  },
+  "mother_pool_sha256": "8ba0af05a5cbdba8ee61ec1a32ebfc634c5bf91e50efaac0e0a9c7b4f8ac4967",
+  "outer_scorable_endpoints": 118542,
+  "p2_bootstrap_B": 20000,
+  "p2_scores_sha256": "f8929cfce5e4597cde1b1dc7c834a1b6875236d4b99ad5ed384f7481d7ab8ddc",
+  "slot_id": "U_SLOT_02_EV11",
+  "slot_p_value": 0.6890155492225388,
+  "slot_verdict": "G2_SLOT_FAIL",
+  "work_order_id": "CP-3 / 3B / Package 03"
+}

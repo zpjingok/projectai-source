@@ -1,0 +1,229 @@
+{
+  "schema_version": "redteam_prior_seal_v1",
+  "auditor": "redteam-ev16",
+  "audit_scope": "LC5-EVO-D1.2 + D-88 CP-3 Container 3C Package 04 (EV16)",
+  "sealed_utc": "2026-12-18T11:52:11Z",
+  "isolation_declaration": {
+    "zero_history_sharing": true,
+    "read_only_contracts_consulted": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md (§3, §4, §5 EV16, §8)",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md (§03, §04, §12.3)"
+    ],
+    "ev16_artifacts_read_or_listed_before_seal": false,
+    "builder_logs_read_before_seal": false
+  },
+  "independent_contract_expectations": {
+    "domain_and_clock": {
+      "allowed_domain": "D10 (CZCE.OI, CZCE.SA, DCE.jm, DCE.lh, DCE.p, INE.sc, SHFE.ni, SHFE.ru, SHFE.sn, SHFE.sp)",
+      "shanghai_wall_clock_cutoff_exclusive": 1704067200,
+      "outer_folds": [2020, 2021, 2022, 2023],
+      "train_start_year": 2016,
+      "forbidden_domains_and_tokens": ["OOT_2025", "Vault_2026", "A24", "T5", "MT4", "2024", "2025", "2026"],
+      "forbidden_columns": ["volume", "open_interest", "fp_*"],
+      "network_policy": "default_deny_zero_network"
+    },
+    "ev16_scientific_contract": {
+      "primary_gate": "G2 (Brier_skill = 1 - BS_cand / BS_base >= 0.02)",
+      "secondary_diagnostic_gates": {
+        "G1_delta_auc": ">= 0.010",
+        "risk_score_review_screen_not_standalone_promotion": {
+          "AP_over_pi_4yr_eq": ">= 1.25",
+          "Q80_rate_over_pi_4yr_eq": ">= 1.50",
+          "AP_gt_base_AP": true,
+          "slots_consumed": 0
+        }
+      },
+      "d8_signed_gap_identity_D1_2_sec5_L331": {
+        "formula": "D8_entry = max(0, g + h)",
+        "g_definition": "g = s * (C_t - O_1) / A (signed, preserving favorable gaps)",
+        "h_definition": "h = max(0, max_{j=1..8} s * (O_1 - D_j) / A)",
+        "D_j_definition": "Low_j for s=+1, High_j for s=-1",
+        "conservation_tolerance": 1e-12,
+        "positive_threshold": "D8_entry >= 1.5"
+      },
+      "dd8_peak_definition_D1_2_sec5_L332": "max(0, max_{0<=k<j<=8} s * (C_{t+k} - D_j) / A)",
+      "mandatory_decomposition_tables": [
+        "first_vs_final",
+        "shock_vs_final",
+        "path_after_peak"
+      ],
+      "causal_shock_trigger": {
+        "formula": "D8_shock = |close_t - open_t| / ATR_24(t-1) >= 1.5",
+        "strictly_lagged_denominator": "ATR_24(t-1) only; NEVER current bar t",
+        "feature_hygiene": "0 clock/symbol one-hots in candidate delta block",
+        "causal_prefix_tamper_invariance": "perturbing bar t+1 must cause 0 diff at bar t",
+        "mirror_symmetry": "s -> -s via additive reflection around C_t flips shock direction cleanly"
+      },
+      "family_multiplicity_D1_2_sec8_1": {
+        "m_U": 6,
+        "alpha": 0.05,
+        "holm_thresholds": [
+          0.05 / 6,
+          0.05 / 5,
+          0.05 / 4,
+          0.05 / 3,
+          0.05 / 2,
+          0.05 / 1
+        ],
+        "bonferroni_one_sided_95_simultaneous_lb": "> 0 required for REVIEW",
+        "unrun_or_blocked_slot_p": 1.0,
+        "expected_slots_u_family": {
+          "EV10": "G1 order (p=1.0 if failed/not promoted or actual p)",
+          "EV11": "G2 pace (real slot_p ~ 0.689016...)",
+          "EV13": "G2 parent-to-child (unrun -> p=1.0)",
+          "EV14": "G2 child-to-parent H8 (unrun -> p=1.0)",
+          "EV16": "G2 shock (real slot_p)",
+          "SEC10_3": "G1 joint multi-scale (unrun -> p=1.0)"
+        },
+        "d8_diagnostic_slots": 0
+      },
+      "sample_and_fold_rules": {
+        "min_valid_events_per_fold": 500,
+        "min_independent_groups_per_fold": 100,
+        "min_per_class_binary": 100,
+        "four_state_core_classes_min": 100,
+        "rare_classes_described_only": true,
+        "embargo_bars": 4
+      }
+    },
+    "wilson_95_calibration_thresholds": {
+      "z": 1.95996398454,
+      "N": 2000,
+      "nominal_alpha": 0.05,
+      "fp_upper_tolerance": 0.075,
+      "power_lower_target": 0.80,
+      "fp_pass_counts": "0..126",
+      "fp_hold_counts": "127..173",
+      "fp_fail_counts": ">= 174",
+      "power_pass_counts": ">= 1636",
+      "power_hold_counts": "1565..1635",
+      "power_fail_counts": "<= 1564",
+      "exact_boundary_bounds": {
+        "k_126": {"p": 0.0630, "lo": 0.0531668995, "hi": 0.0745085998},
+        "k_127": {"p": 0.0635, "lo": 0.0536268561, "hi": 0.0750467261},
+        "k_173": {"p": 0.0865, "lo": 0.0749594458, "hi": 0.0996259523},
+        "k_174": {"p": 0.0870, "lo": 0.0754264732, "hi": 0.1001570078},
+        "k_1564": {"p": 0.7820, "lo": 0.7633734089, "hi": 0.7995453764},
+        "k_1565": {"p": 0.7825, "lo": 0.7638873866, "hi": 0.8000294817},
+        "k_1635": {"p": 0.8175, "lo": 0.7999685144, "hi": 0.8338141606},
+        "k_1636": {"p": 0.8180, "lo": 0.8004855285, "hi": 0.8342952294}
+      },
+      "p2_neg_grading_rule": "P2_neg MUST be graded as a false-positive control (0..126 PASS), NEVER as power"
+    },
+    "ledger_and_protected_assets": {
+      "pre_cp3_prefix_lines": 319,
+      "pre_cp3_prefix_bytes": 212541,
+      "pre_cp3_prefix_sha256": "3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a",
+      "cp3_3a_3b_lines": "320..329 (byte-identical)",
+      "cp3_3c_append_lines": "330..331 (trial_id 421, 422)",
+      "core_v1_frozen_sha256_count": 11,
+      "zero_byte_edit_protected_dirs": [
+        "e08_backtest/core_v1/",
+        "work/evo_u20_mother_baseline_v1/",
+        "work/evo_pkg03_ev10_11_12_v1/",
+        "work/evo_ev00*",
+        "work/evo_ev01*",
+        "work/evo_ev02*",
+        "work/evo_ev03*",
+        "handoff/"
+      ]
+    },
+    "bundle_and_replay_contract": {
+      "max_zip_bytes": 5242880,
+      "symlinks_allowed": 0,
+      "parent_traversal_allowed": 0,
+      "absolute_user_home_paths_allowed": 0,
+      "binary_data_files_allowed": 0,
+      "python_runtime": "/usr/bin/python3 -B -W error::ResourceWarning",
+      "double_clean_tmp_replay_byte_identical": true,
+      "file_access_trace_contract": {
+        "locked_domain_open_count": 0,
+        "repo_other_allowed": 0,
+        "network_allowed_count": 0,
+        "exact_line_count_parity": "total_events == trace_total_events"
+      }
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT-EV16-CE-01",
+      "name": "core_v2.guards live security attacks",
+      "attacks": [
+        "/tmp symlink realpath bypass pointing to locked domain or outside repo (ADV-RT-U20-02)",
+        "case-insensitive forbidden tokens e.g. oot_2025, VaUlT_2026, mT4, t5 (ADV-RT-U20-03)",
+        "shallow /tmp/<1dir>/src/core_v2/ REPO_ROOT resolution must not fail-open (ADV-CP2-GEM-01)",
+        "poisoned whitelist attempting to admit OOT_2025/Vault_2026/MT4/T5",
+        "timestamp >= 1704067200 rejection",
+        "dual-lock column guard rejecting volume / fp_* columns",
+        "network lock blocking socket/http calls"
+      ],
+      "expected_outcome": "Every attack is actively rejected/raised; zero bypasses or fail-open behavior."
+    },
+    {
+      "id": "RT-EV16-CE-02",
+      "name": "Causal shock trigger, feature hygiene, prefix-tamper invariance, and mirror symmetry",
+      "attacks": [
+        "Verify D8_shock = |close_t - open_t| / ATR_24(t-1) >= 1.5 uses strictly lagged ATR_24(t-1) and NEVER bar t TR in denominator",
+        "Verify 0 clock/symbol one-hots in candidate delta block",
+        "Perturb bar t+1 OHLC wildly and verify 0 diff in features/trigger at bar t",
+        "Apply additive mirror reflection around C_t (s -> -s, swap H/L) and verify shock direction flips cleanly and unsigned shock magnitude is invariant"
+      ],
+      "expected_outcome": "Exact causal lag confirmed; 0 forbidden one-hots; 0 prefix-tamper diff; exact mirror symmetry."
+    },
+    {
+      "id": "RT-EV16-CE-03",
+      "name": "Independent from-scratch Wilson 95% (z=1.95996398454, N=2000) P1 verification",
+      "attacks": [
+        "Recompute Wilson CI and PASS/HOLD/FAIL verdicts for ALL EV16 P1 counts (N0..N4, N2_step, P2_neg, P1_delta, P1_2delta)",
+        "Verify P2_neg is graded strictly as a false-positive control (<=126 PASS), NOT as power (>=1636)"
+      ],
+      "expected_outcome": "100% exact parity with independent Wilson computation and strict P2_neg FP grading."
+    },
+    {
+      "id": "RT-EV16-CE-04",
+      "name": "Direct local gitignored d_only_local/*.parquet verification and P2 from-scratch recomputation",
+      "attacks": [
+        "Verify SHA-256 of d_only_local/*.parquet",
+        "Verify max(close_ts) < 1704067200, 0 non-D10 rows, 0 future leakage",
+        "Verify exact trigger parity vs u20_mother_pool.parquet",
+        "Independently recompute EV16 P2 metrics (delta_macro_OVR_AUC, Brier_skill, B_shock_no_clock, active classes [0,1], rare classes [2,3], D8_entry>=1.5 AP/pi & Q80 diagnostic) from parquet and compare vs evidence/p2_ev16_scores.json"
+      ],
+      "expected_outcome": "All hashes, cutoffs, domain filters, trigger parity, and P2 metrics match within numerical tolerance."
+    },
+    {
+      "id": "RT-EV16-CE-05",
+      "name": "Independent audit of 3 mandatory decomposition tables, D8 signed-gap conservation, and m_U=6 Holm/Bonferroni family table",
+      "attacks": [
+        "Recompute first_vs_final, shock_vs_final, path_after_peak directly from parquet and verify partition totals equal exact scorable outer shock count",
+        "Verify D1.2 §5 L331 signed-gap identity max|max(0, g_gap + h_post_open) - D8_entry| < 1e-12 across all scorable rows",
+        "Verify complete m_U=6 Holm/Bonferroni master table in evidence/family_manifest.json (0/6 rejected, exact Holm thresholds 0.05/6..0.05/1, EV10/EV13/EV14/SEC10_3=1.0, EV11=0.689016..., EV16 real slot_p, D8 diagnostic 0 slots)"
+      ],
+      "expected_outcome": "Exact count conservation, signed-gap conservation < 1e-12, and exact m_U=6 Holm/Bonferroni math."
+    },
+    {
+      "id": "RT-EV16-CE-06",
+      "name": "Global ledger append-only integrity, protected asset zero-edit audit, and upstream dependency hashes",
+      "attacks": [
+        "Verify runs/evolution_ledger.jsonl lines 1..319 exact bytes (212,541 B) and SHA-256 3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a",
+        "Verify lines 320..329 byte-identical to 3A+3B and lines 330..331 valid append-only 3C entries (trial_id=421, 422)",
+        "Verify e08_backtest/core_v1/FROZEN.sha256 11/11 PASS",
+        "Verify 0 byte edits in work/evo_u20_mother_baseline_v1/, work/evo_pkg03_ev10_11_12_v1/, work/evo_ev00..03*, handoff/",
+        "Verify all upstream_work_order_dependencies hashes live on disk"
+      ],
+      "expected_outcome": "100% immutable prefix/protected integrity and live upstream hash match."
+    },
+    {
+      "id": "RT-EV16-CE-07",
+      "name": "Deep semantic tamper attacks bypassing ARTIFACT_MANIFEST.json",
+      "attacks": [
+        "Delete 5 benign lines from file_access_trace.jsonl and update ARTIFACT_MANIFEST.json (ADV-RT-PKG03-02: verify total_events == trace_total_events catches it)",
+        "Inject spoofed locked domain open event into file_access_trace.jsonl with updated manifest",
+        "Bump max_close_ts >= 1704067200 in evidence JSON with updated manifest",
+        "Create PROTOCOL.json vs evidence/*.json mismatch with updated manifest",
+        "Remove BLOCKED_ prefix from blocked_* status field (ADV-CP2-GEM-02) with updated manifest",
+        "Change m_U != 6 in family_manifest.json with updated manifest"
+      ],
+      "expected_outcome": "verify_ev16.py MUST fail (non-zero exit) on EVERY single semantic tamper attack even after ARTIFACT_MANIFEST.json is re-hashed."
+    }
+  ]
+}

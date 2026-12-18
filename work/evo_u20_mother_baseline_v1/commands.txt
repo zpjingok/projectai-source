@@ -1,0 +1,22 @@
+# Exact Reproduction & Offline Replay Commands (Container 3A / U20)
+# 1. Pre-registration (pure stdlib)
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_u20_mother_baseline_v1/src/preregister_u20.py
+# 2. Audited D10 60m/5m mother pool build
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_u20_mother_baseline_v1/src/build_mother_pool.py
+# 3. Venv solver parity check (< 1e-7 vs sklearn/scipy) & Stage P0 blind precheck
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_u20_mother_baseline_v1/src/check_solver_parity_venv.py -v
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_u20_mother_baseline_v1/src/run_p0_u20.py
+# 4. Stage P1 Control-N3_v3 formal calibration (N=2,000, seed_root=20261216)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_u20_mother_baseline_v1/src/run_p1_u20.py
+# 5. Append PRE_REGISTERED (trial_id=411), Stage P2 Step 2a forecasts, Step 2b isolated B=20,000 scoring, append FINAL_RESULT (trial_id=412)
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_u20_mother_baseline_v1/src/append_ledger_u20.py --mode pre-register
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_u20_mother_baseline_v1/src/run_p2_u20.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_u20_mother_baseline_v1/src/score_p2_u20.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_u20_mother_baseline_v1/src/append_ledger_u20.py --mode final-result
+# 6. Package lightweight U20_REVIEW.zip (< 5 MB)
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_u20_mother_baseline_v1/src/package_u20.py
+# 7. Clean empty /tmp offline replay (pure Python 3.9.6 stdlib)
+/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_u20.py verify --bundle-dir .
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_u20.py tamper-test --bundle-dir . --tmp-dir /tmp/u20_tamper_replay
+/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only
