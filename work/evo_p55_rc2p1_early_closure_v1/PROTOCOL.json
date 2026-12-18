@@ -1,0 +1,494 @@
+{
+  "blocked_out_of_scope_and_locked_domains": [
+    {
+      "detail": "Container 5B is pure zero-winner gate audit, S-domain WRC/SPA certification, and P55 closure; real_market_parquet_opens == 0 enforced at runtime.",
+      "item_id": "REAL_MARKET_PARQUET_AND_MARKET_DATA",
+      "status": "BLOCKED_CP5_ZERO_PARQUET_POLICY"
+    },
+    {
+      "detail": "A24 (2024), T5, OOT_2025, Vault_2026 remain 100% sealed and untouched (0 opens).",
+      "item_id": "A24_2024_T5_OOT_2025_VAULT_2026_LOCKED_DOMAINS",
+      "status": "BLOCKED_HARD_CUTOFF_AND_P55_EARLY_CLOSURE_SEAL"
+    },
+    {
+      "detail": "auto_unblind_2025_permitted=False, shadow_deployment_permitted=False, production_config_change_permitted=False.",
+      "item_id": "AUTO_UNBLIND_2025_SHADOW_AND_PRODUCTION_CONFIG",
+      "status": "BLOCKED_BY_P55_NO_CANDIDATE_RESEARCH_ONLY_VERDICT"
+    },
+    {
+      "detail": "EV37 certifies promoted_winner_count == 0 across m_U=6 (0/6), |D|=8 (0/8), and m_action=12 (0/12).",
+      "item_id": "V40_V41_V42_AND_P50_P54_PROMOTION_GATES",
+      "status": "BLOCKED_ZERO_QUALIFIED_CANDIDATES_IN_LC5_EVO"
+    },
+    {
+      "detail": "e08_backtest/core_v1/tests/test_core_v1.py is never imported or executed; FROZEN.sha256 11/11 read-only only.",
+      "item_id": "NON_D10_MT4_H20_LEGACY_CORE_V1_TESTS",
+      "status": "BLOCKED_CORE_V2_ISOLATION_AND_TEST_CORE_V1_FORBIDDEN"
+    },
+    {
+      "detail": "Local workspace AGENTS.md carries an external parallel-session unstaged edit; builder-p55 performs 0 opens, 0 edits, 0 reverts.",
+      "item_id": "EXTERNAL_PARALLEL_AGENTS_MD_EDIT",
+      "status": "BLOCKED_NOT_OPENED_EXTERNAL_PARALLEL_SESSION_UNSTAGED_EDIT"
+    },
+    {
+      "detail": "work/evo_ev00_sandbox_v1, work/evo_ev02_02a_core_v2_v1, work/evo_ev03_02b_fill_bridge_v1 remain read-only unopened.",
+      "item_id": "SUPERSEDED_PRE_ORDER_DRAFTS_AND_V1",
+      "status": "BLOCKED_SUPERSEDED_DRAFT_UNOPENED_ZERO_REUSE"
+    }
+  ],
+  "budget_contract": {
+    "builder_target_wall_min_cap": 16.0,
+    "cpu_core_hours_cap": 0.35,
+    "max_workers": 1,
+    "omp_num_threads": 1,
+    "peak_rss_mb_cap": 1024.0,
+    "redteam_reserve_wall_min": 9.0,
+    "tier": "5B_CLOSURE",
+    "wall_min_cap": 25.0
+  },
+  "card_id": "V40_V43_AND_P55",
+  "checkpoint": "CP-5",
+  "container_id": "5B",
+  "exclusive_sandbox_dir": "work/evo_p55_rc2p1_early_closure_v1",
+  "explicit_free_parameter_accounting": {
+    "core_free_params": [
+      {
+        "name": "n_boot",
+        "role": "S-domain stationary bootstrap replications (fixed)",
+        "value": 1000
+      },
+      {
+        "name": "mean_block_len",
+        "role": "Politis-Romano geometric block length 1/q (fixed)",
+        "value": 10.0
+      },
+      {
+        "name": "seed",
+        "role": "Deterministic S-domain PRNG seed (fixed)",
+        "value": 20261216
+      }
+    ],
+    "core_free_params_count": 3,
+    "note": "Fixed S-domain certification harness constants only; zero real-market strategy parameters tuned.",
+    "within_max_5_free_params": true
+  },
+  "failure_criteria": {
+    "isolation_or_host_leak_fail": "Any real_market_parquet_opens > 0, locked_domain_open_count > 0, or ADV-CP4-GEM-01 host-path leak -> INVALID.",
+    "ledger_quad_prefix_fail": "Any mutation in L1..319, L1..331, L1..341, or L1..343 of runs/evolution_ledger.jsonl -> INVALID.",
+    "promoted_winner_nonzero_fail": "Any promoted_winner_count != 0 or auto_unblind/shadow/prod flag != False -> INVALID.",
+    "v43_benchmark_fail": "Any failure in S1..S4 synthetic benchmarks or SPA_l <= SPA_c <= SPA_u violation -> INVALID."
+  },
+  "gate": "G0_CLOSURE_AND_S_DOMAIN_V43",
+  "historical_incident_footnote": {
+    "classification": "CONTAINED_HISTORICAL_E01_SUBPROCESS_READ_ZERO_D_CONTAMINATION",
+    "incident_id": "INC-E01-S2-01",
+    "p55_new_post_2023_exposure": 0,
+    "symbol": "DCE.p"
+  },
+  "hypothesis": "Zero-winner statutory gate disposition (D1.2 §8.4 V40-V43 & RC2.1 §08-§09), pure-stdlib S-domain White Reality Check (WRC) + Hansen (2005) SPA adapter certification across 4 synthetic adversarial benchmarks (S1..S4, Politis-Romano stationary block bootstrap B=1000, seed=20261216, EV37 survivor-bias lock), and formal P55 early research closure (`NO_CANDIDATE / RESEARCH_ONLY`) sealing A24/T5/OOT_2025/Vault_2026 untouched.",
+  "input_manifest_sha256": "530d0233fc6a1e7ca217716d9bf3f386098b57242c5625a2ea67b532c685fdb2",
+  "ledger_contract": {
+    "expected_appends": [
+      {
+        "kind": "P55_PRE_REGISTERED",
+        "trial_id": 435
+      },
+      {
+        "kind": "P55_EARLY_CLOSURE_NO_CANDIDATE_PENDING_REVIEW",
+        "trial_id": 436
+      }
+    ],
+    "mode": "STRICT_APPEND_ONLY",
+    "path": "runs/evolution_ledger.jsonl",
+    "post_5a_bytes": 243412,
+    "post_5a_lines": 343,
+    "post_5a_sha256": "ba1f74b138713c7b535ff9ce1b4bd386674b9b9fc6ab7ab0ccdf37b33dfffd0b",
+    "post_5b_expected_lines": 345,
+    "pre_cp3_bytes": 212541,
+    "pre_cp3_lines": 319,
+    "pre_cp3_sha256": "3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a",
+    "pre_cp4_bytes": 227694,
+    "pre_cp4_lines": 331,
+    "pre_cp4_sha256": "8df1cd39aeedb36a6e0f4d4218dd4a5d2904cb50c8b7a1ce9273d4fde226360f",
+    "pre_cp5_bytes": 241161,
+    "pre_cp5_lines": 341,
+    "pre_cp5_sha256": "a24e8d8de2aa13ceaf3f85e7b78c491f76aa853e9ad4fb431d89d75bcf8d48f3"
+  },
+  "protected_before_sha256": "633ba62df30335dfead2034c1ae3469f9573a3c129070bc9c88d4aa5f7ba6bc6",
+  "protocol_id": "LC5-EVO-D1.2-CP5-5B-P55-EARLY-CLOSURE-V1",
+  "registered_at_utc": "2026-12-18T17:52:02Z",
+  "registered_before_closure_build": true,
+  "reproduction_snapshot": {
+    "build_compute_python": {
+      "executable": "/usr/bin/python3 -B -W error::ResourceWarning",
+      "max_workers": 1,
+      "omp_num_threads": 1,
+      "stdlib_only": true,
+      "third_party_dependencies": [],
+      "version": "3.9.6"
+    },
+    "deterministic_zip_fixed_dt": [
+      2026,
+      12,
+      18,
+      17,
+      50,
+      0
+    ],
+    "exact_offline_replay_commands": [
+      "/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/verify_p55.py verify --bundle-dir .",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/verify_p55.py tamper-test --bundle-dir . --tmp-dir /tmp/p55_tamper_replay",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only"
+    ],
+    "offline_replay_python": {
+      "executable": "/usr/bin/python3 -B -W error::ResourceWarning",
+      "stdlib_only": true,
+      "third_party_dependencies": [],
+      "version": "3.9.6"
+    }
+  },
+  "schema_version": "P55_PROTOCOL_V1",
+  "upfront_hardening_advisories_applied": [
+    "ADV-CP2-GEM-01: Fixed-depth fail-closed repo root discovery & shallow /tmp/<flat> safe replay",
+    "ADV-CP2-GEM-02: Every entry in every blocked_* list starts with BLOCKED_",
+    "ADV-RT-EV16-01: Exact sum(stage_audit.values()) == len(file_access_trace.jsonl) (0 self-open delta)",
+    "ADV-CP4-GEM-01: Zero host-absolute paths across all deliverables (pure repo-relative links)",
+    "ADV-CP4-GEM-02: Programmatic 64-hex SHA-256 regex & os.path.getsize assertions on every digest",
+    "ADV-RT-X20-01/02: Byte-exact REPORT.md & P55_CLOSURE_SUMMARY.md rendering with zero %% or unformatted specifiers"
+  ],
+  "upstream_work_order_dependencies": {
+    "CP1_01A_REV2_EV00": {
+      "artifact_manifest": {
+        "path": "work/evo_ev00_sandbox_v2/pack01/ARTIFACT_MANIFEST.json",
+        "sha256": "4f5278276f3faf4d51b2a30a173228fd69d0311074f654fd7923333965a16afb",
+        "size_bytes": 6936
+      },
+      "card_id": "EV00_01A_REV2",
+      "checkpoint": "CP-1",
+      "review_zip": {
+        "path": "work/evo_ev00_sandbox_v2/EV00_01A_REV2_REVIEW.zip",
+        "sha256": "5f011649bb72d362c7d1ec9c13bc9312bd86e7b414039072ad71d00c4c688f5e",
+        "size_bytes": 90917
+      },
+      "sandbox_dir": "work/evo_ev00_sandbox_v2",
+      "signoff_commit_sha": "161900c5dbdd7d720db636d33b6de5c28fc71814",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_INTERFACE_ONLY"
+    },
+    "CP1_01B_EV01_PILOT": {
+      "artifact_manifest": {
+        "path": "work/evo_ev01_01b_pilot_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "14d8231e138dce337ddc4e881558fbfad7d41de0f416a58371f18bae9bfc0260",
+        "size_bytes": 4858
+      },
+      "card_id": "EV01_01B",
+      "checkpoint": "CP-1",
+      "review_zip": {
+        "path": "work/evo_ev01_01b_pilot_v1/EV01_01B_REVIEW.zip",
+        "sha256": "04b1222a85c1cce7f0e53e6e1734baf07ff2a5dfbe9e3331b3f34d4b76c52f8c",
+        "size_bytes": 91075
+      },
+      "sandbox_dir": "work/evo_ev01_01b_pilot_v1",
+      "signoff_commit_sha": "5fd654fc80e99e40b8a78670613e6efed08e4142",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_BLIND_G0_PILOT"
+    },
+    "CP1_01C_EV01_D10": {
+      "artifact_manifest": {
+        "path": "work/evo_ev01_01c_d10_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "b8139fc0937a2362626ed55485a7351ce84a1c5c2c6576da5842fec12dfdffdb",
+        "size_bytes": 4875
+      },
+      "card_id": "EV01_01C",
+      "checkpoint": "CP-1",
+      "review_zip": {
+        "path": "work/evo_ev01_01c_d10_v1/EV01_01C_REVIEW.zip",
+        "sha256": "23e51bd7222b240d11d9d2bf848079d16471695ca3f00caadba3c4d0633aad90",
+        "size_bytes": 261680
+      },
+      "sandbox_dir": "work/evo_ev01_01c_d10_v1",
+      "signoff_commit_sha": "df29943beeeaf802469b59fcaa1273bd23842a56",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP1"
+    },
+    "CP2_02A_EV02_CORE_V2": {
+      "artifact_manifest": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "86332783584257555ad32827b0a605651b7b7cb60f7303d3352a32b6a4212442",
+        "size_bytes": 7151
+      },
+      "card_id": "EV02",
+      "checkpoint": "CP-2",
+      "review_zip": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/EV02_REVIEW.zip",
+        "sha256": "b1e60f2c0db42598e375af87b9dc609cade7f8b3b964c5141c9647ac2f522afd",
+        "size_bytes": 180435
+      },
+      "sandbox_dir": "work/evo_ev02_core_v2_isolation_v1",
+      "signoff_commit_sha": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP2"
+    },
+    "CP2_02B_EV03_FILL_BRIDGE": {
+      "artifact_manifest": {
+        "path": "work/evo_ev03_fill_bridge_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "6547e3485f1f69822c30759f65154b5c5d50f52d228857fc9c9632ee55ddf5f2",
+        "size_bytes": 6945
+      },
+      "card_id": "EV03",
+      "checkpoint": "CP-2",
+      "review_zip": {
+        "path": "work/evo_ev03_fill_bridge_v1/EV03_REVIEW.zip",
+        "sha256": "fd4bde637cdf182ba842de5820be194abdf83ec50fb691684f7bc42ef1d69e41",
+        "size_bytes": 431023
+      },
+      "sandbox_dir": "work/evo_ev03_fill_bridge_v1",
+      "signoff_commit_sha": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP2"
+    },
+    "CP3_3A_U20_MOTHER_BASELINE": {
+      "artifact_manifest": {
+        "path": "work/evo_u20_mother_baseline_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "eb10d987bca7d953eda80b628295724fac8cb5f44549ee766623c751ac8e69bc",
+        "size_bytes": 8506
+      },
+      "card_id": "U20",
+      "checkpoint": "CP-3",
+      "review_zip": {
+        "path": "work/evo_u20_mother_baseline_v1/U20_REVIEW.zip",
+        "sha256": "fef2afab8df21e75f763ceca06938a93fefaee3af02099ac1cbaef46ea3f75f9",
+        "size_bytes": 287303
+      },
+      "sandbox_dir": "work/evo_u20_mother_baseline_v1",
+      "signoff_commit_sha": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP3"
+    },
+    "CP3_3B_PKG03_EV10_11_12": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg03_ev10_11_12_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "7bfe4d40026d9318cd9d4ddc381a7169daf2151085ec74bd8d3bbeccc4c9a65c",
+        "size_bytes": 11140
+      },
+      "card_id": "EV10_EV11_EV12_SEC10_3",
+      "checkpoint": "CP-3",
+      "review_zip": {
+        "path": "work/evo_pkg03_ev10_11_12_v1/PKG03_REVIEW.zip",
+        "sha256": "8a0f66a7ae421e124097f09907a0961db96461d61694ffe4a8528e0a445609cf",
+        "size_bytes": 402093
+      },
+      "sandbox_dir": "work/evo_pkg03_ev10_11_12_v1",
+      "signoff_commit_sha": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP3"
+    },
+    "CP3_3C_PKG04_EV16": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg04_ev16_shock_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "a1e6edc501d3da02aa5867db0351c98ed836146a3f30a996ce6097f7c52a12c2",
+        "size_bytes": 9209
+      },
+      "card_id": "EV16",
+      "checkpoint": "CP-3",
+      "review_zip": {
+        "path": "work/evo_pkg04_ev16_shock_v1/EV16_REVIEW.zip",
+        "sha256": "9363d582ee61f0fecc59d33728b0e981b2fe28eb046a79789524389877da3ae6",
+        "size_bytes": 354864
+      },
+      "sandbox_dir": "work/evo_pkg04_ev16_shock_v1",
+      "signoff_commit_sha": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP3"
+    },
+    "CP4_4A_PKG05_EV14_EV13": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg05_ev14_ev13_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "b443248b663c296f2d5c94d27e7189af55938beb157e4f567cbda93bbbb93b4d",
+        "size_bytes": 9913
+      },
+      "card_id": "EV14_EV13",
+      "checkpoint": "CP-4",
+      "review_zip": {
+        "path": "work/evo_pkg05_ev14_ev13_v1/PKG05_REVIEW.zip",
+        "sha256": "9a4762d8172fed31a1a1f3d4fb34fca3f9bb28b1c2fd01ab09e9aa7c426b8cb8",
+        "size_bytes": 431240
+      },
+      "sandbox_dir": "work/evo_pkg05_ev14_ev13_v1",
+      "signoff_commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP4"
+    },
+    "CP4_4B_PKG07_EV30": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg07_ev30_capabilities_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "88a61e7cd94c7c9d1a9ba9d793e549d92b636af446d1ac6af9d8a258024461d7",
+        "size_bytes": 7736
+      },
+      "card_id": "EV30",
+      "checkpoint": "CP-4",
+      "review_zip": {
+        "path": "work/evo_pkg07_ev30_capabilities_v1/EV30_REVIEW.zip",
+        "sha256": "e988d5fb17635b8ee4066b7030110e0ccd7a3137f5fa827e6463580cc0212d43",
+        "size_bytes": 402693
+      },
+      "sandbox_dir": "work/evo_pkg07_ev30_capabilities_v1",
+      "signoff_commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP4"
+    },
+    "CP4_4C_X20_HANDOFF_BRIDGE": {
+      "artifact_manifest": {
+        "path": "work/evo_x20_handoff_bridge_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "599ad2c92308e8afda7530c91c0a4ca17a4757c30b6569c3169b905b02c98723",
+        "size_bytes": 9841
+      },
+      "card_id": "X20",
+      "checkpoint": "CP-4",
+      "review_zip": {
+        "path": "work/evo_x20_handoff_bridge_v1/X20_REVIEW.zip",
+        "sha256": "e65d86a253232f08a51cc49eccb8666c658929a39683c03215bd110ed3caf711",
+        "size_bytes": 379265
+      },
+      "sandbox_dir": "work/evo_x20_handoff_bridge_v1",
+      "signoff_commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP4"
+    },
+    "CP4_4D_PKG06_EV21": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg06_ev21_exit_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "12a849d5ec23b5dd236ec98b6554c119ec6d0e3ea4e44023340761a259b13b9e",
+        "size_bytes": 8563
+      },
+      "card_id": "EV21_SEC10_6_3_4",
+      "checkpoint": "CP-4",
+      "review_zip": {
+        "path": "work/evo_pkg06_ev21_exit_v1/EV21_REVIEW.zip",
+        "sha256": "973e83efeeac87250e56d1b6b6e79e428910c727756d86fd8ab013d7caa295ce",
+        "size_bytes": 370317
+      },
+      "sandbox_dir": "work/evo_pkg06_ev21_exit_v1",
+      "signoff_commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP4"
+    },
+    "CP5_5A_PKG13_EV37_MASTER_ARCHIVE": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg13_ev37_master_archive_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "e9d0c46cdaa537393fc074b1a26ce8761b3a9e14ea2a46ddd3a587644a1d06a4",
+        "size_bytes": 7538
+      },
+      "card_id": "EV37",
+      "checkpoint": "CP-5",
+      "dependency_dag": {
+        "path": "work/evo_pkg13_ev37_master_archive_v1/evidence/dependency_dag.json",
+        "sha256": "ef1776e559d742c4df03964ce189923ec7fb55721f39e3aeefb2998f51d71029",
+        "size_bytes": 16455
+      },
+      "exclusion_heritage": {
+        "path": "work/evo_pkg13_ev37_master_archive_v1/evidence/exclusion_and_negative_heritage.json",
+        "sha256": "53f88bf6f5423fe1a9654fead12d4003f9d83e6df6af01b9a0f76e18bb2b99a0",
+        "size_bytes": 12068
+      },
+      "master_ledger": {
+        "path": "work/evo_pkg13_ev37_master_archive_v1/evidence/full_trial_master_ledger.json",
+        "sha256": "3730fdf96bf20a17e2a85f6ec21a5e4fddeb021b55b608dc3ae51196c64a1672",
+        "size_bytes": 35182
+      },
+      "review_zip": {
+        "path": "work/evo_pkg13_ev37_master_archive_v1/EV37_REVIEW.zip",
+        "sha256": "5ba83dd1c31d74b3273f835723d7e1a1208b213c330740c9d182ffba514d57bf",
+        "size_bytes": 308421
+      },
+      "sandbox_dir": "work/evo_pkg13_ev37_master_archive_v1",
+      "signoff_commit_sha": "PENDING_CP5_UNIFIED_SIGNOFF_AFTER_5B",
+      "snapshot_registry": {
+        "path": "work/evo_pkg13_ev37_master_archive_v1/evidence/snapshot_registry.json",
+        "sha256": "0c6757c23ca4dac28f7b91b0de32ac5315e5d9d01488e0c34e343c64afd34807",
+        "size_bytes": 17934
+      },
+      "status": "ACCEPTED_LOCAL_REDTEAM_CLEAN_PASS_SEALED_READ_ONLY"
+    },
+    "E01_DATA_BRIDGE": {
+      "artifact_manifest": {
+        "path": "work/e01_data_bridge_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "6fe6d1684c419046fd73e03ffb235e91cf9b6208e6e5f53596c0167975a85950",
+        "size_bytes": 4028
+      },
+      "card_id": "E01",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "review_zip": {
+        "path": "work/e01_data_bridge_v1/E01_REVIEW.zip",
+        "sha256": "30070669e0eadc3c0caf5fd97f67b68877ecbf869fb14dcfd411a808eeed0111",
+        "size_bytes": 202514
+      },
+      "sandbox_dir": "work/e01_data_bridge_v1",
+      "signoff_commit_sha": "786d7f87",
+      "status": "ACCEPTED_READ_ONLY_DATA_BRIDGE"
+    },
+    "E02_ATR60_DENOM": {
+      "artifact_manifest": {
+        "path": "work/e02_atr60_denom_v1/ARTIFACT_MANIFEST_STEP3.json",
+        "sha256": "33c557334caa3cc6fb472775c7fce4d42fc77d8d08cf77f56e018c42bacf5685",
+        "size_bytes": 5400
+      },
+      "card_id": "E02",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "review_zip": {
+        "path": "work/e02_atr60_denom_v1/E02_STEP3_REVIEW.zip",
+        "sha256": "239e465392345be88e7bedacf8ffd331fa8155de9becf6b0163e7f4825206d23",
+        "size_bytes": 207048
+      },
+      "sandbox_dir": "work/e02_atr60_denom_v1",
+      "signoff_commit_sha": "786d7f87",
+      "status": "ACCEPTED_NEGATIVE_G1_HOLD_NO_PROMOTION"
+    },
+    "E03_WORLD_FIRST_PASSAGE": {
+      "artifact_manifest": {
+        "path": "work/e03_world_first_passage_v1/ARTIFACT_MANIFEST_STEP3.json",
+        "sha256": "bf975e6bc2275cdd3d1c7f98f1d072c45258e713383115dae7b6390d76e6fb1b",
+        "size_bytes": 5145
+      },
+      "card_id": "E03",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "review_zip": {
+        "path": "work/e03_world_first_passage_v1/E03_STEP3_REVIEW.zip",
+        "sha256": "6461fc9e491eec91b90e38775f0054b5a11b8100d529d518d78210de462d6ab2",
+        "size_bytes": 208551
+      },
+      "sandbox_dir": "work/e03_world_first_passage_v1",
+      "signoff_commit_sha": "786d7f87",
+      "status": "ACCEPTED_NEGATIVE_G2_FAIL_NO_PROMOTION"
+    },
+    "baseline_anchor": {
+      "commit_sha": "ac93aefb6fe14dd1941b3144b2221b010fc1f209",
+      "role": "RO_CONTRACT_BASELINE",
+      "status": "SEALED_READ_ONLY"
+    },
+    "cp4_sealed_head": {
+      "commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "role": "CP4_QUAD_REDTEAM_AND_CLOUD_GEMINI_ACCEPTED",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI"
+    },
+    "superseded_drafts_unopened": [
+      {
+        "archive_id": "SUPERSEDED_EV00_01A_V1",
+        "archive_tier": "SUPERSEDED_V1_READ_ONLY_UNOPENED",
+        "commit_sha": "786d7f87",
+        "disk_opened_by_ev37": false,
+        "sandbox_dir": "work/evo_ev00_sandbox_v1",
+        "status": "BLOCKED_SUPERSEDED_V1_ZERO_REUSE_UNOPENED",
+        "superseded_by": "work/evo_ev00_sandbox_v2"
+      },
+      {
+        "archive_id": "SUPERSEDED_EV02_02A_PRE_ORDER_DRAFT",
+        "archive_tier": "SUPERSEDED_PRE_ORDER_DRAFT_READ_ONLY_UNOPENED",
+        "commit_sha": "9d260d7298781255184d320e781ac062ed0e3711",
+        "disk_opened_by_ev37": false,
+        "sandbox_dir": "work/evo_ev02_02a_core_v2_v1",
+        "status": "BLOCKED_SUPERSEDED_PRE_ORDER_DRAFT_ZERO_REUSE_UNOPENED",
+        "superseded_by": "work/evo_ev02_core_v2_isolation_v1"
+      },
+      {
+        "archive_id": "SUPERSEDED_EV03_02B_PRE_ORDER_DRAFT",
+        "archive_tier": "SUPERSEDED_PRE_ORDER_DRAFT_READ_ONLY_UNOPENED",
+        "commit_sha": "9d260d7298781255184d320e781ac062ed0e3711",
+        "disk_opened_by_ev37": false,
+        "sandbox_dir": "work/evo_ev03_02b_fill_bridge_v1",
+        "status": "BLOCKED_SUPERSEDED_PRE_ORDER_DRAFT_ZERO_REUSE_UNOPENED",
+        "superseded_by": "work/evo_ev03_fill_bridge_v1"
+      }
+    ]
+  },
+  "work_order_id": "LC5-EVO-D1.2-CP5-CLOSURE-V1 / Container 5B / V40-V43 & P55 Early Closure"
+}

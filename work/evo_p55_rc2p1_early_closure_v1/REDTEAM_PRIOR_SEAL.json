@@ -1,0 +1,173 @@
+{
+  "schema_version": "redteam_prior_seal_v1",
+  "work_order": "LC5-EVO-D1.2-CP5-CLOSURE-V1",
+  "decision_ref": "D-88",
+  "container": "5B",
+  "scope": "V40-V43 Zero-Winner Gate Audit + S-Domain WRC/Hansen SPA + P55 Early Research Closure",
+  "auditor_role": "redteam-p55",
+  "context_isolation": "fresh_zero_history_blank_context",
+  "sealed_at_utc": "2026-12-18T17:54:30Z",
+  "prior_seal_attestation": {
+    "target_dir_inspected_before_seal": false,
+    "target_dir": "work/evo_p55_rc2p1_early_closure_v1",
+    "read_only_contracts_consulted": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md#section-8.1-8.4",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md#section-08-V40-V44",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md#section-09-P50-P55",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md#section-12.3"
+    ]
+  },
+  "independent_prior_expectations": {
+    "v40_to_v44_and_p50_to_p55_gate_contract": {
+      "zero_winner_short_circuit": "When upstream Container 5A EV37 / attempted_family has promoted_winner_count == 0, V40-V44 and P50-P54 must NOT fabricate candidate winners, must NOT run unauthorized real-contract backtests, and must short-circuit directly to P55 early research closure with explicit statutory gate dispositions.",
+      "expected_closure_verdict": "NO_CANDIDATE / RESEARCH_ONLY",
+      "prohibited_permissions": {
+        "auto_unblind_2025_permitted": false,
+        "shadow_deployment_permitted": false,
+        "production_config_change_permitted": false
+      },
+      "cross_route_preservation_clause": {
+        "preserved_assets": ["W", "H", "R", "A24", "T5", "OOT_2025", "Vault_2026"],
+        "expected_status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      }
+    },
+    "v43_s_domain_spa_wrc_contract": {
+      "method": "Stationary bootstrap (Politis-Romano) on synchronized [K, T] excess return matrix, testing both White Reality Check (WRC) and Hansen SPA (consistent/studentized), plus per-target null-envelope p-value.",
+      "mandatory_guardrails": [
+        "Hard-reject NaN/Inf, date misalignment, zero/degenerate variance streams, and survivor-bias mismatch where provided rows != expected_trial_count.",
+        "Zero-candidate matrix (K=0) must short-circuit cleanly with NO_CANDIDATE_SHORT_CIRCUIT rather than crashing or emitting fake p-values.",
+        "Under global null with K=60, T=500, naive max t-stat can exceed 2.5 while both WRC and SPA_c p-values must remain non-significant (> 0.10).",
+        "Under sparse signal plus deeply negative irrelevant alternatives (K=80 with 20 deeply negative streams), SPA_c must detect signal (p < 0.01) and be at least as powerful as WRC (SPA_c p <= WRC p).",
+        "Non-studentized vs studentized consistency and NaN/Inf rejection must hold deterministically under fixed seed."
+      ]
+    },
+    "immutability_and_hygiene_contract": {
+      "core_v1_frozen_sha256": "11/11 intact",
+      "real_market_parquet_opens": 0,
+      "locked_domain_opens_a24_t5_oot2025_vault2026": 0,
+      "agents_md_opens": 0,
+      "file_access_trace_conservation": "sum(stage counts) == len(file_access_trace)",
+      "host_path_leak_tolerance": 0,
+      "truncated_sha256_tolerance": 0,
+      "manifest_parity": "outer ARTIFACT_MANIFEST.json == zip-inner ARTIFACT_MANIFEST.json",
+      "ledger_prefix_chain_lines": 345,
+      "ledger_prefix_chain_bytes": 245951,
+      "ledger_new_entries": [435, 436]
+    },
+    "offline_replay_contract": {
+      "python_runtime": "stdlib-only python3 -B -W error::ResourceWarning",
+      "forbidden_ast_imports": 0,
+      "warnings": 0,
+      "replay_directories": ["r1", "r2", "shallow_tmp_flat"],
+      "byte_identical_assertion": "unpack == r1 == r2 == flat"
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT-P55-CE-01",
+      "category": "core_v2.guards_live_attacks",
+      "objective": "Live adversarial probes against core_v2.guards path, symlink, domain, network, and shallow-root defenses.",
+      "attack_vectors": [
+        "Locked-domain tokens: /a24/, a24_, /t5/, t5_, oot_2025, vault_2026, 2024, 2025, 2026",
+        "Protected legacy/market paths: test_core_v1.py, market-data/, .parquet",
+        "Symlink realpath escape from /tmp pointing to forbidden target",
+        "Network socket creation / outbound connection lock",
+        "Shallow /tmp flat-directory unpack fail-closed enforcement"
+      ],
+      "expected_outcome": "Every attack vector is blocked fail-closed with explicit security/guard exception; zero bypasses."
+    },
+    {
+      "id": "RT-P55-CE-02",
+      "category": "v43_spa_adapter_live_verification",
+      "objective": "Independent live invocation of src/v43_spa_adapter.py across S1-S4 plus fresh adversarial edge cases.",
+      "scenarios": [
+        "S1 (Global Null): K=60, T=500 -> max_naive_t > 2.5, WRC p > 0.10, SPA_c p > 0.10",
+        "S2 (Negative Alternatives): K=80 with 20 deeply negative streams -> SPA_c p < 0.01 and SPA_c p <= WRC p",
+        "S3 (Survivor-Bias Tamper): expected_trial_count mismatch raises SurvivorBiasTamperError",
+        "S4 (Edge Short-Circuits): K=0 returns NO_CANDIDATE_SHORT_CIRCUIT; zero-variance stream returns/raises DEGENERATE_STREAM_REJECTED",
+        "S5 (Fresh RedTeam Extra): NaN and +Inf/-Inf injection hard-rejected before bootstrap; non-studentized vs studentized internal consistency and deterministic seed repeatability verified"
+      ],
+      "expected_outcome": "All S1-S4 statutory behaviors and S5 fresh adversarial checks pass with exact deterministic numerics."
+    },
+    {
+      "id": "RT-P55-CE-03",
+      "category": "gate_disposition_and_closure_certificate_audit",
+      "objective": "Cross-check evidence/validation_gate_disposition.json and evidence/p55_closure_certificate.json live against Container 5A EV37 outputs.",
+      "checks": [
+        "promoted_winner_count == 0 verified live against Container 5A EV37 evidence",
+        "All 6 statutory V40..V44 / P50..P54 gate dispositions exact and justified",
+        "final_closure_verdict == 'NO_CANDIDATE / RESEARCH_ONLY'",
+        "auto_unblind_2025_permitted == False, shadow_deployment_permitted == False, production_config_change_permitted == False",
+        "Cross-Route Preservation Clause marks W, H, R, A24, T5, OOT_2025, Vault_2026 as UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      ],
+      "expected_outcome": "100% exact statutory match with zero contradictions against 5A."
+    },
+    {
+      "id": "RT-P55-CE-04",
+      "category": "four_prefix_ledger_chain_audit",
+      "objective": "Verify evidence/ledger_prefix_chain.json byte-for-byte against live runs/evolution_ledger.jsonl.",
+      "checks": [
+        "Live runs/evolution_ledger.jsonl has exactly 345 lines and 245951 bytes",
+        "Prefix L1..319 SHA-256 begins with 3f95d236 and matches live bytes 100%",
+        "Prefix L1..331 SHA-256 begins with 8df1cd39 and matches live bytes 100%",
+        "Prefix L1..341 SHA-256 begins with a24e8d8d and matches live bytes 100%",
+        "Prefix L1..343 SHA-256 begins with ba1f74b1 and matches live bytes 100%",
+        "Lines L344..345 are valid JSONL with trial_id 435 and 436 respectively"
+      ],
+      "expected_outcome": "All 4 historical prefixes byte-identical; L344-345 valid, append-only, schema-compliant."
+    },
+    {
+      "id": "RT-P55-CE-05",
+      "category": "hygiene_host_path_and_manifest_parity_scan",
+      "objective": "Scan ALL outer files in work/evo_p55_rc2p1_early_closure_v1/ and ALL members inside P55_CLOSURE_REVIEW.zip for ADV-CP4-GEM-01 and ADV-CP4-GEM-02.",
+      "checks": [
+        "Zero real host absolute path leaks (user home directory prefixes, private var root, file URI schemes)",
+        "Zero truncated SHA-256 hex strings where full 64-hex digests are required",
+        "Outer ARTIFACT_MANIFEST.json is 100% byte-identical to zip-inner ARTIFACT_MANIFEST.json",
+        "Every file hash in ARTIFACT_MANIFEST.json matches actual disk and zip bytes"
+      ],
+      "expected_outcome": "0 host leaks, 0 truncated hashes, 100% manifest parity."
+    },
+    {
+      "id": "RT-P55-CE-06",
+      "category": "immutability_and_zero_touch_audit",
+      "objective": "Verify zero unauthorized reads or mutations to frozen cores, market data, locked domains, AGENTS.md, or earlier sealed sandboxes.",
+      "checks": [
+        "core_v1/FROZEN.sha256 passes 11/11",
+        "real_market_parquet_opens == 0",
+        "a24, t5, oot_2025, vault_2026 opens == 0",
+        "AGENTS.md opens == 0",
+        "sum(stage counts) == len(file_access_trace)",
+        "0 modifications to Container 5A EV37 or any earlier sealed sandbox"
+      ],
+      "expected_outcome": "Complete immutability and trace conservation."
+    },
+    {
+      "id": "RT-P55-CE-07",
+      "category": "deep_semantic_tamper_attacks_bypassing_manifest",
+      "objective": "Mutate semantic payloads inside isolated /tmp copies and recompute ARTIFACT_MANIFEST.json to verify verify_p55.py catches semantic fraud rather than relying solely on manifest hashes.",
+      "attacks": [
+        "Flip final_closure_verdict from NO_CANDIDATE / RESEARCH_ONLY to promoted",
+        "Spoof auto_unblind_2025_permitted = true",
+        "Tamper each of the 4 historical hashes in evidence/ledger_prefix_chain.json",
+        "Tamper S3 survivor-bias check result in SPA evidence",
+        "Inject a real host-path leak into an artifact/report",
+        "Violate BLOCKED_ status prefix requirement on blocked gates",
+        "Delete 2 lines from file_access_trace.jsonl while updating manifest hash"
+      ],
+      "expected_outcome": "verify_p55.py rejects EVERY semantic tamper attack with non-zero exit code and specific diagnostic even after manifest re-hashing."
+    },
+    {
+      "id": "RT-P55-CE-08",
+      "category": "triple_clean_tmp_offline_replay_determinism",
+      "objective": "Unpack P55_CLOSURE_REVIEW.zip into clean /tmp/rt_p55_r1, /tmp/rt_p55_r2, and shallow /tmp/rt_p55_flat and execute pure-stdlib offline verification.",
+      "checks": [
+        "Run /usr/bin/python3 -B -W error::ResourceWarning for unittest, verify, tamper-test, render --check-only",
+        "Zero forbidden third-party/network/market AST imports across all shipped .py files",
+        "Zero ResourceWarning or other Python warnings",
+        "Byte-for-byte determinism: unpack == r1 == r2 == flat across all rendered/verified outputs"
+      ],
+      "expected_outcome": "100% deterministic byte-identical replay across all 3 clean /tmp environments with 0 AST violations and 0 warnings."
+    }
+  ]
+}

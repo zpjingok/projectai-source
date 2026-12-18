@@ -1,0 +1,9 @@
+# P55 Early Research Closure Summary — `LC5-EVO-D1.2 / D-88 CP-5 Container 5B`
+
+- **Verdict:** `NO_CANDIDATE / RESEARCH_ONLY` (`promoted_winner_count = 0`; `auto_unblind_2025_permitted = False`; `shadow_deployment_permitted = False`; `production_config_change_permitted = False`).
+- **Statutory Gates (`V40..V44`, `P50..P54`):** `V40=NOT_RUN_LOCKED_ZERO_QUALIFIED_CANDIDATES`, `V41=NOT_RUN_NO_CANDIDATE_G0_BRIDGE_READY_IN_EV03_EV30`, `V42=NOT_RUN_NO_CANDIDATE_G0_BRIDGE_READY_IN_EV03_EV30`, `V43=D_DOMAIN_ZERO_PROMOTED_CANDIDATE_S_DOMAIN_ADAPTER_CERTIFIED`, `V44=FOLDED_INTO_EV37_EXCLUSION_LEDGER_AND_P55`, `P50..P54=NOT_RUN_SEALED_BY_P55_EARLY_CLOSURE`.
+- **`V43` `S`-Domain Adapter (`B=1000`, `seed=20261216`):** `4/4` PASS — `S1` (`max_naive_t=2.7390`, `p_WRC_u=0.8951`, `p_SPA_c=0.7742` > `0.10`), `S2` (`p_SPA_c=0.0010` < `0.01`, `<= p_WRC_s=0.0010` / `p_WRC_u=0.0500`), `S3` (`SurvivorBiasTamperError` raised), `S4` (`NO_CANDIDATE_SHORT_CIRCUIT` & `DEGENERATE_STREAM_REJECTED`).
+- **Zero-Contamination & Isolation:** `real_market_parquet_opens = 0`, `outer_2020_2023_unblinded = False`, `a24_2024_opens = 0`, `t5_opens = 0`, `oot_2025_opens = 0`, `vault_2026_opens = 0`, `agents_md_opens = 0`, `trace_events = 42` (`stage_delta = 0`), `core_v1 FROZEN.sha256` `11/11`.
+- **Ledger Chain (`runs/evolution_ledger.jsonl`):** All 4 prefixes (`319/331/341/343`) verified byte-exact; appended `trial_id = 435, 436` -> `345` lines (`245951` B, SHA-256 `00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91`).
+- **Next-Stage Untouched Routes:** `W20-W25`, `H20-H21 / EV17`, `R20-R22`, plus `A24`, `T5`, `OOT_2025`, `Vault_2026` remain `100%` sealed and eligible for future authorized work orders.
+- **Full Report & Manifest:** [REPORT.md](REPORT.md) | [ARTIFACT_MANIFEST.json](ARTIFACT_MANIFEST.json) | [PROTOCOL.json](PROTOCOL.json).

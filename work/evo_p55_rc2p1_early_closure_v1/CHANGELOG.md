@@ -1,0 +1,7 @@
+# Changelog — `work/evo_p55_rc2p1_early_closure_v1/`
+
+## v1.0.0 (2026-12-18T17:52:02Z) — Container 5B (`V40-V43` + `P55` Early Research Closure Release)
+- Copied and hardened `src/core_v2/` from sealed `work/evo_pkg13_ev37_master_archive_v1/src/core_v2/` (pure Python 3.9.6 stdlib): sealed `work/evo_pkg13_` read-only, removed `AGENTS.md` marker probe from `core_v2/data.py`, preserved CP-5 zero-parquet & post-2023 runtime locks and shallow `/tmp/<flat>` replay safety.
+- Generated `evidence/validation_gate_disposition.json` programmatically asserting `promoted_winner_count == 0` from `5A EV37` and locking exact `V40..V44` & `P50..P54` statutory dispositions.
+- Implemented pure-stdlib `src/v43_spa_adapter.py` (Politis & Romano 1994 Stationary Block Bootstrap `B=1000`, seed `20261216`, White Reality Check `WRC`, Hansen 2005 `SPA_l/SPA_c/SPA_u` with HAC studentization toggle, and mandatory `EV37` survivor-bias lock) and certified all 4 adversarial synthetic benchmarks `S1..S4` in `evidence/v43_synthetic_audit.json`.
+- Issued formal `P55` Early Closure Certificate (`NO_CANDIDATE / RESEARCH_ONLY`, `auto_unblind_2025_permitted=False`, `shadow_deployment_permitted=False`, `production_config_change_permitted=False`), sealed quadruple-prefix ledger chain (`L1..319/331/341/343` + `345`-line SHA-256 after appending `trial_id = 435, 436`), built 26-case tamper-test harness and pure-stdlib unit tests.

@@ -1,0 +1,1034 @@
+{
+  "all_cards_promoted_false": true,
+  "blocked_promotions_and_unexecuted_cards": [
+    {
+      "card_id": "SEC10_6_3_4",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_DEFERRED_PREREQ_AND_P1_STOP_D1_2_SEC8_3_L632"
+    },
+    {
+      "card_id": "SEC10_6_1_2",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_OR_DEFERRED_PREREQ_15M_AND_W22_W25"
+    },
+    {
+      "card_id": "EV20",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_STOPPED_BY_D1_2_SEC2_3_NO_U_WINNER"
+    },
+    {
+      "card_id": "EV32",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_STOPPED_BY_D1_2_SEC2_3_NO_U_WINNER"
+    },
+    {
+      "card_id": "EV22",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_STOPPED_BY_D1_2_SEC2_3_NO_U_WINNER"
+    },
+    {
+      "card_id": "EV31",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_MISSING_PREREQ_QUALIFIED_X20_AND_A33"
+    },
+    {
+      "card_id": "EV33",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_MISSING_PREREQ_QUALIFIED_X20_AND_A30"
+    },
+    {
+      "card_id": "EV34_EV35",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_STOPPED_BY_EV21_P1_NO_UNBLIND_AND_MISSING_A33_A35"
+    },
+    {
+      "card_id": "EV36",
+      "outer_2020_2023_unblinded": false,
+      "status": "BLOCKED_DEFERRED_NO_PROMOTED_CANDIDATES_AND_ROUTE_D_PAUSED"
+    }
+  ],
+  "cards": [
+    {
+      "card_id": "E01",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "disposition_code": "ACCEPTED_G0_DATA_BRIDGE_READ_ONLY",
+      "family_membership": "G0",
+      "gate_type": "G0",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_G0",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/e01_data_bridge_v1",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "E02",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "disposition_code": "NEGATIVE_G1_NO_PROMOTION_IN_UNION_D",
+      "family_membership": "|D|=8",
+      "gate_type": "G1",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "CALIBRATION_HOLD_OR_STOP",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/e02_atr60_denom_v1",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "E03",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "disposition_code": "G2_SLOT_FAIL_RETAINED_IN_UNION_D",
+      "family_membership": "|D|=8",
+      "gate_type": "G2",
+      "outer_2020_2023_unblinded": true,
+      "p1_verdict": "CALIBRATION_PASS",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/e03_world_first_passage_v1",
+      "slot_p_value": 0.869807
+    },
+    {
+      "card_id": "EV00_01A_REV2",
+      "checkpoint": "CP-1",
+      "disposition_code": "ACCEPTED_G0_SYNTHETIC_INTERFACE_ONLY",
+      "family_membership": "G0",
+      "gate_type": "G0",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_G0",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_ev00_sandbox_v2",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "EV01_01B",
+      "checkpoint": "CP-1",
+      "disposition_code": "ACCEPTED_G0_BLIND_PILOT_CZCE_OI",
+      "family_membership": "G0",
+      "gate_type": "G0",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_G0",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_ev01_01b_pilot_v1",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "EV01_01C",
+      "checkpoint": "CP-1",
+      "disposition_code": "ACCEPTED_G0_D10_BLIND_CAPACITY_MDE",
+      "family_membership": "G0",
+      "gate_type": "G0",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_G0",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_ev01_01c_d10_v1",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "EV02",
+      "checkpoint": "CP-2",
+      "disposition_code": "ACCEPTED_G0_CORE_V2_ISOLATION_17_OF_17",
+      "family_membership": "G0",
+      "gate_type": "G0",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_G0",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_ev02_core_v2_isolation_v1",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "EV03",
+      "checkpoint": "CP-2",
+      "disposition_code": "ACCEPTED_G0_FILL_BRIDGE_6425_CONSERVED",
+      "family_membership": "G0",
+      "gate_type": "G0",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_G0",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_ev03_fill_bridge_v1",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "U20",
+      "checkpoint": "CP-3",
+      "disposition_code": "ACCEPTED_MOTHER_BASELINE_ANCHOR_NON_VOTING",
+      "family_membership": "NON_VOTING",
+      "gate_type": "ANCHOR_G1_G2",
+      "outer_2020_2023_unblinded": true,
+      "p1_verdict": "CALIBRATION_PASS",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_u20_mother_baseline_v1",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "EV10",
+      "checkpoint": "CP-3",
+      "disposition_code": "STOPPED_AT_P1_CALIBRATION_FAIL_NO_UNBLIND",
+      "family_membership": "m_U=6",
+      "gate_type": "G1",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "CALIBRATION_FAIL",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg03_ev10_11_12_v1",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV11",
+      "checkpoint": "CP-3",
+      "disposition_code": "G2_SLOT_FAIL_CERTIFIED",
+      "family_membership": "m_U=6",
+      "gate_type": "G2",
+      "outer_2020_2023_unblinded": true,
+      "p1_verdict": "CALIBRATION_PASS",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg03_ev10_11_12_v1",
+      "slot_p_value": 0.6890155492225388
+    },
+    {
+      "card_id": "EV12",
+      "checkpoint": "CP-3",
+      "disposition_code": "KNOWLEDGE_ONLY_4_OF_4_NO_STABLE_FAMILY_FALLBACK_CONTINUOUS",
+      "family_membership": "NON_VOTING",
+      "gate_type": "KNOWLEDGE_ONLY",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_KNOWLEDGE_ONLY",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg03_ev10_11_12_v1",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "SEC10_3",
+      "checkpoint": "CP-3",
+      "disposition_code": "DEFERRED_BUDGET_D1_2_SEC8_3",
+      "family_membership": "m_U=6",
+      "gate_type": "G1",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_DEFERRED_BUDGET",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg03_ev10_11_12_v1",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV16",
+      "checkpoint": "CP-3",
+      "disposition_code": "G2_SLOT_FAIL_CERTIFIED",
+      "family_membership": "m_U=6",
+      "gate_type": "G2",
+      "outer_2020_2023_unblinded": true,
+      "p1_verdict": "CALIBRATION_PASS",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg04_ev16_shock_v1",
+      "slot_p_value": 0.44587770611469424
+    },
+    {
+      "card_id": "EV14",
+      "checkpoint": "CP-4",
+      "disposition_code": "G2_SLOT_FAIL_CERTIFIED",
+      "family_membership": "m_U=6",
+      "gate_type": "G2",
+      "outer_2020_2023_unblinded": true,
+      "p1_verdict": "CALIBRATION_PASS",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg05_ev14_ev13_v1",
+      "slot_p_value": 0.06809659517024148
+    },
+    {
+      "card_id": "EV13",
+      "checkpoint": "CP-4",
+      "disposition_code": "DEFERRED_NO_UPSTREAM_U_POSITIVE",
+      "family_membership": "m_U=6",
+      "gate_type": "G2",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_NO_UPSTREAM_U_POSITIVE",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg05_ev14_ev13_v1",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV30",
+      "checkpoint": "CP-4",
+      "disposition_code": "ACCEPTED_G0_6_OF_6_CAPABILITY_STAMPS_CERTIFIED",
+      "family_membership": "G0",
+      "gate_type": "G0",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_G0",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg07_ev30_capabilities_v1",
+      "slot_p_value": null
+    },
+    {
+      "card_id": "X20",
+      "checkpoint": "CP-4",
+      "disposition_code": "X20_DIAGNOSTIC_CONTROL_ONLY_P1_UNDERPOWERED",
+      "family_membership": "|D|=8",
+      "gate_type": "G3_AND_UNION_D",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "CALIBRATION_FAIL",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_x20_handoff_bridge_v1",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV21",
+      "checkpoint": "CP-4",
+      "disposition_code": "EV21_P1_CALIBRATION_FAIL_NO_UNBLIND",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "CALIBRATION_FAIL",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg06_ev21_exit_v1",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "SEC10_6_3_4",
+      "checkpoint": "CP-4",
+      "disposition_code": "DEFERRED_PREREQ_AND_P1_STOP_D1_2_SEC8_3_L632",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_DEFERRED_PREREQ_AND_P1_STOP",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg06_ev21_exit_v1",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "SEC10_6_1_2",
+      "checkpoint": "CP-4_STATUTORY_BLOCKED",
+      "disposition_code": "BLOCKED_OR_DEFERRED_PREREQ_15M_AND_W22_W25",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_BLOCKED_PREREQ",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "NONE_UNEXECUTED",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV20",
+      "checkpoint": "STATUTORY_STOPPED_CP3_CP4",
+      "disposition_code": "STOPPED_BY_D1_2_SEC2_3_NO_U_WINNER",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_STOPPED_UPSTREAM",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "NONE_UNEXECUTED",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV32",
+      "checkpoint": "STATUTORY_STOPPED_CP3_CP4",
+      "disposition_code": "STOPPED_BY_D1_2_SEC2_3_NO_U_WINNER",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_STOPPED_UPSTREAM",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "NONE_UNEXECUTED",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV22",
+      "checkpoint": "STATUTORY_STOPPED_CP3_CP4",
+      "disposition_code": "STOPPED_BY_D1_2_SEC2_3_NO_U_WINNER",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_STOPPED_UPSTREAM",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "NONE_UNEXECUTED",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV31",
+      "checkpoint": "STATUTORY_BLOCKED_PKG09",
+      "disposition_code": "BLOCKED_MISSING_PREREQ_QUALIFIED_X20_AND_A33",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_BLOCKED_PREREQ",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "NONE_UNEXECUTED",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV33",
+      "checkpoint": "STATUTORY_BLOCKED_PKG10",
+      "disposition_code": "BLOCKED_MISSING_PREREQ_QUALIFIED_X20_AND_A30",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_BLOCKED_PREREQ",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "NONE_UNEXECUTED",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV34_EV35",
+      "checkpoint": "STATUTORY_STOPPED_PKG11",
+      "disposition_code": "STOPPED_BY_EV21_P1_NO_UNBLIND_AND_MISSING_A33_A35",
+      "family_membership": "m_action=12",
+      "gate_type": "G4",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_STOPPED_UPSTREAM",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "NONE_UNEXECUTED",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV36",
+      "checkpoint": "STATUTORY_DEFERRED_PKG12",
+      "disposition_code": "DEFERRED_NO_PROMOTED_CANDIDATES_AND_ROUTE_D_PAUSED",
+      "family_membership": "m_action=12",
+      "gate_type": "G4_G6",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_RUN_DEFERRED_UPSTREAM",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "NONE_UNEXECUTED",
+      "slot_p_value": 1.0
+    },
+    {
+      "card_id": "EV37",
+      "checkpoint": "CP-5",
+      "disposition_code": "EV37_MASTER_ARCHIVE_COMPLETE_PENDING_REVIEW",
+      "family_membership": "G0",
+      "gate_type": "G0",
+      "outer_2020_2023_unblinded": false,
+      "p1_verdict": "NOT_APPLICABLE_G0",
+      "promoted_for_v40_p50": false,
+      "sandbox_dir": "work/evo_pkg13_ev37_master_archive_v1",
+      "slot_p_value": null
+    }
+  ],
+  "cross_route_zero_contamination_preservation_clause": {
+    "all_preserved_routes_untouched": true,
+    "clause_id": "LC5_EVO_CROSS_ROUTE_ZERO_CONTAMINATION_PRESERVATION_CLAUSE",
+    "contamination_count": 0,
+    "preserved_routes_and_domains": [
+      {
+        "outer_unblinded_by_lc5_evo": false,
+        "route_or_domain": "W_ROUTE (W20-W25 / D1.2 §10.4-10.5)",
+        "status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "outer_unblinded_by_lc5_evo": false,
+        "route_or_domain": "H_ROUTE (H20-H21 / EV17)",
+        "status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "outer_unblinded_by_lc5_evo": false,
+        "route_or_domain": "R_ROUTE (R20-R22)",
+        "status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "outer_unblinded_by_lc5_evo": false,
+        "route_or_domain": "A24 (2024 Holdout Domain)",
+        "status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "outer_unblinded_by_lc5_evo": false,
+        "route_or_domain": "T5 (5 Reserved Symbols)",
+        "status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "outer_unblinded_by_lc5_evo": false,
+        "route_or_domain": "OOT_2025 (2025 Out-of-Time Vault)",
+        "status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "outer_unblinded_by_lc5_evo": false,
+        "route_or_domain": "Vault_2026 (2026 Final Vault)",
+        "status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      }
+    ]
+  },
+  "evolution_ledger_audit": {
+    "authorized_ev37_appends_planned": [
+      {
+        "kind": "EV37_PRE_REGISTERED",
+        "line_number": 342,
+        "trial_id": 433
+      },
+      {
+        "kind": "EV37_MASTER_ARCHIVE_COMPLETE_PENDING_REVIEW",
+        "line_number": 343,
+        "trial_id": 434
+      }
+    ],
+    "deleted_or_modified_rows_count": 0,
+    "lc5_evo_L320_L341_summary": {
+      "bytes": 28620,
+      "line_count": 22,
+      "rows": [
+        {
+          "family": "lc5_evo_d1_2_cp3_3a_u20_mother_baseline",
+          "kind": "U20_PRE_REGISTERED",
+          "line_number": 320,
+          "line_sha256": "7ab71871363eec70f22e100736d4c7215de44afd9777de832b2b9e2e4ca2705d",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3A-U20-MOTHER-BASELINE-V1",
+          "source_run": "evo_u20_mother_baseline_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp3_3a_u20_preregistered_before_p2_unblind",
+          "trial_id": 411
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3a_u20_mother_baseline",
+          "kind": "U20_FINAL_RESULT",
+          "line_number": 321,
+          "line_sha256": "496af3d9914bcec51017781bd8d9e600b67bd5b62046e628a460359ae0a5dfee",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3A-U20-MOTHER-BASELINE-V1",
+          "source_run": "evo_u20_mother_baseline_v1",
+          "status": "U20_MOTHER_ANCHOR_COMPLETE_PENDING_REVIEW",
+          "track": "cp3_3a_u20_final_result",
+          "trial_id": 412
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3b_pkg03",
+          "kind": "EV10_PRE_REGISTERED",
+          "line_number": 322,
+          "line_sha256": "cd6146d7e22111af5225277a537445b92a42a0357491dd5edac9d292bb4dcf32",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3B-PKG03-EV10-EV11-EV12-V1",
+          "source_run": "evo_pkg03_ev10_11_12_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp3_3b_pkg03_ev10_pre_register",
+          "trial_id": 413
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3b_pkg03",
+          "kind": "EV10_FINAL_RESULT",
+          "line_number": 323,
+          "line_sha256": "369c01fd291c9b348309195e8d17f148d35af5a7adab34838c9e5f62922e4a12",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3B-PKG03-EV10-EV11-EV12-V1",
+          "source_run": "evo_pkg03_ev10_11_12_v1",
+          "status": "EV10_P1_CALIBRATION_FAIL_NO_UNBLIND",
+          "track": "cp3_3b_pkg03_ev10_final_result",
+          "trial_id": 414
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3b_pkg03",
+          "kind": "EV11_PRE_REGISTERED",
+          "line_number": 324,
+          "line_sha256": "ccbce002a4db84fc81d27a9e2c4464ffd0aff88c31b1eadef9473148d2e47a78",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3B-PKG03-EV10-EV11-EV12-V1",
+          "source_run": "evo_pkg03_ev10_11_12_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp3_3b_pkg03_ev11_pre_register",
+          "trial_id": 415
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3b_pkg03",
+          "kind": "EV11_FINAL_RESULT",
+          "line_number": 325,
+          "line_sha256": "c57dc5fa2d19abe68a3ee83c702aeefab1380ade4d53e5fc717fb54035160262",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3B-PKG03-EV10-EV11-EV12-V1",
+          "source_run": "evo_pkg03_ev10_11_12_v1",
+          "status": "EV11_FAIL_PENDING_REVIEW",
+          "track": "cp3_3b_pkg03_ev11_final_result",
+          "trial_id": 416
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3b_pkg03",
+          "kind": "EV12_PRE_REGISTERED",
+          "line_number": 326,
+          "line_sha256": "50f51a9247f50b71cb13a7b1e646854c3a0b8ddf3fae14d5bf032ea6ca44e1ff",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3B-PKG03-EV10-EV11-EV12-V1",
+          "source_run": "evo_pkg03_ev10_11_12_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp3_3b_pkg03_ev12_pre_register",
+          "trial_id": 417
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3b_pkg03",
+          "kind": "EV12_FINAL_RESULT",
+          "line_number": 327,
+          "line_sha256": "a50e9607467e0134ff3f4b6af91c4f915afd733e0a0999e09056923180f61caf",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3B-PKG03-EV10-EV11-EV12-V1",
+          "source_run": "evo_pkg03_ev10_11_12_v1",
+          "status": "EV12_KNOWLEDGE_ONLY_COMPLETE_PENDING_REVIEW",
+          "track": "cp3_3b_pkg03_ev12_final_result",
+          "trial_id": 418
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3b_pkg03",
+          "kind": "SEC10_3_PRE_REGISTERED",
+          "line_number": 328,
+          "line_sha256": "4f6290c5c6501ea58e8398cb15cb39feda5aa9ff3bf8208a06f3d5e78bd67b98",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3B-PKG03-EV10-EV11-EV12-V1",
+          "source_run": "evo_pkg03_ev10_11_12_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp3_3b_pkg03_sec10_3_pre_register",
+          "trial_id": 419
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3b_pkg03",
+          "kind": "SEC10_3_FINAL_RESULT",
+          "line_number": 329,
+          "line_sha256": "6613239ae2f148149400b68f2efac01c172d4f684b0a0015125859bab0f7951e",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3B-PKG03-EV10-EV11-EV12-V1",
+          "source_run": "evo_pkg03_ev10_11_12_v1",
+          "status": "DEFERRED_BUDGET",
+          "track": "cp3_3b_pkg03_sec10_3_final_result",
+          "trial_id": 420
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3c_pkg04",
+          "kind": "EV16_PRE_REGISTERED",
+          "line_number": 330,
+          "line_sha256": "f24ce0d01cf2accb554cf95f2876d10eab53d1b80c2f80070ae6a65858f68b4b",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3C-PKG04-EV16-SHOCK-V1",
+          "source_run": "evo_pkg04_ev16_shock_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp3_3c_pkg04_ev16_pre_register",
+          "trial_id": 421
+        },
+        {
+          "family": "lc5_evo_d1_2_cp3_3c_pkg04",
+          "kind": "EV16_FINAL_RESULT",
+          "line_number": 331,
+          "line_sha256": "d668a81fef599ad8a88ffa1e29a968da74dbc0ff5e2d1edc1873abe78e6e6500",
+          "protocol_id": "LC5-EVO-D1.2-CP3-3C-PKG04-EV16-SHOCK-V1",
+          "source_run": "evo_pkg04_ev16_shock_v1",
+          "status": "EV16_FAIL_PENDING_REVIEW",
+          "track": "cp3_3c_pkg04_ev16_final_result",
+          "trial_id": 422
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4a_pkg05",
+          "kind": "EV14_PRE_REGISTERED",
+          "line_number": 332,
+          "line_sha256": "cc00c84ddb27ac0f46336cadbc671db67dd03270af62cc66e6a3f7ef0b8c0cf5",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4A-PKG05-EV14-EV13-V1",
+          "source_run": "evo_pkg05_ev14_ev13_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp4_4a_pkg05_ev14_pre_register",
+          "trial_id": 423
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4a_pkg05",
+          "kind": "EV14_FINAL_RESULT",
+          "line_number": 333,
+          "line_sha256": "0d8ddbc1842bc770fe516eb75b259378fbde1c1786eb8aef82f3fc551886206e",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4A-PKG05-EV14-EV13-V1",
+          "source_run": "evo_pkg05_ev14_ev13_v1",
+          "status": "EV14_FAIL_PENDING_REVIEW",
+          "track": "cp4_4a_pkg05_ev14_final_result",
+          "trial_id": 424
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4a_pkg05",
+          "kind": "EV13_CONDITIONAL_GATE_EVALUATED",
+          "line_number": 334,
+          "line_sha256": "dec3c96accf803ba7e6e7b76dc8e2de634f0dcbc532ff2efd18c75d3d42f7804",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4A-PKG05-EV14-EV13-V1",
+          "source_run": "evo_pkg05_ev14_ev13_v1",
+          "status": "DEFERRED_NO_UPSTREAM_U_POSITIVE",
+          "track": "cp4_4a_pkg05_ev13_conditional_gate",
+          "trial_id": 425
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4a_pkg05",
+          "kind": "EV13_FINAL_RESULT",
+          "line_number": 335,
+          "line_sha256": "52b2ccce9034a9aedda26d6375d4d1b9e22e4787bb7790b2996f00d64f217f3f",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4A-PKG05-EV14-EV13-V1",
+          "source_run": "evo_pkg05_ev14_ev13_v1",
+          "status": "DEFERRED_NO_UPSTREAM_U_POSITIVE",
+          "track": "cp4_4a_pkg05_ev13_final_result",
+          "trial_id": 426
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4c_x20",
+          "kind": "X20_PRE_REGISTERED",
+          "line_number": 336,
+          "line_sha256": "7c0bcea817b69654816fd997af5f68ea11e3236959ab183e14ed4c815b8874dd",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4C-X20-HANDOFF-BRIDGE-V1",
+          "source_run": "evo_x20_handoff_bridge_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp4_4c_x20_pre_register",
+          "trial_id": 427
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4c_x20",
+          "kind": "X20_FINAL_RESULT",
+          "line_number": 337,
+          "line_sha256": "3b8ceef78d1aa725258f2dc1c65ea6695b938897df4958b5595cdd6494236570",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4C-X20-HANDOFF-BRIDGE-V1",
+          "source_run": "evo_x20_handoff_bridge_v1",
+          "status": "X20_DIAGNOSTIC_CONTROL_ONLY_P1_UNDERPOWERED",
+          "track": "cp4_4c_x20_final_result",
+          "trial_id": 428
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4d_pkg06_ev21",
+          "kind": "EV21_PRE_REGISTERED",
+          "line_number": 338,
+          "line_sha256": "4f4e1e21fe7d8df68ec9afbb455413a6c122716b1fb9cdeefe68059c220c2a44",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4D-PKG06-EV21-EXIT-V1",
+          "source_run": "evo_pkg06_ev21_exit_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp4_4d_ev21_pre_register",
+          "trial_id": 429
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4d_pkg06_ev21",
+          "kind": "EV21_FINAL_RESULT",
+          "line_number": 339,
+          "line_sha256": "a7b6b49a92e252ed85d2d66dc2fe68a5124ecbfc2ac20a4286cc8702936fcc8f",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4D-PKG06-EV21-EXIT-V1",
+          "source_run": "evo_pkg06_ev21_exit_v1",
+          "status": "EV21_P1_CALIBRATION_FAIL_NO_UNBLIND",
+          "track": "cp4_4d_ev21_final_result",
+          "trial_id": 430
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4d_pkg06_ev21",
+          "kind": "SEC10_6_3_4_DEFERRED_PRE_REGISTERED",
+          "line_number": 340,
+          "line_sha256": "507007c3cc5f9c7e5dfb290ddb428b6348d1c95fb3d2deb77124ebcd192b5d8e",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4D-PKG06-EV21-EXIT-V1",
+          "source_run": "evo_pkg06_ev21_exit_v1",
+          "status": "PRE_REGISTERED",
+          "track": "cp4_4d_sec10_6_3_4_pre_register",
+          "trial_id": 431
+        },
+        {
+          "family": "lc5_evo_d1_2_cp4_4d_pkg06_ev21",
+          "kind": "SEC10_6_3_4_DEFERRED_FINAL_RESULT",
+          "line_number": 341,
+          "line_sha256": "c74ea587130e7c1383d5829c31799cb30cf66f23ba9e8fc810afddcd170104aa",
+          "protocol_id": "LC5-EVO-D1.2-CP4-4D-PKG06-EV21-EXIT-V1",
+          "source_run": "evo_pkg06_ev21_exit_v1",
+          "status": "DEFERRED_PREREQ_AND_P1_STOP_D1_2_SEC8_3_L632",
+          "track": "cp4_4d_sec10_6_3_4_final_result",
+          "trial_id": 432
+        }
+      ],
+      "sha256": "18e812151205edebbbdaaeb725ad3e489116e53e5fb7b929d7fc9cb403233495",
+      "status_distribution": {
+        "DEFERRED_BUDGET": 1,
+        "DEFERRED_NO_UPSTREAM_U_POSITIVE": 2,
+        "DEFERRED_PREREQ_AND_P1_STOP_D1_2_SEC8_3_L632": 1,
+        "EV10_P1_CALIBRATION_FAIL_NO_UNBLIND": 1,
+        "EV11_FAIL_PENDING_REVIEW": 1,
+        "EV12_KNOWLEDGE_ONLY_COMPLETE_PENDING_REVIEW": 1,
+        "EV14_FAIL_PENDING_REVIEW": 1,
+        "EV16_FAIL_PENDING_REVIEW": 1,
+        "EV21_P1_CALIBRATION_FAIL_NO_UNBLIND": 1,
+        "PRE_REGISTERED": 10,
+        "U20_MOTHER_ANCHOR_COMPLETE_PENDING_REVIEW": 1,
+        "X20_DIAGNOSTIC_CONTROL_ONLY_P1_UNDERPOWERED": 1
+      },
+      "trial_id_max": 432,
+      "trial_id_min": 411,
+      "trial_ids": [
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419,
+        420,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428,
+        429,
+        430,
+        431,
+        432
+      ]
+    },
+    "legacy_L1_L319_summary": {
+      "bytes": 212541,
+      "line_count": 319,
+      "sha256": "3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a",
+      "status_distribution": {
+        "BRANCH_0_TEST_REPAIR_NEEDED": 1,
+        "COHORT_DIFFERENCE_EXPLAINED": 1,
+        "COMPLETED": 1,
+        "COMPLETED_READONLY": 1,
+        "CONDITION_NOT_MET": 1,
+        "DIAGNOSED_PRESERVED": 1,
+        "FAILED_SIZE_CAP": 2,
+        "FAIL_SCALE_ROLE_TIE": 1,
+        "FAIL_STOPPED": 3,
+        "FIXED": 12,
+        "FROZEN": 9,
+        "HOLD_UNDERPOWERED_AT_1DELTA_294W": 1,
+        "INSUFFICIENT_EVIDENCE_STOP": 1,
+        "INVALID_HARD_GATE_FAIL": 1,
+        "PASS": 73,
+        "PASS_ALL_18": 1,
+        "PASS_LOCAL": 1,
+        "PASS_LOCAL_VERIFIED": 1,
+        "PASS_REMOTE_RECONCILED": 1,
+        "PASS_REPEATED_ENGINEERING": 33,
+        "PASS_SESSION_COMPLETE": 4,
+        "PASS_STOPPED": 1,
+        "PIPELINE_INVALID": 3,
+        "PLANNED_NOT_RUN": 60,
+        "PROCEED_FULL_4_SESSIONS": 1,
+        "SEALED": 1,
+        "SPLIT_CHECK_ONLY": 5,
+        "STARTED": 16,
+        "STOP_CONFIG": 1,
+        "STOP_TEST_INVALID": 1,
+        "SUBMITTED": 5,
+        "UNSPECIFIED": 51,
+        "abandoned_unlogged_backfill": 15,
+        "awaiting_visual_review": 2,
+        "diagnostic": 1,
+        "endpoint_spike_failure": 1,
+        "geometry_verified_parallel_integration_pending": 1,
+        "rejected_percentile_change": 1,
+        "running_local_ab": 1,
+        "zero_candidates_index_only": 1,
+        "zero_candidates_local": 1
+      },
+      "trial_id_count": 244,
+      "trial_id_max": 410,
+      "trial_id_min": 35
+    },
+    "path": "runs/evolution_ledger.jsonl",
+    "pre_cp5_sha256": "a24e8d8de2aa13ceaf3f85e7b78c491f76aa853e9ad4fb431d89d75bcf8d48f3",
+    "pre_cp5_total_bytes": 241161,
+    "pre_cp5_total_lines": 341,
+    "triple_prefix_locks": {
+      "pre_cp3_L1_L319": {
+        "bytes": 212541,
+        "lines": 319,
+        "sha256": "3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a",
+        "verified": true
+      },
+      "pre_cp4_L1_L331": {
+        "bytes": 227694,
+        "lines": 331,
+        "sha256": "8df1cd39aeedb36a6e0f4d4218dd4a5d2904cb50c8b7a1ce9273d4fde226360f",
+        "verified": true
+      },
+      "pre_cp5_L1_L341": {
+        "bytes": 241161,
+        "lines": 341,
+        "sha256": "a24e8d8de2aa13ceaf3f85e7b78c491f76aa853e9ad4fb431d89d75bcf8d48f3",
+        "verified": true
+      }
+    }
+  },
+  "generated_at_utc": "2026-12-18T17:36:00Z",
+  "master_card_registry_count": 29,
+  "promoted_winner_count": 0,
+  "protocol_id": "LC5-EVO-D1.2-CP5-5A-PKG13-EV37-MASTER-ARCHIVE-V1",
+  "reconciled_holm_families": {
+    "action_family_m12": {
+      "alpha": 0.05,
+      "bonf_first_slot_threshold": 0.004166666666666667,
+      "m": 12,
+      "n_rejected": 0,
+      "slots": {
+        "EV20": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.004166666666666667,
+          "p": 1.0,
+          "rank": 1
+        },
+        "EV21": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.004545454545454546,
+          "p": 1.0,
+          "rank": 2
+        },
+        "EV22": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.005,
+          "p": 1.0,
+          "rank": 3
+        },
+        "EV31": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.005555555555555556,
+          "p": 1.0,
+          "rank": 4
+        },
+        "EV32": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.00625,
+          "p": 1.0,
+          "rank": 5
+        },
+        "EV33": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.0071428571428571435,
+          "p": 1.0,
+          "rank": 6
+        },
+        "EV35": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.008333333333333333,
+          "p": 1.0,
+          "rank": 7
+        },
+        "EV36": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.01,
+          "p": 1.0,
+          "rank": 8
+        },
+        "SEC10_6_1": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.0125,
+          "p": 1.0,
+          "rank": 9
+        },
+        "SEC10_6_2": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.016666666666666666,
+          "p": 1.0,
+          "rank": 10
+        },
+        "SEC10_6_3": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.025,
+          "p": 1.0,
+          "rank": 11
+        },
+        "SEC10_6_4": {
+          "bonf_threshold": 0.004166666666666667,
+          "holm_reject": false,
+          "holm_threshold": 0.05,
+          "p": 1.0,
+          "rank": 12
+        }
+      }
+    },
+    "discovery_union_D_m8": {
+      "alpha": 0.05,
+      "bonf_first_slot_threshold": 0.00625,
+      "m": 8,
+      "n_rejected": 0,
+      "slots": {
+        "E02": {
+          "bonf_threshold": 0.00625,
+          "holm_reject": false,
+          "holm_threshold": 0.0125,
+          "p": 1.0,
+          "rank": 5
+        },
+        "E03": {
+          "bonf_threshold": 0.00625,
+          "holm_reject": false,
+          "holm_threshold": 0.01,
+          "p": 0.869807,
+          "rank": 4
+        },
+        "EV10": {
+          "bonf_threshold": 0.00625,
+          "holm_reject": false,
+          "holm_threshold": 0.016666666666666666,
+          "p": 1.0,
+          "rank": 6
+        },
+        "EV11": {
+          "bonf_threshold": 0.00625,
+          "holm_reject": false,
+          "holm_threshold": 0.008333333333333333,
+          "p": 0.6890155492225388,
+          "rank": 3
+        },
+        "EV13": {
+          "bonf_threshold": 0.00625,
+          "holm_reject": false,
+          "holm_threshold": 0.025,
+          "p": 1.0,
+          "rank": 7
+        },
+        "EV14": {
+          "bonf_threshold": 0.00625,
+          "holm_reject": false,
+          "holm_threshold": 0.00625,
+          "p": 0.06809659517024148,
+          "rank": 1
+        },
+        "EV16": {
+          "bonf_threshold": 0.00625,
+          "holm_reject": false,
+          "holm_threshold": 0.0071428571428571435,
+          "p": 0.44587770611469424,
+          "rank": 2
+        },
+        "SEC10_3": {
+          "bonf_threshold": 0.00625,
+          "holm_reject": false,
+          "holm_threshold": 0.05,
+          "p": 1.0,
+          "rank": 8
+        }
+      }
+    },
+    "pure_u_m6": {
+      "alpha": 0.05,
+      "bonf_first_slot_threshold": 0.008333333333333333,
+      "m": 6,
+      "n_rejected": 0,
+      "slots": {
+        "EV10": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.016666666666666666,
+          "p": 1.0,
+          "rank": 4
+        },
+        "EV11": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.0125,
+          "p": 0.6890155492225388,
+          "rank": 3
+        },
+        "EV13": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.025,
+          "p": 1.0,
+          "rank": 5
+        },
+        "EV14": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.008333333333333333,
+          "p": 0.06809659517024148,
+          "rank": 1
+        },
+        "EV16": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.01,
+          "p": 0.44587770611469424,
+          "rank": 2
+        },
+        "SEC10_3": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.05,
+          "p": 1.0,
+          "rank": 6
+        }
+      }
+    }
+  },
+  "schema_version": "EV37_FULL_TRIAL_MASTER_LEDGER_V1"
+}

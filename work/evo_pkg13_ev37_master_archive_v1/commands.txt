@@ -1,0 +1,15 @@
+# Exact Execution & Clean /tmp Offline Replay Commands (Container 5A / Package 13 / EV37)
+# Build (pure Python 3.9.6 stdlib, strict serial):
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg13_ev37_master_archive_v1/src/preregister_ev37.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg13_ev37_master_archive_v1/src/build_ev37_archive.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg13_ev37_master_archive_v1/src/append_ledger_ev37.py --mode ev37-pre-register --detail-json evidence/ledger_detail_ev37_prereg.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg13_ev37_master_archive_v1/src/append_ledger_ev37.py --mode ev37-final-result --detail-json evidence/ledger_detail_ev37_final.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg13_ev37_master_archive_v1/src/package_ev37.py
+
+# Clean /tmp Offline Replay (pure Python 3.9.6 stdlib):
+/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev37.py verify --bundle-dir .
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev37.py tamper-test --bundle-dir . --tmp-dir /tmp/ev37_tamper_replay
+/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only
+/usr/bin/python3 -B -W error::ResourceWarning src/query_archive.py --bundle-dir . --lineage EV37
+/usr/bin/python3 -B -W error::ResourceWarning src/query_archive.py --bundle-dir . --impact E01

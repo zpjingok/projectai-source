@@ -1,0 +1,82 @@
+{
+  "blocked_downstream_gates": [
+    {
+      "gate_id": "V40_A24_2024_ANCHOR",
+      "status": "BLOCKED_ZERO_QUALIFIED_CANDIDATES_A24_LOCKED"
+    },
+    {
+      "gate_id": "V41_V42_FRICTION_AND_SLIPPAGE",
+      "status": "BLOCKED_ZERO_PROMOTED_CANDIDATES_BRIDGE_G0_READY"
+    },
+    {
+      "gate_id": "P50_P54_PAPER_OOT2025_SHADOW_VAULT2026",
+      "status": "BLOCKED_SEALED_BY_P55_EARLY_CLOSURE"
+    }
+  ],
+  "generated_at_utc": "2026-12-18T17:52:04Z",
+  "protocol_id": "LC5-EVO-D1.2-CP5-5B-P55-EARLY-CLOSURE-V1",
+  "schema_version": "P55_VALIDATION_GATE_DISPOSITION_V1",
+  "source_ev37_master_ledger": {
+    "action_family_m12_rejected": 0,
+    "all_cards_promoted_false": true,
+    "discovery_union_D_m8_rejected": 0,
+    "master_card_registry_count": 29,
+    "path": "work/evo_pkg13_ev37_master_archive_v1/evidence/full_trial_master_ledger.json",
+    "promoted_winner_count": 0,
+    "pure_u_m6_rejected": 0,
+    "sha256": "3730fdf96bf20a17e2a85f6ec21a5e4fddeb021b55b608dc3ae51196c64a1672",
+    "size_bytes": 35182
+  },
+  "statutory_gate_dispositions": {
+    "P50_P54": {
+      "basis": "RC2.1 §09 P55 Early Research Closure seals all post-D validation, OOT_2025, shadow, and Vault_2026 stages untouched.",
+      "disposition": "NOT_RUN_SEALED_BY_P55_EARLY_CLOSURE",
+      "executed_on_real_market": false,
+      "gate_name": "P50..P54 (Paper_Risk_Contract / OOT_2025 / Shadow / Vault_2026)",
+      "oot_2025_opens": 0,
+      "sub_gates": {
+        "P50_Paper_Risk_Contract": "NOT_RUN_SEALED_BY_P55_EARLY_CLOSURE",
+        "P51_OOT_2025_Validation": "NOT_RUN_SEALED_BY_P55_EARLY_CLOSURE",
+        "P52_Shadow_Deployment": "NOT_RUN_SEALED_BY_P55_EARLY_CLOSURE",
+        "P53_Live_Readiness_Gate": "NOT_RUN_SEALED_BY_P55_EARLY_CLOSURE",
+        "P54_Vault_2026_Audit": "NOT_RUN_SEALED_BY_P55_EARLY_CLOSURE"
+      },
+      "vault_2026_opens": 0
+    },
+    "V40": {
+      "a24_2024_opens": 0,
+      "basis": "D1.2 §8.4 & RC2.1 §08: promoted_winner_count == 0 in EV37; A24 (2024) remains 100% locked untouched.",
+      "disposition": "NOT_RUN_LOCKED_ZERO_QUALIFIED_CANDIDATES",
+      "executed_on_real_market": false,
+      "gate_name": "V40 (A24_2024_Anchor)"
+    },
+    "V41": {
+      "basis": "EV03 FILL_BRIDGE_G0 (6,425 fills conserved) and EV30 (6/6 capabilities) are G0-ready, but 0 promoted candidates exist.",
+      "disposition": "NOT_RUN_NO_CANDIDATE_G0_BRIDGE_READY_IN_EV03_EV30",
+      "executed_on_real_market": false,
+      "gate_name": "V41 (Friction_Degradation)"
+    },
+    "V42": {
+      "basis": "EV03 FILL_BRIDGE_G0 and EV30 G0 bridges are ready, but 0 promoted candidates exist for slippage stress evaluation.",
+      "disposition": "NOT_RUN_NO_CANDIDATE_G0_BRIDGE_READY_IN_EV03_EV30",
+      "executed_on_real_market": false,
+      "gate_name": "V42 (Slippage_Stress)"
+    },
+    "V43": {
+      "basis": "Zero promoted D-domain trade equity stream (no fake-zero filling per EV37); pure-stdlib WRC + Hansen (2005) SPA adapter certified in S-domain.",
+      "disposition": "D_DOMAIN_ZERO_PROMOTED_CANDIDATE_S_DOMAIN_ADAPTER_CERTIFIED",
+      "executed_on_real_market": false,
+      "gate_name": "V43 (Full_Trial_WRC_SPA)",
+      "s_domain_adapter_certified": true,
+      "s_domain_audit_path": "evidence/v43_synthetic_audit.json",
+      "s_domain_audit_sha256": "d7358c2371865c30bef06bdd57c55a6bbb1e0ed805aea49691397b01d1a3eb7f",
+      "s_domain_benchmarks_passed": "4/4 (S1..S4)"
+    },
+    "V44": {
+      "basis": "Quantitative negative heritage and 6-category statutory exclusion ledger sealed in EV37 and synthesized into P55.",
+      "disposition": "FOLDED_INTO_EV37_EXCLUSION_LEDGER_AND_P55",
+      "executed_on_real_market": false,
+      "gate_name": "V44 (Falsification_Summary)"
+    }
+  }
+}

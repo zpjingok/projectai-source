@@ -1,0 +1,239 @@
+{
+  "future_w_r_route_design_constraints": [
+    {
+      "constraint_id": "DC-WR-01_STATISTICAL_POWER_AND_SAMPLE_SIZE",
+      "derived_from": [
+        "EV10",
+        "X20",
+        "EV21"
+      ],
+      "design_rule_for_W_R": "Future W/R work orders MUST either target larger structural effect sizes (>= 0.10 R_ref / >= 0.50 ATR60), increase non-overlapping episode density via multi-horizon/structural triggers, or pre-specify tighter single-hypothesis families (smaller m) before committing compute.",
+      "quantitative_anchor": "X20 582 episodes -> G3 MDE=0.4909 ATR60 (9.8x delta=0.05); EV21 m_action=12 -> G4 MDE=0.0976 R_ref (4.9x delta=0.02)."
+    },
+    {
+      "constraint_id": "DC-WR-02_POST_SHOCK_SWEEP_PHYSICS",
+      "derived_from": [
+        "EV16"
+      ],
+      "design_rule_for_W_R": "W-route structural entries and R-route stops must treat ~42% immediate post-impulse adverse sweep as baseline physics rather than relying on naive OHLC shock-bar filters; structural wave/location context (W20-W25) is required before risk-gated entry delay or dynamic sizing.",
+      "quantitative_anchor": "1,021 / 2,447 (41.72%) of 60m shock bars sweep >= 1.5 ATR60 against entry within 8 bars; pure OHLC shock features cannot discriminate sweep risk (p=0.4459, AP/pi=1.12)."
+    },
+    {
+      "constraint_id": "DC-WR-03_NO_DISCRETE_OHLC_CLUSTERING_OR_RAW_PACE",
+      "derived_from": [
+        "U20",
+        "EV11",
+        "EV12"
+      ],
+      "design_rule_for_W_R": "Do not build discrete unsupervised OHLC regime buckets or unconditional 60m speed/order predictors; represent wave geometry continuously with explicit structural landmarks (W route) and verify cross-scale context (EV14 p=0.0681 hint) only under pre-powered protocols.",
+      "quantitative_anchor": "U20 dAUC=-0.000260; EV11 p=0.689016; EV12 4/4 folds unstable clustering."
+    },
+    {
+      "constraint_id": "DC-WR-04_REUSE_CERTIFIED_G0_INFRASTRUCTURE",
+      "derived_from": [
+        "E01",
+        "EV01_01C",
+        "EV02",
+        "EV03",
+        "EV30"
+      ],
+      "design_rule_for_W_R": "Future W/H/R routes reuse certified G0 infrastructure (E01/EV02/EV03/EV30) directly without re-implementing fill accounting or isolation guards, while preserving A24/T5/OOT_2025/Vault_2026 zero-contamination.",
+      "quantitative_anchor": "core_v2 17/17 isolated; FILL_BRIDGE_G0 6,425 fills conserved to 0 residual; EV30 6/6 action capability stamps certified."
+    }
+  ],
+  "protocol_id": "LC5-EVO-D1.2-CP5-5A-PKG13-EV37-MASTER-ARCHIVE-V1",
+  "quantitative_negative_heritage": {
+    "EV10": {
+      "lesson": "At m_U=6 Holm/Bonferroni, 4x8 ordered-path G1 calibration failed power gate (1,552/2,000 nominal, 732/2,000 full < 1,636/2,000); stopped at P1 with 0 outer unblinding.",
+      "p1_delta_full_promotion_of_2000": 732,
+      "p1_delta_nominal_reject_of_2000": 1552,
+      "p1_n_rounds": 2000,
+      "p1_verdict": "CALIBRATION_FAIL",
+      "p2_unblinding_authorized": false,
+      "source_json": "work/evo_pkg03_ev10_11_12_v1/evidence/p1_calibration_ev10.json",
+      "source_sha256": "9a62bf6e8a1ba848ed789529bb65c6171df9f41ab653f7668d681c2f13ea1765"
+    },
+    "EV11": {
+      "brier_skill_lb_bonf_m6": -0.0005339965322236036,
+      "lesson": "Pace/speed features over 118,542 outer 60m endpoints yielded p=0.689016 (no G2 lift over U20_V1).",
+      "outer_scorable_endpoints": 118542,
+      "outer_unique_block_32": 1857,
+      "slot_p_value": 0.6890155492225388,
+      "slot_verdict": "G2_SLOT_FAIL",
+      "source_json": "work/evo_pkg03_ev10_11_12_v1/evidence/p2_ev11_scores.json",
+      "source_sha256": "f8929cfce5e4597cde1b1dc7c834a1b6875236d4b99ad5ed384f7481d7ab8ddc"
+    },
+    "EV12": {
+      "lesson": "4/4 rolling folds failed discrete cluster stability and fell back to continuous representation; avoid hard discrete regime labels on raw 60m OHLC.",
+      "no_stable_family_fallback_folds": 4,
+      "role": "KNOWLEDGE_ONLY",
+      "source_json": "work/evo_pkg03_ev10_11_12_v1/evidence/ev12_knowledge.json",
+      "source_sha256": "6e1131d10d00151d0e36cdacdffa7f48ddaa417b23fe4497b5f2b8bf5da3877b",
+      "total_folds_audited": 4
+    },
+    "EV14": {
+      "first_touch_child_median_bars": 7.0,
+      "lesson": "240m-parent/60m-child H8 G2 achieved the lowest p-value in m_U=6 (p=0.068097) but still missed Bonf alpha/6=0.008333 and Brier/AUC deltas; EV13 deferred with 0 upstream U winners.",
+      "outer_h8_complete_4_endpoints": 23544,
+      "outer_h8_fallback_endpoints": 12144,
+      "outer_h8_scorable_endpoints": 35688,
+      "slot_p_value": 0.06809659517024148,
+      "slot_verdict": "G2_SLOT_FAIL",
+      "source_json": "work/evo_pkg05_ev14_ev13_v1/evidence/p2_ev14_scores.json",
+      "source_sha256": "448740332e3784c709e4b002f8b8f171814556387124b4980f601f8525d830dd"
+    },
+    "EV16": {
+      "d8_diag_mean_4yr_ap_over_pi": 1.119641,
+      "lesson": "Across 2,447 outer 60m big shock bars, 1,021 (41.72%) suffered D8_entry >= 1.5 ATR60 adverse sweep; pure OHLC shock classifier failed G2 (p=0.445878, AP/pi=1.1196 < 1.25), triggering statutory stop on EV20/EV32/EV22.",
+      "outer_big_bars_scorable": 2447,
+      "outer_d8_entry_ge_1p5_count": 1021,
+      "outer_d8_entry_ge_1p5_sweep_rate": 0.417246,
+      "p2_source_json": "work/evo_pkg04_ev16_shock_v1/evidence/p2_ev16_scores.json",
+      "p2_source_sha256": "96a6d812c04cc753fb96d8c63e8dd0b8f979f39f5eb09b643a61df186586b525",
+      "signed_gap_conservation_max_abs_err": 8.881784197001252e-16,
+      "slot_p_value": 0.44587770611469424,
+      "slot_verdict": "G2_SLOT_FAIL",
+      "source_json": "work/evo_pkg04_ev16_shock_v1/evidence/ev16_decompositions.json",
+      "source_sha256": "1852b5c9c23f135c675f055a819784e2c693a7a1beae7abd9819d7045b231ae0"
+    },
+    "EV21": {
+      "action_n_rejected": 0,
+      "g4_mde_80pct_m12_sync30d_r_ref": 0.09758,
+      "g4_mde_80pct_single_sync30d_r_ref": 0.069724,
+      "lesson": "Sequential false-exit Suite 1 passed, but finite-sample G4 Suite 2 at m_action=12 requires MDE=0.0976 R_ref (4.9x delta=0.02); P1 stopped cleanly with 0 outer unblinding.",
+      "m_action": 12,
+      "outer_2020_2023_unblinded": false,
+      "p0_source_json": "work/evo_pkg06_ev21_exit_v1/evidence/p0_blind_precheck.json",
+      "p0_source_sha256": "3d7b7a1fd3cc2d58254bd2f40876b0a74a1d68e033cfefa690b9cbcb0131b271",
+      "source_json": "work/evo_pkg06_ev21_exit_v1/evidence/p1_calibration_ev21.json",
+      "source_sha256": "d1f2a3ee4f7c3258d9b4e39039f8624860df8b19b62d9db5c391b6430d7d1290",
+      "suite_1_exhaustion_hits_of_2000": 1776,
+      "suite_1_verdict": "CALIBRATION_PASS",
+      "suite_2_mde_sanity_rejects_of_2000": 1821,
+      "suite_2_p1_2delta_rejects_of_2000": 154,
+      "suite_2_p1_delta_rejects_of_2000": 33,
+      "suite_2_verdict": "CALIBRATION_FAIL"
+    },
+    "U20": {
+      "brier_skill_U1_vs_V1": -7.222396502615247e-05,
+      "delta_auc_U1_vs_V1": -0.00026032723974134253,
+      "lesson": "Pure 60m OHLC unconditional mother anchor U1 adds -0.000260 AUC over V1 (null directional lift).",
+      "mean_4yr_auc_U1": 0.5063495483767319,
+      "mean_4yr_auc_V1": 0.5066098756164732,
+      "source_json": "work/evo_u20_mother_baseline_v1/evidence/u20_baseline_anchor.json",
+      "source_sha256": "f9399014eceab1c29412842061d5cc10b4fd909fccc00197cbffd5e9a6f4d211"
+    },
+    "X20": {
+      "g3_delta_target_atr60": 0.05,
+      "g3_mde_80pct_iid_atr60": 0.422542,
+      "g3_mde_80pct_sync30d_atr60": 0.490882,
+      "g3_source_json": "work/evo_x20_handoff_bridge_v1/evidence/g3_track_b_scores.json",
+      "g3_source_sha256": "4b444d56e9c83b84d77b6ef5670b7f00fab57b02cfe18c39e4a10b7f6ebaf6ae",
+      "lesson": "With 582 purged outer episodes (2020..2023) at sigma=4.15 ATR60 and DEFF_sync=1.364, 80%-power G3 MDE is 0.4909 ATR60 (~9.8x delta=0.05); Track B stopped at P1 with 0 outer unblinding.",
+      "outer_2020_2023_unblinded": false,
+      "outer_by_year_purged": {
+        "2020": 130,
+        "2021": 156,
+        "2022": 132,
+        "2023": 164
+      },
+      "outer_purged_episodes_2020_2023": 582,
+      "source_json": "work/evo_x20_handoff_bridge_v1/evidence/p0_blind_precheck.json",
+      "source_sha256": "e1de07ce6b8f20f4727a50e65455c1edd280d81756cdcf6942ec766e5f9ae2b1",
+      "union_D_m": 8,
+      "union_D_n_rejected": 0
+    }
+  },
+  "schema_version": "EV37_EXCLUSION_AND_NEGATIVE_HERITAGE_V1",
+  "statutory_exclusion_categories": [
+    {
+      "cards": [
+        "E03",
+        "EV11",
+        "EV16",
+        "EV14"
+      ],
+      "category_id": "EX_CAT_1_SIGNAL_SCORE_ONLY_NO_TRADE_EQUITY",
+      "equity_filling_policy": "EXCLUDED_FROM_V43_EQUITY_MATRIX_NEVER_ZERO_FILLED",
+      "impact_note": "Evaluated on G2 distributional metrics (AUC/Brier); all 4 failed Holm/Bonferroni and remain permanently in |D|=8 and m_U=6.",
+      "outer_evaluated_failed_cards_retained_in_master_ledger": true,
+      "title": "Signal-score-only discovery cards without executable trade equity stream"
+    },
+    {
+      "cards": [
+        "E02",
+        "EV10",
+        "X20",
+        "EV21"
+      ],
+      "category_id": "EX_CAT_2_P1_STOPPED_ZERO_UNBLINDED",
+      "equity_filling_policy": "EXCLUDED_FROM_V43_EQUITY_MATRIX_NEVER_ZERO_FILLED",
+      "impact_note": "Stopped cleanly before P2 unblinding due to finite-sample statistical underpowering (p=1.0 placeholder preserved in m_U=6, |D|=8, m_action=12).",
+      "outer_evaluated_failed_cards_retained_in_master_ledger": true,
+      "title": "P1 calibration-stopped cards with strictly zero outer 2020..2023 unblinding"
+    },
+    {
+      "cards": [
+        "E01",
+        "EV00_01A_REV2",
+        "EV01_01B",
+        "EV01_01C",
+        "EV02",
+        "EV03",
+        "EV30",
+        "EV37"
+      ],
+      "category_id": "EX_CAT_3_PURE_G0_INFRASTRUCTURE",
+      "equity_filling_policy": "NOT_A_TRADING_CANDIDATE_G0_INFRASTRUCTURE_ONLY",
+      "impact_note": "Engineering invariants certified without claiming directional edge or consuming discovery/action Holm slots.",
+      "outer_evaluated_failed_cards_retained_in_master_ledger": true,
+      "title": "Pure G0 engineering, data-bridge, isolation, fill-bridge, capability, and archival cards"
+    },
+    {
+      "cards": [
+        "EV20",
+        "EV32",
+        "EV22",
+        "EV31",
+        "EV33",
+        "EV34_EV35",
+        "SEC10_6_1_2"
+      ],
+      "category_id": "EX_CAT_4_UPSTREAM_PREREQ_BLOCKED_OR_STOPPED",
+      "equity_filling_policy": "UNEXECUTED_STATUTORY_STOP_NEVER_ZERO_FILLED",
+      "impact_note": "Zero compute wasted; slots remain intact at p=1.0 inside m_action=12 without shrinking multiplicity denominators.",
+      "outer_evaluated_failed_cards_retained_in_master_ledger": true,
+      "title": "Cards statutorily stopped or blocked by missing upstream U/X20/EV21/A30/A33/A35 prerequisites"
+    },
+    {
+      "cards": [
+        "SEC10_3",
+        "EV13",
+        "SEC10_6_3_4",
+        "EV36"
+      ],
+      "category_id": "EX_CAT_5_BUDGET_OR_UPSTREAM_DEFERRED",
+      "equity_filling_policy": "UNEXECUTED_DEFERRED_NEVER_ZERO_FILLED",
+      "impact_note": "Deferred cleanly with p=1.0 preserved in m_U=6 or m_action=12; no negative scientific claim fabricated for unexecuted cards.",
+      "outer_evaluated_failed_cards_retained_in_master_ledger": true,
+      "title": "Cards cleanly deferred by D1.2 §8.3 budget pruning, missing upstream positive, or paused Route-D"
+    },
+    {
+      "cards": [
+        "U20",
+        "EV12"
+      ],
+      "category_id": "EX_CAT_6_KNOWLEDGE_ONLY_OR_MOTHER_ANCHOR",
+      "equity_filling_policy": "NON_VOTING_DESCRIPTIVE_REFERENCE_ONLY",
+      "impact_note": "U20 establishes the pure-OHLC null reference; EV12 documents discrete clustering instability (4/4 folds fallback to continuous).",
+      "outer_evaluated_failed_cards_retained_in_master_ledger": true,
+      "title": "Non-voting mother baseline anchor and descriptive knowledge-only cards"
+    }
+  ],
+  "statutory_exclusion_invariants": {
+    "all_non_equity_cards_accounted": true,
+    "category_count": 6,
+    "outer_evaluated_failed_cards_deleted_count": 0,
+    "zero_fake_zero_equity_filling": true
+  }
+}

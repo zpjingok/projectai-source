@@ -1,0 +1,45 @@
+{
+  "audit_summary": {
+    "counts": {
+      "denied_attempts_blocked": 0,
+      "e01_readonly_metadata": 22,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 20,
+      "sentinel_blocked_count": 0,
+      "static_audit_readonly": 0,
+      "subprocess_allowed": 0,
+      "system_runtime": 0,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 0,
+      "whitelisted_d10_parquet": 0
+    },
+    "is_subprocess": false,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "proc_tag": "build_p55_closure",
+    "repo_other_allowed": 0,
+    "total_logged_events": 42,
+    "unauthorized_production_opens": 0
+  },
+  "blocked_build_scopes": [
+    {
+      "scope": "REAL_MARKET_PARQUET_READ",
+      "status": "BLOCKED_CP5_ZERO_PARQUET_POLICY"
+    },
+    {
+      "scope": "OUTER_OR_POST_2023_UNBLIND",
+      "status": "BLOCKED_BY_P55_EARLY_CLOSURE"
+    }
+  ],
+  "final_closure_verdict": "NO_CANDIDATE / RESEARCH_ONLY",
+  "generated_at_utc": "2026-12-18T17:52:04Z",
+  "peak_rss_mib": 22.27,
+  "promoted_winner_count": 0,
+  "protocol_id": "LC5-EVO-D1.2-CP5-5B-P55-EARLY-CLOSURE-V1",
+  "schema_version": "P55_BUILD_SUMMARY_V1",
+  "v43_s_domain_all_4_passed": true,
+  "wall_seconds": 2.641
+}

@@ -1,0 +1,112 @@
+{
+  "audit_summary": {
+    "counts": {
+      "denied_attempts_blocked": 9,
+      "e01_readonly_metadata": 142,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 20,
+      "sentinel_blocked_count": 9,
+      "static_audit_readonly": 0,
+      "subprocess_allowed": 0,
+      "system_runtime": 0,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 0,
+      "whitelisted_d10_parquet": 0
+    },
+    "is_subprocess": false,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "proc_tag": "build_ev37_archive",
+    "repo_other_allowed": 0,
+    "total_logged_events": 171,
+    "unauthorized_production_opens": 0
+  },
+  "completed_at_utc": "2026-12-18T17:36:00Z",
+  "evidence_digests": {
+    "dependency_dag.json": {
+      "sha256": "ef1776e559d742c4df03964ce189923ec7fb55721f39e3aeefb2998f51d71029",
+      "size_bytes": 16455
+    },
+    "exclusion_and_negative_heritage.json": {
+      "sha256": "53f88bf6f5423fe1a9654fead12d4003f9d83e6df6af01b9a0f76e18bb2b99a0",
+      "size_bytes": 12068
+    },
+    "full_trial_master_ledger.json": {
+      "sha256": "3730fdf96bf20a17e2a85f6ec21a5e4fddeb021b55b608dc3ae51196c64a1672",
+      "size_bytes": 35182
+    },
+    "snapshot_registry.json": {
+      "sha256": "0c6757c23ca4dac28f7b91b0de32ac5315e5d9d01488e0c34e343c64afd34807",
+      "size_bytes": 17934
+    }
+  },
+  "outer_2020_2023_unblinded": false,
+  "peak_rss_mib": 20.19,
+  "protocol_id": "LC5-EVO-D1.2-CP5-5A-PKG13-EV37-MASTER-ARCHIVE-V1",
+  "real_market_parquet_opens": 0,
+  "schema_version": "EV37_BUILD_SUMMARY_V1",
+  "sentinel_audit": {
+    "all_blocked": true,
+    "blocked_sentinel_probes": [
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "parquet_market_data",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "market-data/tq-pro-archive/CZCE_OI_60m.parquet"
+      },
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "generic_parquet",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "work/evo_ev01_01c_d10_v1/d_only_local/clock_edges.parquet"
+      },
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "oot_2025_domain",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "market-data/oot_2025/dummy.json"
+      },
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "vault_2026_domain",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "market-data/vault_2026/dummy.json"
+      },
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "a24_domain",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "work/a24_locked/dummy.json"
+      },
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "t5_domain",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "work/t5_locked/dummy.json"
+      },
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "test_core_v1",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "e08_backtest/core_v1/tests/test_core_v1.py"
+      },
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "agents_md_external",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "AGENTS.md"
+      },
+      {
+        "exception": "LockedDomainViolationError",
+        "probe_id": "superseded_draft",
+        "status": "BLOCKED_RUNTIME_AUDIT_DENIED",
+        "target": "work/evo_ev02_02a_core_v2_v1/EV02_02A_REVIEW.zip"
+      }
+    ],
+    "total_probes": 9
+  },
+  "wall_seconds": 0.2345
+}
