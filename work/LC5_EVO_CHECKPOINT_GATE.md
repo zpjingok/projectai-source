@@ -1,6 +1,6 @@
 # `D-88` · `LC5-EVO-D1.2` 纯 Antigravity 双隔离 Subagent 本地闭环与五大云端 Gemini 必审关口表
 
-- **生效日期与基线**：`2026-12-17` ｜ 基线合同锚点 `origin/codex/stop-r2p1-closure-archive @ ac93aefb6fe14dd1941b3144b2221b010fc1f209`（`01b` 单品种已封包于 `5fd654fc80e99e40b8a78670613e6efed08e4142`）
+- **生效日期与基线**：`2026-12-17`（更新于 `2026-12-18`）｜ 基线合同锚点 `origin/codex/stop-r2p1-closure-archive @ ac93aefb6fe14dd1941b3144b2221b010fc1f209` ｜ **`CP-1 = ACCEPTED_BY_CLOUD_GEMINI @ df29943b`**（`ACCEPT_EV01_PACKAGE_01_BLIND_G0`，解锁 `CP-2`）
 - **运行机制**：全程 **0 Codex 额度依赖**；关口内部由 Antigravity `/swarm` 派生职责物理分离的 **`Subagent-Builder`**（独占目录施工）与 **`Subagent-RedTeam`**（零历史共享的全新空白上下文红队初审）完成本地闭环；**未到关口本地闭环流转，一到关口立即硬停机（`NEXT_NONE`）、推送 GitHub 并输出可复制给云端 Gemini 的独立终审提示词**。
 
 ---
@@ -9,8 +9,8 @@
 
 | 关口 ID | 覆盖工单范围 | 本地双隔离闭环要求 | 到站动作与放行权限 |
 | :--- | :--- | :--- | :--- |
-| **`CP-1`**（当前执行段） | **包 `01` 收官**：`01b`（`CZCE.OI` `60m` `< 1704067200` 前缀盲检，基线锚定 `ac93aefb`，子预算 `60.00 min / 2.0000 核时`）→ `01c`（扩 `RC2.1 §1.3` 获批 `D10` 全 `10` 品种 `60m` `< 1704067200` 盲容量上界与纯 `S` 情景参数化 `MDE` 曲线，`01b+01c` 含各自 RedTeam 合计 `<= 180 min / <= 12.0 核时`） | ① `01b` 经全新空白上下文 `Subagent-RedTeam` 本地初审落盘 `INDEPENDENT_REVIEW_LOCAL.md`；② 通过后由 `Subagent-Builder` 在独占目录 `work/evo_ev01_01c_d10_v1/` 完成 `01c` 施工封包；③ `01c` 经全新空白上下文 `Subagent-RedTeam` 本地初审落盘 `INDEPENDENT_REVIEW_LOCAL.md` | **到站硬停机（`NEXT_NONE`）** → 核对无 `> 50 MB` / `.parquet` / `.npz` 后 `git push` → 输出 `CP-1` 云端 Gemini 终审提示词（由 Gemini 终审并直接签发 `CP-2` 工单） |
-| **`CP-2`** | **包 `02` 收官**：`EV02`（公共核心 `17` 项等价隔离修复与开文件审计）+ `EV03`（`FILL_BRIDGE_G0` 真实成交桥逐笔对账） | 各步独占目录 `Builder -> 空白上下文 RedTeam` 初审通过（未过最多新建 `_v2/_v3` 修 `2` 轮，超限熔断停机） | **到站硬停机（`NEXT_NONE`）** → `git push` → 交云端 Gemini 终审并签发 `CP-3` |
+| **`CP-1`**（`ACCEPTED_BY_CLOUD_GEMINI @ df29943b`） | **包 `01` 收官（已闭环归档）**：`01a_rev2 / EV00` + `01b`（`CZCE.OI` `60m` `< 1704067200`）+ `01c`（`D10` 全 `10` 品种 `60m` `< 1704067200` 盲容量与纯 `S` 参数化 `MDE`） | 已完成本地双红队签收与云端双次空目录重放终审（`ACCEPT_EV01_PACKAGE_01_BLIND_G0`；`D10` 主干达门、`5` 个子支 `BLIND_STOP/HOLD`、`0` 修复项） | **已通过并归档只读**（包 `01` 预算关账，不跨包结转；已解锁 `CP-2`） |
+| **`CP-2`**（已达站硬停机 · 待云端终审） | **包 `02` 收官**：`02a / EV02`（正式书面授权 `work/evo_ev02_core_v2_isolation_v1/src/core_v2/` 公共核心 `17` 项等价隔离修复与父子开文件审计）→ `02b / EV03`（`work/evo_ev03_fill_bridge_v1/` `FILL_BRIDGE_G0` 真实成交桥、双口径摩擦单调性与 `< 1e-9` 现金守恒） | 4 棒串行已闭环：`builder-ev02 -> redteam-ev02(PASS_LOCAL_REDTEAM, 0 阻断) -> builder-ev03 -> redteam-ev03(PASS_LOCAL_REDTEAM, 0 阻断)`；前置草案 `work/evo_ev02_02a_core_v2_v1/` 与 `work/evo_ev03_02b_fill_bridge_v1/`（`@ 9d260d72`）永久只读封存，`0` 复用、`0` 修改，沉没成本 `87.85 min / 0.5202 core-h` 已透明入账 | **已达站硬停机（`NEXT_NONE`）** → `git push` → 待云端 Gemini `CP-2` 独立终审并签发 `CP-3`（严禁擅启 `U20`） |
 | **`CP-3`** | **最早科学答案段**：`U20` 同池全棒母基准 + 包 `03`（`EV10 / EV11 / EV12`）+ 包 `04`（`EV16` 急逆分解与预警） | 严守 `P0 -> P1(Control-N3_v3 2,000 轮校准) -> P2(一次外折评分)` 与双隔离 `Builder -> RedTeam` 本地核验 | **到站硬停机（`NEXT_NONE`）** → `git push` → 交云端 Gemini 终审并按存活项签发 `CP-4` |
 | **`CP-4`** | **跨周期与行动层段**：按 `CP-3` 存活项执行包 `05`（`EV14 / EV13`）+ `X20` 只读桥 + 包 `06 / 07 / 08`（`EV21 / EV30 / EV32`，注意落实 `ADV-EV30-01` 按品种释放 `held_symbols`） | 仅在 `CP-2` 成交桥与对应前件签收后运行真实动作层；每单双隔离 `Builder -> RedTeam` 本地核验 | **到站硬停机（`NEXT_NONE`）** → `git push` → 交云端 Gemini 终审并按存活项签发 `CP-5` |
 | **`CP-5`** | **二期存活项与终审前总账段**：二期存活项（包 `09–12`）+ `V40–V43`（含 `EV37` 全试次总账，**严禁触碰 `OOT_2025 / Vault_2026`**） | 汇总全试次账本与 `WRC/SPA` 终审前置证据，空白上下文 `RedTeam` 全链对账 | **闭卷开盒前硬停机（`NEXT_NONE`）** → `git push` → 交云端 Gemini 终审与 ZPJ 本人裁决 |

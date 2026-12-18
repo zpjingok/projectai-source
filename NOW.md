@@ -14,7 +14,7 @@
 - **WO-03（`10c1dbe1` PASS）**：4 池 24 原型全记 `REJECT`，`8780` 120 卡 **0 点击**（[纪要](shotcut/conversations/2026-12-13_wo03_winner_loser_trajectory_distill.md)）：
   - **主波段双核**：`A2_SB1_MainTF (30m+60m+240m)` 0 参（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参（`MAR 3.88`）与 `P3 (cost_1t_r<=0.0581, MAR 5.30)`（禁剔 `120m`）。
   - **短波段袖套**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r<=0.0329, km_t<=1.9065, traj_k_fast_surge<=0.9148`；`E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），待 `Route-D`；永汰 `B1_Evo2A_15m`。
-- **路由调度**　Route-D/WO-05/06、GPU停，Batch0–4禁自放。E03 `STOP_CONFIG`(`271e8a54`,禁X20)；`E04`搁置；`CP-1`签收(`df29943b`)；[D-88](work/LC5_EVO_CHECKPOINT_GATE.md) `CP-2`([02a](work/evo_ev02_02a_core_v2_v1/EV02_02A_SUMMARY.md)+[02b](work/evo_ev03_02b_fill_bridge_v1/EV03_02B_SUMMARY.md)双红队PASS，`NEXT_NONE`待Gemini签`CP-3`)。
+- **路由调度**　Route-D/WO-05/06、GPU停，Batch0–4禁自放。E03 `STOP_CONFIG`(`271e8a54`,禁X20)；`E04`搁置；`CP-1`签收(`df29943b`)；[D-88](work/LC5_EVO_CHECKPOINT_GATE.md) `CP-2`正式版([EV02](work/evo_ev02_core_v2_isolation_v1/EV02_SUMMARY.md)+[EV03](work/evo_ev03_fill_bridge_v1/EV03_SUMMARY.md)双红队PASS，`NEXT_NONE`待Gemini签`CP-3`)。
 
 ## 2. 现役监控、专业源与蒸馏底座
 - **专业源统一切换（2026-12-09）**：唯一源 `market-data/tq-pro-archive/`（[切源纪要](shotcut/conversations/2026-12-09_tq_pro_archive_unified_cutover.md)）；旧 26 席封存（[快照清单](live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)）。

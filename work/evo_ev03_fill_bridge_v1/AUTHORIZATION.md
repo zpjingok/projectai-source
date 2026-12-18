@@ -1,0 +1,26 @@
+# Work Order Authorization — `LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0`
+
+- **Work Order**: `LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0` (`G0` Real-Contract Fill Bridge & Dual-Layer Cash/Equity Ledger)
+- **Status Unlock Basis**: Blank-context `redteam-ev02` formally signed off `02a / EV02` (`PASS_LOCAL_REDTEAM`, `17/17`, `0` locked-domain opens, `REDTEAM_PRIOR_SEAL.json` SHA-256 `120a7c4b0926875a9eeb5884d25b3ec4853f14d51f4aa7c8a53d940f698e1073`, `INDEPENDENT_REVIEW_LOCAL.md` SHA-256 `389cc37085dcce1383161f12ba69fa9274da984309fb504648e737afcf153dd8`).
+- **Executor**: `builder-ev03` (Subagent-Builder)
+- **Pre-Registered At UTC**: `2026-12-18T03:53:15Z` (strictly BEFORE first market-data read)
+- **Exclusive Create/Write Directory**: `work/evo_ev03_fill_bridge_v1/`
+- **Explicit Upstream Binding**:
+  - RedTeam-certified `work/evo_ev02_core_v2_isolation_v1/src/core_v2/` (`core_v2.0.0`, read-only)
+  - `EV00` clock contract (`161900c5dbdd7d720db636d33b6de5c28fc71814`)
+  - `01c / EV01` `< 2024` `D10` `331` main-contract segments & cost constants (`df29943beeeaf802469b59fcaa1273bd23842a56`, `ACCEPT_EV01_PACKAGE_01_BLIND_G0`)
+  - `E01` read-only frozen `< 1704067200` `D10` `A2_SB1_MainTF` signal-identity index (`work/e01_data_bridge_v1/d_only_cache/w2_endpoint_and_path_index_D_only.parquet`, identity columns ONLY, `0` outcome columns projected) and `cost_table.json`
+  - `< 1704067200` `D10` real-contract `1m/5m/15m` Parquets (aggregated causally to `30m/60m/240m` + `5m` sub-bars via PyArrow `< 1704038400` UTC pushdown + dual-lock column guard)
+- **Hard Read-Only & Forbidden Boundaries**:
+  - NEVER modify `work/evo_ev02_core_v2_isolation_v1/`, `e08_backtest/core_v1/**`, `knowledge/CORE_V1_SPEC.md`, `quant_lib/**`, `AGENTS.md`, `handoff/lifecycle_to_batch5_20261216/*`, `runs/evolution_ledger.jsonl` (`319` lines), `work/evo_ev00_*`, `work/evo_ev01_*`, `work/e01_data_bridge_v1/`, `work/LC5_EVO_CHECKPOINT_GATE.md`, `NOW.md`, or the `6` pre-existing unstaged docs.
+  - STRICTLY FORBIDDEN TO READ OR IMPORT: `work/evo_ev02_02a_core_v2_v1/` and `work/evo_ev03_02b_fill_bridge_v1/` (superseded pre-order drafts `@ 9d260d72`, metadata-only `lstat` in `PROTECTED_BEFORE/AFTER`).
+  - NEVER touch `>= 2024` (`2024/2025/2026`), `T5` (`CFFEX.IM/CZCE.SH/GFEX.lc/SHFE.ao/SHFE.br`), non-`D10`, `MT4`, `H20`, `OOT`, `Vault`, `strategy-research-v2/`, or `runs/`.
+  - Legacy engine static plain-text inspection ONLY (`e08_backtest/core_v1/sim.py`, `e08_backtest/core_v1/portfolio.py`, `quant_lib/self_learner/portfolio_sim.py` — ZERO runtime import, ZERO execution, ZERO bug copying; all legacy bugs explicitly cataloged).
+  - Legacy `test_core_v1.py` remains `BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED`; `DCE.p` historical footnote `INC-E01-S2-01` retained (`0` new exposure).
+- **Budget Contract**:
+  - Formal `02b` sub-cap: `<= 105.00 min / <= 7.0000 core-h`
+  - Builder target / hard cap: `<= 25.00 min` target (`<= 35.00 min` hard cap), measured Python CPU `<= 1.0000 core-h`
+  - Ultra-conservative cumulative Package `02` (including `@ 9d260d72` sunk `87.85 min / 0.5202 core-h` + formal `02a` `42.2133 min / <= 1.4071 core-h` = `130.0633 min`): remaining local ceiling before `60.00 min` Cloud Gemini reserve = `49.9367 min`.
+- **Highest Allowed Self-Reported Conclusion**:
+  - `FILL_BRIDGE_G0_PASS_PENDING_REVIEW / NO_STRATEGY_EVALUATION / CALIBRATION_NOT_RUN / NEXT_NONE`
+  - ZERO strategy tuning, ZERO `V41` statistical promotion claims, ZERO `U20`/`CP-3` work, ZERO `git commit`/`git push`.

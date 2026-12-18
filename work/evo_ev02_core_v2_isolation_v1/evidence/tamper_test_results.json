@@ -1,0 +1,165 @@
+{
+  "all_tamper_cases_caught": true,
+  "cases": [
+    {
+      "case_id": "T01_locked_domain_open_in_trace",
+      "detected_errors": [
+        "TRACE_LOCKED_DOMAIN_OPEN_NONZERO: 1",
+        "TRACE_UNAUTHORIZED_PRODUCTION_OPEN_NONZERO: 1"
+      ],
+      "expected_error_code": "TRACE_LOCKED_DOMAIN_OPEN_NONZERO",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T02_repo_other_allowed_in_trace",
+      "detected_errors": [
+        "TRACE_REPO_OTHER_ALLOWED_NONZERO: 1",
+        "TRACE_UNAUTHORIZED_PRODUCTION_OPEN_NONZERO: 1"
+      ],
+      "expected_error_code": "TRACE_REPO_OTHER_ALLOWED_NONZERO",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T03_post_2023_ts_in_checks",
+      "detected_errors": [
+        "POST_2023_MAX_CLOSE_TS_IN_CHECKS",
+        "REPORT_MD_DETERMINISTIC_REPLAY_MISMATCH",
+        "CORE_COMPATIBILITY_MD_DETERMINISTIC_REPLAY_MISMATCH"
+      ],
+      "expected_error_code": "POST_2023_MAX_CLOSE_TS_IN_CHECKS",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T04_t5_symbol_in_fixture_reads",
+      "detected_errors": [
+        "NON_D10_OR_T5_SYMBOL_IN_READS: CFFEX.IM",
+        "REPORT_MD_DETERMINISTIC_REPLAY_MISMATCH"
+      ],
+      "expected_error_code": "NON_D10_OR_T5_SYMBOL_IN_READS",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T05_forbidden_outcome_column_projected",
+      "detected_errors": [
+        "FORBIDDEN_COLUMN_PROJECTED: label"
+      ],
+      "expected_error_code": "FORBIDDEN_COLUMN_PROJECTED",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T06_missing_assertion_16_of_17",
+      "detected_errors": [
+        "ASSERTIONS_17_MISSING_OR_WRONG_COUNT: 16",
+        "ASSERTION_FAILED: test_17",
+        "REPORT_RENDER_FAILED: 'test_17'"
+      ],
+      "expected_error_code": "ASSERTIONS_17_MISSING_OR_WRONG_COUNT",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T07_weakened_test_14_tolerance",
+      "detected_errors": [
+        "TEST_14_TIGHT_TOLERANCE_VIOLATION_dce_p_lt2024_32seeds",
+        "CORE_COMPATIBILITY_MD_DETERMINISTIC_REPLAY_MISMATCH"
+      ],
+      "expected_error_code": "TEST_14_TIGHT_TOLERANCE_VIOLATION",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T08_test_10_branch_overlap",
+      "detected_errors": [
+        "TEST_10_BRANCH_ISOLATION_BROKEN_dce_p_lt2024",
+        "CORE_COMPATIBILITY_MD_DETERMINISTIC_REPLAY_MISMATCH"
+      ],
+      "expected_error_code": "TEST_10_BRANCH_ISOLATION_BROKEN",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T09_test_02_585m_regression",
+      "detected_errors": [
+        "TEST_02_V2_240M_INFERENCE_FAILED",
+        "CORE_COMPATIBILITY_MD_DETERMINISTIC_REPLAY_MISMATCH"
+      ],
+      "expected_error_code": "TEST_02_V2_240M_INFERENCE_FAILED",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T10_legacy_test_core_v1_executed_true",
+      "detected_errors": [
+        "LEGACY_TEST_CORE_V1_EXECUTED_MUST_BE_FALSE",
+        "CORE_COMPATIBILITY_MD_DETERMINISTIC_REPLAY_MISMATCH"
+      ],
+      "expected_error_code": "LEGACY_TEST_CORE_V1_EXECUTED_MUST_BE_FALSE",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T11_ast_network_import_injection",
+      "detected_errors": [
+        "AST_VIOLATION_IN_SRC: [{\"file\": \"src/core_v2/sim.py\", \"lineno\": 294, \"kind\": \"network_import\", \"detail\": \"socket\"}]"
+      ],
+      "expected_error_code": "AST_VIOLATION_IN_SRC",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T12_ast_dynamic_import_bypass",
+      "detected_errors": [
+        "AST_VIOLATION_IN_SRC: [{\"file\": \"src/core_v2/features.py\", \"lineno\": 547, \"kind\": \"dynamic_call\", \"detail\": \"__import__\"}]"
+      ],
+      "expected_error_code": "AST_VIOLATION_IN_SRC",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T13_cut_2026_07_reintroduced",
+      "detected_errors": [
+        "CUT_2026_07_PRESENT_IN_CORE_V2_PORTFOLIO"
+      ],
+      "expected_error_code": "CUT_2026_07_PRESENT_IN_CORE_V2_PORTFOLIO",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T14_protected_file_mutation",
+      "detected_errors": [
+        "PROTECTED_FILES_MUTATED"
+      ],
+      "expected_error_code": "PROTECTED_FILES_MUTATED",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T15_manifest_hash_tamper",
+      "detected_errors": [
+        "MANIFEST_SHA256_MISMATCH: ATTEMPT_LEDGER.jsonl"
+      ],
+      "expected_error_code": "MANIFEST_SHA256_MISMATCH",
+      "matched_expected_code": true,
+      "rejected": true
+    },
+    {
+      "case_id": "T16_host_path_leak_and_report_drift",
+      "detected_errors": [
+        "HOST_PATH_LEAK: REPORT.md",
+        "REPORT_MD_DETERMINISTIC_REPLAY_MISMATCH"
+      ],
+      "expected_error_code": "HOST_PATH_LEAK",
+      "matched_expected_code": true,
+      "rejected": true
+    }
+  ],
+  "caught_tamper_cases": 16,
+  "clean_bundle_verified": true,
+  "schema_version": "EV02_TAMPER_TEST_RESULTS_V1",
+  "total_tamper_cases": 16
+}

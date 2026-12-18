@@ -1,0 +1,12 @@
+# Build & Verification Commands (work/evo_ev03_fill_bridge_v1)
+/usr/bin/python3 -B work/evo_ev03_fill_bridge_v1/src/preregister_ev03.py
+/usr/bin/python3 -B work/evo_ev03_fill_bridge_v1/src/run_ev03.py --mode pilot --run-tag pilot_1pct
+/usr/bin/python3 -B work/evo_ev03_fill_bridge_v1/src/run_ev03.py --mode full --run-tag seq_final_1
+/usr/bin/python3 -B work/evo_ev03_fill_bridge_v1/src/run_ev03.py --mode full --run-tag seq_final_2
+/usr/bin/python3 -B work/evo_ev03_fill_bridge_v1/src/package_ev03.py
+
+# Offline Clean-Room /tmp Replay Commands (Python 3.9.6 pure stdlib ONLY)
+/usr/bin/python3 -B -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B src/verify_ev03.py verify --bundle-dir .
+/usr/bin/python3 -B src/verify_ev03.py tamper-test --bundle-dir . --tmp-dir /tmp/ev03_tamper_replay
+/usr/bin/python3 -B src/render_report.py --bundle-dir . --check-only

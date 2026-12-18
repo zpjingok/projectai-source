@@ -1,0 +1,409 @@
+{
+  "all_7_invariants_passed": true,
+  "cost_specs_table_d10": {
+    "CZCE.OI": {
+      "code": "CZCE.OI",
+      "conservative_sizing_fee_1p2x_yuan": "4.80",
+      "fee_close_overnight_base_yuan": "2.0",
+      "fee_close_today_base_yuan": "2.0",
+      "fee_intraday_base_rt_yuan": "4.0",
+      "fee_intraday_buffered_1p2x_yuan": "4.80",
+      "fee_open_base_yuan": "2.0",
+      "fee_overnight_base_rt_yuan": "4.0",
+      "fee_overnight_buffered_1p2x_yuan": "4.80",
+      "fee_src": "OFF",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": false,
+      "multiplier": "10",
+      "name": "菜油",
+      "note": "乘数 10 吨/手是通用规格，报告没取到官方原文",
+      "provisional_3rd_fee": false,
+      "spec_src": "GEN",
+      "tick": "1.0",
+      "tick_yuan": "10.0"
+    },
+    "CZCE.SA": {
+      "code": "CZCE.SA",
+      "conservative_sizing_fee_1p2x_yuan": "4.6464",
+      "fee_close_overnight_base_yuan": "1.936",
+      "fee_close_today_base_yuan": "1.936",
+      "fee_intraday_base_rt_yuan": "3.872",
+      "fee_intraday_buffered_1p2x_yuan": "4.6464",
+      "fee_open_base_yuan": "1.936",
+      "fee_overnight_base_rt_yuan": "3.872",
+      "fee_overnight_buffered_1p2x_yuan": "4.6464",
+      "fee_src": "3RD",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": false,
+      "multiplier": "20",
+      "name": "纯碱",
+      "note": "官方表写\"比例值 1\"没写单位；按第三方说的万分之 1 算",
+      "provisional_3rd_fee": true,
+      "spec_src": "OFF",
+      "tick": "1.0",
+      "tick_yuan": "20.0"
+    },
+    "DCE.jm": {
+      "code": "DCE.jm",
+      "conservative_sizing_fee_1p2x_yuan": "20.0616",
+      "fee_close_overnight_base_yuan": "8.359",
+      "fee_close_today_base_yuan": "8.359",
+      "fee_intraday_base_rt_yuan": "16.718",
+      "fee_intraday_buffered_1p2x_yuan": "20.0616",
+      "fee_open_base_yuan": "8.359",
+      "fee_overnight_base_rt_yuan": "16.718",
+      "fee_overnight_buffered_1p2x_yuan": "20.0616",
+      "fee_src": "3RD",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": false,
+      "multiplier": "60",
+      "name": "焦煤",
+      "note": "大商所官网没取到",
+      "provisional_3rd_fee": true,
+      "spec_src": "GEN",
+      "tick": "0.5",
+      "tick_yuan": "30.0"
+    },
+    "DCE.lh": {
+      "code": "DCE.lh",
+      "conservative_sizing_fee_1p2x_yuan": "59.4432",
+      "fee_close_overnight_base_yuan": "16.512",
+      "fee_close_today_base_yuan": "33.024",
+      "fee_intraday_base_rt_yuan": "49.536",
+      "fee_intraday_buffered_1p2x_yuan": "59.4432",
+      "fee_open_base_yuan": "16.512",
+      "fee_overnight_base_rt_yuan": "33.024",
+      "fee_overnight_buffered_1p2x_yuan": "39.6288",
+      "fee_src": "3RD",
+      "intraday_gt_overnight": true,
+      "intraday_lt_overnight_close_today_free": false,
+      "multiplier": "16",
+      "name": "生猪",
+      "note": "大商所官网没取到；另一个第三方页面写开仓万分之 2",
+      "provisional_3rd_fee": true,
+      "spec_src": "GEN",
+      "tick": "5.0",
+      "tick_yuan": "80.0"
+    },
+    "DCE.p": {
+      "code": "DCE.p",
+      "conservative_sizing_fee_1p2x_yuan": "6.00",
+      "fee_close_overnight_base_yuan": "2.5",
+      "fee_close_today_base_yuan": "2.5",
+      "fee_intraday_base_rt_yuan": "5.0",
+      "fee_intraday_buffered_1p2x_yuan": "6.00",
+      "fee_open_base_yuan": "2.5",
+      "fee_overnight_base_rt_yuan": "5.0",
+      "fee_overnight_buffered_1p2x_yuan": "6.00",
+      "fee_src": "3RD",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": false,
+      "multiplier": "10",
+      "name": "棕榈油",
+      "note": "大商所官网没取到",
+      "provisional_3rd_fee": true,
+      "spec_src": "GEN",
+      "tick": "2.0",
+      "tick_yuan": "20.0"
+    },
+    "INE.sc": {
+      "code": "INE.sc",
+      "conservative_sizing_fee_1p2x_yuan": "48.00",
+      "fee_close_overnight_base_yuan": "20.0",
+      "fee_close_today_base_yuan": "0",
+      "fee_intraday_base_rt_yuan": "20.0",
+      "fee_intraday_buffered_1p2x_yuan": "24.00",
+      "fee_open_base_yuan": "20.0",
+      "fee_overnight_base_rt_yuan": "40.0",
+      "fee_overnight_buffered_1p2x_yuan": "48.00",
+      "fee_src": "OFF",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": true,
+      "multiplier": "1000",
+      "name": "原油",
+      "note": "",
+      "provisional_3rd_fee": false,
+      "spec_src": "OFF",
+      "tick": "0.1",
+      "tick_yuan": "100.0"
+    },
+    "SHFE.ni": {
+      "code": "SHFE.ni",
+      "conservative_sizing_fee_1p2x_yuan": "7.20",
+      "fee_close_overnight_base_yuan": "3.0",
+      "fee_close_today_base_yuan": "3.0",
+      "fee_intraday_base_rt_yuan": "6.0",
+      "fee_intraday_buffered_1p2x_yuan": "7.20",
+      "fee_open_base_yuan": "3.0",
+      "fee_overnight_base_rt_yuan": "6.0",
+      "fee_overnight_buffered_1p2x_yuan": "7.20",
+      "fee_src": "OFF",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": false,
+      "multiplier": "1",
+      "name": "镍",
+      "note": "",
+      "provisional_3rd_fee": false,
+      "spec_src": "OFF",
+      "tick": "10.0",
+      "tick_yuan": "10.0"
+    },
+    "SHFE.ru": {
+      "code": "SHFE.ru",
+      "conservative_sizing_fee_1p2x_yuan": "7.20",
+      "fee_close_overnight_base_yuan": "3.0",
+      "fee_close_today_base_yuan": "0",
+      "fee_intraday_base_rt_yuan": "3.0",
+      "fee_intraday_buffered_1p2x_yuan": "3.60",
+      "fee_open_base_yuan": "3.0",
+      "fee_overnight_base_rt_yuan": "6.0",
+      "fee_overnight_buffered_1p2x_yuan": "7.20",
+      "fee_src": "OFF",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": true,
+      "multiplier": "10",
+      "name": "橡胶",
+      "note": "",
+      "provisional_3rd_fee": false,
+      "spec_src": "OFF",
+      "tick": "5.0",
+      "tick_yuan": "50.0"
+    },
+    "SHFE.sn": {
+      "code": "SHFE.sn",
+      "conservative_sizing_fee_1p2x_yuan": "7.20",
+      "fee_close_overnight_base_yuan": "3.0",
+      "fee_close_today_base_yuan": "3.0",
+      "fee_intraday_base_rt_yuan": "6.0",
+      "fee_intraday_buffered_1p2x_yuan": "7.20",
+      "fee_open_base_yuan": "3.0",
+      "fee_overnight_base_rt_yuan": "6.0",
+      "fee_overnight_buffered_1p2x_yuan": "7.20",
+      "fee_src": "OFF",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": false,
+      "multiplier": "1",
+      "name": "锡",
+      "note": "",
+      "provisional_3rd_fee": false,
+      "spec_src": "OFF",
+      "tick": "10.0",
+      "tick_yuan": "10.0"
+    },
+    "SHFE.sp": {
+      "code": "SHFE.sp",
+      "conservative_sizing_fee_1p2x_yuan": "2.2524",
+      "fee_close_overnight_base_yuan": "0.939",
+      "fee_close_today_base_yuan": "0",
+      "fee_intraday_base_rt_yuan": "0.938",
+      "fee_intraday_buffered_1p2x_yuan": "1.1256",
+      "fee_open_base_yuan": "0.938",
+      "fee_overnight_base_rt_yuan": "1.877",
+      "fee_overnight_buffered_1p2x_yuan": "2.2524",
+      "fee_src": "OFF",
+      "intraday_gt_overnight": false,
+      "intraday_lt_overnight_close_today_free": true,
+      "multiplier": "10",
+      "name": "纸浆",
+      "note": "",
+      "provisional_3rd_fee": false,
+      "spec_src": "OFF",
+      "tick": "2.0",
+      "tick_yuan": "20.0"
+    }
+  },
+  "cost_table_parity_verification": {
+    "fee_buffer_mult": "1.2",
+    "mismatches": [],
+    "provisional_3rd_symbols": [
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p"
+    ],
+    "source": "cost_table.json",
+    "symbols_verified": 10,
+    "verified_against_cost_table_json": true
+  },
+  "real_d10_lt2024": {
+    "b_close_today_vs_overnight": {
+      "account_3rd_provisional_fee_trades": 2051,
+      "account_close_overnight_trades": 3916,
+      "account_close_today_trades": 2509,
+      "close_overnight_by_symbol": {
+        "CZCE.OI": 495,
+        "CZCE.SA": 236,
+        "DCE.jm": 459,
+        "DCE.lh": 135,
+        "DCE.p": 544,
+        "INE.sc": 166,
+        "SHFE.ni": 599,
+        "SHFE.ru": 465,
+        "SHFE.sn": 497,
+        "SHFE.sp": 320
+      },
+      "close_today_by_symbol": {
+        "CZCE.OI": 285,
+        "CZCE.SA": 116,
+        "DCE.jm": 232,
+        "DCE.lh": 34,
+        "DCE.p": 295,
+        "INE.sc": 211,
+        "SHFE.ni": 431,
+        "SHFE.ru": 278,
+        "SHFE.sn": 483,
+        "SHFE.sp": 144
+      },
+      "dce_lh_intraday_gt_overnight_enforced": true,
+      "fee_buffer_mult": "1.2"
+    },
+    "c_stop_gap_overshoot": {
+      "account_layer_gap_overshoot_count": 283,
+      "signal_layer_gap_overshoot_count": 1467,
+      "top3_exported_count": 3,
+      "worst_overshoot_extra_loss_cny": "44800.0"
+    },
+    "d_same_bar_dual_touch_5m": {
+      "account_conservative_primary_net_pnl_cny": "112908.8120",
+      "account_layer_ambiguous_or_missing_5m_trades": 1,
+      "account_layer_dual_touch_trades": 12,
+      "account_optimistic_upper_bound_net_pnl_cny": "118728.8120",
+      "dual_touch_bound_spread_cny": "5820.0000",
+      "segments_missing_5m_subbar": [
+        "CZCE.OI701|2016-07-13|2016-11-25"
+      ],
+      "segments_with_5m_subbar": 330,
+      "signal_layer_dual_touch_total": 53,
+      "signal_layer_resolution_counts": {
+        "AMBIGUOUS_SINGLE_5M_BAR": 2,
+        "MISSING_5M_SUBBARS": 1,
+        "RESOLVED_5M_SL_FIRST": 15,
+        "RESOLVED_5M_TP_FIRST": 35
+      }
+    },
+    "e_intraday_protective_stop_ordering": {
+      "account_layer_be_protective_exits": 1424,
+      "signal_layer_be_armed_count": 12660,
+      "signal_layer_same_bar_be_and_stop_tested_no_retro_immunity": 132,
+      "strict_bar_k_plus_1_enforced": true
+    },
+    "f_one_lot_integer_boundary": {
+      "account_exact_1_lot_trades": 1665,
+      "account_margin_capped_lot_trades": 0,
+      "account_rej_size_lt_1_lot_count": 3996,
+      "zero_fractional_lots_verified": true
+    },
+    "g_late_fill_tail_bar_and_rollover": {
+      "account_forced_rollover_old_contract_count": 82,
+      "cross_contract_price_stitching_count": 0,
+      "signal_forced_rollover_old_contract_count": 419,
+      "signal_rej_entry_limit_lock_count": 43,
+      "signal_rej_roll_or_cutoff_no_next_bar_count": 68,
+      "signal_rej_session_tail_rollover_boundary_count": 51
+    }
+  },
+  "schema_version": "EV03_INVARIANTS_7_AUDIT_V1",
+  "synthetic_twins": {
+    "all_passed": true,
+    "passed_twins": 12,
+    "schema_version": "EV03_SYNTHETIC_TWINS_V1",
+    "total_twins": 12,
+    "twins": {
+      "adv_01c_rt_01_late_parent_240m": {
+        "at_available_parent_idx": 1,
+        "before_available_parent_idx": 0,
+        "late_intercepted": true,
+        "passed": true
+      },
+      "adv_cp1_gem_01_dual_lock_column_smuggling": {
+        "market_smuggle_blocked": 7,
+        "passed": true,
+        "signal_smuggle_blocked": 5
+      },
+      "adv_ev30_01_independent_held_symbols_release": {
+        "accepted_count": 3,
+        "passed": true,
+        "release_events": {
+          "CZCE.OI": 2,
+          "DCE.p": 1
+        }
+      },
+      "adv_rt_ev02_04_intermediate_dir_symlink_blocked": {
+        "intermediate_symlink_rejected": true,
+        "passed": true
+      },
+      "invariant_a_dual_mode_monotonicity": {
+        "mode1_passed": true,
+        "mode2_n_trades_0t_1t_2t": [
+          1,
+          1,
+          0
+        ],
+        "mode2_passed": true,
+        "mode2_path_divergence_observed": true,
+        "mode2_rej_lt1_2t": 2,
+        "passed": true
+      },
+      "invariant_b_close_today_vs_overnight_fees": {
+        "dce_lh_adv02b_rt02_sizing_fee_cny": "59.4432",
+        "dce_lh_intraday_1p2x_fee_cny": "59.4432",
+        "dce_lh_overnight_1p2x_fee_cny": "39.6288",
+        "dce_lh_provisional_3rd_fee_tagged": true,
+        "ine_sc_after_day_close_classified_overnight": true,
+        "ine_sc_close_today_1p2x_fee_cny": "24.00",
+        "ine_sc_night_to_morning_classified_close_today": true,
+        "ine_sc_overnight_1p2x_fee_cny": "48.00",
+        "passed": true
+      },
+      "invariant_c_stop_gap_overshoot": {
+        "actual_gap_fill_px": "7820.0",
+        "exit_reason": "sl_gap_overshoot",
+        "idealized_stop_rejected": true,
+        "init_sl_px": "7970.0",
+        "overshoot_extra_loss_1lot_cny": "1500.0",
+        "overshoot_ticks": "150",
+        "passed": true
+      },
+      "invariant_d_same_bar_dual_touch_5m": {
+        "ambig_5m_conservative_px": "7970.0",
+        "ambig_5m_optimistic_px": "8060.0",
+        "missing_5m_conservative_px": "7970.0",
+        "missing_5m_optimistic_px": "8060.0",
+        "passed": true,
+        "resolved_5m_tp_first_px": "8060.0"
+      },
+      "invariant_e_protective_stop_ordering": {
+        "e1_be_armed_bar_k": 21,
+        "e1_be_effective_bar_k_plus_1": 22,
+        "e1_exit_bar": 22,
+        "e1_exit_px": "8001.0",
+        "e1_exit_reason": "sl_breakeven_protective",
+        "e2_exit_bar": 21,
+        "e2_exit_px": "7970.0",
+        "e2_exit_reason": "sl_initial",
+        "e2_same_bar_stop_tested": true,
+        "passed": true
+      },
+      "invariant_f_one_lot_integer_boundary": {
+        "eq1_accepted_lots": 1,
+        "lt1_accepted_count": 0,
+        "lt1_rejected_count": 1,
+        "passed": true
+      },
+      "invariant_g_rollover_tail_and_limit_lock": {
+        "forced_rollover_exit_reason": "forced_rollover_old_contract",
+        "forced_rollover_old_contract_px": "8012.0",
+        "limit_lock_reject_reason": "REJ_ENTRY_LIMIT_LOCK",
+        "passed": true,
+        "rollover_basis_gap_stripped_zero_stitching": true,
+        "tail_bar_reject_reason": "REJ_SESSION_TAIL_ROLLOVER_BOUNDARY"
+      },
+      "open_position_nonzero_unrealized_pnl_conservation": {
+        "cumulative_residual_decimal_cny": "0.00",
+        "end_unrealized_pnl_cny": "10570.8",
+        "non_zero_verified": true,
+        "passed": true
+      }
+    }
+  }
+}

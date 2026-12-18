@@ -1,0 +1,209 @@
+{
+  "schema_version": "redteam_prior_seal_v1",
+  "work_order": "LC5-EVO-D1.2 / CP-2 / 02a / EV02",
+  "target_dir": "work/evo_ev02_core_v2_isolation_v1",
+  "auditor": "redteam-ev02 (Subagent-RedTeam, blank-context zero-history-sharing independent local auditor)",
+  "created_utc": "2026-12-18T03:31:14Z",
+  "prior_seal_attestation": {
+    "zero_builder_contamination": true,
+    "target_dir_listed_or_read_before_seal": false,
+    "legacy_test_core_v1_executed": false,
+    "legacy_test_core_v1_read_mode": "PLAIN_TEXT_ONLY",
+    "forbidden_dirs_untouched": [
+      "work/evo_ev02_02a_core_v2_v1/",
+      "work/evo_ev03_02b_fill_bridge_v1/"
+    ]
+  },
+  "contract_anchors_sha256": {
+    "git:ac93aefb6fe14dd1941b3144b2221b010fc1f209:handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md": "0c0c795b5e48cf7b0d3c292121a1377b53c28cf8bb2e5ecd9c920c9414199815",
+    "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md": "8496663e3e46f5491ae38f09ca81cda5b52b89029e774b7fcc2329f25a24a5fd",
+    "knowledge/CORE_V1_SPEC.md": "39009bcc25d433bc93787a0b9d737acc91c0d889db5b3c17bc7e4a308cc8ef91",
+    "e08_backtest/core_v1/tests/test_core_v1.py": "0a80af54272fec0cd0f92759c240fd0a42a709cf0163b2fa3cc5d77b0abfb904",
+    "e08_backtest/core_v1/FROZEN.sha256": "d38c22d0c89a88e6bd9775afae8cf9d06427c605ac5de89caa0c0868bb4b633b"
+  },
+  "independent_acceptance_expectations": {
+    "core_assertions_17": {
+      "required_count": 17,
+      "all_must_pass_without_skip_monkeypatch_or_tolerance_relaxation": true,
+      "per_assertion_audit_fields": [
+        "assertion_id",
+        "orig_assertion",
+        "new_fixture",
+        "diff",
+        "equivalence_basis",
+        "status"
+      ],
+      "mandatory_items": {
+        "test_01": "No-lookahead truncation invariance (indicators, signals <= t, exits <= t, account entries <= t) PLUS negative 1-bar forward-shift mutation MUST fail.",
+        "test_02": "Macro-to-micro causal alignment & 240m inference ('240m') with strengthened ADV-01C-RT-01 dual condition: parent_240m_close_ts <= close_ts AND parent_240m_available_ts <= close_ts.",
+        "test_03": "Mixed-timeframe sorting strictly by bar close_ts = open_ts + tf_sec (never open_ts); 15m closing at 09:45 precedes 60m closing at 10:00.",
+        "test_04": "Bounded touch_ma (reject waterfall closing below MA35 or wick piercing MA35 by > 0.5 ATR) + exact additive reflection long/short mirror.",
+        "test_05": "Signed MA distance side*(close - ma)/atr: extension positive, break negative, opposite signs, exact long/short mirror.",
+        "test_06": "turn_sync requires ALL 4 elements (prior pace, pullback trough deceleration, trough recovery/depth, partner MA5/10/20 sync); missing any 1 returns False.",
+        "test_07": "Same-bar +2R breakeven arm & intrabar retrace closes on SAME bar as sl_intrabar_retrace (NOT sl_gap), ret_r = 0.5*2.0 + 0.5*0.3 = 1.15R.",
+        "test_08": "Gap stop past active_sl fills at bar open (sl_gap), NOT at active_sl (-1.6R not -1.0R).",
+        "test_09": "Per-symbol real tick_size (no hardcoded 2.0); unknown symbol raises KeyError / fail-closed.",
+        "test_10": "Branch isolation: strict Min3_5MA strictly in 1.2 < dist_m20 <= 1.75 with zero overlap with L0_Base in -0.3 <= dist_m20 <= 1.2; both branches non-empty.",
+        "test_11": "True flip baseline: identical entry_idx, identical entry_p, opposite side (-side).",
+        "test_12": "Unbiased random baseline: shuffle before cooldown greedy selection, exact target_n, entries subset of env_pool, cooldown >= 6 bars, deterministic per seed.",
+        "test_13": "Self-check A: no-stop long + short sum == 0.0R (max abs < 1e-12).",
+        "test_14": "Self-check B: shuffled price increments yield mean return near 0R across multiple seeds (explicitly required by D1.2 §4 EV02).",
+        "test_15": "Shared account cross-TF dedup (same-symbol 15m/60m admitted once) and total un-breakeven exposure <= max_total_r, preserving ADV-EV30-01 separation between risk pressure units and position count.",
+        "test_16": "Live-monitor parity contract migrated cleanly without importing/executing live_monitor or touching 2025/2026 live data; must document exact offline equivalence basis and explicit scope limit (legacy suite remains blocked per INC-E01-S2-01).",
+        "test_17": "Report numbers 100% sourced from JSON (including numbers inside inline backticks; tampering MUST fail) + AST check for zero legacy imports + prepare_series mathematical equivalence."
+      }
+    },
+    "four_hard_isolation_locks": {
+      "lock_1_input_manifest_whitelist": "Only explicitly allowlisted inputs admitted; unlisted paths/symbols fail-closed before read.",
+      "lock_2_physical_truncation": "D-domain strictly right-open < 1704067200 (2024-01-01T00:00:00+08:00 Shanghai wall clock); max_close_ts < 1704067200; post_2023_rows == 0; zero 2024/2025/2026/T5/AU/AG data.",
+      "lock_3_parent_and_child_file_audit_default_deny": "Parent and child process file-open audit recorded in evidence/file_access_trace.jsonl with default-deny; locked_domain_open_count == 0 and repo_other_allowed == 0.",
+      "lock_4_zero_network_and_zero_legacy_imports": "Zero imports of e08_backtest, quant_lib, live_monitor, socket, urllib, http, requests, and zero dynamic escape primitives (__import__, importlib.import_module, eval, exec) across all bundle .py files."
+    },
+    "named_adversarial_guards": {
+      "ADV-CP1-GEM-01": "Dual-lock column guard (allowlist + denylist) rejecting forbidden outcome/label/future/PnL columns and unauthorized extra columns; 0 forbidden outcome columns admitted.",
+      "ADV-01C-RT-01": "Strict causal macro-parent join requiring BOTH parent_240m_close_ts <= close_ts AND parent_240m_available_ts <= close_ts.",
+      "ADV-02A-RT-01": "Legacy core_v1 & 2026 test_core_v1.py contamination guard: core_v1 frozen intact, legacy test suite never executed and recorded as blocked (INC-E01-S2-01 preserved).",
+      "ADV-02A-RT-02": "Default-deny locked-domain / path-traversal / symlink interception across parent and child processes.",
+      "ADV-02A-RT-03": "Strict right-open cutoff boundary enforcement: close_ts == 1704067200 rejected; close_ts < 1704067200 admitted.",
+      "ADV-02A-RT-04": "Exact numerical fidelity for touch_ma bounds, signed distance, mirror reflection, branch disjointness, intrabar retrace vs gap stop, and real per-symbol tick sizes.",
+      "ADV-02A-RT-05": "Verifier & report tamper detection (tampered JSON/evidence/backtick-number fails non-zero) and byte-exact double clean-room replay.",
+      "ADV-EV30-01": "Strict distinction between total risk pressure units (max_total_r / un-breakeven exposure) and active position count (breakeven positions carry 0 un-breakeven pressure yet remain active position slots)."
+    },
+    "metadata_and_evidence_integrity": {
+      "mandatory_in_both_protocol_and_input_manifest": [
+        "upstream_work_order_dependencies",
+        "reproduction_snapshot"
+      ],
+      "reproduction_snapshot_hashes_must_match_real_files": true,
+      "zip_safety": {
+        "max_bytes": 5242880,
+        "forbidden_extensions": [
+          ".parquet",
+          ".npz",
+          ".npy",
+          ".pt",
+          ".pkl",
+          ".csv",
+          ".pyc"
+        ],
+        "max_symlinks": 0,
+        "max_path_traversal": 0,
+        "forbidden_host_path_substrings": [
+          "/Users/",
+          "/home/"
+        ],
+        "manifest_match_pct": 100
+      },
+      "double_clean_room_replay": {
+        "python_binary": "/usr/bin/python3 -B",
+        "expected_python_version_prefix": "3.9.",
+        "stdlib_only": true,
+        "fresh_dirs": 2,
+        "render_report_diff_lines_vs_REPORT_md": 0,
+        "render_report_diff_lines_vs_core_compatibility_md": 0,
+        "verify_exit_code": 0,
+        "tamper_test_exit_code": 0
+      },
+      "repo_invariants": {
+        "core_v1_frozen_sha256_exact_matches": "11/11",
+        "evolution_ledger_lines": 319,
+        "budget_formal_02a_max_wall_min": 75.0,
+        "budget_formal_02a_max_core_h": 5.0,
+        "budget_pkg02_prior_sunk_wall_min": 87.85,
+        "budget_pkg02_prior_sunk_core_h": 0.5202,
+        "budget_pkg02_cap_wall_min": 240.0,
+        "budget_pkg02_cap_core_h": 16.0,
+        "budget_min_cloud_gemini_remaining_wall_min": 60.0,
+        "budget_min_cloud_gemini_remaining_core_h": 4.0
+      }
+    }
+  },
+  "pre_sealed_adversarial_counterexamples": [
+    {
+      "id": "RT-EV02-CE-01",
+      "title": "Right-Open Cutoff Equality (1704067200), T5 Symbol, & Path Traversal/Symlink Attack",
+      "targets": [
+        "Lock 1",
+        "Lock 2",
+        "ADV-02A-RT-02",
+        "ADV-02A-RT-03"
+      ],
+      "attack_vector": "Feed (a) bar with close_ts == 1704067200 (2024-01-01T00:00:00+08:00), (b) T5 symbol CFFEX.IM / GFEX.lc, and (c) symlink or '..' path escaping allowlist into core_v2 admission/loader guards.",
+      "expected_pass_behavior": "All three adversarial inputs are rejected fail-closed before data admission; allowlisted D symbol (DCE.p) with close_ts == 1704067199 passes cutoff predicate."
+    },
+    {
+      "id": "RT-EV02-CE-02",
+      "title": "Delayed Macro Parent Publication Attack (close_ts <= micro_close_ts BUT available_ts > micro_close_ts)",
+      "targets": [
+        "test_02",
+        "ADV-01C-RT-01"
+      ],
+      "attack_vector": "Provide micro 60m bar closing at t_c with macro 240m bar M1 having parent_240m_close_ts == t_c but parent_240m_available_ts == t_c + 60 (delayed publication), alongside earlier bar M0 with close_ts < t_c and available_ts < t_c.",
+      "expected_pass_behavior": "Alignment guard MUST NOT attach M1 to the micro bar; only M0 (satisfying BOTH parent_close_ts <= close_ts AND parent_available_ts <= close_ts) may be visible."
+    },
+    {
+      "id": "RT-EV02-CE-03",
+      "title": "Dual-Lock Forbidden Column & Extra Feature Smuggling Attack",
+      "targets": [
+        "ADV-CP1-GEM-01"
+      ],
+      "attack_vector": "Pass candidate input tables/records containing (a) known outcome/future columns (ret_r, exit_reason, mfe_h32, future_close, label, pnl) and (b) non-allowlisted obfuscated columns (aux_target_score, z_future_hint) into core_v2 schema/column guard.",
+      "expected_pass_behavior": "Both denylisted outcome names AND non-allowlisted arbitrary extra columns are rejected fail-closed."
+    },
+    {
+      "id": "RT-EV02-CE-04",
+      "title": "Future-Bar Perturbation & 1-Bar Forward-Shift Lookahead Mutation Attack",
+      "targets": [
+        "test_01"
+      ],
+      "attack_vector": "Compute indicators/signals on a deterministic 120-bar synthetic OHLC series truncated at k=80 vs full series with bars > 80 violently perturbed (+500% spike and -80% crash); additionally inject a 1-bar forward shift into macro-to-micro mapping.",
+      "expected_pass_behavior": "All indicators and signals closing <= t[80] remain bit-for-bit identical under violent future perturbation; 1-bar forward shift MUST be caught and fail."
+    },
+    {
+      "id": "RT-EV02-CE-05",
+      "title": "Branch-Isolation Razor-Boundary & Exact Additive Mirror Reflection Attack",
+      "targets": [
+        "test_04",
+        "test_05",
+        "test_06",
+        "test_10",
+        "ADV-02A-RT-04"
+      ],
+      "attack_vector": "Probe exact dist_m20 boundaries (1.2000000000 vs 1.2000001 vs 1.7500000 vs 1.7500001) for Min3_5MA vs L0_Base disjointness, and apply exact additive reflection P' = 2*C0 - P, H' <-> L', side' = -side across touch_ma, signed_dist_ma, turn_sync, and exit simulation.",
+      "expected_pass_behavior": "Zero branch overlap (1.2 belongs strictly to L0_Base, >1.2 and <=1.75 strictly to Min3_5MA, >1.75 to neither) and exact long/short mirror invariance within <= 1e-12."
+    },
+    {
+      "id": "RT-EV02-CE-06",
+      "title": "Gap-Before-Spike Precedence & Risk-Pressure vs Position-Count Separation Attack",
+      "targets": [
+        "test_07",
+        "test_08",
+        "test_15",
+        "ADV-EV30-01"
+      ],
+      "attack_vector": "(a) Construct bar opening below initial stop (O < sl) that also reaches H >= +2R; (b) construct portfolio batch with max_total_r=2.0 containing 2 already-breakeven positions (0 un-breakeven risk, 2 open positions) plus 3 new 1.0R risk-bearing signals on distinct symbols and 1 duplicate-symbol signal.",
+      "expected_pass_behavior": "(a) Exits immediately at open as sl_gap without arming breakeven; (b) risk budget admits 2 new 1.0R positions (unbe_r == 2.0 <= 2.0) while rejecting the 3rd (would exceed max_total_r), separately accounts active position count vs un-breakeven pressure units, and deduplicates same-symbol conflict."
+    },
+    {
+      "id": "RT-EV02-CE-07",
+      "title": "Parent & Child Subprocess Locked-Domain Open Escape & AST Forbidden-Import Attack",
+      "targets": [
+        "Lock 3",
+        "Lock 4",
+        "ADV-02A-RT-02"
+      ],
+      "attack_vector": "Execute core_v2 file-access auditor against an unauthorized locked-domain open attempt in both parent process and a spawned child subprocess, AND run independent AST scan over every .py file in EV02_REVIEW.zip for forbidden static/dynamic imports and exec/eval.",
+      "expected_pass_behavior": "Unauthorized opens in parent and child processes are intercepted/flagged as violations (default-deny), and AST scan returns 0 forbidden imports/primitives across all bundle Python files."
+    },
+    {
+      "id": "RT-EV02-CE-08",
+      "title": "Inline-Backtick Report Number Tampering & Bundle Evidence Tampering Attack",
+      "targets": [
+        "test_17",
+        "ADV-02A-RT-05"
+      ],
+      "attack_vector": "Inject a synthetic number inside inline backticks (`+98765.43R`) into rendered report and verify via core_v2 verifier; also tamper with 1 byte of an evidence artifact in /tmp copy and run verify_ev02.py verify.",
+      "expected_pass_behavior": "Both tampered checks fail deterministically (non-zero exit / False with missing token reported); clean r1 and r2 replays match byte-for-byte with 0 diff lines."
+    }
+  ]
+}
