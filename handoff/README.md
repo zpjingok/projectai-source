@@ -1,3 +1,7 @@
+**LC5-EVO-D1.2.1 / CAL-REV1 封板**　[work/evo_cal_rev1_v3/](../work/evo_cal_rev1_v3/) · `af9fe598dd0a12981cbe676f371bca7131bb6cab` · `CAL-REV1-R2_REVIEW.zip` SHA-256 `b27e04a4c428ea7b0c828fe7b7858713e9ae9d596f2f8ebf6a5300ff71aef550`。本地零上下文红队与云端 Gemini 真实 Linux `/tmp` 双目录独验通过，`ACCEPTED(CAL-REV1-R2)`。仅合成校准工具层有效，下游科学卡未获批准。状态 `NEXT_NONE`。
+
+CAL 前序索引　[RC2.1](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变D1.2](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md) · [D-88关口](../work/LC5_EVO_CHECKPOINT_GATE.md) · [D1.2.1设计收口](lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md) · [E01](../shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md) · [E02](../shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md) · [E03](../shotcut/conversations/2026-12-17_e03_world_first_passage_closure_archive.md) · [EV00](lifecycle_to_batch5_20261216/EV00_CLOSE.md)
+
 **2026-12-19 · LC5 蓝图补充**　[ME v1 动态市场交易资格](lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md) · [决定、Gemini 会审与签单检查表](../shotcut/conversations/2026-12-19_market_eligibility.md)。设计已纳入，未签发。
 
 **2026-12-19 · LC5-EVO-D1.2.1 设计收口，未签发**　[局部修订](lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md) · [Antigravity 分单及首单模板](lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md) · [Gemini 同步与完工复验](lifecycle_to_batch5_20261216/D1_2_1_GEMINI.md) · [给 Gemini 的单文件快照](archive/20261219-0457_lc5_evo_d1_2_1/GEMINI_SYNC_PACKET.md)。W20 仅盘点首次缩口。H20、W23 和校准各自签发。旧 CP-5 会审要求已处理，以下条目为历史。

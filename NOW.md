@@ -2,7 +2,9 @@
 
 > [ME 设计](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)（Gemini 已审，未签）｜≤60行 / 6144字节 [旧档](shotcut/archive/NOW_archive_20261202.md) · [12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)
 
-**2026-12-19 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变D1.2](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md) · [D-88关口](work/LC5_EVO_CHECKPOINT_GATE.md)（`CP-1..4`签收；`CP-5`已收终审，[D1.2.1设计收口](handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md)，W20未签）**　E00、[E01](shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md)、[E02](shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md)(`HOLD`)、[E03](shotcut/conversations/2026-12-17_e03_world_first_passage_closure_archive.md)(`STOP_CONFIG`,禁X20)、[EV00](handoff/lifecycle_to_batch5_20261216/EV00_CLOSE.md)、`CP-1..4`(`c264fe5a`)签收；`CP-5`结案`NO_CANDIDATE/RESEARCH_ONLY`；`NEXT_NONE`。
+**2026-12-19 · [LC5 交接索引](handoff/README.md)**　RC2.1、锚 Rev1.1、演变 D1.2、[D-88](work/LC5_EVO_CHECKPOINT_GATE.md) 与 [D1.2.1 设计收口](handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md)。E00、E01、E02(HOLD)、E03(STOP_CONFIG，禁 X20)、EV00 已签收，W20 未签。
+
+**LC5-EVO-D1.2.1 / CAL-REV1 封板**　[work/evo_cal_rev1_v3/](work/evo_cal_rev1_v3/) · `af9fe598dd0a12981cbe676f371bca7131bb6cab` · `CAL-REV1-R2_REVIEW.zip` SHA-256 `b27e04a4c428ea7b0c828fe7b7858713e9ae9d596f2f8ebf6a5300ff71aef550`。本地零上下文红队与云端 Gemini 真实 Linux `/tmp` 双目录独验通过，`ACCEPTED(CAL-REV1-R2)`。仅合成校准工具层有效，下游科学卡未获批准。状态 `NEXT_NONE`。
 
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
