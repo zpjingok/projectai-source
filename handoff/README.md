@@ -1,4 +1,4 @@
-**2026-12-19 · LC5 蓝图补充**　[ME v1 动态市场交易资格](lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md) · [决定记录](../shotcut/conversations/2026-12-19_market_eligibility.md)。设计已纳入，未签发。
+**2026-12-19 · LC5 蓝图补充**　[ME v1 动态市场交易资格](lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md) · [决定、Gemini 会审与签单检查表](../shotcut/conversations/2026-12-19_market_eligibility.md)。设计已纳入，未签发。
 
 **2026-12-19 · LC5-EVO-D1.2.1 设计收口，未签发**　[局部修订](lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md) · [Antigravity 分单及首单模板](lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md) · [Gemini 同步与完工复验](lifecycle_to_batch5_20261216/D1_2_1_GEMINI.md) · [给 Gemini 的单文件快照](archive/20261219-0457_lc5_evo_d1_2_1/GEMINI_SYNC_PACKET.md)。W20 仅盘点首次缩口。H20、W23 和校准各自签发。旧 CP-5 会审要求已处理，以下条目为历史。
 

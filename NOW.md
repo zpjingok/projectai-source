@@ -1,6 +1,6 @@
 # NOW
 
-> [ME 设计](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)（未签）｜≤60行 / 6144字节 [旧档](shotcut/archive/NOW_archive_20261202.md) · [12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)
+> [ME 设计](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)（Gemini 已审，未签）｜≤60行 / 6144字节 [旧档](shotcut/archive/NOW_archive_20261202.md) · [12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)
 
 **2026-12-19 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变D1.2](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md) · [D-88关口](work/LC5_EVO_CHECKPOINT_GATE.md)（`CP-1..4`签收；`CP-5`已收终审，[D1.2.1设计收口](handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md)，W20未签）**　E00、[E01](shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md)、[E02](shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md)(`HOLD`)、[E03](shotcut/conversations/2026-12-17_e03_world_first_passage_closure_archive.md)(`STOP_CONFIG`,禁X20)、[EV00](handoff/lifecycle_to_batch5_20261216/EV00_CLOSE.md)、`CP-1..4`(`c264fe5a`)签收；`CP-5`结案`NO_CANDIDATE/RESEARCH_ONLY`；`NEXT_NONE`。
 
