@@ -1,0 +1,68 @@
+{
+  "schema_version": "cal_rev1_r1_delivery_v2",
+  "card_id": "CAL-REV1-R1",
+  "work_order": "LC5-EVO-D1.2.1 / CAL-REV1-R1",
+  "work_dir": "work/evo_cal_rev1_v2",
+  "supersedes": "work/evo_cal_rev1_v1",
+  "branch": "codex/stop-r2p1-closure-archive",
+  "historical_baseline_commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+  "v1_delivery_commit": "3a0025291a7f648a7dd8849244c23d0a89369c3f",
+  "actual_parent_commit": "30dd85d2d97b822006239ca626bfd0075da16866",
+  "head_drift_detected": false,
+  "reanchor_disclosure": "Re-anchored under ZPJ written Option-1 approval from 690339de5a9c9bd1dd4e2908c4d713f0f0f34c8f to 30dd85d2d97b822006239ca626bfd0075da16866 (3 doc-only ME v1 commits 515f0437, 4366c75d, 30dd85d2 touching ONLY NOW.md, handoff/README.md, and shotcut/conversations/2026-12-19_market_eligibility.md; 0 touches to frozen contracts, v1, core_v1, runs/evolution_ledger.jsonl, or scientific packages); REDTEAM_PRIOR_SEAL.json preserved byte-identical.",
+  "dual_contracts": {
+    "handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md": {
+      "sha256": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775"
+    },
+    "handoff/lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md": {
+      "sha256": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7"
+    }
+  },
+  "bound_artifacts": {
+    "CAL-REV1-R1_REVIEW.zip": {
+      "relpath": "work/evo_cal_rev1_v2/CAL-REV1-R1_REVIEW.zip",
+      "bytes": 113817,
+      "sha256": "352764a0d2fa5e1cea337db5bd47613466ad723301334eeaf32dc712d69cb6f0"
+    },
+    "ARTIFACT_MANIFEST.json": {
+      "relpath": "work/evo_cal_rev1_v2/ARTIFACT_MANIFEST.json",
+      "bytes": 2808,
+      "sha256": "b57e93ff5f144a6a046447087d072a3a9c611014a7a9b361004c988651c75f55"
+    },
+    "REDTEAM_PRIOR_SEAL.json": {
+      "relpath": "work/evo_cal_rev1_v2/REDTEAM_PRIOR_SEAL.json",
+      "bytes": 10128,
+      "sha256": "b0ae68f713461ef831efd2098734dc2b36b6d560354d7fe3287948990244fafe"
+    },
+    "INDEPENDENT_REVIEW_LOCAL.md": {
+      "relpath": "work/evo_cal_rev1_v2/INDEPENDENT_REVIEW_LOCAL.md",
+      "bytes": 17088,
+      "sha256": "1ff31207af6f961d37782d94c3eee330402ea22cc137f71fd0f210bad22dc0a4"
+    },
+    "SCOPE.json": {
+      "relpath": "work/evo_cal_rev1_v2/SCOPE.json",
+      "bytes": 7190,
+      "sha256": "c0692349b081c611cfd3ec361ffece2dc399254d97424e33e9a1e6489cf94750"
+    }
+  },
+  "replay_command": "python3 -I -B verify.py --public",
+  "tamper_command": "python3 -I -B verify.py --tamper-test",
+  "local_redteam_verdict": "PASS_LOCAL_REDTEAM",
+  "local_redteam_breakdown": {
+    "RT-R1-CE-01": "PASS",
+    "RT-R1-CE-02": "PASS",
+    "RT-R1-CE-03": "PASS",
+    "RT-R1-CE-04": "PASS",
+    "RT-R1-CE-05": "PASS",
+    "RT-R1-CE-06": "PASS",
+    "RT-R1-CE-07": "PASS"
+  },
+  "known_gaps": [
+    "Real Linux /tmp dual-blank-dir unpack replay is UNVERIFIED_LOCALLY due to macOS zero-host-/tmp boundary; verified via non-disk /tmp/sim_repo and /private/tmp/sim_repo path-classification fixtures plus local sandbox work/evo_cal_rev1_v2/tmp/rt_replay_{1,2} replays."
+  ],
+  "unverified_scope": [
+    "Real Linux /tmp dual-blank-dir unpack replay (UNVERIFIED_LOCALLY; pending Cloud Gemini Linux replay).",
+    "Downstream scientific card calibration, P1/P2 execution, or pass claims (EV10R, W20, H20-A/B, W23-G0, V43-REV1)."
+  ],
+  "stop_point": "NEXT_NONE"
+}

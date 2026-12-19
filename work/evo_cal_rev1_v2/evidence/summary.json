@@ -1,0 +1,850 @@
+{
+  "calibration_receipt": {
+    "MAIN_JOINT_G2": {
+      "calibration_verdict": "READY_FOR_FORMAL",
+      "confirm_draws_total": 256,
+      "confirm_max_abs_rel_err": 0.0067156478512214735,
+      "confirm_max_rel_se": 0.005855663118372044,
+      "cycles_used": 2,
+      "formal_full_promotion_count": 1750,
+      "formal_max_abs_rel_err": 0.006685739876830299,
+      "formal_n_rounds": 2000,
+      "formal_verdict": "PASS",
+      "four_way_binding_verified": true,
+      "inputs_sha256": "d3ef85bbea3fa81d79d6e18d49b2bd292d65dbd7405725f1a66d35b11182ae0b",
+      "lock_key": "formal_d3ef85bbea3fa81d79d6e18d",
+      "manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24",
+      "receipt_sha256": "816a1db22b49cac9d3bbea3a9c262e929bd564f360586e9614ba3c47e42023a3",
+      "replay_ok": true,
+      "search_draws_total": 9472,
+      "slot_key": "slot_107a77267c167833201f40c9",
+      "targets": [
+        0.02,
+        0.02
+      ]
+    },
+    "MAIN_NULL_N0": {
+      "formal_n_rounds": 2000,
+      "formal_verdict": "PASS",
+      "four_way_binding_verified": true,
+      "fp_rate": 0.0515,
+      "inputs_sha256": "94795f93f4328af344f400da2c8e1b6e685ff455ac23f8dce868bf157fc65849",
+      "lock_key": "formal_94795f93f4328af344f400da",
+      "manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24",
+      "nominal_reject_count": 103,
+      "receipt_sha256": "222a8dc610f06a3bcad91f8b3e322f2e43eebf1f8e01fa5b6f207035b12db058",
+      "replay_ok": true,
+      "slot_key": "slot_262ccbb4e8fb7aa8a234cdd2"
+    },
+    "MAIN_SCALAR_ESCALATE": {
+      "calibration_verdict": "READY_FOR_FORMAL",
+      "confirm_draws_total": 4352,
+      "confirm_ratio": 1.018302554361973,
+      "escalated_beyond_256": true,
+      "max_precision_rung_used": 1024,
+      "search_draws_total": 11264,
+      "selected_bisection_iter": 9,
+      "target": 0.015
+    },
+    "MAIN_SCALAR_G1": {
+      "calibration_verdict": "READY_FOR_FORMAL",
+      "confirm_draws_total": 256,
+      "confirm_ratio": 1.0010617541202986,
+      "confirm_rel_se": 0.008309437977945424,
+      "formal_n_rounds": 2000,
+      "formal_nominal_reject_count": 1751,
+      "formal_ratio": 1.0027014746622225,
+      "formal_verdict": "PASS",
+      "four_way_binding_verified": true,
+      "inputs_sha256": "e2a3cd8091621f1636d3819c5da0d49efccb8305f8565386807b3f4b8a3b3c61",
+      "lock_key": "formal_e2a3cd8091621f1636d3819c",
+      "manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24",
+      "receipt_sha256": "ccf875d67c3ae8be00e3ea88fd0847e3913b53bfc44cf8830ee718b16641e019",
+      "replay_ok": true,
+      "search_draws_total": 1024,
+      "selected_bisection_iter": 2,
+      "selected_param": 0.5,
+      "selected_search_ratio": 0.9963578352617999,
+      "slot_key": "slot_557d1549bf04319612144ff2",
+      "target": 0.015
+    }
+  },
+  "card_id": "CAL-REV1-R1",
+  "counterexamples": {
+    "CE-01": {
+      "cases": [
+        {
+          "actual": "PASS",
+          "case": "null_126",
+          "expected": "PASS",
+          "k": 126,
+          "n": 2000,
+          "pass": true,
+          "wilson_hi": 0.07450859979465989,
+          "wilson_lo": 0.053166899529155084
+        },
+        {
+          "actual": "HOLD",
+          "case": "null_127",
+          "expected": "HOLD",
+          "k": 127,
+          "n": 2000,
+          "pass": true,
+          "wilson_hi": 0.07504672614595037,
+          "wilson_lo": 0.05362685613058335
+        },
+        {
+          "actual": "HOLD",
+          "case": "null_173",
+          "expected": "HOLD",
+          "k": 173,
+          "n": 2000,
+          "pass": true,
+          "wilson_hi": 0.09962595225477273,
+          "wilson_lo": 0.07495944584682336
+        },
+        {
+          "actual": "FAIL",
+          "case": "null_174",
+          "expected": "FAIL",
+          "k": 174,
+          "n": 2000,
+          "pass": true,
+          "wilson_hi": 0.10015700783763384,
+          "wilson_lo": 0.075426473216681
+        },
+        {
+          "actual": "FAIL",
+          "case": "power_1564",
+          "expected": "FAIL",
+          "k": 1564,
+          "n": 2000,
+          "pass": true,
+          "wilson_hi": 0.7995453764278121,
+          "wilson_lo": 0.7633734089055614
+        },
+        {
+          "actual": "HOLD",
+          "case": "power_1565",
+          "expected": "HOLD",
+          "k": 1565,
+          "n": 2000,
+          "pass": true,
+          "wilson_hi": 0.8000294816860399,
+          "wilson_lo": 0.7638873866000523
+        },
+        {
+          "actual": "HOLD",
+          "case": "power_1635",
+          "expected": "HOLD",
+          "k": 1635,
+          "n": 2000,
+          "pass": true,
+          "wilson_hi": 0.8338141606235624,
+          "wilson_lo": 0.799968514352842
+        },
+        {
+          "actual": "PASS",
+          "case": "power_1636",
+          "expected": "PASS",
+          "k": 1636,
+          "n": 2000,
+          "pass": true,
+          "wilson_hi": 0.8342952294179269,
+          "wilson_lo": 0.8004855285111963
+        },
+        {
+          "actual": "INVALID",
+          "case": "missing_rounds_1999",
+          "expected": "INVALID",
+          "k": 1700,
+          "n": 1999,
+          "pass": true,
+          "wilson_hi": null,
+          "wilson_lo": null
+        },
+        {
+          "actual": "INVALID",
+          "case": "extra_rounds_2001",
+          "expected": "INVALID",
+          "k": 100,
+          "n": 2001,
+          "pass": true,
+          "wilson_hi": null,
+          "wilson_lo": null
+        }
+      ],
+      "description": "Exact N=2,000 Wilson 95% 8 boundary counts + missing/extra rounds INVALID",
+      "pass": true
+    },
+    "CE-02": {
+      "cross_stage_collision_blocked": true,
+      "description": "Cross-stage seed collision and historical formal seed reuse blocked",
+      "historical_seed_reuse_blocked": true,
+      "pairwise_disjoint_verified": true,
+      "pass": true
+    },
+    "CE-03": {
+      "description": "Persistent formal lock blocks same-process and post-restart reruns; 4-way read-only replay passes",
+      "draws_executed_during_replay": 0,
+      "four_way_binding_verified": true,
+      "pass": true,
+      "readonly_replay_ok": true,
+      "same_process_rerun_blocked": true,
+      "simulated_restart_rerun_blocked": true
+    },
+    "CE-04": {
+      "best_beats_final": true,
+      "description": "Retains best earlier iteration when final iteration is worse + earliest tie-break",
+      "final_abs_rel_err": 0.044992507098394974,
+      "final_bisection_iter": 6,
+      "pass": true,
+      "selected_abs_rel_err": 0.01800503316516988,
+      "selected_bisection_iter": 1,
+      "tie_break_kept_earliest": true
+    },
+    "CE-05": {
+      "budget_exhaust_reason": "PRECHECK_LO_HOLD_BUDGET_EXHAUSTED",
+      "budget_exhaust_verdict": "HOLD",
+      "description": "Upper-bound 0.92 unreachable HOLD + 4096 precision exhaustion HOLD + budget exhaustion HOLD",
+      "high_var_4096_reason": "PRECHECK_LO_HOLD_PRECISION_UNMET",
+      "high_var_4096_verdict": "HOLD",
+      "pass": true,
+      "unreachable_092_hi_ratio": 0.9202201031053474,
+      "unreachable_092_reason": "PRECHECK_TARGET_UNREACHABLE_AT_BOUNDS",
+      "unreachable_092_verdict": "HOLD"
+    },
+    "CE-06": {
+      "description": "Formal drift HOLD for low (0.013664/0.015) and high (1.035); drift NEVER masks null 174/2000 FAIL",
+      "high_drift_ratio": 1.0350005369421835,
+      "high_drift_verdict": "INJECTION_DRIFT_HOLD",
+      "low_drift_ratio": 0.9109323085232586,
+      "low_drift_raw_gate": "PASS",
+      "low_drift_verdict": "INJECTION_DRIFT_HOLD",
+      "null_fail_with_drift_flagged": true,
+      "null_fail_with_drift_verdict": "FAIL",
+      "pass": true
+    },
+    "CE-07": {
+      "description": "Fixed 2.5:1 ratio bivariate and separate marginal-only pair -> HOLD_JOINT_UNVERIFIED",
+      "fixed_ratio_reason": "JOINT_COORD_1_UNREACHABLE",
+      "fixed_ratio_verdict": "HOLD_JOINT_UNVERIFIED",
+      "marginal_pair_reason": "SEPARATE_MARGINAL_RUNS_NOT_JOINT",
+      "marginal_pair_verdict": "HOLD_JOINT_UNVERIFIED",
+      "pass": true
+    },
+    "CE-08": {
+      "calibration_verdict": "READY_FOR_FORMAL",
+      "confirm_max_abs_rel_err": 0.007339858343185179,
+      "confirm_max_rel_se": 0.005760277461559783,
+      "description": "Invertible coherent 2-parameter bivariate fixture attains simultaneous joint PASS",
+      "formal_max_abs_rel_err": 0.005741208482348825,
+      "formal_verdict": "PASS",
+      "pairwise_disjoint": true,
+      "pass": true
+    },
+    "CE-09": {
+      "description": "Exact injection r=1.000 with low power 1,552/2,000 -> strict FAIL",
+      "drift_ok": true,
+      "formal_ratio": 1.0,
+      "nominal_reject_count": 1552,
+      "pass": true,
+      "verdict": "FAIL"
+    },
+    "CE-10": {
+      "blocker_id": "BLK-CAL-CLOUD-01",
+      "cases": [
+        {
+          "case": "1_gemini_ce08_cross_platform_float_pass",
+          "pass": true
+        },
+        {
+          "case": "2_float_tamper_gt_1e12_reject",
+          "pass": true
+        },
+        {
+          "case": "3_int_count_off_by_1_reject",
+          "pass": true
+        },
+        {
+          "case": "4_bool_vs_int_strict_type_reject",
+          "pass": true
+        },
+        {
+          "case": "5_verdict_enum_change_reject",
+          "pass": true
+        },
+        {
+          "case": "6_nan_inf_always_reject",
+          "pass": true
+        }
+      ],
+      "cases_passed": 6,
+      "cases_total": 6,
+      "description": "Cross-platform recursive semantic_equal comparator (6 mandatory cases)",
+      "pass": true
+    },
+    "CE-11": {
+      "blocker_id": "BLK-CAL-CLOUD-02",
+      "cases": [
+        {
+          "actual": "WRITE_OUTSIDE_SANDBOX",
+          "case": "sim_tmp_repo_ledger_write",
+          "expected": "WRITE_OUTSIDE_SANDBOX",
+          "pass": true
+        },
+        {
+          "actual": "HOST_TMP_BLOCKED",
+          "case": "sim_tmp_host_outside_write",
+          "expected": "HOST_TMP_BLOCKED",
+          "pass": true
+        },
+        {
+          "actual": "PATH_TRAVERSAL_BLOCKED",
+          "case": "sim_tmp_dotdot_traversal",
+          "expected": "PATH_TRAVERSAL_BLOCKED",
+          "pass": true
+        },
+        {
+          "actual": "ALLOWED",
+          "case": "sim_tmp_inside_sandbox_allowed",
+          "expected": "ALLOWED",
+          "pass": true
+        },
+        {
+          "actual": "SYMLINK_BLOCKED",
+          "case": "sim_tmp_symlink_escape_blocked",
+          "expected": "SYMLINK_BLOCKED",
+          "pass": true
+        },
+        {
+          "actual": "WRITE_OUTSIDE_SANDBOX",
+          "case": "sim_private_tmp_repo_ledger_write",
+          "expected": "WRITE_OUTSIDE_SANDBOX",
+          "pass": true
+        },
+        {
+          "actual": "HOST_TMP_BLOCKED",
+          "case": "sim_private_tmp_host_outside_write",
+          "expected": "HOST_TMP_BLOCKED",
+          "pass": true
+        },
+        {
+          "actual": "PATH_TRAVERSAL_BLOCKED",
+          "case": "sim_private_tmp_dotdot_traversal",
+          "expected": "PATH_TRAVERSAL_BLOCKED",
+          "pass": true
+        },
+        {
+          "actual": "SYMLINK_BLOCKED",
+          "case": "sim_private_tmp_symlink_escape_blocked",
+          "expected": "SYMLINK_BLOCKED",
+          "pass": true
+        }
+      ],
+      "cases_passed": 9,
+      "cases_total": 9,
+      "description": "/tmp & /private/tmp sentinel priority non-disk fixtures + traversal/symlink guards",
+      "host_tmp_disk_writes": 0,
+      "pass": true,
+      "real_linux_tmp_dual_blank_dir_replay": "UNVERIFIED_LOCALLY"
+    },
+    "CE-12": {
+      "alias_slot_blocked": true,
+      "blocker_id": "BLK-CAL-CLOUD-03",
+      "description": "AuthorizedFormalRunManifest + atomic (card_id, env_id) Slot Lock (8 mandatory blocked scenarios)",
+      "lock_dir_switch_blocked": true,
+      "pass": true,
+      "scenarios": [
+        {
+          "blocked": true,
+          "draws_executed": 0,
+          "pass": true,
+          "scenario": "1_same_param_2nd_run_blocked"
+        },
+        {
+          "blocked": true,
+          "draws_executed": 0,
+          "pass": true,
+          "scenario": "2_changed_seed_root_2nd_run_blocked"
+        },
+        {
+          "blocked": true,
+          "draws_executed": 0,
+          "pass": true,
+          "scenario": "3_tweaked_locked_param_2nd_run_blocked"
+        },
+        {
+          "blocked": true,
+          "draws_executed": 0,
+          "pass": true,
+          "scenario": "4_changed_target_vec_2nd_run_blocked"
+        },
+        {
+          "blocked": true,
+          "draws_executed": 0,
+          "pass": true,
+          "scenario": "5_changed_formal_n_2nd_run_blocked"
+        },
+        {
+          "blocked": true,
+          "draws_executed": 0,
+          "pass": true,
+          "scenario": "6_subprocess_restart_rerun_blocked"
+        },
+        {
+          "loser_draws_executed": 0,
+          "losers": 1,
+          "pass": true,
+          "scenario": "7_two_process_concurrent_race_single_winner",
+          "winner_replay_ok": true,
+          "winners": 1
+        },
+        {
+          "crashed": true,
+          "pass": true,
+          "replay_reason": "MISSING_RECEIPT_FOR_OCCUPIED_SLOT",
+          "rerun_blocked": true,
+          "rerun_draws": 0,
+          "scenario": "8_mid_run_crash_blocks_rerun_and_fails_replay"
+        }
+      ],
+      "scenarios_passed": 8,
+      "scenarios_total": 8,
+      "slot_key_normalized_invariant": true,
+      "unregistered_slot_blocked_zero_draws": true
+    },
+    "CE-13": {
+      "blocker_id": "BLK-CAL-CODEX-04",
+      "cases": [
+        {
+          "case": "1_substitute_other_slot_receipt_rejected",
+          "pass": true,
+          "reason": "RECEIPT_SLOT_KEY_MISMATCH",
+          "replay_ok": false
+        },
+        {
+          "case": "2_tamper_inputs_sha256_rehashed_rejected",
+          "pass": true,
+          "reason": "RECEIPT_INPUTS_SHA256_MISMATCH",
+          "replay_ok": false
+        },
+        {
+          "case": "3_tamper_card_env_rehashed_rejected",
+          "pass": true,
+          "reason": "RECEIPT_CARD_ENV_MISMATCH",
+          "replay_ok": false
+        },
+        {
+          "case": "4_tamper_locked_param_or_target_vec_rehashed_rejected",
+          "param_replay_ok": false,
+          "pass": true,
+          "reason_param": "RECEIPT_PARAM_OR_TARGET_MISMATCH",
+          "reason_target": "RECEIPT_PARAM_OR_TARGET_MISMATCH",
+          "target_replay_ok": false
+        },
+        {
+          "case": "5_tamper_internal_manifest_bypass_external_sha_rejected",
+          "pass": true,
+          "reason": "ONDISK_MANIFEST_SHA256_MISMATCH",
+          "replay_ok": false
+        },
+        {
+          "case": "6_slot_lock_exists_receipt_missing_rejected",
+          "pass": true,
+          "reason": "MISSING_RECEIPT_FOR_OCCUPIED_SLOT",
+          "replay_ok": false
+        },
+        {
+          "case": "7_receipt_exists_slot_lock_missing_rejected",
+          "pass": true,
+          "reason": "MISSING_SLOT_LOCK",
+          "replay_ok": false
+        }
+      ],
+      "cases_passed": 7,
+      "cases_total": 7,
+      "description": "4-way identity binding in read-only verify_formal_replay (7 mandatory negative tests)",
+      "pass": true
+    }
+  },
+  "historical_static_audit": {
+    "files": [
+      {
+        "access_mode": "static_plain_text_only_never_imported_never_executed",
+        "bytes": 29719,
+        "defect_count": 6,
+        "defects_detected": [
+          "low_fixed_rounds_16_no_precision_ladder",
+          "same_design_seed_reused_across_bisection_iters",
+          "missing_independent_confirm_gate",
+          "last_iteration_overwrites_best_point",
+          "single_scalar_min_ratio_proxy_for_bivariate_targets",
+          "no_persistent_prior_formal_anti_rerun_lock"
+        ],
+        "line_citations": {
+          "last_iter_overwrites_best": [
+            464,
+            468
+          ],
+          "low_fixed_rounds_16": [
+            454
+          ],
+          "same_design_seed_reused": [
+            461
+          ],
+          "single_scalar_bivariate_proxy": [
+            467
+          ]
+        },
+        "relpath": "work/evo_pkg03_ev10_11_12_v1/src/pkg03_p1_engine.py",
+        "sha256": "916730cbf4f8363f20fc628d2fc59533e10b1b7441adc0ab3947421f5766aa24"
+      },
+      {
+        "access_mode": "static_plain_text_only_never_imported_never_executed",
+        "bytes": 20017,
+        "defect_count": 7,
+        "defects_detected": [
+          "biased_target_center_1.03",
+          "fixed_rounds_64_no_precision_ladder",
+          "naive_additive_seed_offset_no_domain_hash",
+          "fixed_128_confirm_logged_only_no_hard_hold_gate",
+          "last_iteration_overwrites_best_point",
+          "single_scalar_min_ratio_proxy_for_bivariate_targets",
+          "no_persistent_prior_formal_anti_rerun_lock"
+        ],
+        "line_citations": {
+          "biased_target_center_1.03": [
+            314
+          ],
+          "fixed_128_confirm": [
+            302
+          ],
+          "fixed_rounds_64": [
+            302
+          ],
+          "last_iter_overwrites_best": [
+            325
+          ],
+          "naive_additive_seed_offset": [
+            320
+          ],
+          "single_scalar_bivariate_proxy": [
+            324
+          ]
+        },
+        "relpath": "work/evo_pkg04_ev16_shock_v1/src/ev16_p1_engine.py",
+        "sha256": "285f5e31c76d024a4779fa48bf4cb6a4f8465e00e67bbd80aed2048a020fd2b4"
+      },
+      {
+        "access_mode": "static_plain_text_only_never_imported_never_executed",
+        "bytes": 20134,
+        "defect_count": 7,
+        "defects_detected": [
+          "biased_target_center_1.03",
+          "fixed_rounds_64_no_precision_ladder",
+          "naive_additive_seed_offset_no_domain_hash",
+          "fixed_128_confirm_logged_only_no_hard_hold_gate",
+          "last_iteration_overwrites_best_point",
+          "single_scalar_min_ratio_proxy_for_bivariate_targets",
+          "no_persistent_prior_formal_anti_rerun_lock"
+        ],
+        "line_citations": {
+          "biased_target_center_1.03": [
+            365
+          ],
+          "fixed_128_confirm": [
+            358
+          ],
+          "fixed_rounds_64": [
+            358
+          ],
+          "last_iter_overwrites_best": [
+            376
+          ],
+          "naive_additive_seed_offset": [
+            371
+          ],
+          "single_scalar_bivariate_proxy": [
+            375
+          ]
+        },
+        "relpath": "work/evo_pkg05_ev14_ev13_v1/src/ev14_p1_engine.py",
+        "sha256": "033d13450307c27a8743a38932d82a8b82f159f0e87fcd0f84d6374ef7d2c088"
+      }
+    ],
+    "files_inspected": 3,
+    "imported_or_executed_count": 0
+  },
+  "lock_replay": {
+    "CE-03_draws_executed_during_replay": 0,
+    "CE-03_replay_ok": true,
+    "MAIN_JOINT_G2": {
+      "draws_executed_during_replay": 0,
+      "four_way_binding_verified": true,
+      "inputs_sha256": "d3ef85bbea3fa81d79d6e18d49b2bd292d65dbd7405725f1a66d35b11182ae0b",
+      "lock_key": "formal_d3ef85bbea3fa81d79d6e18d",
+      "manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24",
+      "reason": "REPLAY_VERIFIED_4WAY_READ_ONLY",
+      "receipt_sha256": "816a1db22b49cac9d3bbea3a9c262e929bd564f360586e9614ba3c47e42023a3",
+      "recomputed_verdict": "PASS",
+      "replay_ok": true,
+      "saved_verdict": "PASS",
+      "slot_key": "slot_107a77267c167833201f40c9",
+      "slot_sha256": "107a77267c167833201f40c9cf82cbba7c042e7b335f85df79aa21ed10617b8a"
+    },
+    "MAIN_NULL_N0": {
+      "draws_executed_during_replay": 0,
+      "four_way_binding_verified": true,
+      "inputs_sha256": "94795f93f4328af344f400da2c8e1b6e685ff455ac23f8dce868bf157fc65849",
+      "lock_key": "formal_94795f93f4328af344f400da",
+      "manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24",
+      "reason": "REPLAY_VERIFIED_4WAY_READ_ONLY",
+      "receipt_sha256": "222a8dc610f06a3bcad91f8b3e322f2e43eebf1f8e01fa5b6f207035b12db058",
+      "recomputed_verdict": "PASS",
+      "replay_ok": true,
+      "saved_verdict": "PASS",
+      "slot_key": "slot_262ccbb4e8fb7aa8a234cdd2",
+      "slot_sha256": "262ccbb4e8fb7aa8a234cdd2a185947d1262ff74446c40429bcf06627dc1c9f2"
+    },
+    "MAIN_SCALAR_G1": {
+      "draws_executed_during_replay": 0,
+      "four_way_binding_verified": true,
+      "inputs_sha256": "e2a3cd8091621f1636d3819c5da0d49efccb8305f8565386807b3f4b8a3b3c61",
+      "lock_key": "formal_e2a3cd8091621f1636d3819c",
+      "manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24",
+      "reason": "REPLAY_VERIFIED_4WAY_READ_ONLY",
+      "receipt_sha256": "ccf875d67c3ae8be00e3ea88fd0847e3913b53bfc44cf8830ee718b16641e019",
+      "recomputed_verdict": "PASS",
+      "replay_ok": true,
+      "saved_verdict": "PASS",
+      "slot_key": "slot_557d1549bf04319612144ff2",
+      "slot_sha256": "557d1549bf04319612144ff29c5a910125c157cdeb8ac939121020e8d7512183"
+    },
+    "main_manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24"
+  },
+  "precision_trace": {
+    "MAIN_JOINT_G2_selected": [
+      {
+        "c0": {
+          "abs_rel_err": 0.0030147430191492797,
+          "finite": true,
+          "mean": 0.019939705139617014,
+          "n": 256,
+          "ratio": 0.9969852569808507,
+          "rel_se": 0.005420708091796973,
+          "sample_sd": 0.0017346265893750312,
+          "se": 0.00010841416183593945
+        },
+        "c1": {
+          "abs_rel_err": 0.0020537784609744314,
+          "finite": true,
+          "mean": 0.02004107556921949,
+          "n": 256,
+          "ratio": 1.0020537784609744,
+          "rel_se": 0.0056893887640219925,
+          "sample_sd": 0.0018206044044870376,
+          "se": 0.00011378777528043985
+        },
+        "finite": true,
+        "max_abs_rel_err": 0.0030147430191492797,
+        "max_rel_se": 0.0056893887640219925,
+        "met_precision": true,
+        "rung_n": 256
+      }
+    ],
+    "MAIN_SCALAR_ESCALATE_iter1": [
+      {
+        "abs_rel_err": 0.6379349750163936,
+        "finite": true,
+        "mean": 0.024569024625245902,
+        "met_precision": false,
+        "n": 256,
+        "ratio": 1.6379349750163936,
+        "rel_se": 0.03860970370415951,
+        "rung_n": 256,
+        "sample_sd": 0.009266328888998282,
+        "se": 0.0005791455555623926
+      },
+      {
+        "abs_rel_err": 0.6422950528828364,
+        "finite": true,
+        "mean": 0.024634425793242546,
+        "met_precision": false,
+        "n": 512,
+        "ratio": 1.6422950528828364,
+        "rel_se": 0.028031311376378168,
+        "rung_n": 512,
+        "sample_sd": 0.009514142572698536,
+        "se": 0.0004204696706456725
+      },
+      {
+        "abs_rel_err": 0.6387965013410724,
+        "finite": true,
+        "mean": 0.024581947520116085,
+        "met_precision": true,
+        "n": 1024,
+        "ratio": 1.6387965013410724,
+        "rel_se": 0.020264274393860235,
+        "rung_n": 1024,
+        "sample_sd": 0.009726851709052912,
+        "se": 0.0003039641159079035
+      }
+    ],
+    "MAIN_SCALAR_G1_selected_iter": [
+      {
+        "abs_rel_err": 0.0036421647382001154,
+        "finite": true,
+        "mean": 0.014945367528926997,
+        "met_precision": true,
+        "n": 256,
+        "ratio": 0.9963578352617999,
+        "rel_se": 0.008151944907364924,
+        "rung_n": 256,
+        "sample_sd": 0.0019564667777675817,
+        "se": 0.00012227917361047386
+      }
+    ]
+  },
+  "schema_version": "cal_rev1_r1_summary_v2",
+  "scientific_votes": 0,
+  "seeds_audit": {
+    "MAIN_JOINT_G2": {
+      "counts": {
+        "confirm": 256,
+        "formal": 2000,
+        "search": 9472,
+        "total": 11728
+      },
+      "forbidden_historical_count": 0,
+      "intersections": {
+        "confirm_formal": 0,
+        "search_confirm": 0,
+        "search_formal": 0
+      },
+      "pairwise_disjoint": true,
+      "stage_commitments_sha256": {
+        "confirm": "6164904bcc19672649812bfce635742e0e7951eb0bd474886469ea1b317fcd56",
+        "formal": "793b4a122c7f188eb9555cc42c347306fb61c8d40e00233c2f0b4ec5eadead93",
+        "search": "800972c4424a508fa89357cd7ca4cebd700ceeea482eda9758a64b39846aafbc"
+      }
+    },
+    "MAIN_NULL_N0": {
+      "counts": {
+        "confirm": 0,
+        "formal": 2000,
+        "search": 0,
+        "total": 2000
+      },
+      "forbidden_historical_count": 0,
+      "intersections": {
+        "confirm_formal": 0,
+        "search_confirm": 0,
+        "search_formal": 0
+      },
+      "pairwise_disjoint": true,
+      "stage_commitments_sha256": {
+        "confirm": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "formal": "af0a7dd710e85f924f245e0718c328ffa0c7086c967457724ab354836193ea34",
+        "search": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "MAIN_SCALAR_ESCALATE": {
+      "counts": {
+        "confirm": 4352,
+        "formal": 0,
+        "search": 11264,
+        "total": 15616
+      },
+      "forbidden_historical_count": 0,
+      "intersections": {
+        "confirm_formal": 0,
+        "search_confirm": 0,
+        "search_formal": 0
+      },
+      "pairwise_disjoint": true,
+      "stage_commitments_sha256": {
+        "confirm": "8e931f2b23c5a4035cc508cab8a29aa85d95303862ae0a7b9a0b106efe076fe6",
+        "formal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "search": "4a3b181fb84d2023000ca3710dd9dea6a10660d54fa28f54a0d55175489fe7c6"
+      }
+    },
+    "MAIN_SCALAR_G1": {
+      "counts": {
+        "confirm": 256,
+        "formal": 2000,
+        "search": 1024,
+        "total": 3280
+      },
+      "forbidden_historical_count": 0,
+      "intersections": {
+        "confirm_formal": 0,
+        "search_confirm": 0,
+        "search_formal": 0
+      },
+      "pairwise_disjoint": true,
+      "stage_commitments_sha256": {
+        "confirm": "d506b71116f93b4a3a85d426e7946780b3ba1aa0ce979fc78bdbedbe745dc0d2",
+        "formal": "df5de8007b16f54757ca2636f18e222ba801000116f3bbfad5d4d31b5e2097c1",
+        "search": "ca95a33942b7d917c4e049f90013aefcc639a59c6663cfe0f6c608eaf5fadb8f"
+      }
+    }
+  },
+  "stop_point": "NEXT_NONE",
+  "supersedes": "work/evo_cal_rev1_v1",
+  "v1_vs_v2_diff": {
+    "rows": [
+      {
+        "dimension": "Statistical Thresholds & Wilson 95% Gates",
+        "status": "PRESERVED",
+        "v1_value": "TARGET=1.0, ladder [256..4096], confirm 0.010/0.020, drift 0.025, 8 Wilson boundaries",
+        "v2_value": "Identical (100% preserved)"
+      },
+      {
+        "dimension": "Main Workflows Counts (S1 / N0 / J2)",
+        "status": "IDENTICAL",
+        "v1_value": "1751 / 103 / 1750 (all PASS)",
+        "v2_value": "1751 / 103 / 1750 (all PASS)"
+      },
+      {
+        "dimension": "Verifier Nested Comparator (`BLK-CAL-CLOUD-01`)",
+        "status": "REMEDIATED",
+        "v1_value": "Raw `json.dumps !=` string equality",
+        "v2_value": "Recursive `semantic_equal(float_tol=1e-12)` + strict bool/int/str + NaN/Inf reject"
+      },
+      {
+        "dimension": "Verifier AST Import Policy (`BLK-CAL-CLOUD-01`)",
+        "status": "REMEDIATED",
+        "v1_value": "12-name blacklist only",
+        "v2_value": "Full Python 3.9.6 stdlib + local `src` whitelist + blacklist"
+      },
+      {
+        "dimension": "`/tmp` Sentinel Priority (`BLK-CAL-CLOUD-02`)",
+        "status": "REMEDIATED",
+        "v1_value": "`/tmp` checked before `repo_root` (`SENTINEL_06` false `HOST_TMP_BLOCKED` on Linux `/tmp`)",
+        "v2_value": "`repo_root` inside `/tmp` -> `WRITE_OUTSIDE_SANDBOX`; outside both -> `HOST_TMP_BLOCKED`"
+      },
+      {
+        "dimension": "Formal Anti-Rerun Lock (`BLK-CAL-CLOUD-03`)",
+        "status": "REMEDIATED",
+        "v1_value": "Single `lock_key` hashing `seed_root`/`param`/`target`/`formal_n`",
+        "v2_value": "Frozen `AuthorizedFormalRunManifest` + atomic `(card_id, env_id)` Slot Lock + Input Lock"
+      },
+      {
+        "dimension": "Read-Only Replay Verification (`BLK-CAL-CODEX-04`)",
+        "status": "REMEDIATED",
+        "v1_value": "2-party lock + receipt hash check",
+        "v2_value": "4-way identity binding (Manifest <-> Slot Lock <-> Input Lock <-> Receipt + `summary.json`)"
+      },
+      {
+        "dimension": "Counterexample Groups / Tamper Attacks",
+        "status": "EXPANDED",
+        "v1_value": "9 groups (`CE-01`..`CE-09`) / 5 tamper attacks / 16 public files",
+        "v2_value": "13 groups (`CE-01`..`CE-13`) / 8 tamper attacks / 17 public files"
+      }
+    ],
+    "v1_card_id": "CAL-REV1",
+    "v1_statistical_outputs_preserved": true,
+    "v2_card_id": "CAL-REV1-R1"
+  }
+}

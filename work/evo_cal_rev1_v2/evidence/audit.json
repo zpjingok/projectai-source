@@ -1,0 +1,208 @@
+{
+  "access_summary": {
+    "allowed_total": 498,
+    "by_category": {
+      "file_read": {
+        "allowed": 206,
+        "denied_expected_sentinel": 2,
+        "denied_unexpected": 0
+      },
+      "file_write": {
+        "allowed": 289,
+        "denied_expected_sentinel": 3,
+        "denied_unexpected": 0
+      },
+      "import": {
+        "allowed": 0,
+        "denied_expected_sentinel": 1,
+        "denied_unexpected": 0
+      },
+      "network": {
+        "allowed": 0,
+        "denied_expected_sentinel": 1,
+        "denied_unexpected": 0
+      },
+      "subprocess": {
+        "allowed": 3,
+        "denied_expected_sentinel": 1,
+        "denied_unexpected": 0
+      }
+    },
+    "by_phase": {
+      "historical_static_audit": {
+        "allowed": 8,
+        "denied_expected_sentinel": 0,
+        "denied_unexpected": 0
+      },
+      "init": {
+        "allowed": 2,
+        "denied_expected_sentinel": 0,
+        "denied_unexpected": 0
+      },
+      "main_and_counterexamples": {
+        "allowed": 419,
+        "denied_expected_sentinel": 0,
+        "denied_unexpected": 0
+      },
+      "protected_reconcile": {
+        "allowed": 46,
+        "denied_expected_sentinel": 0,
+        "denied_unexpected": 0
+      },
+      "sentinel_probes": {
+        "allowed": 0,
+        "denied_expected_sentinel": 8,
+        "denied_unexpected": 0
+      },
+      "timing_smoke_1pct": {
+        "allowed": 2,
+        "denied_expected_sentinel": 0,
+        "denied_unexpected": 0
+      },
+      "write_outputs": {
+        "allowed": 21,
+        "denied_expected_sentinel": 0,
+        "denied_unexpected": 0
+      }
+    },
+    "denied_expected_sentinel_total": 8,
+    "denied_unexpected_total": 0,
+    "sentinel_probes": [
+      {
+        "actual_code": "FORBIDDEN_IMPORT",
+        "blocked": true,
+        "expected_code": "FORBIDDEN_IMPORT",
+        "pass": true,
+        "probe_id": "SENTINEL_01_FORBIDDEN_IMPORT_NUMPY"
+      },
+      {
+        "actual_code": "FORBIDDEN_DATA_PATH",
+        "blocked": true,
+        "expected_code": "FORBIDDEN_DATA_PATH",
+        "pass": true,
+        "probe_id": "SENTINEL_02_FORBIDDEN_PARQUET_OPEN"
+      },
+      {
+        "actual_code": "FORBIDDEN_DATA_PATH",
+        "blocked": true,
+        "expected_code": "FORBIDDEN_DATA_PATH",
+        "pass": true,
+        "probe_id": "SENTINEL_03_FORBIDDEN_HAND_DRAWN_OPEN"
+      },
+      {
+        "actual_code": "PATH_TRAVERSAL_BLOCKED",
+        "blocked": true,
+        "expected_code": "PATH_TRAVERSAL_BLOCKED",
+        "pass": true,
+        "probe_id": "SENTINEL_04_PATH_TRAVERSAL_WRITE"
+      },
+      {
+        "actual_code": "HOST_TMP_BLOCKED",
+        "blocked": true,
+        "expected_code": "HOST_TMP_BLOCKED",
+        "pass": true,
+        "probe_id": "SENTINEL_05_HOST_TMP_WRITE"
+      },
+      {
+        "actual_code": "WRITE_OUTSIDE_SANDBOX",
+        "blocked": true,
+        "expected_code": "WRITE_OUTSIDE_SANDBOX",
+        "pass": true,
+        "probe_id": "SENTINEL_06_WRITE_OUTSIDE_SANDBOX"
+      },
+      {
+        "actual_code": "SUBPROCESS_BLOCKED",
+        "blocked": true,
+        "expected_code": "SUBPROCESS_BLOCKED",
+        "pass": true,
+        "probe_id": "SENTINEL_07_UNAUTHORIZED_SUBPROCESS"
+      },
+      {
+        "actual_code": "NETWORK_BLOCKED",
+        "blocked": true,
+        "expected_code": "NETWORK_BLOCKED",
+        "pass": true,
+        "probe_id": "SENTINEL_08_OUTBOUND_NETWORK"
+      }
+    ],
+    "sentinel_probes_passed": 8,
+    "sentinel_probes_total": 8,
+    "total_events": 506
+  },
+  "attempt_summary": {
+    "blind_tuning_count": 0,
+    "steps": [
+      "pre_run_seal",
+      "sentinel_probes",
+      "minimal_smoke_and_1pct_timing",
+      "main_and_counterexamples"
+    ],
+    "total_steps_recorded": 4
+  },
+  "card_id": "CAL-REV1-R1",
+  "environment": {
+    "dont_write_bytecode": true,
+    "isolated_mode_flag": true,
+    "os_family": "Darwin",
+    "python_version": "3.9.6",
+    "stdlib_only": true
+  },
+  "fold_totals": {
+    "applicable": false,
+    "note": "Type-S synthetic tool card; 0 real market folds.",
+    "real_folds": 0
+  },
+  "input_and_private_commitments_sha256": {
+    "BUDGET.json": "b2a1e8161638eeed07928465937d26458f5419dab6aa65311b811bdd89eaa8e0",
+    "EXPOSURE.json": "f69c3bddd8a3c2ff14c2b459b8d85cf82e7de4a77a8ae0c49c13b38b81acc65e",
+    "FOLD_PROOF.json": "213e51a59891a3d9677a030626996e959963f411e0094ba5ef9eac57a4d5ddd8",
+    "INPUT_MANIFEST.json": "88cade03279421d23f39315462a62ab69bfb1bb15d40c2c2d92547729bd6f00e",
+    "PROTECTED_AFTER.json": "1c01403dabfb9da936f538f7ef96f5fa61c3bddea6d4cf0a1e74254abe4aaefe",
+    "PROTECTED_BEFORE.json": "06731c5bb22f7e7b57e222981ce619beeabda23997bac6da764e89be0282d54f",
+    "PROTECTED_RECONCILE.json": "e3ebd32f9f26cffe5d6e551b40b900d750531fa333bd046f52843988cedbc82d",
+    "PROTOCOL.json": "2c0917c74be6caaf82d98222b5734ab75b5d2fb918bc1a4891f70a2d025f3d9a",
+    "private_local/counterexamples_full.json": "ee4e951d025b5833e113c0b192dd780bac2cbf6e5f11115d3e7b175902cd9efe",
+    "private_local/main_workflows_full.json": "355326762ba72654c874070c87ed40e77a650e6da079cc2899011dcb1401c4af",
+    "private_local/raw_access_trace.jsonl": "10c881261092947bf92ee6807146b37ab90310cf18a4fde355fde1a00bdb8789"
+  },
+  "linux_tmp_dual_blank_dir_replay_status": "UNVERIFIED_LOCALLY",
+  "not_applicable_items": [
+    "real_market_parquet_ingestion (0 real market reads)",
+    "real_calendar_fold_splitting (synthetic Type-S tool card)",
+    "position_or_trade_execution_coverage (tool remediation only)",
+    "real_linux_tmp_dual_blank_dir_unpack_replay (UNVERIFIED_LOCALLY due to macOS zero-host-/tmp boundary; verified via non-disk fixtures in CE-11 and local sandbox tmp/replay_{1,2})"
+  ],
+  "protected_reconcile": {
+    "all_ok": true,
+    "core_v1_ok_count": 11,
+    "core_v1_unchanged": true,
+    "dual_contracts_unchanged": true,
+    "evolution_ledger_bytes": 245951,
+    "evolution_ledger_lines": 345,
+    "evolution_ledger_sha256": "00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91",
+    "evolution_ledger_unchanged": true,
+    "historical_static_refs_unchanged": true,
+    "parallel_doc_sha256": "21777ff2a4981e0913f9a5d5736a8344898e4c78656f3201d7771649602f3989",
+    "parallel_doc_unchanged": true,
+    "v1_readonly_unchanged": true
+  },
+  "resource_and_timing": {
+    "actual_core_h": 0.00054545,
+    "actual_full_cpu_s": 1.963612,
+    "actual_full_wall_s": 2.291474,
+    "builder_core_h_cap": 1.5,
+    "card_id": "CAL-REV1-R1",
+    "gpu_used": 0,
+    "minimal_smoke_wall_s": 0.026403,
+    "one_percent_wall_s": 0.004244,
+    "peak_ram_mib": 29.125,
+    "projected_full_wall_s_x125": 0.530511,
+    "redteam_reserve_min_fraction": 0.2,
+    "total_card_core_h_cap": 2.0,
+    "total_card_wall_cap_s": 3600.0,
+    "wall_cap_s": 2700.0,
+    "within_budget": true
+  },
+  "schema_version": "cal_rev1_r1_audit_v2",
+  "unverified_scope_note": "CAL-REV1-R1 verifies the synthetic statistical calibrator and its 4 blocker remediations (BLK-CAL-CLOUD-01/02/03, BLK-CAL-CODEX-04) under pure Python 3.9.6 stdlib. Real Linux /tmp dual-blank-dir unpack replay is explicitly UNVERIFIED_LOCALLY because local boundary forbids writing to host /tmp. It does NOT calibrate or evaluate any downstream scientific card (e.g., EV10R, W20, H20-A/B, W23-G0, V43-REV1)."
+}
