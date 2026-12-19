@@ -6,6 +6,8 @@
 
 **LC5-EVO-D1.2.1 / CAL-REV1 封板**　[work/evo_cal_rev1_v3/](work/evo_cal_rev1_v3/) · `af9fe598dd0a12981cbe676f371bca7131bb6cab` · `CAL-REV1-R2_REVIEW.zip` SHA-256 `b27e04a4c428ea7b0c828fe7b7858713e9ae9d596f2f8ebf6a5300ff71aef550`。本地零上下文红队与云端 Gemini 真实 Linux `/tmp` 双目录独验通过，`ACCEPTED(CAL-REV1-R2)`。仅合成校准工具层有效，下游科学卡未获批准。状态 `NEXT_NONE`。
 
+Gemini 终验 `fc367d82` `ACCEPTED(V43-REV1, SYNTHETIC_TOOL_ONLY)`。EV37 `K=null`，`HOLD_MISSING_TRIAL_ARM_INVENTORY`。 `NEXT_NONE`
+
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
 - **数据边界**：`2024`(`A24`)纯盲零触碰；`>=2025` 样本仅许 `<=t` 零盈亏几何锚与挖除记账(AGENTS#8/锚Rev1.1)，禁入 `<=2023` 评价。
