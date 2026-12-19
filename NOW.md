@@ -2,11 +2,15 @@
 
 > [ME 设计](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)（Gemini 已审，未签）｜≤60行 / 6144字节 [旧档](shotcut/archive/NOW_archive_20261202.md) · [12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)
 
-**2026-12-19 · [LC5 交接索引](handoff/README.md)**　RC2.1、锚 Rev1.1、演变 D1.2、[D-88](work/LC5_EVO_CHECKPOINT_GATE.md) 与 [D1.2.1 设计收口](handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md)。E00、E01、E02(HOLD)、E03(STOP_CONFIG，禁 X20)、EV00 已签收，W20 未签。
+**2026-12-19 · [LC5 交接索引](handoff/README.md)**　RC2.1、锚 Rev1.1、演变 D1.2、D-88 与 [D1.2.1 设计收口](handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md)。E00、E01、E02(HOLD)、E03(STOP_CONFIG，禁 X20)、EV00 已签收。
 
-**LC5-EVO-D1.2.1 / CAL-REV1 封板**　[work/evo_cal_rev1_v3/](work/evo_cal_rev1_v3/) · `af9fe598dd0a12981cbe676f371bca7131bb6cab` · `CAL-REV1-R2_REVIEW.zip` SHA-256 `b27e04a4c428ea7b0c828fe7b7858713e9ae9d596f2f8ebf6a5300ff71aef550`。本地零上下文红队与云端 Gemini 真实 Linux `/tmp` 双目录独验通过，`ACCEPTED(CAL-REV1-R2)`。仅合成校准工具层有效，下游科学卡未获批准。状态 `NEXT_NONE`。
+[CAL 封板](work/evo_cal_rev1_v3/DELIVERY.json) `af9fe598` 本地红队及 Gemini Linux 双目录通过 `ACCEPTED(CAL-REV1-R2)`，仅合成校准工具。
 
-Gemini 终验 `fc367d82` `ACCEPTED(V43-REV1, SYNTHETIC_TOOL_ONLY)`。EV37 `K=null`，`HOLD_MISSING_TRIAL_ARM_INVENTORY`。 `NEXT_NONE`
+Gemini 终验 `fc367d82` `ACCEPTED(V43-REV1, SYNTHETIC_TOOL_ONLY)`。EV37 `K=null`，`HOLD_MISSING_TRIAL_ARM_INVENTORY`。
+
+W20 封板 `eff341a2` 本地独立红队、云端 Gemini 勘误重验通过 `ACCEPTED(W20-REV1, G0_BLIND_CENSUS)`。
+2020–2023 外折验证 H32 各 310/381/356/372，`HOLD_CAPACITY`。W21 冻结，预测假说未检验、未证伪。
+原云端先验封存原件 `UNVERIFIED`，勘误后数学复算、公开重放各为 `REPLAYED`。`NEXT_NONE`
 
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
