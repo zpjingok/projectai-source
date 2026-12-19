@@ -1,0 +1,73 @@
+{
+  "attempts_through_construction": {
+    "freeze": 1,
+    "freeze_denial_classification_replays": 2,
+    "full": 1,
+    "pilot": 1,
+    "smoke": 1
+  },
+  "checkpoint": "before public replay and ZIP, private attempt ledger prefix",
+  "cpu_ms": 3933,
+  "environment": "3.9.6",
+  "exceptions": [],
+  "expected_sentinel": [
+    "ALLOW_OUTPUT",
+    "WRITE_OUTSIDE_SANDBOX",
+    "HOST_TMP_BLOCKED"
+  ],
+  "folds": "N/A synthetic only",
+  "gpu": 0,
+  "inputs": [
+    "3730fdf96bf20a17e2a85f6ec21a5e4fddeb021b55b608dc3ae51196c64a1672",
+    "53f88bf6f5423fe1a9654fead12d4003f9d83e6df6af01b9a0f76e18bb2b99a0",
+    "8d66ec400df88f36cff7d27f1e51a0268d02cf440826b984b8fcc1b0dfaa6487"
+  ],
+  "optional_runtime_denials": "cache and entropy fallback, no data read",
+  "peak_rss_native": 28360704,
+  "private_commitments": {
+    "ATTEMPT_LEDGER.jsonl": "8c70806e3aaeed005d2ec28017bf3f2f6ae3a1b1e8667e49f69bbf0e705230d5",
+    "INPUT_MANIFEST.json": "032312f24b89778864b5a70e0fc6ec1338bc14d934948988d3586bf05a1cd27c",
+    "PROTECTED_BEFORE.json": "b19fc4f3fdb43625b59246a44139060ea399aa31589e5b3c24283b06c3ec3ab3",
+    "PROTOCOL.json": "e13675d1abddeaae5727ca6c059eecd40b8f24ffc9f47982127c567a79374d96",
+    "private_local/freeze.py": "dae4d6bad1e7ffaa90120a079d043f1e6abe963d9e5ab8ed43d50f3921b0324f"
+  },
+  "projection": "d2e38905f063973d644220bdb505040e02f1c4e8926f2e70e687f390d44e0023",
+  "protected": {
+    "core": 11,
+    "frozen": "d38c22d0c89a88e6bd9775afae8cf9d06427c605ac5de89caa0c0868bb4b633b",
+    "ledger": "00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91",
+    "lines": 345
+  },
+  "protected_equal": true,
+  "release": "PENDING_INDEPENDENT_REVIEW",
+  "science_tickets": 0,
+  "stage_access_before_audit_write": {
+    "construction": {
+      "ALLOW_OUTPUT": 3,
+      "ALLOW_PACKAGE": 5,
+      "ALLOW_SOURCE": 3,
+      "ALLOW_STDLIB": 64,
+      "DENY_CACHE": 4,
+      "DENY_ENTROPY": 1
+    },
+    "freeze": {
+      "ALLOW_PACKAGE": 2,
+      "ALLOW_SOURCE": 3,
+      "ALLOW_STDLIB": 47,
+      "READ_BLOCKED": 2
+    },
+    "pilot": {
+      "ALLOW_PACKAGE": 3,
+      "ALLOW_STDLIB": 14,
+      "DENY_CACHE": 3,
+      "DENY_ENTROPY": 1
+    }
+  },
+  "system": "darwin",
+  "unverified": [
+    "real stream wiring",
+    "Linux temp replay",
+    "real trial arm completeness"
+  ],
+  "wall_ms": 4028
+}
