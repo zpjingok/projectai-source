@@ -1,3 +1,5 @@
+**2026-12-19 · LC5 蓝图补充**　[ME v1 动态市场交易资格](lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md) · [决定记录](../shotcut/conversations/2026-12-19_market_eligibility.md)。设计已纳入，未签发。
+
 2026-12-13：[Foundation r3 amendment及Muse复验提示词](kaggle_foundation_r3/README.md)；Holm主修复完成，max-T经验6%条件未满足，待独立复验。
 
 2026-12-13：[Foundation v2 条件项修复与冻结协议](kaggle_foundation_v2/README.md)，v1复验CONDITIONAL PASS条件项已处理，等待v2独立复验。

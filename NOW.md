@@ -1,6 +1,6 @@
 # NOW
 
-> 开工读三件套（硬上限 `<= 60` 行 / `<= 6,144` 字节）。旧归档 `shotcut/archive/NOW_archive_20261202.md` 与 [2026-12-13 瘦身归档](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)。
+> [ME 设计](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)（未签）｜≤60行 / 6144字节 [旧档](shotcut/archive/NOW_archive_20261202.md) · [12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)
 
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
