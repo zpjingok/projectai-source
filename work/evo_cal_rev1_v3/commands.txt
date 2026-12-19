@@ -1,0 +1,17 @@
+# LC5-EVO-D1.2.1 / CAL-REV1-R2 — Exact Repo-Relative Commands (Pure Python 3.9.6 Stdlib)
+
+# 1. Pre-run protected lock seal (static core_v1 FROZEN.sha256 11/11 + evolution_ledger 345 lines + v1 & parallel doc read-only hashes)
+TMPDIR=work/evo_cal_rev1_v3/tmp /usr/bin/python3 -I -B work/evo_cal_rev1_v3/src/run_cal_rev1.py --mode seal-before
+
+# 2. Full CAL-REV1-R2 synthetic suite (audit hook + sentinels + smoke/1% timing + static historical audit + CE-01..CE-14 + v1 vs v3 diff + report)
+TMPDIR=work/evo_cal_rev1_v3/tmp /usr/bin/python3 -I -B work/evo_cal_rev1_v3/src/run_cal_rev1.py --mode full
+
+# 3. Pure-stdlib unit test suite (including all 5-blocker remediation tests)
+TMPDIR=work/evo_cal_rev1_v3/tmp /usr/bin/python3 -I -B -m unittest discover -s work/evo_cal_rev1_v3/tests -p 'test_*.py' -v
+
+# 4. Sanitized public manifest & CAL-REV1-R2_REVIEW.zip packaging
+TMPDIR=work/evo_cal_rev1_v3/tmp /usr/bin/python3 -I -B work/evo_cal_rev1_v3/src/pack_public.py
+
+# 5. Offline replay & tamper self-verification (run inside any clean empty unpacked directory)
+/usr/bin/python3 -I -B verify.py --public
+/usr/bin/python3 -I -B verify.py --tamper-test
