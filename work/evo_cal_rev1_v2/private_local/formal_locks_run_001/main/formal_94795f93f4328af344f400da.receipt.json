@@ -1,0 +1,76 @@
+{
+  "binding_gate": {
+    "expected_n": 2000,
+    "gate_type": "NULL_FP_0.075",
+    "k": 103,
+    "n": 2000,
+    "rate": 0.0515,
+    "reason": "WILSON_95_NULL_GATE",
+    "threshold": 0.075,
+    "verdict": "PASS",
+    "wilson_hi": 0.06207487136094474,
+    "wilson_lo": 0.04264472005033904
+  },
+  "binding_gate_kind": "FALSE_POSITIVE_NOMINAL_REJECTION",
+  "card": "CAL_SYNTH_S1",
+  "component_mean_effects": [
+    6.409376234207663e-05
+  ],
+  "component_stats": [
+    {
+      "abs_rel_err": 0.9957270825105282,
+      "finite": true,
+      "mean": 6.409376234207663e-05,
+      "n": 2000,
+      "ratio": 0.004272917489471776,
+      "rel_se": 0.0029929183263105326,
+      "sample_sd": 0.0020077106486205746,
+      "se": 4.489377489465799e-05
+    }
+  ],
+  "drift_flagged": false,
+  "enforce_injection_drift": false,
+  "env": "SYNTH_G1_N0",
+  "env_kind": "null",
+  "full_promotion_count": 11,
+  "informational_gate": {
+    "expected_n": 2000,
+    "gate_type": "NULL_FP_0.075",
+    "k": 11,
+    "n": 2000,
+    "rate": 0.0055,
+    "reason": "WILSON_95_NULL_GATE",
+    "threshold": 0.075,
+    "verdict": "PASS",
+    "wilson_hi": 0.009822062751615181,
+    "wilson_lo": 0.003073897009543866
+  },
+  "informational_gate_kind": "FALSE_FULL_PROMOTION",
+  "injection_drift": {
+    "components": [],
+    "drift_ok": true,
+    "enforced": false,
+    "max_abs_rel_err": 0.0,
+    "tol": 0.025
+  },
+  "inputs_sha256": "94795f93f4328af344f400da2c8e1b6e685ff455ac23f8dce868bf157fc65849",
+  "lock_key": "formal_94795f93f4328af344f400da",
+  "locked_param": [
+    0.0
+  ],
+  "manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24",
+  "n_rounds": 2000,
+  "nominal_reject_count": 103,
+  "norm_card": "CAL_SYNTH_S1",
+  "norm_env": "SYNTH_G1_N0",
+  "raw_gate_verdict": "PASS",
+  "receipt_sha256": "222a8dc610f06a3bcad91f8b3e322f2e43eebf1f8e01fa5b6f207035b12db058",
+  "seed_root": "cal_rev1_main_null_n0_v2",
+  "slot_key": "slot_262ccbb4e8fb7aa8a234cdd2",
+  "slot_sha256": "262ccbb4e8fb7aa8a234cdd2a185947d1262ff74446c40429bcf06627dc1c9f2",
+  "target_vec": [
+    0.015
+  ],
+  "verdict": "PASS",
+  "verdict_reason": "FORMAL_GATE_PASS"
+}

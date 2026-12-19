@@ -1,0 +1,122 @@
+{
+  "schema_version": "cal_rev1_protocol_v1",
+  "card_id": "CAL-REV1",
+  "work_order": "LC5-EVO-D1.2.1 / CAL-REV1",
+  "status": "PRE_RUN_SEALED",
+  "scientific_votes": 0,
+  "blind_tuning_count": 0,
+  "stop_point": "NEXT_NONE",
+  "repo": {
+    "branch": "codex/stop-r2p1-closure-archive",
+    "historical_baseline_commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+    "actual_parent_commit": "59d6080ad8502ceb11b5fd4275b9fb189b57a737",
+    "parent_delta_disclosure": {
+      "file_count": 32,
+      "scientific_packages_touched": 0,
+      "evolution_ledger_touched": 0,
+      "core_v1_touched": 0,
+      "summary": "32-file governance, research_audit, and D1.2.1 contract sync commit directly on top of 8d65cf6a; 0 touches to historical scientific packages, runs/evolution_ledger.jsonl, or e08_backtest/core_v1/."
+    }
+  },
+  "dual_contracts": {
+    "D1_2_1_CLOSE.md": {
+      "source_relpath": "handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md",
+      "bytes": 9135,
+      "sha256": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775"
+    },
+    "D1_2_1_ANTIGRAVITY.md": {
+      "source_relpath": "handoff/lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md",
+      "bytes": 29083,
+      "sha256": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7"
+    }
+  },
+  "runtime": {
+    "python_executable": "/usr/bin/python3",
+    "python_flags": ["-I", "-B"],
+    "python_version_required": "3.9.6",
+    "stdlib_only": true,
+    "forbidden_third_party": ["numpy", "scipy", "pandas", "pyarrow", "sklearn", "torch"],
+    "tmpdir_relpath": "work/evo_cal_rev1_v1/tmp"
+  },
+  "frozen_parameters": {
+    "target_center": 1.0,
+    "abolished_biased_center": 1.03,
+    "max_bisection_iters": 14,
+    "precision_ladder": [256, 512, 1024, 2048, 4096],
+    "search_rel_se_max": 0.025,
+    "search_early_stop_tol": 0.015,
+    "best_point_rule": "argmin_abs_rel_err_earliest_tie_break",
+    "confirm_rel_se_max": 0.010,
+    "confirm_ratio_tol": 0.020,
+    "confirm_min_rounds": 256,
+    "confirm_round_multiple": 256,
+    "confirm_max_runs": 1,
+    "formal_n": 2000,
+    "formal_drift_tol": 0.025,
+    "formal_lock_policy": "atomic_prior_lock_no_rerun_readonly_replay",
+    "joint_max_cycles": 4,
+    "joint_selection_rule": "argmin_max_component_abs_rel_err_earliest_tie_break",
+    "joint_confirm_max_rel_se": 0.010,
+    "joint_confirm_max_abs_err": 0.020,
+    "joint_formal_max_abs_err": 0.025,
+    "wilson_z_95": 1.95996398454,
+    "null_fp_threshold": 0.075,
+    "power_threshold": 0.800,
+    "wilson_boundaries_n2000": {
+      "null_pass_max": 126,
+      "null_hold_min": 127,
+      "null_hold_max": 173,
+      "null_fail_min": 174,
+      "power_fail_max": 1564,
+      "power_hold_min": 1565,
+      "power_hold_max": 1635,
+      "power_pass_min": 1636
+    }
+  },
+  "candidate_and_counterexample_roster": [
+    "MAIN_SCALAR_G1",
+    "MAIN_SCALAR_ESCALATE",
+    "MAIN_JOINT_G2",
+    "CE-01",
+    "CE-02",
+    "CE-03",
+    "CE-04",
+    "CE-05",
+    "CE-06",
+    "CE-07",
+    "CE-08",
+    "CE-09"
+  ],
+  "failure_and_hold_branches": {
+    "INVALID": ["missing_or_extra_formal_rounds", "out_of_range_counts", "unauthorized_data_access", "audit_boundary_violation"],
+    "SEED_COLLISION": ["cross_stage_seed_overlap", "historical_formal_seed_reuse", "duplicate_seed_registration"],
+    "FORMAL_LOCK_RERUN_BLOCKED": ["reentry_on_existing_prior_lock_same_process", "reentry_on_existing_prior_lock_after_restart"],
+    "HOLD": [
+      "non_positive_target",
+      "non_finite_input_or_effect",
+      "invalid_bounds",
+      "non_monotone_response",
+      "unreachable_target_at_bounds",
+      "precision_unmet_at_4096",
+      "search_budget_exhausted",
+      "confirm_budget_exceeded",
+      "confirm_precision_unmet",
+      "confirm_ratio_drift"
+    ],
+    "INJECTION_DRIFT_HOLD": ["formal_abs_ratio_minus_1_gt_0.025_when_gate_not_fail_or_invalid"],
+    "HOLD_JOINT_UNVERIFIED": ["unknown_coherence", "single_param_fixed_ratio_mismatch", "separate_marginal_runs", "joint_unreachable_or_non_monotone", "joint_confirm_failed"],
+    "FAIL_PRESERVATION_RULE": "formal_drift_never_masks_null_or_power_FAIL"
+  },
+  "fold_and_time_definition": {
+    "applicable": false,
+    "reason": "CAL-REV1 is a pure synthetic statistical calibration tool card (Type S) with 0 real market data, 0 historical folds, and 0 real calendar timestamps."
+  },
+  "planned_commands": [
+    "/usr/bin/python3 -I -B work/evo_cal_rev1_v1/src/run_cal_rev1.py --mode seal-before",
+    "/usr/bin/python3 -I -B work/evo_cal_rev1_v1/src/run_cal_rev1.py --mode full",
+    "/usr/bin/python3 -I -B -m unittest discover -s work/evo_cal_rev1_v1/tests -p test_*.py -v",
+    "/usr/bin/python3 -I -B work/evo_cal_rev1_v1/src/pack_public.py",
+    "/usr/bin/python3 -I -B verify.py --public",
+    "/usr/bin/python3 -I -B verify.py --tamper-test"
+  ]
+}

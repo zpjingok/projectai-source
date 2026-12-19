@@ -1,0 +1,100 @@
+{
+  "binding_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 1756,
+    "n": 2000,
+    "rate": 0.878,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "PASS",
+    "wilson_hi": 0.8916235805934648,
+    "wilson_lo": 0.8629271316619082
+  },
+  "binding_gate_kind": "FULL_PROMOTION_AT_2DELTA",
+  "card": "CE08",
+  "component_mean_effects": [
+    0.01952824846608976,
+    0.01974078483148934
+  ],
+  "component_stats": [
+    {
+      "abs_rel_err": 0.023587576695512036,
+      "finite": true,
+      "mean": 0.01952824846608976,
+      "n": 2000,
+      "ratio": 0.976412423304488,
+      "rel_se": 0.0020041546559753116,
+      "sample_sd": 0.0017925704192734008,
+      "se": 4.008309311950623e-05
+    },
+    {
+      "abs_rel_err": 0.012960758425533014,
+      "finite": true,
+      "mean": 0.01974078483148934,
+      "n": 2000,
+      "ratio": 0.987039241574467,
+      "rel_se": 0.0019793685820559495,
+      "sample_sd": 0.0017704010808017895,
+      "se": 3.958737164111899e-05
+    }
+  ],
+  "drift_flagged": false,
+  "enforce_injection_drift": true,
+  "env": "CE08_COHERENT_BIVARIATE",
+  "env_kind": "power_2delta",
+  "full_promotion_count": 1756,
+  "informational_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 1832,
+    "n": 2000,
+    "rate": 0.916,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "PASS",
+    "wilson_hi": 0.9273738385364795,
+    "wilson_lo": 0.9030311781255184
+  },
+  "informational_gate_kind": "NOMINAL_REJECTION_AT_2DELTA",
+  "injection_drift": {
+    "components": [
+      {
+        "abs_rel_err": 0.023587576695512036,
+        "index": 0,
+        "mean_effect": 0.01952824846608976,
+        "ok": true,
+        "ratio": 0.976412423304488,
+        "target": 0.02
+      },
+      {
+        "abs_rel_err": 0.012960758425533014,
+        "index": 1,
+        "mean_effect": 0.01974078483148934,
+        "ok": true,
+        "ratio": 0.987039241574467,
+        "target": 0.02
+      }
+    ],
+    "drift_ok": true,
+    "enforced": true,
+    "max_abs_rel_err": 0.023587576695512036,
+    "tol": 0.025
+  },
+  "inputs_sha256": "2974b39abbef261a5d0d0adb674e00a7a8ff03a848b484697aae8e59538bbca9",
+  "lock_key": "formal_2974b39abbef261a5d0d0adb",
+  "locked_param": [
+    0.625,
+    0.7421875
+  ],
+  "n_rounds": 2000,
+  "nominal_reject_count": 1832,
+  "raw_gate_verdict": "PASS",
+  "receipt_sha256": "0fcb78fefee4f15f5f4f7eb51b17a9620b655ac3eded9a0981f7b03831d3ade6",
+  "target_vec": [
+    0.02,
+    0.02
+  ],
+  "verdict": "PASS",
+  "verdict_reason": "FORMAL_GATE_PASS"
+}

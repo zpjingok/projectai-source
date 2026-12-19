@@ -1,0 +1,81 @@
+{
+  "schema_version": "cal_rev1_r1_input_manifest_v2",
+  "card_id": "CAL-REV1-R1",
+  "supersedes": "work/evo_cal_rev1_v1",
+  "historical_baseline_commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+  "v1_delivery_commit": "3a0025291a7f648a7dd8849244c23d0a89369c3f",
+  "actual_parent_commit": "30dd85d2d97b822006239ca626bfd0075da16866",
+  "market_data_inputs": [],
+  "hand_drawn_inputs": [],
+  "inputs": [
+    {
+      "relpath": "handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md",
+      "role": "frozen_contract",
+      "access_mode": "read_only_copy_to_contract",
+      "bytes": 9135,
+      "sha256": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775"
+    },
+    {
+      "relpath": "handoff/lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md",
+      "role": "frozen_contract",
+      "access_mode": "read_only_copy_to_contract",
+      "bytes": 29083,
+      "sha256": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7"
+    },
+    {
+      "relpath": "work/evo_pkg03_ev10_11_12_v1/src/pkg03_p1_engine.py",
+      "role": "historical_static_reference",
+      "access_mode": "read_only_plain_text_never_import_never_exec",
+      "bytes": 29719,
+      "sha256": "916730cbf4f8363f20fc628d2fc59533e10b1b7441adc0ab3947421f5766aa24"
+    },
+    {
+      "relpath": "work/evo_pkg04_ev16_shock_v1/src/ev16_p1_engine.py",
+      "role": "historical_static_reference",
+      "access_mode": "read_only_plain_text_never_import_never_exec",
+      "bytes": 20017,
+      "sha256": "285f5e31c76d024a4779fa48bf4cb6a4f8465e00e67bbd80aed2048a020fd2b4"
+    },
+    {
+      "relpath": "work/evo_pkg05_ev14_ev13_v1/src/ev14_p1_engine.py",
+      "role": "historical_static_reference",
+      "access_mode": "read_only_plain_text_never_import_never_exec",
+      "bytes": 20134,
+      "sha256": "033d13450307c27a8743a38932d82a8b82f159f0e87fcd0f84d6374ef7d2c088"
+    },
+    {
+      "relpath": "work/evo_cal_rev1_v1/ARTIFACT_MANIFEST.json",
+      "role": "v1_readonly_diff_reference",
+      "access_mode": "read_only_never_modify_v1",
+      "bytes": 2603,
+      "sha256": "923a6e594d58934e17a161b7649fb6ca06c5ab15886df09b7afec3f869a886c2"
+    },
+    {
+      "relpath": "work/evo_cal_rev1_v1/evidence/summary.json",
+      "role": "v1_readonly_diff_reference",
+      "access_mode": "read_only_never_modify_v1"
+    },
+    {
+      "relpath": "e08_backtest/core_v1/FROZEN.sha256",
+      "role": "protected_lock_manifest",
+      "access_mode": "static_hash_check_only_11_of_11_never_run_tests",
+      "bytes": 863,
+      "sha256": "d38c22d0c89a88e6bd9775afae8cf9d06427c605ac5de89caa0c0868bb4b633b"
+    },
+    {
+      "relpath": "runs/evolution_ledger.jsonl",
+      "role": "protected_main_ledger",
+      "access_mode": "static_hash_and_line_count_check_only_zero_writes",
+      "lines": 345,
+      "bytes": 245951,
+      "sha256": "00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91"
+    },
+    {
+      "relpath": "handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_DISCUSSION.md",
+      "role": "preexisting_untracked_parallel_doc",
+      "access_mode": "static_hash_check_only_zero_touches",
+      "bytes": 23928,
+      "sha256": "21777ff2a4981e0913f9a5d5736a8344898e4c78656f3201d7771649602f3989"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "binding_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 1751,
+    "n": 2000,
+    "rate": 0.8755,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "PASS",
+    "wilson_hi": 0.8892534296532298,
+    "wilson_lo": 0.8603068678385491
+  },
+  "binding_gate_kind": "POWER_NOMINAL_REJECTION_AT_DELTA",
+  "card": "CAL_SYNTH_S1",
+  "component_mean_effects": [
+    0.015040522119933338
+  ],
+  "component_stats": [
+    {
+      "abs_rel_err": 0.0027014746622224806,
+      "finite": true,
+      "mean": 0.015040522119933338,
+      "n": 2000,
+      "ratio": 1.0027014746622225,
+      "rel_se": 0.002983982559461916,
+      "sample_sd": 0.0020017163539891958,
+      "se": 4.475973839192874e-05
+    }
+  ],
+  "drift_flagged": false,
+  "enforce_injection_drift": true,
+  "env": "SYNTH_G1_P1_delta",
+  "env_kind": "power_delta",
+  "full_promotion_count": 1407,
+  "informational_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 1407,
+    "n": 2000,
+    "rate": 0.7035,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "FAIL",
+    "wilson_hi": 0.7231105001679093,
+    "wilson_lo": 0.6831092615886208
+  },
+  "informational_gate_kind": "FULL_PROMOTION_AT_DELTA",
+  "injection_drift": {
+    "components": [
+      {
+        "abs_rel_err": 0.0027014746622224806,
+        "index": 0,
+        "mean_effect": 0.015040522119933338,
+        "ok": true,
+        "ratio": 1.0027014746622225,
+        "target": 0.015
+      }
+    ],
+    "drift_ok": true,
+    "enforced": true,
+    "max_abs_rel_err": 0.0027014746622224806,
+    "tol": 0.025
+  },
+  "inputs_sha256": "e2a3cd8091621f1636d3819c5da0d49efccb8305f8565386807b3f4b8a3b3c61",
+  "lock_key": "formal_e2a3cd8091621f1636d3819c",
+  "locked_param": [
+    0.5
+  ],
+  "manifest_sha256": "85633807e511fb6d6e634b77e2f2a90fa1bff5590e3f89722bf768f85607ae24",
+  "n_rounds": 2000,
+  "nominal_reject_count": 1751,
+  "norm_card": "CAL_SYNTH_S1",
+  "norm_env": "SYNTH_G1_P1_DELTA",
+  "raw_gate_verdict": "PASS",
+  "receipt_sha256": "ccf875d67c3ae8be00e3ea88fd0847e3913b53bfc44cf8830ee718b16641e019",
+  "seed_root": "cal_rev1_main_scalar_g1_v2",
+  "slot_key": "slot_557d1549bf04319612144ff2",
+  "slot_sha256": "557d1549bf04319612144ff29c5a910125c157cdeb8ac939121020e8d7512183",
+  "target_vec": [
+    0.015
+  ],
+  "verdict": "PASS",
+  "verdict_reason": "FORMAL_GATE_PASS"
+}

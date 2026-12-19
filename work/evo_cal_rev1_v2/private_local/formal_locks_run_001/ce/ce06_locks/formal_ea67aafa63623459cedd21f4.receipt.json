@@ -1,0 +1,85 @@
+{
+  "binding_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 2000,
+    "n": 2000,
+    "rate": 1.0,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "PASS",
+    "wilson_hi": 1.0,
+    "wilson_lo": 0.9980829527187471
+  },
+  "binding_gate_kind": "POWER_NOMINAL_REJECTION_AT_DELTA",
+  "card": "CE06A",
+  "component_mean_effects": [
+    0.013663984627848878
+  ],
+  "component_stats": [
+    {
+      "abs_rel_err": 0.08906769147674143,
+      "finite": true,
+      "mean": 0.013663984627848878,
+      "n": 2000,
+      "ratio": 0.9109323085232586,
+      "rel_se": 1.463925642842593e-06,
+      "sample_sd": 9.820311754203348e-07,
+      "se": 2.1958884642638892e-08
+    }
+  ],
+  "drift_flagged": true,
+  "enforce_injection_drift": true,
+  "env": "CE06_LOW_DRIFT",
+  "env_kind": "power_delta",
+  "full_promotion_count": 0,
+  "informational_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 0,
+    "n": 2000,
+    "rate": 0.0,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "FAIL",
+    "wilson_hi": 0.001917047281252829,
+    "wilson_lo": 0.0
+  },
+  "informational_gate_kind": "FULL_PROMOTION_AT_DELTA",
+  "injection_drift": {
+    "components": [
+      {
+        "abs_rel_err": 0.08906769147674143,
+        "index": 0,
+        "mean_effect": 0.013663984627848878,
+        "ok": false,
+        "ratio": 0.9109323085232586,
+        "target": 0.015
+      }
+    ],
+    "drift_ok": false,
+    "enforced": true,
+    "max_abs_rel_err": 0.08906769147674143,
+    "tol": 0.025
+  },
+  "inputs_sha256": "ea67aafa63623459cedd21f40001b9adf83758826e26113b2c39cc2060544352",
+  "lock_key": "formal_ea67aafa63623459cedd21f4",
+  "locked_param": [
+    0.5
+  ],
+  "manifest_sha256": "48ecf416999400cd6fe7b5e6755d7051c117895478ced07d09f939859042e751",
+  "n_rounds": 2000,
+  "nominal_reject_count": 2000,
+  "norm_card": "CE06A",
+  "norm_env": "CE06_LOW_DRIFT",
+  "raw_gate_verdict": "PASS",
+  "receipt_sha256": "1fb9aa147cd9e273d7abcf5a08a480092c4d53f40eb9e997e3ff052a3b535369",
+  "seed_root": "ce06a",
+  "slot_key": "slot_bb9590822641514bffb2ad47",
+  "slot_sha256": "bb9590822641514bffb2ad470cd7b53fa017e30e28c160d3f9fc3ba7da151b55",
+  "target_vec": [
+    0.015
+  ],
+  "verdict": "INJECTION_DRIFT_HOLD",
+  "verdict_reason": "FORMAL_INJECTION_DRIFT_EXCEEDS_0.025"
+}

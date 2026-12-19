@@ -1,0 +1,85 @@
+{
+  "binding_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 1789,
+    "n": 2000,
+    "rate": 0.8945,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "PASS",
+    "wilson_hi": 0.9072152958315189,
+    "wilson_lo": 0.8802721538635725
+  },
+  "binding_gate_kind": "POWER_NOMINAL_REJECTION_AT_DELTA",
+  "card": "CE12_CARD",
+  "component_mean_effects": [
+    0.014969527031458211
+  ],
+  "component_stats": [
+    {
+      "abs_rel_err": 0.0020315312361192106,
+      "finite": true,
+      "mean": 0.014969527031458211,
+      "n": 2000,
+      "ratio": 0.9979684687638808,
+      "rel_se": 0.002955523545126348,
+      "sample_sd": 0.0019826254668011043,
+      "se": 4.4332853176895216e-05
+    }
+  ],
+  "drift_flagged": false,
+  "enforce_injection_drift": true,
+  "env": "CE12_SLOT_MAIN",
+  "env_kind": "power_delta",
+  "full_promotion_count": 1411,
+  "informational_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 1411,
+    "n": 2000,
+    "rate": 0.7055,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "FAIL",
+    "wilson_hi": 0.725067500475774,
+    "wilson_lo": 0.6851445930916312
+  },
+  "informational_gate_kind": "FULL_PROMOTION_AT_DELTA",
+  "injection_drift": {
+    "components": [
+      {
+        "abs_rel_err": 0.0020315312361192106,
+        "index": 0,
+        "mean_effect": 0.014969527031458211,
+        "ok": true,
+        "ratio": 0.9979684687638808,
+        "target": 0.015
+      }
+    ],
+    "drift_ok": true,
+    "enforced": true,
+    "max_abs_rel_err": 0.0020315312361192106,
+    "tol": 0.025
+  },
+  "inputs_sha256": "438128d498407841926fb028380b6ab8dbb5745d5f501cdb24b86a4f3f97a54d",
+  "lock_key": "formal_438128d498407841926fb028",
+  "locked_param": [
+    0.5
+  ],
+  "manifest_sha256": "bd68212ab7edbbbf8d209fb93064c5f16894f03dbc953b3086791497e1140778",
+  "n_rounds": 2000,
+  "nominal_reject_count": 1789,
+  "norm_card": "CE12_CARD",
+  "norm_env": "CE12_SLOT_MAIN",
+  "raw_gate_verdict": "PASS",
+  "receipt_sha256": "623c34f0cc731ebd86766ce740fd9fddb4adf90a3b53cd8bf68261e5744783a8",
+  "seed_root": "ce12_root_1",
+  "slot_key": "slot_9b69f6a8adfe42dce0037dd5",
+  "slot_sha256": "9b69f6a8adfe42dce0037dd5c49b33292e3733d1968467fe0e58e5c8cef8c663",
+  "target_vec": [
+    0.015
+  ],
+  "verdict": "PASS",
+  "verdict_reason": "FORMAL_GATE_PASS"
+}

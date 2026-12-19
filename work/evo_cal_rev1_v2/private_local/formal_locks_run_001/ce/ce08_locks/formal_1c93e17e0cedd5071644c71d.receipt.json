@@ -1,0 +1,106 @@
+{
+  "binding_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 1756,
+    "n": 2000,
+    "rate": 0.878,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "PASS",
+    "wilson_hi": 0.8916235805934648,
+    "wilson_lo": 0.8629271316619082
+  },
+  "binding_gate_kind": "FULL_PROMOTION_AT_2DELTA",
+  "card": "CE08",
+  "component_mean_effects": [
+    0.019885175830353024,
+    0.01995390048841631
+  ],
+  "component_stats": [
+    {
+      "abs_rel_err": 0.005741208482348825,
+      "finite": true,
+      "mean": 0.019885175830353024,
+      "n": 2000,
+      "ratio": 0.9942587915176512,
+      "rel_se": 0.0020041546559753116,
+      "sample_sd": 0.0017925704192734008,
+      "se": 4.008309311950623e-05
+    },
+    {
+      "abs_rel_err": 0.0023049755791845206,
+      "finite": true,
+      "mean": 0.01995390048841631,
+      "n": 2000,
+      "ratio": 0.9976950244208155,
+      "rel_se": 0.0019793685820559495,
+      "sample_sd": 0.0017704010808017895,
+      "se": 3.958737164111899e-05
+    }
+  ],
+  "drift_flagged": false,
+  "enforce_injection_drift": true,
+  "env": "CE08_COHERENT_BIVARIATE",
+  "env_kind": "power_2delta",
+  "full_promotion_count": 1756,
+  "informational_gate": {
+    "expected_n": 2000,
+    "gate_type": "POWER_0.800",
+    "k": 1832,
+    "n": 2000,
+    "rate": 0.916,
+    "reason": "WILSON_95_POWER_GATE",
+    "threshold": 0.8,
+    "verdict": "PASS",
+    "wilson_hi": 0.9273738385364795,
+    "wilson_lo": 0.9030311781255184
+  },
+  "informational_gate_kind": "NOMINAL_REJECTION_AT_2DELTA",
+  "injection_drift": {
+    "components": [
+      {
+        "abs_rel_err": 0.005741208482348825,
+        "index": 0,
+        "mean_effect": 0.019885175830353024,
+        "ok": true,
+        "ratio": 0.9942587915176512,
+        "target": 0.02
+      },
+      {
+        "abs_rel_err": 0.0023049755791845206,
+        "index": 1,
+        "mean_effect": 0.01995390048841631,
+        "ok": true,
+        "ratio": 0.9976950244208155,
+        "target": 0.02
+      }
+    ],
+    "drift_ok": true,
+    "enforced": true,
+    "max_abs_rel_err": 0.005741208482348825,
+    "tol": 0.025
+  },
+  "inputs_sha256": "1c93e17e0cedd5071644c71d858801781149e78bb312551f5f307340227e92b5",
+  "lock_key": "formal_1c93e17e0cedd5071644c71d",
+  "locked_param": [
+    0.64453125,
+    0.751953125
+  ],
+  "manifest_sha256": "8a71ee17e0bceb0b62b20efff1c7bb4f5f889b01f532356467e48c0c1b719df0",
+  "n_rounds": 2000,
+  "nominal_reject_count": 1832,
+  "norm_card": "CE08",
+  "norm_env": "CE08_COHERENT_BIVARIATE",
+  "raw_gate_verdict": "PASS",
+  "receipt_sha256": "82fa52e0151ef231af1691bd27d729a7b043d204a32cc1512c5faa72470f7616",
+  "seed_root": "ce08_coherent_root",
+  "slot_key": "slot_c684dc1d2b7f12455d9e3bff",
+  "slot_sha256": "c684dc1d2b7f12455d9e3bffa5e752f1bf8715c16566ee0309439d884e47b300",
+  "target_vec": [
+    0.02,
+    0.02
+  ],
+  "verdict": "PASS",
+  "verdict_reason": "FORMAL_GATE_PASS"
+}

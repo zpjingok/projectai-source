@@ -1,0 +1,24 @@
+# LC5-EVO-D1.2.1 / CAL-REV1-R1 — Local Pre-Run Authorization Record (LOCAL_ONLY)
+
+- **Work Order ID**: `CAL-REV1-R1` (4-Blocker Remediation of `CAL-REV1`; `supersedes: "work/evo_cal_rev1_v1"`)
+- **Authorizer & Basis**: Single-card written authorization under `LC5-EVO-D1.2.1` and `D-88` physical dual-isolation, addressing all 4 blockers (`BLK-CAL-CLOUD-01`, `BLK-CAL-CLOUD-02`, `BLK-CAL-CLOUD-03`, `BLK-CAL-CODEX-04`).
+- **Branch**: `codex/stop-r2p1-closure-archive`
+- **Commit Chain**:
+  - `historical_baseline_commit`: `8d65cf6abfd56ed9935862685aeca8825870b1b9` (`CP-5`)
+  - `contract_sync_commit`: `59d6080ad8502ceb11b5fd4275b9fb189b57a737` (32-file governance / `D1.2.1` contract sync)
+  - `v1_delivery_commit`: `3a0025291a7f648a7dd8849244c23d0a89369c3f` (`work/evo_cal_rev1_v1/`, strictly READ-ONLY)
+  - `actual_parent_commit`: `30dd85d2d97b822006239ca626bfd0075da16866` (ZPJ written Option-1 metadata-only re-anchor from `690339de5a9c9bd1dd4e2908c4d713f0f0f34c8f`; `3a002529..690339de` = 2 ME v1 doc sync commits touching 4 doc files + `690339de..30dd85d2` = 3 doc-only ME v1 commits `515f0437`, `4366c75d`, `30dd85d2` touching ONLY `NOW.md`, `handoff/README.md`, `shotcut/conversations/2026-12-19_market_eligibility.md`; `0` touches to frozen contracts, `v1`, `core_v1`, `runs/evolution_ledger.jsonl`, or historical scientific packages)
+- **Pre-Existing Untracked Parallel-Session Doc**:
+  - `handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_DISCUSSION.md` (`23,928` B, SHA-256 `21777ff2a4981e0913f9a5d5736a8344898e4c78656f3201d7771649602f3989`): recorded read-only in `PROTECTED_BEFORE.json` / `PROTECTED_RECONCILE.json`, ZERO touches.
+- **Dual Frozen Contracts (verified raw UTF-8 SHA-256)**:
+  - `handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md`: `1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775` (`9,135` bytes)
+  - `handoff/lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md`: `7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7` (`29,083` bytes)
+- **Input Whitelist**:
+  - Frozen dual contracts above (byte-identical copies in `work/evo_cal_rev1_v2/contract/`).
+  - Read-only `v1` public references inside `work/evo_cal_rev1_v1/` (NEVER edit/delete/move/overwrite `v1`).
+  - Static text-only historical engine references (NEVER import, execute, modify, or rerun): `pkg03_p1_engine.py`, `ev16_p1_engine.py`, `ev14_p1_engine.py`.
+  - Static hash-check-only protected locks: `e08_backtest/core_v1/FROZEN.sha256` (`11/11 OK`, NEVER run `test_core_v1.py`), `runs/evolution_ledger.jsonl` (`345` lines, `245,951` B, `00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91`), `MARKET_ELIGIBILITY_DISCUSSION.md`.
+- **Exclusive Write Directory**: `work/evo_cal_rev1_v2/` (`contract/`, `src/`, `tests/`, `evidence/`, `private_local/`, `tmp/`). All `TMPDIR`, caches, and clean replay dirs remain strictly inside `work/evo_cal_rev1_v2/tmp/`. ZERO writes to host `/tmp`.
+- **Budget**: `<= 2 CPU`, `<= 4 GiB RAM`, `<= 2 GiB tmp`, `<= 0.25 GiB retained`, `GPU = 0`; total cap `60 min` wall / `2.0 core-h`, `builder-cal-r1` net cap `<= 45 min` wall / `<= 1.50 core-h` (reserve `>= 20%` for RedTeam).
+- **Publish Authority**: `builder-cal-r1` executes `0` git commits/pushes and writes `0` RedTeam/delivery files (`REDTEAM_PRIOR_SEAL.json`, `INDEPENDENT_REVIEW_LOCAL.md`, `DELIVERY.json`).
+- **Scientific Votes**: `0` | **Stop Point**: `NEXT_NONE`.
