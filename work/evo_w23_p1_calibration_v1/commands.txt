@@ -1,0 +1,12 @@
+# LC5-EVO-D1.2.1 / W23-P1 Sanitized Execution & Verification Commands
+# 1. Local heavy run (inside sandbox, Python 3.12 venv, <=4 workers, 1-thread BLAS):
+PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 ../../.venv/bin/python -B -m src.run_w23_p1
+
+# 2. Offline public package verification (pure Python 3.9+ stdlib, blank unpacked directory):
+/usr/bin/python3 -I -B verify.py --public
+
+# 3. Offline adversarial tamper-test suite (>= 25 re-signed semantic attacks):
+/usr/bin/python3 -I -B verify.py --tamper-test
+
+# 4. Offline pure-stdlib unit test suite:
+/usr/bin/python3 -I -B -m unittest discover -s tests -v

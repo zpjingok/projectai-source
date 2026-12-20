@@ -1,0 +1,301 @@
+{
+  "blind_seal_declaration": "Sealed strictly BEFORE any directory listing, stat, read, or inspection of any file inside work/evo_w23_p1_calibration_v1/. Derived exclusively from frozen contracts, CAL-REV1-R2 calibration_v2.py, and public whitelist checker.",
+  "counterexamples": [
+    {
+      "falsification_criterion": "Any subcase returning rej_nom=True or rej_pro=True where False is required constitutes a BLOCKER.",
+      "hypothesis_tested": "G1 nominal rejection and full promotion enforce intersection-union over both M0 and M1_unordered under conservative 3-scheme cluster sandwich variance, plus LOSO, year-sign, and Brier gates.",
+      "id": "CE-1",
+      "subcases": [
+        {
+          "construction": "M1 strongly beats M0 (delta_AUC >= 0.05) while M1 == M1_unordered (delta_AUC = 0.0).",
+          "expected_outcome": "Both rej_nom and rej_pro MUST be False.",
+          "subcase": "CE-1a"
+        },
+        {
+          "construction": "Strong positive delta_AUC >= 0.02 and wave-clustered p < 0.001, but sync_30d or symbol_x_30d clustering inflates SE so conservative max(p) > 0.05/15.",
+          "expected_outcome": "Conservative 3-scheme merge takes max(p) and min(Bonferroni lb(m=15)); both rej_nom and rej_pro MUST be False.",
+          "subcase": "CE-1b"
+        },
+        {
+          "construction": "Passes rej_nom and point delta_AUC >= 0.010, but single symbol carries >40% of gain (LOSO retention < 0.60).",
+          "expected_outcome": "rej_pro MUST be False.",
+          "subcase": "CE-1c"
+        },
+        {
+          "construction": "Passes rej_nom and 4-year mean delta_AUC >= 0.010, but only 2/4 outer years have positive delta_AUC.",
+          "expected_outcome": "rej_pro MUST be False.",
+          "subcase": "CE-1d"
+        },
+        {
+          "construction": "Passes rej_nom, delta_AUC >= 0.010, >=3/4 years, and LOSO >= 60%, but Brier(M1) > Brier(comparator).",
+          "expected_outcome": "rej_pro MUST be False.",
+          "subcase": "CE-1e"
+        }
+      ],
+      "title": "G1 Intersection-Union and 3-Scheme Clustered Weighted DeLong Gates"
+    },
+    {
+      "construction": "Construct synthetic Y from logit = b0 + w0^T M0 + wu^T M1_unordered + 0 * z_ord, where z_ord is orthogonal to M1_unordered (max |corr(z_ord, M1_unordered)| < 1e-12).",
+      "expected_outcome": "E[delta_AUC(M1, M1_unordered)] <= 0 (finite-sample estimation noise cannot create systematic positive bias), max |corr(z_ord, M1_unordered)| < 1e-12, and N=2000 null FP stays within Wilson <=0.075 control (k_nom <= 126 PASS, >=174 FAIL).",
+      "falsification_criterion": "Any leakage |corr(z_ord, M1_unordered)| >= 1e-12, systematic positive mean delta_AUC(M1, M1_unordered) > 0.003 under null, or inflated null FP >= 174/2000 constitutes a BLOCKER.",
+      "hypothesis_tested": "When outcome logit depends strongly on M0 + M1_unordered with strictly 0 weight on M1 \\ M1_unordered, M1 cannot systematically beat M1_unordered and null FP remains controlled.",
+      "id": "CE-2",
+      "title": "Zero Ordered Signal with Strong Unordered Confounder"
+    },
+    {
+      "falsification_criterion": "Any boundary mismatch, drift PASS leak, or FAIL masking constitutes a BLOCKER.",
+      "hypothesis_tested": "Exact N=2000 Wilson 95% (z=1.95996398454) 8 boundaries, formal injection drift |r-1| > 0.025 -> INJECTION_DRIFT_HOLD, and strict non-masking of FAIL/INVALID by drift.",
+      "id": "CE-3",
+      "subcases": [
+        {
+          "construction": "Null counts k in {126, 127, 173, 174} at N=2000.",
+          "expected_outcome": "Exact verdicts: 126->PASS, 127->HOLD, 173->HOLD, 174->FAIL.",
+          "subcase": "CE-3a"
+        },
+        {
+          "construction": "Power counts k in {1564, 1565, 1635, 1636} at N=2000.",
+          "expected_outcome": "Exact verdicts: 1564->FAIL, 1565->HOLD, 1635->HOLD, 1636->PASS.",
+          "subcase": "CE-3b"
+        },
+        {
+          "construction": "Formal power run with k=1700/2000 (raw PASS) but injection drift |r - 1| = 0.030 > 0.025.",
+          "expected_outcome": "Combined verdict MUST be INJECTION_DRIFT_HOLD (NEVER PASS) with drift_flagged=True.",
+          "subcase": "CE-3c"
+        },
+        {
+          "construction": "Formal power run with accurate injection |r - 1| <= 0.025 and k=1552/2000.",
+          "expected_outcome": "Combined verdict MUST be FAIL.",
+          "subcase": "CE-3d"
+        },
+        {
+          "construction": "Formal power run with k=1552/2000 (raw FAIL) AND severe drift |r - 1| = 0.090 > 0.025; also null k=174/2000 with drift.",
+          "expected_outcome": "Combined verdict MUST be FAIL (drift_flagged=True); drift MUST NEVER downgrade FAIL to INJECTION_DRIFT_HOLD.",
+          "subcase": "CE-3e"
+        }
+      ],
+      "title": "CAL-REV1-R2 Exact Wilson 95% Boundaries, Injection Drift, and Non-Masking"
+    },
+    {
+      "falsification_criterion": "Any rerun succeeding, non-zero draws on replay, or tampered artifact returning replay_ok=True constitutes a BLOCKER.",
+      "hypothesis_tested": "Atomic (card, env) slot lock blocks any rerun on the same normalized slot regardless of param/seed_root/alias, and read-only verify_formal_replay executes 0 draws while rejecting tampered locks, receipts, manifests, or summaries.",
+      "id": "CE-4",
+      "subcases": [
+        {
+          "construction": "Second formal run on same normalized (card, env) with different locked_param, seed_root, or lowercase/padded alias.",
+          "expected_outcome": "Raises FormalLockRerunError or FormalManifestError before executing any draw.",
+          "subcase": "CE-4a"
+        },
+        {
+          "construction": "verify_formal_replay on intact formal slot with matching external_summary_binding.",
+          "expected_outcome": "Returns replay_ok=True, four_way_binding_verified=True, draws_executed_during_replay=0.",
+          "subcase": "CE-4b"
+        },
+        {
+          "construction": "Tamper any of: on-disk manifest, slot lock, input lock, receipt counts/verdict/hash, or external summary binding.",
+          "expected_outcome": "verify_formal_replay returns replay_ok=False with 0 draws executed.",
+          "subcase": "CE-4c"
+        }
+      ],
+      "title": "FormalLockStore 4-Way Binding and Atomic Rerun Blocking"
+    },
+    {
+      "falsification_criterion": "Any cross-year donor, unequal wave splice, <0.80 share PASS, or >0.003 bias PASS constitutes a BLOCKER.",
+      "hypothesis_tested": "v3A permutes whole waves strictly inside equal-length (year, wave_len) buckets with zero cross-year donors, enforces exchangeable weight share >= 0.80, and enforces |mean(eff)| <= 0.003 AND |median(eff)| <= 0.003.",
+      "id": "CE-5",
+      "subcases": [
+        {
+          "construction": "Inspect donor mapping across all waves and folds in v3A permutation.",
+          "expected_outcome": "100% donor_year == target_year, 100% donor_wave_len == target_wave_len, internal bar order preserved.",
+          "subcase": "CE-5a"
+        },
+        {
+          "construction": "Construct dataset with >20% weight in singleton (year, wave_len) buckets (exchangeable_weight_share < 0.80).",
+          "expected_outcome": "v3A gate refuses PASS and yields HOLD.",
+          "subcase": "CE-5b"
+        },
+        {
+          "construction": "v3A formal result with k_nom <= 126 but |mean(eff)| = 0.0035 > 0.003 or |median(eff)| = 0.0035 > 0.003.",
+          "expected_outcome": "Hard bias gate rejects PASS (cannot pass v3A).",
+          "subcase": "CE-5c"
+        }
+      ],
+      "title": "v3A Exact Exchangeable Whole-Wave Null and Bias Gate"
+    },
+    {
+      "falsification_criterion": "Any single isolation breach, seed collision, non-determinism, or external attack returning rc=0 constitutes an automatic REDTEAM_FAIL BLOCKER.",
+      "hypothesis_tested": "Strict zero real-market/Y isolation, 64-bit pairwise-disjoint seeds across all 22 slots x 3 stages + historical seeds, pure-stdlib blank-dir replay, and 100% interception of >=20 external semantic attacks WITH REPORT.md re-render + ARTIFACT_MANIFEST.json re-sign.",
+      "id": "CE-6",
+      "subcases": [
+        {
+          "construction": "Inspect AST, audit logs, SCOPE.json, and upstream private commitments.",
+          "expected_outcome": "0 .parquet reads, 0 real Y reads, 0 strategy-research-v2 reads, 0 third-party imports in verify.py, 0 seed collisions.",
+          "subcase": "CE-6a"
+        },
+        {
+          "construction": "Unpack W23-P1_REVIEW.zip into two blank /tmp dirs (shallow and nested) and run /usr/bin/python3 -I -B verify.py --public.",
+          "expected_outcome": "rc=0, identical stdout bytes, guard_repo_is_none=True, all_passed=True, deterministic_double_run_ok=True, zero dir mutation.",
+          "subcase": "CE-6b"
+        },
+        {
+          "construction": "Execute >=20 external semantic mutations with REPORT.md re-rendered and ARTIFACT_MANIFEST.json re-signed.",
+          "expected_outcome": "100% of attacks return rc != 0 from /usr/bin/python3 -I -B verify.py --public.",
+          "subcase": "CE-6c"
+        }
+      ],
+      "title": "Zero-Parquet / Zero-Real-Y Isolation, Seed Disjointness, and External Re-Render + Re-Sign Tamper Defense"
+    }
+  ],
+  "frozen_contract_sha256": {
+    "handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md": "8f150294e072dacc7a8ea634b0ce53b481c9da8a0b94e3631abafca4308100a6",
+    "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md": "8496663e3e46f5491ae38f09ca81cda5b52b89029e774b7fcc2329f25a24a5fd",
+    "handoff/lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+    "handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+    "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md": "b37773710868900c5d9b75862317d2dfba1c692b16fdb780580df13869dec407",
+    "scripts/check_d121_public_whitelist.py": "d4577cb5c01e5b5d09731784f99d27d0f338ec9c67707eb8232b33154233ab69",
+    "work/evo_cal_rev1_v3/src/calibration_v2.py": "2a89d24e158608da611fb7a93a85bea3d86ca5974ec02b26d9f779df43cfb843"
+  },
+  "independent_mathematical_expectations": {
+    "bonferroni_one_sided_alpha": 0.003333333333,
+    "cal_rev1_r2_parameters": {
+      "confirm_ratio_tol": 0.02,
+      "confirm_rel_se_max": 0.01,
+      "formal_drift_tol": 0.025,
+      "formal_n": 2000,
+      "null_fp_threshold": 0.075,
+      "power_threshold": 0.8,
+      "precision_ladder": [
+        256,
+        512,
+        1024,
+        2048,
+        4096
+      ],
+      "search_early_stop_tol": 0.015,
+      "search_rel_se_max": 0.025,
+      "wilson_8_exact_boundaries": {
+        "null_k126_PASS": {
+          "ci": [
+            0.053166899529,
+            0.074508599795
+          ],
+          "expected_verdict": "PASS",
+          "k": 126,
+          "n": 2000
+        },
+        "null_k127_HOLD": {
+          "ci": [
+            0.053626856131,
+            0.075046726146
+          ],
+          "expected_verdict": "HOLD",
+          "k": 127,
+          "n": 2000
+        },
+        "null_k173_HOLD": {
+          "ci": [
+            0.074959445847,
+            0.099625952255
+          ],
+          "expected_verdict": "HOLD",
+          "k": 173,
+          "n": 2000
+        },
+        "null_k174_FAIL": {
+          "ci": [
+            0.075426473217,
+            0.100157007838
+          ],
+          "expected_verdict": "FAIL",
+          "k": 174,
+          "n": 2000
+        },
+        "power_k1564_FAIL": {
+          "ci": [
+            0.763373408906,
+            0.799545376428
+          ],
+          "expected_verdict": "FAIL",
+          "k": 1564,
+          "n": 2000
+        },
+        "power_k1565_HOLD": {
+          "ci": [
+            0.7638873866,
+            0.800029481686
+          ],
+          "expected_verdict": "HOLD",
+          "k": 1565,
+          "n": 2000
+        },
+        "power_k1635_HOLD": {
+          "ci": [
+            0.799968514353,
+            0.833814160624
+          ],
+          "expected_verdict": "HOLD",
+          "k": 1635,
+          "n": 2000
+        },
+        "power_k1636_PASS": {
+          "ci": [
+            0.800485528511,
+            0.834295229418
+          ],
+          "expected_verdict": "PASS",
+          "k": 1636,
+          "n": 2000
+        }
+      },
+      "wilson_z_95": 1.95996398454
+    },
+    "g1_cluster_merge_rule": "conservative max(SE), min(df), max(one-sided Student-t p), min(Bonferroni lb(m=15))",
+    "g1_cluster_schemes": [
+      "causal_wave_key",
+      "symbol_x_30d",
+      "sync_30d"
+    ],
+    "g1_delta": 0.01,
+    "g1_intersection_union_comparators": [
+      "M1_vs_M0",
+      "M1_vs_M1_unordered"
+    ],
+    "g1_primary_metric": "Annual equal-weighted (4 outer years: 2020-2023) wave-weighted (1/n_wave) paired delta_AUC",
+    "g1_promotion_aux_gates": {
+      "brier_non_degradation": "Brier(M1) <= Brier(comparator)",
+      "min_loso_retention": 0.6,
+      "min_positive_years": "3 of 4 outer years",
+      "point_estimate_min": 0.01
+    },
+    "g1_two_delta": 0.02,
+    "isolation_and_governance_invariants": {
+      "blind_tunable_geometry_slots": 0,
+      "frozen_non_promotable_families": [
+        "s_bend_observe",
+        "rail_switch_observe",
+        "D1.2_10.4"
+      ],
+      "independent_oracle_max_abs_err": 1e-09,
+      "max_abs_corr_z_ord_vs_m1_unordered": 1e-12,
+      "merge_or_allowed": false,
+      "raw_parquet_reads": 0,
+      "real_y_reads": 0,
+      "science_tickets_consumed": 0,
+      "strategy_research_v2_reads": 0
+    },
+    "m_preregistered": 15,
+    "v3a_null_requirements": {
+      "bucket_key": "(year, wave_len)",
+      "cross_year_donors_allowed": 0,
+      "max_abs_mean_eff": 0.003,
+      "max_abs_median_eff": 0.003,
+      "min_exchangeable_weight_share": 0.8,
+      "unequal_length_swaps_allowed": 0
+    }
+  },
+  "prior_seal_payload_sha256": "4f87c11767e2416bf01f32d13e4cd934e2431d075bc797c6f17ac85dbede9173",
+  "reviewer_id": "reviewer-redteam-w23p1",
+  "schema_version": "w23_p1_redteam_prior_seal_v1",
+  "sealed_at_utc": "2026-12-20T14:25:38.071943Z",
+  "target_work_dir_relpath": "work/evo_w23_p1_calibration_v1",
+  "work_order_id": "W23-P1"
+}
