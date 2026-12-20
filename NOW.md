@@ -1,5 +1,6 @@
 # NOW
 
+> [D1.3](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_3.md) 设计未签，30日簇主因待证 §3
 > [ME](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)(已审未签)｜≤60行/6144B [旧档](shotcut/archive/NOW_archive_20261202.md)·[12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)
 
 **2026-12-19 · [LC5](handoff/README.md)** RC2.1/Rev1.1/D1.2/D-88/[D1.2.1](handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md)。E00/E01/E02(HOLD)/E03(STOP_CONFIG禁X20)/EV00已签。

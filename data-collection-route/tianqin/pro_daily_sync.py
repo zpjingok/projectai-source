@@ -405,7 +405,7 @@ def _sync_from_live_state(index_symbols: list[str], explicit_contracts: set[str]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="天勤专业版日终增量同步器 (tq-pro-archive)")
-    parser.add_argument("--scope", choices=("core17", "all37"), default="core17", help="指数同步范围：core17（核心17期货品种）或 all37（全部37品种）")
+    parser.add_argument("--scope", choices=("core17", "all43", "all39", "all37"), default="core17", help="指数同步范围：core17（核心17期货品种）或 all43（全部43品种，含 RM/V/UR/SM/PS/EC；all39/all37 为向后兼容别名）")
     parser.add_argument("--from-live-state", action="store_true", help="离线模式：直接把 runtime/state/tianqin-live-market 已完结 K 线增量落盘进 tq-pro-archive 并重建 session_bars")
     parser.add_argument("--contracts", nargs="*", default=None, help="用户显式指定需要同步的具体合约列表（默认仅同步 index_scope.json 中启用的具体合约；传空表示不同步具体合约）")
     parser.add_argument("--all-main-contracts", action="store_true", help="【需 Pro 账号】自动解析并同步全部品种的当前主力具体单合约（默认关闭）")

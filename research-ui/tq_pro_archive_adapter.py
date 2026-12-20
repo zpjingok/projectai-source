@@ -495,10 +495,11 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
                 if not sym_p:
                     continue
                 scope_names[sym_p] = p.get("name") or sym_p
+                if p.get("series_kind") == "futures_contract":
+                    # Keep archived specific contracts visible in Workbench even when collection is stopped (enabled: false).
+                    scope_contracts.add(sym_p)
                 if p.get("enabled", True):
                     allowed_scope_syms.add(sym_p)
-                    if p.get("series_kind") == "futures_contract":
-                        scope_contracts.add(sym_p)
         except Exception:
             pass
 
@@ -578,8 +579,8 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
         items.append(it)
         seen_syms.add(sym)
 
-    # 2. Specific futures contracts: show only enabled base contracts from index_scope.json
-    #    (all 37 products & historical contracts remain synced in background and queryable on demand).
+    # 2. Specific futures contracts: show all archived contracts declared in index_scope.json
+    #    (including contracts with enabled=false whose collection was stopped, without resuming downloads).
     sync_contracts = sync_data.get("futures_contracts") or {}
     candidate_contracts: set[str] = set(scope_contracts)
     if not allowed_scope_syms:

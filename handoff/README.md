@@ -1,3 +1,5 @@
+**2026-12-20 · [LC5 D1.3 设计稿](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_3.md)**　[评议纪要](../shotcut/conversations/2026-12-20_lc5_d1_3_design.md) · L 三阶段、短程与单手延长持有、分块校准、ME 旁路标签。设计未签，W23-P2 继续封锁。
+
 **LC5-EVO-D1.2.1 / CAL-REV1 封板**　[work/evo_cal_rev1_v3/](../work/evo_cal_rev1_v3/) · `af9fe598dd0a12981cbe676f371bca7131bb6cab` · `CAL-REV1-R2_REVIEW.zip` SHA-256 `b27e04a4c428ea7b0c828fe7b7858713e9ae9d596f2f8ebf6a5300ff71aef550`。本地零上下文红队与云端 Gemini 真实 Linux `/tmp` 双目录独验通过，`ACCEPTED(CAL-REV1-R2)`。仅合成校准工具层有效，下游科学卡未获批准。状态 `NEXT_NONE`。
 
 CAL 前序索引　[RC2.1](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变D1.2](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md) · [D-88关口](../work/LC5_EVO_CHECKPOINT_GATE.md) · [D1.2.1设计收口](lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md) · [E01](../shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md) · [E02](../shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md) · [E03](../shotcut/conversations/2026-12-17_e03_world_first_passage_closure_archive.md) · [EV00](lifecycle_to_batch5_20261216/EV00_CLOSE.md)
@@ -157,3 +159,6 @@ CAL 前序索引　[RC2.1](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [
 - 2026-11-17：[前向账本诊断与趋势量化几何完整答复归档](../claude_session_logs/forward_diagnostic_20261117_claude/conversation_archive.md)。含两次正式答复全文、公式及研究步骤；几何指标尚未回测验证。
 2026-11-20：虚拟持仓独立策略总览与默认详情收益率对齐主离场扣2跳；当前实现、测试和待验项见[研究台开发指南](../research-ui/CLAUDE.md)“账本收益率对齐”。
 
+
+
+**蓝图补充提案**　[自然行情结构与生命周期自主发现 L](lifecycle_to_batch5_20261216/LIFECYCLE_DISCOVERY_L.md) · 训练段回溯、相似反例及逐棒前向验证，仅设计讨论，未签发。

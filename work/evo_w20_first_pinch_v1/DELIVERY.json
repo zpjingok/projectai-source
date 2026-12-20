@@ -1,0 +1,90 @@
+{
+  "actual_parent": "2f4144a22314b70732cc685ef053332a90a62774",
+  "artifacts": {
+    "ARTIFACT_MANIFEST.json": {
+      "bytes": 1992,
+      "sha256": "3c91b0c47460a4a2466bff91d2662a12857f6ca899249e3e6b1863aa8364763e"
+    },
+    "INDEPENDENT_REVIEW_LOCAL.md": {
+      "bytes": 5294,
+      "sha256": "961b6201b3f563282b15ae806d0871f92b54d8bfb25d72a7be373afe3121079a"
+    },
+    "REDTEAM_PRIOR_SEAL.json": {
+      "bytes": 3907,
+      "sha256": "444ad55b287e72063b11fbb0c65be776314ee7e284a755f6522e184574712e31"
+    },
+    "REPORT.md": {
+      "bytes": 1343,
+      "sha256": "9045d3c9db153faa98e557d41762d9eaa14ab632e7ecfb6b118e33b3c374a2d8"
+    },
+    "SCOPE.json": {
+      "bytes": 1267,
+      "sha256": "8f5fc75c5c54e5e033167a3f2a128d25b2852dae2edfa61af9a4ecb826f05c08"
+    },
+    "W20_REVIEW.zip": {
+      "bytes": 77166,
+      "sha256": "3bdb98101030799465d9f318b9dcd37694d2f7b31ad7e233e1546f4d60206570"
+    },
+    "evidence/audit.json": {
+      "bytes": 34876,
+      "sha256": "77dbbf7b1a222478e3b41bdac11541e0302e629a02621f50e54d8c74734f65d0"
+    },
+    "evidence/checks.json": {
+      "bytes": 507,
+      "sha256": "188bb9e5d29f21565d1563d15b203b7a57acd5cc179e4fcc5a83592cc5d4fbb7"
+    },
+    "evidence/summary.json": {
+      "bytes": 633406,
+      "sha256": "8af5d9eaf3e422d7cef3efc4ad854f2be6182258af6571ac6d221a1b95e350a7"
+    }
+  },
+  "capacity": "HOLD_CAPACITY",
+  "engineering": "REVISE_LOCAL",
+  "id": "W20",
+  "privacy": "PASS",
+  "public_scope": {
+    "archive": "18 members, manifest included",
+    "authorized_uploads": [],
+    "files": [
+      "REPORT.md",
+      "SCOPE.json",
+      "commands.txt",
+      "contract/D1_2_1_ANTIGRAVITY.md",
+      "contract/D1_2_1_CLOSE.md",
+      "evidence/audit.json",
+      "evidence/checks.json",
+      "evidence/summary.json",
+      "src/binding.py",
+      "src/census.py",
+      "src/checks.py",
+      "src/folds.py",
+      "src/guard.py",
+      "src/pinch.py",
+      "src/summary.py",
+      "tests/test_w20.py",
+      "verify.py",
+      "ARTIFACT_MANIFEST.json"
+    ],
+    "outside_archive": [
+      "REDTEAM_PRIOR_SEAL.json",
+      "INDEPENDENT_REVIEW_LOCAL.md"
+    ]
+  },
+  "publication": "LOCAL_ONLY",
+  "publish_allowed": false,
+  "reason": "Raw commitments match. Private timing JSON hash input contains five noncanonical decimal numbers. No original changed.",
+  "replay_commands": [
+    "python3 -I -B verify.py --public",
+    "python3 -I -B verify.py --tamper-test",
+    "python3 -I -B -m unittest discover -s tests -v"
+  ],
+  "review_utc": "2026-12-19T14:34:52.981261+00:00",
+  "stop": "NEXT_NONE",
+  "unverified": [
+    "Linux native temporary-root replay UNVERIFIED_LOCALLY",
+    "No independent reading of original prices or host-wide native syscall or compressed-page tracing",
+    "No independent raw-bar reconstruction of every cancellation or non-event",
+    "No real positions, outcomes, independent group count or empirical power",
+    "No publication or cloud replay"
+  ]
+}
