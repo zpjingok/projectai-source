@@ -1,6 +1,6 @@
 # NOW
 
-> [D1.3](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_3.md) 设计未签，30日簇主因待证 §3
+> [D1.3](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_3.md) 设计复核通过·1A/1B未签·30日簇主因待证
 > [ME](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)(已审未签)｜≤60行/6144B [旧档](shotcut/archive/NOW_archive_20261202.md)·[12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)
 
 **2026-12-19 · [LC5](handoff/README.md)** RC2.1/Rev1.1/D1.2/D-88/[D1.2.1](handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md)。E00/E01/E02(HOLD)/E03(STOP_CONFIG禁X20)/EV00已签。
@@ -11,7 +11,7 @@
 - **[W23-P0](work/evo_w23_p0_pregate_v1/DELIVERY.json)**(ZIP `ab9db4cb`, 红队`REDTEAM_PASS` `3f4a4115`+Gemini 5440格/316800种子/15/15)：`ACCEPTED(W23-P0_REV1_1_FIVE_AXIS_BLIND_PREGATE_AND_PREREGISTRATION_V1)`(`REPLAYED`/拒识弧4.49%–7.76%、冲4.07%–8.85%、原/诱24/24 `ARTIFACT_ONLY`/私文`UNVERIFIED`)；锁`arc_observe`(`W_SLOT_06`,4939,`45217529`)/`sprint_observe`(`W_SLOT_07`,5391,`8dd7385a`)独立(禁`OR`)、`blind_tunable_geometry_slots=0`、`M0=13/M1_unord=44/M1=71`、`m_preregistered=15`(`SE_max=0.002813`,`delta=0.010`)、`ADVISORY-W23P0-01`(`g_norm/h_norm`)，3冻结池+`D1.2 §10.4`(`W_SLOT_11`)维持`HOLD_CAPACITY_FROZEN`(留`m=15`)。
 - **W23-P1**([work/evo_w23_p1_calibration_v1/](work/evo_w23_p1_calibration_v1/DELIVERY.json), ZIP `8c2db11c`, 红队`REDTEAM_PASS` `ea4a79d6`+Gemini双空白重放/22/22收据锁键/74720种子0碰撞/22/22重渲重签)：工程`ACCEPTED(W23-P1_SYNTHETIC_CALIBRATION_ENGINEERING_V1)`(公开`REPLAYED`/22槽`ARTIFACT_ONLY`/红队`DOCUMENT_ONLY`/`private_local/`锁及44000轮与上游明文`UNVERIFIED`)；校准均**`CALIBRATION_FAIL`**——`W23_ARC_G1`(`W_SLOT_06`) 8 PASS/0 HOLD/3 FAIL(`v3A`、`P1_delta` 1275/2000、`P1_2delta` 1364/2000 FAIL)，`W23_SPRINT_G1`(`W_SLOT_07`) 8 PASS/1 HOLD/2 FAIL(`v3A`、`P1_delta` 1483/2000 FAIL、`P1_2delta` 1615/2000 HOLD)；6混淆零控16/16 PASS(无序防线生效)，败因系交并`min` `v3A`詹森负偏移(单臂`<=0.00022`)及单`60m` 4年50 `sync_30d`簇`SE(0.0040~0.0045)>SE_max(0.002813)`。**`W23-P2`硬封锁(禁启动)，`NEXT_NONE`**。
 
-## 1. 主线状态（`<=2024-12-31` 开发锁 · `OOT_2025/Vault_2026` 零消耗）
+## 1. 主线（开发≤2024-12-31，OOT_2025/Vault_2026零消耗）
 - 基线/作废：Run282(FAIL)/Wave1~3(`P-01~P-14`)/Run284/285见[快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`/旧26席/`DEPRECATED`停用。
 - 数据边界：`2024`(`A24`)纯盲零触碰；`>=2025`仅许`<=t`零盈亏几何锚+挖除记账(AGENTS#8/Rev1.1)，禁入`<=2023`。
 - WO-01(`46adf37a` PASS)：同源算分/双账本/四路解绑，免8780实点；WO-04/Foundation r3(`311135bc` PASS)：B0/5折/8门禁/坏模型反例，GPU停([r3](handoff/kaggle_foundation_r3/README.md))。
@@ -25,7 +25,7 @@
 - 专业源(2026-12-09)：唯一源`market-data/tq-pro-archive/`，旧26席封存；监控`live_monitor/config.json`用`ACTIVE_ALL_SHADOWS_AND_INCUBATORS_PROTIANQIN`+`tq-pro-archive-unified/v1`；TG：`cand_scurve_evo2_full_routed_v2`、`cand_cascade_v3_p3_fs3_swing_60m_1d_v2`。
 - SOP v3.3：四路入口(Route-A/B/C/D)、G1~G4锁、K-MA 84D、12状态机、WRC/SPA与诊断隔离([SOP](docs/AGENT_SAMPLE_EVOLUTION_SOP.md))。
 
-## 3. 待办与核心索引
+## 3. 待办与索引
 - [Ticket1](handoff/ticket1_20261212_v3_1_hygiene/README.md)：LIKE已记/几何过/待集成；`BACKLOG-20261202-01`：`MA20/35`离场(并`WO-02B` `E3`)、`EVO3`暂缓；形态/核图(S-0374/8空头/自然波段PASS、s2重扫20条`<=0.38`/R8 PASS)见`shotcut/conversations/`。
 - 工作台：天勤Pro `2025-07-01`；[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[账本](runs/evolution_ledger.jsonl)(345行`00ce1ee7`：前341行`a24e8d8d`+`trial_id 433..436` CP-5)。
 

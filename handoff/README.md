@@ -1,4 +1,4 @@
-**2026-12-20 · [LC5 D1.3 设计稿](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_3.md)**　[评议纪要](../shotcut/conversations/2026-12-20_lc5_d1_3_design.md) · L 三阶段、短程与单手延长持有、分块校准、ME 旁路标签。设计未签，W23-P2 继续封锁。
+**2026-12-20 · [LC5 D1.3 设计稿](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_3.md)**　[评议纪要](../shotcut/conversations/2026-12-20_lc5_d1_3_design.md) · 五周期平权、11 线接力、ME 四态与单向成交约束、Stage2 首题及分块校准。`GOV-D13-DESIGN-01` 云端 `DESIGN_REVIEW_PASS`，§11 拆分 1A 公共底座与 1B 候选。W23-P2 继续封锁，`DESIGN_ONLY / NOT_ISSUED / NEXT_NONE`。
 
 **LC5-EVO-D1.2.1 / CAL-REV1 封板**　[work/evo_cal_rev1_v3/](../work/evo_cal_rev1_v3/) · `af9fe598dd0a12981cbe676f371bca7131bb6cab` · `CAL-REV1-R2_REVIEW.zip` SHA-256 `b27e04a4c428ea7b0c828fe7b7858713e9ae9d596f2f8ebf6a5300ff71aef550`。本地零上下文红队与云端 Gemini 真实 Linux `/tmp` 双目录独验通过，`ACCEPTED(CAL-REV1-R2)`。仅合成校准工具层有效，下游科学卡未获批准。状态 `NEXT_NONE`。
 
