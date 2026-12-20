@@ -1,0 +1,58 @@
+{
+  "indexed_utc": "2026-12-20T16:17:31.886928+00:00",
+  "record": {
+    "commit": "82754fb3214daa0508947746d45e5b155a148980",
+    "components": [
+      "w23_p1_calibration@82754fb3",
+      "cal_v2_tool@af9fe598",
+      "w23_five_axis_pregate@034b6f19",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "CAL-REV1.v3": "逐字节绑定 calibration_v2.py (2a89d24e...)",
+      "E01": "继承 DCE.p INC-E01-S2-01 历史脚注与 D 域隔离约束",
+      "EV01.01c": "继承 D10 60m 时钟与外折结构",
+      "W23-G0": "继承两存活池事件与折映射 SHA-256 承诺",
+      "W23-P0": "承接冻结 M0/M1 特征承诺、m=15 预注册分母与 4 冻结池边界"
+    },
+    "evidence": {
+      "work/evo_w23_p1_calibration_v1/ARTIFACT_MANIFEST.json": "3f31145970582b0386114bc1ffb151d77bdb635a02f15a7e6306fd668671d192",
+      "work/evo_w23_p1_calibration_v1/DELIVERY.json": "660756ab5a441724416f8792493b6802ddc73284a492f28e5bcd62bcdb06f65c",
+      "work/evo_w23_p1_calibration_v1/INDEPENDENT_REVIEW_LOCAL.md": "ea4a79d600f76a99436d1a4cc237bb2a0179ebef7b8bf77f02beb4fb2c66b540",
+      "work/evo_w23_p1_calibration_v1/REDTEAM_PRIOR_SEAL.json": "00fd77ca8b94b8e7542cdbb944a136bc238eed4a2369254db40e78ec276580aa",
+      "work/evo_w23_p1_calibration_v1/REPORT.md": "b6a6f752f6e537a11514379e95b5ff88665310ec00d53edd265f2de5cddd466a",
+      "work/evo_w23_p1_calibration_v1/SCOPE.json": "31135eaabd13fc6a9e50d309959738bd3bb23206ef24b9d38c22a64e6e51ec97",
+      "work/evo_w23_p1_calibration_v1/commands.txt": "acce89459dbb40ec3e123ee0d1d0f908a2d18ec7e822adfcd97d5ce3b9e2b2ae",
+      "work/evo_w23_p1_calibration_v1/contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+      "work/evo_w23_p1_calibration_v1/contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_w23_p1_calibration_v1/evidence/audit.json": "c3720fbbd98d9b8dedd548a3b91262bbdc6b065948adfbcfc04ac03db502ee86",
+      "work/evo_w23_p1_calibration_v1/evidence/checks.json": "af2437abaaffd10d5fd451d2d90a51b8362bc0b1596a2e50dc07af1354b08cf9",
+      "work/evo_w23_p1_calibration_v1/evidence/summary.json": "c9be1a845e0750f68f16659f772d140c00d6a6ff5859b27f341dba7e74682940"
+    },
+    "id": "W23-P1",
+    "rationale": "在 0 读取原始 parquet、0 手绘、0 真实 Y 下完成双池 22 槽位 44000 轮合成校准：6 混淆零控 16/16 PASS 证明无序防线生效，但两池均 CALIBRATION_FAIL 并硬封锁 W23-P2；败因定位为交并 min v3A 詹森负偏移 (单臂 <=0.00022) 及单 60m 4 年 50 sync_30d 簇导致 SE(0.0040~0.0045) > SE_max(0.002813)。",
+    "reasons": [
+      "UNDERPOWERED",
+      "DESIGN_ERROR"
+    ],
+    "replay": {
+      "alternatives": "按预注册标准诚实判 CALIBRATION_FAIL 并硬封锁 W23-P2，不放宽 SE_max 或跳过 v3A 门禁",
+      "authorization": "LC5-EVO-D1.2.1 双合同 + ZPJ 单次 W23-P1 授权 (见 DELIVERY.json & 本地 AUTHORIZATION.md); NEXT_NONE",
+      "code_version": "82754fb3214daa0508947746d45e5b155a148980 (父提交 b35dcf2d; 治理签收提交 b3b9f8e0)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test ; python3 -I -B -m unittest discover -s tests -v (全量重算命令见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; real_y_reads=0; science_tickets_consumed=0; W23-P2 硬封锁",
+      "data_version": "仅读 W23-G0/W23-P0 本地私有特征与折映射承诺 + 合成 DGP 44000 轮 (private_local 仅存本机, 云端 UNVERIFIED); raw_parquet_reads=0, strategy_research_v2_bytes_read=0",
+      "dependencies_lock": "离线 verify.py 为 Python 3.9.6 纯标准库 (0 第三方依赖); 重算阶段 .venv 3.12 未另存独立 pip-freeze 锁文件",
+      "environment": "macOS Darwin arm64; 重算使用 .venv/bin/python 3.12 (OMP/OPENBLAS/MKL_NUM_THREADS=1, <=4 workers), 离线公开验真使用 /usr/bin/python3 3.9.6 -I -B 纯标准库",
+      "model_versions": "calibrator=calibration_v2_af9fe598 + w23_p1_dgp_v1; cloud_verifier=Gemini (精确 LLM build UNKNOWN)",
+      "parameters": "m_preregistered=15, blind_tunable_geometry_slots=0, 22 槽位 x 2000 轮 = 44000 轮, protocol_hash=e8791fd7..., manifest_sha256=494a66b9... (见 DELIVERY.json & SCOPE.json)",
+      "seeds": "74720 种子空间 0 碰撞校验 (详见 src/seed_audit.py 与 evidence/summary.json)"
+    },
+    "review": "本地零上下文红队 Round-2 REDTEAM_PASS (7/7 Round-1 阻断闭环, 0 重抽, 44/44 内置篡改 + 55/55 外部重签攻击拦阻, 独立神谕最大误差 1e-12) + 云端 Gemini 双空白重放/22/22 收据锁键/74720 种子 0 碰撞/22/22 重渲重签签收 (见 NOW.md 提交 b3b9f8e0)。",
+    "science": "CALIBRATION_FAIL (W23_ARC_G1: 8 PASS/0 HOLD/3 FAIL [v3A, P1_delta=1275/2000, P1_2delta=1364/2000]; W23_SPRINT_G1: 8 PASS/1 HOLD/2 FAIL [v3A, P1_delta=1483/2000, P1_2delta=1615/2000 HOLD]; W23-P2 HARD_LOCKED; REAL_Y=NOT_MEASURED)",
+    "scope": "LC5-EVO-D1.2.1 / W23-P1 CAL-REV1-R2 合成统计校准 (W23_ARC_G1 & W23_SPRINT_G1; 22 槽位 / 44000 轮)",
+    "verdict": "ACCEPTED(W23-P1_SYNTHETIC_CALIBRATION_ENGINEERING_V1)"
+  },
+  "sha256": "e7e33599d787a47557f5ddd834743d4df73c4090d1148bd651033cd67d88024b",
+  "version": 1
+}

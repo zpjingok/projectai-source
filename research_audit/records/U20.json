@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-20T12:35:36.955555+00:00",
+  "record": {
+    "commit": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+    "components": [
+      "u20_mother_pool@a136a195",
+      "core_v2@2.0.0",
+      "d10_clock_bridge@df29943b",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "EV01.01c": "100% 精确对账 01c 107685/107092 活跃合格事件与折边界",
+      "EV02": "依赖 core_v2.0.0 因果守卫与特征/时钟隔离底座"
+    },
+    "evidence": {
+      "work/evo_u20_mother_baseline_v1/ARTIFACT_MANIFEST.json": "eb10d987bca7d953eda80b628295724fac8cb5f44549ee766623c751ac8e69bc",
+      "work/evo_u20_mother_baseline_v1/AUTHORIZATION.md": "4c3d387a85a8d8137bb184a47a3dc620ea7f7e2abc57e93de51434c13a84f57e",
+      "work/evo_u20_mother_baseline_v1/BUDGET.json": "c8c8d8aa6f8392bdb072ad0c53bcdfa6320feb3abe09a7bdacd64ac4baf5ad72",
+      "work/evo_u20_mother_baseline_v1/EXPOSURE.json": "4d56856b78bb165d1ebdf5a59d037c460c39ebe2bb5dda5904dfbd2ec2e0641d",
+      "work/evo_u20_mother_baseline_v1/FOLD_PROOF.json": "0a96b973b6e2a97b0531099f6cba37a5c68834d54a55b3d27c3552295f64cc2b",
+      "work/evo_u20_mother_baseline_v1/INDEPENDENT_REVIEW_LOCAL.md": "fe4b7294d3e513c0c9fd035855c3656e31b41400598407cb503f7e2b0c511d83",
+      "work/evo_u20_mother_baseline_v1/INPUT_MANIFEST.json": "59866a3e37d5991b396717428ab97f1a68f618ac36609ab37b5686912a0491f5",
+      "work/evo_u20_mother_baseline_v1/PROTOCOL.json": "9e25e8c3bae876753787fbb31a810efd4d56164240a2ec0714f109cafe0d775a",
+      "work/evo_u20_mother_baseline_v1/REDTEAM_PRIOR_SEAL.json": "77ff210b4428a5f5212194139c3826628134f5573058fe1de1be7842069fe3dd",
+      "work/evo_u20_mother_baseline_v1/REPORT.md": "9c942ecdb28cbc607f2ddbb86d6cf28caca2d2bd9533a4b10968c355a87319bc",
+      "work/evo_u20_mother_baseline_v1/U20_SUMMARY.md": "8411e83ce91c415c0b6c2f50752aa4688beee8540f7e006539768b140abaf7fb",
+      "work/evo_u20_mother_baseline_v1/commands.txt": "b5dd629278e8cf3c8e2edcc3543ac963ac0832aa2d97aa9ad165be5a22a1f1cf"
+    },
+    "id": "U20",
+    "rationale": "冻结 D10 60m 母基线样本池（107685 活跃 / 107092 合格 / 214184 端点 / 3244 purged 块）与无时钟/非投票锚分，作为 PKG03/PKG04/PKG05 竞争模型对比基准，不占晋升票。",
+    "reasons": [],
+    "replay": {
+      "alternatives": "作为非投票母基线锚点，不替代候选策略本身，ledger 记录 trial_id 411–412",
+      "authorization": "LC5-EVO-D1.2 / CP-3 / Container 3A 正式授权 (见 AUTHORIZATION.md)",
+      "code_version": "a136a19501688d7c1077cdb1c3eba55c84519e1f (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_u20.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; post_2023_rows_materialized = 0; 外折 2020..2023 仅一次计分",
+      "data_version": "D10 <1704067200 60m 母池本地产物 u20_mother_pool.parquet (SHA-256 8ba0af05...a9c7b4f8ac4967, 仅本地留存)",
+      "dependencies_lock": "UNKNOWN (归档使用 .venv/bin/python3 并经 check_solver_parity_venv.py 对齐，未另存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B 与 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B (见 commands.txt)",
+      "model_versions": "baseline=U20_mother_baseline_v1; executor_llm=UNKNOWN",
+      "parameters": "m_U=6 预冻结、block_32 / sync_30d 聚类、Control-N3_v3 20/20 校准、SUBBRANCH_05 罕见类 HOLD (见 PROTOCOL.json & U20_SUMMARY.md)",
+      "seeds": "seed_root=20261216 (见 PROTOCOL.json fixed_random_seeds; P1 N=2000, P2 B=20000)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (0 阻断 + ADV-RT-U20-01 等 8 建议; 55/69 守卫活体攻击通过) + 云端 Gemini CP-3 终验签收 (snapshot_registry CP3_3A_U20_MOTHER_BASELINE)。",
+    "science": "MOTHER_BASELINE_ANCHOR_NON_VOTING (P0_PASS / P1_20_OF_20_PASS / P2_SCORED_ONCE_B20000; 0_PROMOTION_SLOTS)",
+    "scope": "LC5-EVO-D1.2 / CP-3 / Container 3A (U20) 母基线锚池构建与 P0/P1/P2 一次计分 (非投票锚)",
+    "verdict": "ACCEPTED_MOTHER_BASELINE_ANCHOR_NON_VOTING"
+  },
+  "sha256": "58d195b876616ccd82b52b84bf1a095a4434f26cc26296c8948281628faed419",
+  "version": 1
+}

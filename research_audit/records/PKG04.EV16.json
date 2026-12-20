@@ -1,0 +1,53 @@
+{
+  "indexed_utc": "2026-12-20T12:35:37.278105+00:00",
+  "record": {
+    "commit": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+    "components": [
+      "pkg04_ev16_shock@a136a195",
+      "u20_mother_pool@a136a195",
+      "core_v2@2.0.0"
+    ],
+    "dependencies": {
+      "EV02": "依赖 core_v2.0.0 隔离计算与守卫",
+      "U20": "继承 U20 母池事件框架与对照基准"
+    },
+    "evidence": {
+      "work/evo_pkg04_ev16_shock_v1/ARTIFACT_MANIFEST.json": "a1e6edc501d3da02aa5867db0351c98ed836146a3f30a996ce6097f7c52a12c2",
+      "work/evo_pkg04_ev16_shock_v1/AUTHORIZATION.md": "3bb4bb36a94388366db42c11adf682b4602790cef58d83a14da92dab78b4091f",
+      "work/evo_pkg04_ev16_shock_v1/BUDGET.json": "2428b6bc4335ae2a2d17d7c0eb28afd7aee3185f1b92bc69d34b53fe79a25b20",
+      "work/evo_pkg04_ev16_shock_v1/EV16_SUMMARY.md": "32e9f79a95f7aef528a80b20a8838b957c1059139da3406b417444bba8953f3d",
+      "work/evo_pkg04_ev16_shock_v1/EXPOSURE.json": "02612b3ddad8a2c0c54eb55e053a69709fec8bc0d63a8809c5e59cd456551807",
+      "work/evo_pkg04_ev16_shock_v1/FOLD_PROOF.json": "153f1d57fbdd45a3f50abae80372037fdacfb34f55b39c1fb6676f4c1197d44a",
+      "work/evo_pkg04_ev16_shock_v1/INDEPENDENT_REVIEW_LOCAL.md": "449e8428e57926e2c422e56c5083df6ad3bc85da2630f96d01aa6c664aeaecd2",
+      "work/evo_pkg04_ev16_shock_v1/INPUT_MANIFEST.json": "b2747119b8999e308c2d5011fecff99c481a321cd44d10a1566d66fd9789f0ff",
+      "work/evo_pkg04_ev16_shock_v1/PROTOCOL.json": "db0188971f5827f2553ddabe099a2f8ced8949da1721ed7d56e166150eeaf925",
+      "work/evo_pkg04_ev16_shock_v1/REDTEAM_PRIOR_SEAL.json": "c6604b3cdd48eb6ac7a3964b0e775c5f0d29cb895222050e6f0355b3f8594f51",
+      "work/evo_pkg04_ev16_shock_v1/REPORT.md": "c32de144d7a7b7f5fc88c4bb2a9c80ca42ceec460ea966f97ec9718307cd3d43",
+      "work/evo_pkg04_ev16_shock_v1/commands.txt": "6d95695391e6e8cc102fb2645972707cba1cf1e4bd4b2d69e79ab63bd483daff"
+    },
+    "id": "PKG04.EV16",
+    "rationale": "检验 D8_shock >= 1.5 大棒冲击子池 (4424 棒; 1921 训练 / 2447 外折可评)：P1 9/9 校准通过，但 P2 外折未显著 (p=0.445878, Brier_skill=+0.000297)，D8_entry>=1.5 诊断项亦未过交接筛线；trial_id 421–422 入账。",
+    "reasons": [
+      "INCONCLUSIVE"
+    ],
+    "replay": {
+      "alternatives": "附加 D8_entry>=1.5 诊断筛查仅作非投票知识项，不加槽位",
+      "authorization": "LC5-EVO-D1.2 / CP-3 / Container 3C 授权 (见 AUTHORIZATION.md)",
+      "code_version": "a136a19501688d7c1077cdb1c3eba55c84519e1f (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev16.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; post_2023_rows_materialized = 0; 外折 2020..2023 计分一次",
+      "data_version": "D10 <1704067200 60m U20 母池派生冲击面板 (4424 棒; 见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B 与 OMP_NUM_THREADS=1 ./.venv/bin/python3 -B (见 commands.txt)",
+      "model_versions": "shock_model=PKG04_EV16_v1; executor_llm=UNKNOWN",
+      "parameters": "D8_shock>=1.5, m_U=6, P1 9/9 环境 N=2000, 候选块 0 时钟/品种独热 (见 PROTOCOL.json)",
+      "seeds": "seed_root=20261216 (完整表见 PROTOCOL.json fixed_random_seeds)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (0 阻断 + 3 建议 ADV-RT-EV16-01..03) + 云端 Gemini CP-3 终验签收 (snapshot_registry CP3_3C_PKG04_EV16)。",
+    "science": "G2_SLOT_FAIL_CERTIFIED (P1_PASS_9_OF_9; P2_slot_p=0.44588; delta_macro_OVR_AUC=+0.001514; CP3_HOLM_0_OF_6)",
+    "scope": "LC5-EVO-D1.2 / CP-3 / Container 3C / Package 04 (EV16 大阳/大阴冲击事件; m_U=6 槽位 4)",
+    "verdict": "ACCEPTED_CP3_EV16_NO_PROMOTION"
+  },
+  "sha256": "b01fce840ca83fab72afd5e510056cd190f57c43f767887138b90e9186981494",
+  "version": 1
+}

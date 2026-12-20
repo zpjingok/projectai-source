@@ -34,7 +34,7 @@
 ## 协作与上下文
 - 第一句给结论，零客套夸赞；发现漏洞直接列反例；大白话；分清事实 / 计算 / 推测；描述 ≠ 预测 ≠ 因果。
 - 遵守适用的 `AGENTS.md`。续接研究或核对当前状态时读 `NOW.md`；使用既有研究结论时查 `knowledge/KNOWN_FACTS.md`。`knowledge/archive/` 仅按具体问题检索。
-- 收工：更新 `NOW.md`（`<= 60` 行）；复验过的新结论经 ZPJ 确认后入 `knowledge/KNOWN_FACTS.md`（`<= 50` 条）；会话要点写 `shotcut/conversations/`。
+- 收工：更新 `NOW.md`（`<= 60` 行）；正式单卡封板归档同步登记 `research_audit/` 并跑 `audit.py check`；复验过的新结论经 ZPJ 确认后入 `knowledge/KNOWN_FACTS.md`（`<= 50` 条）；会话要点写 `shotcut/conversations/`。
 - 正式闭卷、进影子 / 实盘前，开全新上下文 subagent 独立复验。研究细则与工程约定见 `knowledge/RESEARCH_GUIDE.md`（建议，不强制）。
 
 ## 地图

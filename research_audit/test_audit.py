@@ -47,11 +47,41 @@ class AuditTests(unittest.TestCase):
         for item in [dict(dependencies={'B':'missing'}),dict(reasons=[]),dict(replay={}),dict(id='../A')]:
             with self.assertRaises(ValueError): a.save({},dict(deepcopy(self.r),**item))
     def test_paths(self):
-        for p in ['../outside','/absolute','runs/evolution_ledger.jsonl','work/fake/raw.parquet']:
+        for p in [
+            '../outside',
+            '/absolute',
+            'runs/evolution_ledger.jsonl',
+            'work/fake/raw.parquet',
+            'work/fake/private_local/PROTOCOL.json',
+            'work/fake/d_only_local/PROTOCOL.json',
+            'work/fake/REVIEW.zip',
+            'work/fake/evidence/data_access_log.jsonl',
+            'quant_lib/backtests/run1/results.json',
+            'market-data/bar.parquet',
+            'strategy-research-v2/note.md',
+        ]:
             with self.assertRaises(ValueError): a.document(p)
         link=self.doc.parent/'BUDGET.json'
         link.symlink_to(self.doc)
         with self.assertRaises(ValueError): a.document('work/fake/BUDGET.json')
+    def test_v2_whitelist(self):
+        ok_paths = [
+            'work/fake/DELIVERY.json',
+            'work/fake/SCOPE.json',
+            'work/fake/REDTEAM_PRIOR_SEAL.json',
+            'work/fake/EV37_SUMMARY.md',
+            'work/fake/evidence/summary.json',
+            'work/fake/evidence/REPORT.md',
+            'handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md',
+            'knowledge/CORE_V1_SPEC.md',
+            'quant_lib/common/atr.py',
+            'e08_backtest/core_v1/FROZEN.sha256',
+        ]
+        for rel in ok_paths:
+            fp = a.ROOT / rel
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text('ok')
+            self.assertEqual(len(a.document(rel)), 64)
 
 if __name__=='__main__':
     unittest.main()

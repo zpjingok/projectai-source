@@ -1,0 +1,51 @@
+{
+  "indexed_utc": "2026-12-20T12:35:37.584820+00:00",
+  "record": {
+    "commit": "c264fe5ab54d125020e3a882fc8731bb47465103",
+    "components": [
+      "ev30_capabilities@c264fe5a",
+      "fill_bridge_g0@787ee7f8",
+      "core_v2@2.0.0"
+    ],
+    "dependencies": {
+      "EV02": "依赖 core_v2.0.0 隔离核心",
+      "EV03": "对拍 FILL_BRIDGE_G0 6425 笔成交账本与期末权益"
+    },
+    "evidence": {
+      "work/evo_pkg07_ev30_capabilities_v1/ARTIFACT_MANIFEST.json": "88a61e7cd94c7c9d1a9ba9d793e549d92b636af446d1ac6af9d8a258024461d7",
+      "work/evo_pkg07_ev30_capabilities_v1/AUTHORIZATION.md": "8cce28739d4c09dc5d8d7e0a9553d58afcc45312b34c42667a7d581263fcdaf9",
+      "work/evo_pkg07_ev30_capabilities_v1/BUDGET.json": "44e529f6e5a17f577f5683b396cc0ff728bf35abb175f2004ff618e7054f26b7",
+      "work/evo_pkg07_ev30_capabilities_v1/EV30_SUMMARY.md": "51fa31e105d23793cc32471cdb786609dc6ff05cb2e06575cee0e9135df91013",
+      "work/evo_pkg07_ev30_capabilities_v1/EXPOSURE.json": "f60fd30cf1de78dbef4d37ac3fe4621e039db06317ce5a1011a96e332fbc959b",
+      "work/evo_pkg07_ev30_capabilities_v1/INDEPENDENT_REVIEW_LOCAL.md": "7b794d8d742dd1c96135c0fcc99d879c5ee93e0ad79d527d378cc652ec7c9f25",
+      "work/evo_pkg07_ev30_capabilities_v1/INPUT_MANIFEST.json": "6765b2e9db9e6e4ea3d8b3a664d0eb3cb6fcb87cb862e2457cb37032161e8e05",
+      "work/evo_pkg07_ev30_capabilities_v1/PROTOCOL.json": "87a26478e9dca800f8c13886620e6f5f905599ae5033e17a739e026d5f7ab286",
+      "work/evo_pkg07_ev30_capabilities_v1/REDTEAM_PRIOR_SEAL.json": "089cb8582bbcd61890c76599bfe727850e6ec06cc7aaed20d0211be1d9273320",
+      "work/evo_pkg07_ev30_capabilities_v1/REPORT.md": "a5a6865cd391653b2084521ded66cea387cb5ccd8f865e248bfd8ceae2d204d2",
+      "work/evo_pkg07_ev30_capabilities_v1/commands.txt": "899ea672f0fabd3d0519ba491cb265e628532d913950c839cc080ecb1fd79d9d",
+      "work/evo_pkg07_ev30_capabilities_v1/evidence/checks.json": "705abe80f11a036e5a8b1b9eb1fadd93e18503e762b60c5d7cd0dfee9e9403b3"
+    },
+    "id": "PKG07.EV30",
+    "rationale": "以纯 G0 核验 6 项回测与风控能力印章，对拍 EV03 成交桥 28963 信号 / 6425 成交 / 期末权益 1112908.8120 CNY 达 <1e-9 精确一致，10/10 强制反例通过；ledger 保持 335 行只读不动。",
+    "reasons": [],
+    "replay": {
+      "alternatives": "纯 G0 工程验真，不触发策略择优或账本写入",
+      "authorization": "LC5-EVO-D1.2 / D-88 CP-4 / Container 4B 授权 (见 AUTHORIZATION.md)",
+      "code_version": "c264fe5ab54d125020e3a882fc8731bb47465103 (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev30.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; max_close_ts = 1703862000; post_2023_rows_materialized = 0",
+      "data_version": "复用 EV03 D10 <1704067200 账本与合成反例夹具 (见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件; 10/10 反例指纹 19c3f566572858b2)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B (见 commands.txt)",
+      "model_versions": "component=ev30_capability_matrix_v1; executor_llm=UNKNOWN",
+      "parameters": "6/6 能力印章、10/10 反例 (T10..T14/G-NEW-02/X05/L704)、Decimal <1e-9 CNY 守恒 (见 PROTOCOL.json)",
+      "seeds": "NA (确定性双次顺序执行 seq_final_1/seq_final_2 对拍)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM + 云端 Gemini CP-4 终验签收 (snapshot_registry CP4_4B_PKG07_EV30)。",
+    "science": "NOT_APPLICABLE_G0 (NO_STRATEGY_EVALUATION / CALIBRATION_NOT_RUN)",
+    "scope": "LC5-EVO-D1.2 / CP-4 / Container 4B / Package 07 (EV30 6/6 独立能力印章与回放兼容核验, 纯 G0)",
+    "verdict": "ACCEPTED_G0_6_OF_6_CAPABILITY_STAMPS_CERTIFIED"
+  },
+  "sha256": "9af66e022fc5869c8f735ebc4ffe390a420770b8814fd9de6176427b45f49baf",
+  "version": 1
+}

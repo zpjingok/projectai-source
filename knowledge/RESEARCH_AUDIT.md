@@ -1,8 +1,8 @@
-# 研究审计规范 v1
+# 研究审计规范 v1（2026-12-20 v2 工具与主线索引已补齐）
 
-2026-12-17 ｜ AUDIT-00 ｜ 已实现本地旁路工具，正式强制接入待独立验收和在途保护解除
+2026-12-20 ｜ AUDIT-00 v2 ｜ AGENTS.md 第 9 条已生效；白名单扩展并完成 `EV01.01b`–`W23-P1` 24 个主线目录补登（共 31 条，原 7 条 v1 记录字节零改动保留，详见 `BASELINE_V2.md`）
 
-[工具入口](../research_audit/README.md) · [蓝图补充协议](../research_audit/ADDENDUM_RESEARCH_AUDIT_V1.md) · [跨代复验](../research_audit/NEW_MODEL_REVIEW.md)
+[工具入口](../research_audit/README.md) · [蓝图补充协议](../research_audit/ADDENDUM_RESEARCH_AUDIT_V1.md) · [跨代复验指令 v2](../research_audit/NEW_MODEL_REVIEW.md) · [v2 全链基线](../research_audit/BASELINE_V2.md)
 
 ## 边界
 

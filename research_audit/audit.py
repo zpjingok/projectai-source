@@ -43,11 +43,41 @@ def local(path):
         require(not p.is_symlink(), "link refused")
     return p
 
+FORBIDDEN_PARTS = {"private_local", "d_only_local", "d_only_cache", "tmp", "_verify_tamper_tmp", "__pycache__", ".git"}
+FORBIDDEN_SUFFIXES = {".parquet", ".npz", ".npy", ".pkl", ".pt", ".bin", ".zip", ".gz", ".csv", ".db", ".sqlite", ".pyc"}
+WORK_DOC_RE = re.compile(
+    r"(?:PROTOCOL|INPUT_MANIFEST|ARTIFACT_MANIFEST|EXPOSURE|FOLD_PROOF|BUDGET|DELIVERY|SCOPE|REDTEAM_PRIOR_SEAL|PROTECTED_BEFORE|PROTECTED_AFTER|PROTECTED_RECONCILE)(?:_STEP[123])?(?:_REV2)?\.json"
+    r"|ATTEMPT_LEDGER\.jsonl"
+    r"|commands(?:_step[123])?(?:_rev2)?\.txt"
+    r"|(?:INDEPENDENT_REVIEW(?:_LOCAL)?|CLOSE|EV00_CLOSE|INCIDENT|AUTHORIZATION|REPORT(?:_STEP[123])?|CHANGELOG|NOT_APPLICABLE|D1_2_1_CLOSE|D1_2_1_ANTIGRAVITY|D1_2_1_GEMINI|BLUEPRINT_RC2_1|EVOLUTION_ADDENDUM_D1_2|LC5_EVO_CHECKPOINT_GATE|[A-Z0-9_]+_SUMMARY)\.md",
+    re.I,
+)
+
 def document(path):
     p = local(path)
-    require(path.startswith(("work/","handoff/","shotcut/conversations/","knowledge/")), "scope refused")
-    require(re.fullmatch(r"(?:PROTOCOL|INPUT_MANIFEST|ARTIFACT_MANIFEST|EXPOSURE|FOLD_PROOF|BUDGET)(?:_STEP[123])?(?:_REV2)?\.json|commands(?:_step[123])?(?:_rev2)?\.txt|(?:INDEPENDENT_REVIEW_LOCAL|CLOSE|EV00_CLOSE|INCIDENT|AUTHORIZATION|REPORT|CHANGELOG|BLUEPRINT_RC2_1|EVOLUTION_ADDENDUM_D1_2|[0-9a-z_-]+_closure_archive)\.md", p.name, re.I), "not an approved document: "+path)
-    require(p.is_file() and p.stat().st_size < 8_000_000, "missing or large: "+path)
+    rel = Path(path)
+    parts = rel.parts
+    require(not (set(parts) & FORBIDDEN_PARTS) and p.suffix.lower() not in FORBIDDEN_SUFFIXES, "forbidden path or type: "+path)
+    size_cap = 8_000_000
+    if path.startswith("work/"):
+        is_evidence_json = len(parts) == 4 and parts[2] == "evidence" and re.fullmatch(r"[A-Za-z0-9_.-]+\.json", p.name)
+        is_work_doc = bool(WORK_DOC_RE.fullmatch(p.name))
+        require(is_work_doc or is_evidence_json, "not an approved document: "+path)
+    elif path.startswith("handoff/"):
+        require(bool(re.fullmatch(r"[A-Za-z0-9_.-]+\.md", p.name)), "not an approved document: "+path)
+    elif path.startswith("shotcut/conversations/"):
+        require(bool(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}_[A-Za-z0-9_.-]+\.md", p.name)), "not an approved document: "+path)
+    elif path.startswith("knowledge/"):
+        require(len(parts) == 2 and bool(re.fullmatch(r"[A-Za-z0-9_.-]+\.md", p.name)), "not an approved document: "+path)
+    elif path.startswith("quant_lib/"):
+        require(len(parts) >= 2 and parts[1] != "backtests" and p.suffix.lower() in {".py", ".md", ".json"}, "not an approved document: "+path)
+        size_cap = 2_000_000
+    elif path.startswith("e08_backtest/core_v1/"):
+        require(p.name == "FROZEN.sha256" or p.suffix.lower() in {".py", ".md"}, "not an approved document: "+path)
+        size_cap = 2_000_000
+    else:
+        raise ValueError("scope refused")
+    require(p.is_file() and p.stat().st_size < size_cap, "missing or large: "+path)
     return sha(p.read_bytes())
 
 def validate(r):
@@ -133,7 +163,7 @@ def main():
     rows=load()
     cmd=args.command
     if cmd=="register":
-        require(args.arg and re.fullmatch(r"research_audit/[A-Za-z0-9_-]+\.json",args.arg),"pass research_audit/ID.json")
+        require(args.arg and re.fullmatch(r"research_audit/[A-Za-z0-9][A-Za-z0-9_.-]*\.json",args.arg),"pass research_audit/ID.json")
         r=read(local(args.arg))
         require(isinstance(r["evidence"],list) and all(isinstance(x,str) for x in r["evidence"]),"expected document list")
         r["evidence"]={x:document(x) for x in r["evidence"]}

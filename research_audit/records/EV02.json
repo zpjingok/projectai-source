@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-20T12:35:36.465563+00:00",
+  "record": {
+    "commit": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+    "components": [
+      "core_v2@2.0.0",
+      "d10_clock_bridge@df29943b",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "E01": "遵循 INC-E01-S2-01 历史越界教训与 legacy core_v1 17 项永久阻断边界",
+      "EV01.01c": "继承 D10 10 品种 <1704067200 时钟截点与输入范围"
+    },
+    "evidence": {
+      "e08_backtest/core_v1/FROZEN.sha256": "d38c22d0c89a88e6bd9775afae8cf9d06427c605ac5de89caa0c0868bb4b633b",
+      "work/evo_ev02_core_v2_isolation_v1/ARTIFACT_MANIFEST.json": "86332783584257555ad32827b0a605651b7b7cb60f7303d3352a32b6a4212442",
+      "work/evo_ev02_core_v2_isolation_v1/AUTHORIZATION.md": "e2b499dea3ac0e64c2777b3725037cc468139f30fb37b9581bf89b21b89162d6",
+      "work/evo_ev02_core_v2_isolation_v1/BUDGET.json": "5ef28cc67457e098d6bfa3f38a67b0ad710260a46c42d1ace33ca068ee777f40",
+      "work/evo_ev02_core_v2_isolation_v1/EV02_SUMMARY.md": "f946603e4202ff5882383ee107522cb6a02aaa1968d5a7ddb44dc9865a91dc24",
+      "work/evo_ev02_core_v2_isolation_v1/EXPOSURE.json": "b333068a8b8eeeda77ad9402fc6da6f8ec50a8774e9877d552ed6142f7b68a91",
+      "work/evo_ev02_core_v2_isolation_v1/INDEPENDENT_REVIEW_LOCAL.md": "389cc37085dcce1383161f12ba69fa9274da984309fb504648e737afcf153dd8",
+      "work/evo_ev02_core_v2_isolation_v1/INPUT_MANIFEST.json": "7dccbed7df63128756925d9c918a8e2526c8d0911fcf0f51ef81b8d5e7e28f4c",
+      "work/evo_ev02_core_v2_isolation_v1/PROTOCOL.json": "1a87b913a9d9357abce9f45578a5c1463b5524d986d603e7732d918eb3be0b49",
+      "work/evo_ev02_core_v2_isolation_v1/REDTEAM_PRIOR_SEAL.json": "120a7c4b0926875a9eeb5884d25b3ec4853f14d51f4aa7c8a53d940f698e1073",
+      "work/evo_ev02_core_v2_isolation_v1/REPORT.md": "d7d3c4fcb407fa9f35cc6a615a39c3bcad3a3d2beacdc57bbff23f7aff69ba93",
+      "work/evo_ev02_core_v2_isolation_v1/commands.txt": "33db75a5b7cae5d5f0fd08e303bb05b48c16e7d2f48482a5a26726b205c1c015",
+      "work/evo_ev02_core_v2_isolation_v1/evidence/checks.json": "2bb07ec865699b7d6ee5eb29abf66e83a5c15b1b2569eba047d2126e98976737"
+    },
+    "id": "EV02",
+    "rationale": "独立重建并验收 core_v2.0.0 公共核心（替代未复用草案 EV02.02a.draft），修复 legacy core_v1 SetupClass 2026 泄漏阻断，17/17 隔离与因果测试通过；成为 EV03/U20/EV30 及 CP-3/4 全链路公共计算底座。",
+    "reasons": [],
+    "replay": {
+      "alternatives": "弃用预签草案 EV02.02a.draft 且不原地修改冻结 core_v1，另立隔离 core_v2.0.0",
+      "authorization": "LC5-EVO-D1.2 / CP-2 / 02a 正式施工授权 (见 AUTHORIZATION.md 与 work/LC5_EVO_CHECKPOINT_GATE.md)",
+      "code_version": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev02.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; post_2023_rows_materialized = 0; reject_post_2023_pre_materialization = true",
+      "data_version": "合成哨兵夹具 + D10 <1704067200 隔离夹具; 0 触碰 legacy core_v1 2026 测试路径 (见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件; core_v2.0.0 9/9 文件 SHA-256 锁定在 ARTIFACT_MANIFEST.json)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B (见 commands.txt)",
+      "model_versions": "component=core_v2.0.0; executor_llm=UNKNOWN",
+      "parameters": "core_v2.0.0 17/17 隔离守卫、显式 bar_close_ts 与 parent_available_ts <= micro_close_ts (见 PROTOCOL.json)",
+      "seeds": "synthetic_fixtures_seed=20260201, test_01_anchored_truncation_seed=59 (见 PROTOCOL.json fixed_random_seeds)"
+    },
+    "review": "本地独立零上下文红队 PASS_LOCAL_REDTEAM (0 阻断 + 4 建议 ADV-RT-EV02-01..04) + 云端 Gemini CP-2 终验签收 (snapshot_registry CP2_02A_EV02_CORE_V2)。",
+    "science": "NOT_APPLICABLE_G0 (ISOLATED_CORE_INFRASTRUCTURE_ONLY)",
+    "scope": "LC5-EVO-D1.2 / CP-2 / 02a / EV02 正式版公共核心隔离与资格修复 core_v2.0.0 (17/17, G0)",
+    "verdict": "ACCEPTED_G0_CORE_V2_ISOLATION_17_OF_17"
+  },
+  "sha256": "1c79a72c699fa0555dd106be9a429088ecc86f154a224e5c3635b44d5a32829d",
+  "version": 1
+}

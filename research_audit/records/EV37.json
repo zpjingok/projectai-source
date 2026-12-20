@@ -1,0 +1,66 @@
+{
+  "indexed_utc": "2026-12-20T12:35:38.093265+00:00",
+  "record": {
+    "commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+    "components": [
+      "ev37_master_archive@8d65cf6a",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "E01": "纳入历史封包与数据桥节点",
+      "E02": "纳入 |D|=8 负结果遗产",
+      "E03": "纳入 |D|=8 负结果遗产",
+      "EV00.rev2": "纳入 CP-1 合成接口节点",
+      "EV01.01c": "纳入 CP-1 D10 盲容量节点",
+      "EV02": "纳入 CP-2 core_v2.0.0 节点",
+      "EV03": "纳入 CP-2 成交桥节点",
+      "PKG03.EV10_12": "纳入 EV10/11/12/SEC10_3 试次记录",
+      "PKG04.EV16": "纳入 EV16 试次记录",
+      "PKG05.EV14_13": "纳入 EV14/13 试次记录",
+      "PKG06.EV21": "纳入 EV21/SEC10_6_3_4 试次记录",
+      "PKG07.EV30": "纳入 EV30 能力印章节点",
+      "U20": "纳入 CP-3 母基线锚节点",
+      "X20": "纳入 X20 交接桥与并集节点"
+    },
+    "evidence": {
+      "handoff/lifecycle_to_batch5_20261216/CP5_GEMINI_REVISION_REVIEW.md": "5ce9acfd27091ac63561fcf0296b76772ccaa0d41f8811ef9bc807161717463f",
+      "work/evo_pkg13_ev37_master_archive_v1/ARTIFACT_MANIFEST.json": "e9d0c46cdaa537393fc074b1a26ce8761b3a9e14ea2a46ddd3a587644a1d06a4",
+      "work/evo_pkg13_ev37_master_archive_v1/AUTHORIZATION.md": "dbb6bc28a6dbc1cef0a9f613f3ce87d8ef2be718829db0a91e4f7aa04feb431e",
+      "work/evo_pkg13_ev37_master_archive_v1/BUDGET.json": "9906e2cf480da8de1933d590f6c4abe8614337e87d35ed27de7f0590b757fe54",
+      "work/evo_pkg13_ev37_master_archive_v1/EV37_SUMMARY.md": "fa5dd57f7a68376826cdcbbe106f8f11d07e817015f49e7f335d39e0b8213ea6",
+      "work/evo_pkg13_ev37_master_archive_v1/EXPOSURE.json": "37bba05b0f4b25e17decc5e9a9e6d63140589541b33f803389e4bfb2d3dafbcd",
+      "work/evo_pkg13_ev37_master_archive_v1/INDEPENDENT_REVIEW_LOCAL.md": "e369c07619091e95643136a9bfab306b232361cf8ffe88ae3037dcde41fec451",
+      "work/evo_pkg13_ev37_master_archive_v1/INPUT_MANIFEST.json": "75872cd799f69cfb80365576bd7cd334f95352f9832e460f450fac09bc7cec91",
+      "work/evo_pkg13_ev37_master_archive_v1/PROTOCOL.json": "0c6a8b492f1d034f2e3768b7ae57074b1c2adc14ce04fb47a2e1b01f5a3c838d",
+      "work/evo_pkg13_ev37_master_archive_v1/REDTEAM_PRIOR_SEAL.json": "57dd852b2d8d9cef5c5518fd759d98b3434f0b7bbd601f527d512d1ce7c995c6",
+      "work/evo_pkg13_ev37_master_archive_v1/REPORT.md": "0fa001e347858bee4018a985d1c8590035acba78237c6bb67eaeb22516958b1c",
+      "work/evo_pkg13_ev37_master_archive_v1/commands.txt": "eab1a58b7f070a8f68f49a783b6b48218a520459a83c9eabc631997000e40ab8",
+      "work/evo_pkg13_ev37_master_archive_v1/evidence/dependency_dag.json": "ef1776e559d742c4df03964ce189923ec7fb55721f39e3aeefb2998f51d71029",
+      "work/evo_pkg13_ev37_master_archive_v1/evidence/exclusion_and_negative_heritage.json": "53f88bf6f5423fe1a9654fead12d4003f9d83e6df6af01b9a0f76e18bb2b99a0",
+      "work/evo_pkg13_ev37_master_archive_v1/evidence/full_trial_master_ledger.json": "3730fdf96bf20a17e2a85f6ec21a5e4fddeb021b55b608dc3ae51196c64a1672",
+      "work/evo_pkg13_ev37_master_archive_v1/evidence/snapshot_registry.json": "0c6757c23ca4dac28f7b91b0de32ac5315e5d9d01488e0c34e343c64afd34807"
+    },
+    "id": "EV37",
+    "rationale": "对 E01–CP-4 全部 29 张卡、31 节点 82 边无环依赖图、15 个正式历史封包与 3 个作废草案进行零行情主归档，并固化 6 类法定排除与跨路零污染保留条款；注：下游 V43-REV1 独立核查指出本档案元数据不足以证明完整试次与臂清单 K (HOLD_MISSING_TRIAL_ARM_INVENTORY)。",
+    "reasons": [],
+    "replay": {
+      "alternatives": "未删除或归零任何外折失败项，完整保留负结果遗产供跨代审计",
+      "authorization": "LC5-EVO-D1.2-CP5-CLOSURE-V1 / Container 5A 授权 (见 AUTHORIZATION.md)",
+      "code_version": "8d65cf6abfd56ed9935862685aeca8825870b1b9 (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev37.py verify --bundle-dir . ; /usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v",
+      "data_cutoff": "NA (零行情纯元数据归档; outer_2020_2023_unblinded = False)",
+      "data_version": "15 个历史封包元数据与 runs/evolution_ledger.jsonl 前 341 行 (a24e8d8d...) + 追加 433–434 至 343 行 (ba1f74b1...); real_market_parquet_opens = 0",
+      "dependencies_lock": "NA (归档核验脚本使用系统 Python 标准库, 0 外部依赖)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B -W error::ResourceWarning (纯标准库归档校验, 见 commands.txt)",
+      "model_versions": "archive_tool=EV37_MASTER_ARCHIVE_V1; executor_llm=UNKNOWN",
+      "parameters": "29 卡、31 节点 82 边 DAG、6 类法定排除、3 个作废草案禁止打开 (见 EV37_SUMMARY.md)",
+      "seeds": "NA (确定性哈希对拍与 Kahn 拓扑校验)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (INDEPENDENT_REVIEW_LOCAL.md) + 云端 Gemini CP-5 会审 §D 确认 (CP5_GEMINI_REVISION_REVIEW.md); 门禁文件待签收状态在 NOW.md 与后续 D1.2.1 交付卡均有明示。",
+    "science": "NO_CANDIDATE_0_PROMOTED_G0_ARCHIVE (0/6 m_U, 0/8 |D|, 0/12 m_action)",
+    "scope": "LC5-EVO-D1.2 / CP-5 / Container 5A / Package 13 (EV37 29 卡 31 节点总档案与遗产台账, G0)",
+    "verdict": "ACCEPTED_CP5_5A_MASTER_ARCHIVE"
+  },
+  "sha256": "6648911916130735b72e321878941ea2b354b2dcbc0ff9d597bdafadb5b30973",
+  "version": 1
+}

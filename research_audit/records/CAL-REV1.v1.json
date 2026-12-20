@@ -1,0 +1,51 @@
+{
+  "indexed_utc": "2026-12-20T12:35:38.468004+00:00",
+  "record": {
+    "commit": "3a0025291a7f648a7dd8849244c23d0a89369c3f",
+    "components": [
+      "cal_v2_tool@3a002529",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "P55": "承接 CP-5 封板基线 8d65cf6a (实际父提交 59d6080a) 启动 D1.2.1 校准工具返修"
+    },
+    "evidence": {
+      "work/evo_cal_rev1_v1/ARTIFACT_MANIFEST.json": "923a6e594d58934e17a161b7649fb6ca06c5ab15886df09b7afec3f869a886c2",
+      "work/evo_cal_rev1_v1/DELIVERY.json": "d557a507efac291abc78b0471f5b89109a79d48f245efd07c1f8c80bee66e2e4",
+      "work/evo_cal_rev1_v1/INDEPENDENT_REVIEW_LOCAL.md": "5f68cfcea91cd0a55138bc606a30175a01c87e3837af4163467fd59539611e6e",
+      "work/evo_cal_rev1_v1/REDTEAM_PRIOR_SEAL.json": "9ea08453785405023caee301ab0ecd444f5a1527053a2646ce7365709e6f16a4",
+      "work/evo_cal_rev1_v1/REPORT.md": "5d7e827462f8a7d15e894f96a8252ddcf6a5faf77e2f9d5c56b63862438a89aa",
+      "work/evo_cal_rev1_v1/SCOPE.json": "493596fc540b9e3672d9c0bb3a5e98e957ad93943fe53e6697970593252b06c8",
+      "work/evo_cal_rev1_v1/commands.txt": "20a11c97ffd459222e2f0e7e528a6290e394c242ca71706aae0ec0988530a2fe",
+      "work/evo_cal_rev1_v1/contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+      "work/evo_cal_rev1_v1/contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_cal_rev1_v1/evidence/audit.json": "651aacba623b5a05c13f024eaf4a94ed4661d2db668cebb81ffff4054dc86c65",
+      "work/evo_cal_rev1_v1/evidence/checks.json": "60c5f42d9c342d49e7ba18784ad5bf7e85991ad73f217dbc5317eb747597c10b",
+      "work/evo_cal_rev1_v1/evidence/summary.json": "6dfa71a586f4da008121d381dc874fd48705f0f301c9707e7295d530b6ddeb59"
+    },
+    "id": "CAL-REV1.v1",
+    "rationale": "D1.2.1 校准工具初版，本地红队 6/6 反例通过，但后续审查发现 4 项工程验证阻断缺口，由 CAL-REV1.v2 (R1) 与 CAL-REV1.v3 (R2) 依次返修替代；保留初版交付物用于追溯。",
+    "reasons": [
+      "IMPLEMENTATION_ERROR"
+    ],
+    "replay": {
+      "alternatives": "因 4 项工程阻断转入 CAL-REV1.v2 (R1) 返修",
+      "authorization": "LC5-EVO-D1.2.1 冻结双合同 D1_2_1_CLOSE.md (1d396491...) & D1_2_1_ANTIGRAVITY.md (7296d0f0...); 本地 AUTHORIZATION.md 仅存本机",
+      "code_version": "3a0025291a7f648a7dd8849244c23d0a89369c3f (后于 03ccc056 剥离私有本地文件; 实际父提交 59d6080a)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test (完整命令见 commands.txt)",
+      "data_cutoff": "N/A_SYNTHETIC_ONLY (历史父提交锚点 59d6080a / CP-5 8d65cf6a)",
+      "data_version": "NA (纯 S 域合成工具卡, 0 真实行情读取)",
+      "dependencies_lock": "NA (Python 3.9.6 纯标准库, 红队 AST 核实 8/8 公开 .py 0 第三方导入)",
+      "environment": "macOS Darwin arm64; Python 3.9.6 (/usr/bin/python3 -I -B, 见 SCOPE.json & DELIVERY.json)",
+      "model_versions": "tool=cal_rev1_v1; executor_llm=UNKNOWN (归档未锁具体模型 build)",
+      "parameters": "相容双参数生成、Wilson 门禁、RT-CAL-CE-01..06 (见 SCOPE.json & REPORT.md)",
+      "seeds": "seed_disjointness_all_ok=true (跨阶段种子互斥见 evidence/checks.json 与本机 PROTOCOL.json)"
+    },
+    "review": "本地红队初审 PASS_LOCAL_REDTEAM (RT-CAL-CE-01..06), 随后因 4 项阻断转入 CAL-REV1-R1 返修; 0 科学投票; 本地协议文件 11 项受 .gitignore 仅存本机。",
+    "science": "SYNTHETIC_TOOL_ONLY_0_SCIENCE_VOTES",
+    "scope": "LC5-EVO-D1.2.1 / CAL-REV1 初版合成统计校准器工具包 (S 域工具，已被 R1/R2 替代)",
+    "verdict": "SUPERSEDED"
+  },
+  "sha256": "7a07d89951950868de57d3466650f2cea781862573113a4e6d8d89f76e41ed64",
+  "version": 1
+}

@@ -1,0 +1,54 @@
+{
+  "indexed_utc": "2026-12-20T12:35:39.685866+00:00",
+  "record": {
+    "commit": "ae22e69de4208976d7741ff89f55b5552fbf5658",
+    "components": [
+      "w23_four_family_census@ae22e69d",
+      "d10_clock_bridge@df29943b",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "EV01.01c": "交叉核对 D10 60m 主力合约与日历清单 (u20_manifest_cross_verified_against_ev01_01c)",
+      "P55": "承接 CP-5 跨路零污染条款与 345 行只读 ledger 基线 (00ce1ee7...)",
+      "W20-REV1": "父提交基线 8486a39f (严禁读取旧 W20 业务包内容)"
+    },
+    "evidence": {
+      "work/evo_w23_census_v1/ARTIFACT_MANIFEST.json": "9aa320a7424a889f60c799b553be8f48034fc6ccc7cb64a565e181df40245abf",
+      "work/evo_w23_census_v1/DELIVERY.json": "d37a6f1bc25819663d459eb37388fd380d2c257e57db6432d75a4f3aa8d5a291",
+      "work/evo_w23_census_v1/INDEPENDENT_REVIEW_LOCAL.md": "109c244d798de2804d646244ec72943475056147caa0eb0fd11e1e88ae571d5a",
+      "work/evo_w23_census_v1/REDTEAM_PRIOR_SEAL.json": "537f64b6ae06c66f9b8a9dba8a3df3a0394b34e6a49d5659eb8c114cfc41a457",
+      "work/evo_w23_census_v1/REPORT.md": "67b8872d8803a83990b982bbfc4420099409f15f4ddff6e6d88d3f4c960e305a",
+      "work/evo_w23_census_v1/SCOPE.json": "e4369958423839467da1107e3b4e1b800cfcb94197e19cc0543d737c5cd061fc",
+      "work/evo_w23_census_v1/commands.txt": "4b7965abe21c6b8b1fc1601caa9ab906d51c07ab22ea51d3d79255c0136151a0",
+      "work/evo_w23_census_v1/contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+      "work/evo_w23_census_v1/contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_w23_census_v1/evidence/audit.json": "abae2715d4b77fca35d3fb6e9ffcf286c5dae2ebfdd9633ff277fb3262b8df9f",
+      "work/evo_w23_census_v1/evidence/checks.json": "3f710964ba1c721916634e130816b6e8fc29783c0eeb07e1386ccbb8f15c2c4d",
+      "work/evo_w23_census_v1/evidence/summary.json": "73e6902921977d81f8a947b0f4508606acc0ba95d91346c3b790dd4f7f50ffff"
+    },
+    "id": "W23-G0",
+    "rationale": "在 D10 60m (<1704067200) 盲态下按四大家族独立盘点 30794 事件与 297941 折行（严禁跨家族 OR 合并）：仅 arc_observe(606) 与 sprint_observe(689) 达到外折 N_fold>=500 获 P0_REVIEW_ONLY 资格，其余 3 池容量不足判 HOLD_CAPACITY；真实 Y/基率/功效/AUC/盈亏均未测。",
+    "reasons": [
+      "DATA_LIMITED"
+    ],
+    "replay": {
+      "alternatives": "按铁律 5 严禁将容量不足家族合并凑数，诚实按家族分池判 HOLD_CAPACITY",
+      "authorization": "LC5-EVO-D1.2.1 双合同 + ZPJ 单次 W23-G0 授权 (见 DELIVERY.json & 本地 AUTHORIZATION.md)",
+      "code_version": "ae22e69de4208976d7741ff89f55b5552fbf5658 (父提交 8486a39f; 签收记录提交 cfc4f61c)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test ; python3 -I -B -m unittest discover -s tests -v (构建命令见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200 (UTC < 1704038400); post_2023_rows_materialized = 0; future_outcomes_y_read = 0; handdrawn_read = 0",
+      "data_version": "D10 60m 原始主力合约 parquet + 日历清单 (仅本地留存, 云端 UNVERIFIED); 私有 events/clock_index/fold_mapping.jsonl.gz 经本地红队按 SHA-256 承诺复核",
+      "dependencies_lock": "离线 verify.py 为纯标准库 (0 第三方依赖); 构建阶段 .venv Python 3.12.10 未另存独立 pip-freeze 锁文件",
+      "environment": "macOS Darwin arm64; 构建使用 .venv/bin/python3 3.12.10 (见本机 INPUT_MANIFEST.json), 离线公开验真使用 python3 -I -B (Python 3.9.6 纯标准库)",
+      "model_versions": "rule_spec=w23_g0_rules_v1; builder_platform=Antigravity/Codex+RedTeam, cloud_verifier=Gemini (精确 LLM build UNKNOWN)",
+      "parameters": "capacity_gate_min_events_per_fold=500, no_or_merge_across_families=true, outer_2020_val 为约束折 (见 DELIVERY.json & 本地 PROTOCOL.json)",
+      "seeds": "NA (确定性四大家族盲态事件计数与外折映射)"
+    },
+    "review": "本地零上下文红队 Round-2 REDTEAM_PASS (2 阻断+2 建议全闭环; 30794/30794 独立神谕事件精确匹配; 10/10 外部重签攻击拦阻) + 云端 Gemini 双空白重放/纯 Fraction/12/12 重刷攻击/5 组反例签收 (见 NOW.md 提交 cfc4f61c)。",
+    "science": "NOT_MEASURED_BLIND_CENSUS_ONLY (arc_observe=606 & sprint_observe=689 -> P0_REVIEW_ONLY; s_bend_observe=468 / s_bend_confirm=251 / rail_switch_observe=472 -> HOLD_CAPACITY)",
+    "scope": "LC5-EVO-D1.2.1 / W23-G0 四大家族 60m 盲容量盘点 (G0; 0 科学票)",
+    "verdict": "ACCEPTED(W23-G0_G0_BLIND_CENSUS_ENGINEERING_V1)"
+  },
+  "sha256": "63bf74538f841a2afda6482286c63fe51a549858f9765108f275817c7364d5c1",
+  "version": 1
+}

@@ -1,0 +1,53 @@
+{
+  "indexed_utc": "2026-12-20T12:35:38.247795+00:00",
+  "record": {
+    "commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+    "components": [
+      "p55_early_closure@8d65cf6a",
+      "v43_spa_adapter@v1_8d65cf6a",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "EV37": "消费 EV37 29 卡主档案、31 节点 DAG 与 343 行账本前缀"
+    },
+    "evidence": {
+      "handoff/lifecycle_to_batch5_20261216/CP5_GEMINI_REVISION_REVIEW.md": "5ce9acfd27091ac63561fcf0296b76772ccaa0d41f8811ef9bc807161717463f",
+      "work/evo_p55_rc2p1_early_closure_v1/ARTIFACT_MANIFEST.json": "17ffc7b5dccb93a4e914a86bb3a038e81b43a541aa9a76d840ef22f70e723aaf",
+      "work/evo_p55_rc2p1_early_closure_v1/AUTHORIZATION.md": "006acd8ddbf3ebee944b3794765000f06b7fd34b3b265ba9854b983eaf93fe6e",
+      "work/evo_p55_rc2p1_early_closure_v1/BUDGET.json": "12e7bd961d8ddf5188542b4a1c7b8259222a2df11e1a1ed12f43f239ff5cb1fd",
+      "work/evo_p55_rc2p1_early_closure_v1/EXPOSURE.json": "8f3868c0e67bfe5b157c28c3be92969424bb4b94a28377e9d97c1dd358eca404",
+      "work/evo_p55_rc2p1_early_closure_v1/INDEPENDENT_REVIEW_LOCAL.md": "a0333b56b35ca88ba7a3533fe121f347ee38a885d740ffc82e0d77b3d5f28dab",
+      "work/evo_p55_rc2p1_early_closure_v1/INPUT_MANIFEST.json": "530d0233fc6a1e7ca217716d9bf3f386098b57242c5625a2ea67b532c685fdb2",
+      "work/evo_p55_rc2p1_early_closure_v1/P55_CLOSURE_SUMMARY.md": "b4dbe97ac52ce71d85ec74736f12900e89e4587c2e24bd1d1de6fd01915004c2",
+      "work/evo_p55_rc2p1_early_closure_v1/PROTOCOL.json": "5fafd768a8301c9af0f339b32253321a740be8d2b39d262f1272c5778e4f60a5",
+      "work/evo_p55_rc2p1_early_closure_v1/REDTEAM_PRIOR_SEAL.json": "b0eae1db6e72561a6fadc6d4f0176741af1b9b2521a19b6f8dc8027b34da85f9",
+      "work/evo_p55_rc2p1_early_closure_v1/REPORT.md": "df60e31c918dad74d6e0abdb34f8bc5e443c93e5d3cacf42ad63ffc2c3c94c9f",
+      "work/evo_p55_rc2p1_early_closure_v1/commands.txt": "eefb271f35e56d04539c9b4c0708b7905c2da407ec4df4a037e1f8a6c2d67e6a"
+    },
+    "id": "P55",
+    "rationale": "鉴于 U/X/Action 线 0 晋升候选，法定提前结案并锁死自动揭盲 2025、影子部署与实盘改动；同时在 S 域验证初版 V43 WRC/SPA 适配器 4/4 (后续由 D1.2.1 V43-REV1 升级全滞后方差校验)；trial_id 435–436 追加至 ledger 第 345 行 (00ce1ee7...)；保留 W/H/R/A24/T5/OOT_2025/Vault_2026 100% 未污染。",
+    "reasons": [
+      "INCONCLUSIVE",
+      "UNDERPOWERED"
+    ],
+    "replay": {
+      "alternatives": "提前结案保护后续 W/H/R 路线与 2024+ 锁区，而非降低阈值放行无显著候选",
+      "authorization": "LC5-EVO-D1.2-CP5-CLOSURE-V1 / Container 5B 授权 (见 AUTHORIZATION.md)",
+      "code_version": "8d65cf6abfd56ed9935862685aeca8825870b1b9 (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning work/evo_p55_rc2p1_early_closure_v1/src/build_p55_closure.py (详见 commands.txt)",
+      "data_cutoff": "NA (零行情纯 S 域验证与结案; A24/T5/OOT_2025/Vault_2026 opens = 0)",
+      "data_version": "EV37 主档案与 runs/evolution_ledger.jsonl 4 重前缀 (319/331/341/343 -> 345 行 00ce1ee7...); real_market_parquet_opens = 0",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B -W error::ResourceWarning (见 commands.txt)",
+      "model_versions": "spa_adapter=v43_s_domain_v1; executor_llm=UNKNOWN",
+      "parameters": "V40..V44/P50..P54 法定门禁裁决、S1..S4 4 项合成检定 (见 P55_CLOSURE_SUMMARY.md & PROTOCOL.json)",
+      "seeds": "V43 S-domain B=1000, seed=20261216 (见 P55_CLOSURE_SUMMARY.md & PROTOCOL.json)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (INDEPENDENT_REVIEW_LOCAL.md) + 云端 Gemini CP-5 会审 §D 确认 (CP5_GEMINI_REVISION_REVIEW.md)。",
+    "science": "NO_CANDIDATE / RESEARCH_ONLY (promoted_winner_count=0; V43_S_DOMAIN_ADAPTER_4_OF_4_PASS)",
+    "scope": "LC5-EVO-D1.2 / CP-5 / Container 5B (V40–V43 法定门禁与 P55 提前结案)",
+    "verdict": "ACCEPTED_CP5_5B_EARLY_CLOSURE"
+  },
+  "sha256": "3c2ac186d55a624c847049abe4838993408eb18ff8e021baa04b9f901de9a5c8",
+  "version": 1
+}

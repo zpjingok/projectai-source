@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-20T12:35:36.588961+00:00",
+  "record": {
+    "commit": "9d260d7298781255184d320e781ac062ed0e3711",
+    "components": [
+      "fill_bridge_draft@9d260d72",
+      "core_v2_draft@9d260d72",
+      "d10_clock_bridge@df29943b"
+    ],
+    "dependencies": {
+      "EV01.01c": "继承 D10 盲行情清单与成本表",
+      "EV02.02a.draft": "依赖同批预签草案 core_v2_draft"
+    },
+    "evidence": {
+      "work/evo_ev03_02b_fill_bridge_v1/ARTIFACT_MANIFEST.json": "9cf58564bbadfa5d416edda1b87e96ed46eb3211887843bd632eec59ac46477d",
+      "work/evo_ev03_02b_fill_bridge_v1/AUTHORIZATION.md": "86827a158909dbe1f7529925c4f5d50c19ca0d6142062a82b7a07cd496a73b6d",
+      "work/evo_ev03_02b_fill_bridge_v1/BUDGET.json": "0778eebb8b019a694f946ee122cca15b7300162fca853d270abdc182944b1dc7",
+      "work/evo_ev03_02b_fill_bridge_v1/EV03_02B_SUMMARY.md": "3d942f9e7910e5fca9bed78c793041e4c7501b0601e35f68c155cca8fd674fae",
+      "work/evo_ev03_02b_fill_bridge_v1/EXPOSURE.json": "526228c1ad44ff7d727953f5e9ccb181fe9d956f13773904e43a872901993b49",
+      "work/evo_ev03_02b_fill_bridge_v1/INDEPENDENT_REVIEW_LOCAL.md": "c6f9193e7299593029cb052691270d40159c85279cbabf8ff681a27e60f1f50c",
+      "work/evo_ev03_02b_fill_bridge_v1/INPUT_MANIFEST.json": "3ebcc7fb63b2abaa1373a9cba5c8e35906f491ca9dc36f049002e17cd12116e1",
+      "work/evo_ev03_02b_fill_bridge_v1/PROTOCOL.json": "0b73c2cf25ec99c886186cbad77e4bb194ec0dcda17980c2fbf8cb8ba7e9b6c7",
+      "work/evo_ev03_02b_fill_bridge_v1/commands.txt": "20d3b2508aac7cce81003dc7d4ee281b8702eb55b5804cd9c29ab1233bd5c7ab",
+      "work/evo_ev03_02b_fill_bridge_v1/evidence/checks.json": "12e74b27c32b6739fbe123c88d6a833ea9b5d7fbb36c294efa0b84b79422ef48",
+      "work/evo_pkg13_ev37_master_archive_v1/evidence/snapshot_registry.json": "0c6757c23ca4dac28f7b91b0de32ac5315e5d9d01488e0c34e343c64afd34807"
+    },
+    "id": "EV03.02b.draft",
+    "rationale": "CP-2 正式工单签发前构建的 02b 成交桥草案，被 EV37 snapshot_registry 封存为 BLOCKED_SUPERSEDED_PRE_ORDER_DRAFT_ZERO_REUSE_UNOPENED，由基于正式 core_v2.0.0 的 EV03 独立替代。",
+    "reasons": [
+      "DESIGN_ERROR"
+    ],
+    "replay": {
+      "alternatives": "由基于正式 core_v2.0.0 的 EV03 独立重做替代",
+      "authorization": "预签草案登记 (见 AUTHORIZATION.md)，后由正式 CP-2 封板替代",
+      "code_version": "9d260d7298781255184d320e781ac062ed0e3711 (预签草案提交，后续由 787ee7f8 正式版 EV03 替代)",
+      "commands": "PYTHONPATH=src /usr/bin/python3 -B -m unittest discover -s tests -v ; PYTHONPATH=src /usr/bin/python3 -B src/verify_02b.py verify --bundle-dir .",
+      "data_cutoff": "Shanghai < 1704067200; max_timestamp_shanghai_accessed = 1703862000; post_2023_rows_materialized = 0",
+      "data_version": "D10 <1704067200 真实主力合约 + 合成夹具 (见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B (见 commands.txt)",
+      "model_versions": "rule_spec=fill_bridge_g0_draft; executor_llm=UNKNOWN",
+      "parameters": "max_positions_per_symbol=1, 成本档位与显式 bar_minutes/close_ts (见 PROTOCOL.json)",
+      "seeds": "NA (确定性历史成交桥回放)"
+    },
+    "review": "原草案红队 PASS_LOCAL_REDTEAM (附 4 项建议 ADV-02B-RT-01..04)，后在 787ee7f8 正式 CP-2 封板中作废并禁止下游复用。",
+    "science": "NOT_APPLICABLE_G0 (SUPERSEDED_PRE_ORDER_DRAFT)",
+    "scope": "LC5-EVO-D1.2 / CP-2 / 02b 预签草案 (FILL_BRIDGE_G0 旧目录，已封存禁复用)",
+    "verdict": "SUPERSEDED"
+  },
+  "sha256": "8e6e689ef023b0655df1787e98376adf98d0a443679f4b21687fe47c47b74a02",
+  "version": 1
+}

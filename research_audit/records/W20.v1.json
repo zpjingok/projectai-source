@@ -1,0 +1,45 @@
+{
+  "indexed_utc": "2026-12-20T12:35:39.375400+00:00",
+  "record": {
+    "commit": "2f4144a22314b70732cc685ef053332a90a62774",
+    "components": [
+      "w20_first_pinch@v1_local_9ecba314",
+      "d10_clock_bridge@df29943b"
+    ],
+    "dependencies": {
+      "EV01.01c": "继承 D10 2016..2023 (<1704067200) 盲行情与时钟截点",
+      "P55": "在 CP-5 保留的未污染 W 路线 (W20–W25) 下启动"
+    },
+    "evidence": {
+      "handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_w20_first_pinch_v2/DELIVERY.json": "12036088f06a2b0bee5abe54d6ad3c5d487215b75f51ee5f14133076a9cb9eea",
+      "work/evo_w20_first_pinch_v2/INDEPENDENT_REVIEW_LOCAL.md": "8cc564d462d8fd7b18721a33894c104784382300e4239c8bdd8b5be8bcb1111c",
+      "work/evo_w20_first_pinch_v2/SCOPE.json": "9631fed17592d2937a8787f13c5f618e616b5b909ad72a30a1b0aa9d23240d9b"
+    },
+    "id": "W20.v1",
+    "rationale": "首次缩口盲容量盘点原始数据与承诺本身匹配，且脱敏通过，但私有时间戳 JSON 哈希输入含 5 个非规范化十进制数，本地红队依法判 REVISE_LOCAL 禁止提交推送；由 W20-REV1 在零新读取行情下仅返修规范化哈希替代。本机留存 work/evo_w20_first_pinch_v1/ (DELIVERY sha16=1c8a44c48086dddd, MANIFEST sha16=3c91b0c47460a4a2, 源协议 9ecba314...)。",
+    "reasons": [
+      "IMPLEMENTATION_ERROR",
+      "DATA_LIMITED"
+    ],
+    "replay": {
+      "alternatives": "发现非规范化小数哈希后未篡改原封包，冻结本地并另立 W20-REV1 返修",
+      "authorization": "ZPJ 单次 W20 G0 授权 (见本机 work/evo_w20_first_pinch_v1/AUTHORIZATION.md 与 W20-REV1 SCOPE.json)",
+      "code_version": "基准父提交 2f4144a22314b70732cc685ef053332a90a62774 (本地目录 work/evo_w20_first_pinch_v1 按 REVISE_LOCAL 未入 Git)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test ; python3 -I -B -m unittest discover -s tests -v (仅本机 work/evo_w20_first_pinch_v1 可跑)",
+      "data_cutoff": "Shanghai [1451606400, 1704067200), UTC [1451577600, 1704038400); 0 实盘结局 Y 与 2024+ 访问",
+      "data_version": "D10 2016..2023 60m 主力合约 (本机私有读取，原封存 UNVERIFIED_CLOUD; 见 W20-REV1 DELIVERY.json public_scope.inputs)",
+      "dependencies_lock": "UNKNOWN (本机未入库目录，详见本地 work/evo_w20_first_pinch_v1/ARTIFACT_MANIFEST.json)",
+      "environment": "macOS Darwin arm64; Python 3.9.6 (Clang 21.0.0; 见本机 work/evo_w20_first_pinch_v1/PROTOCOL.json)",
+      "model_versions": "rule_spec=w20_first_pinch_v1; executor_llm=UNKNOWN",
+      "parameters": "H32 外折容量门槛、首次缩口定义、源协议哈希 9ecba31482230a7cb2bb1581dbb21d0a0015418ec986c267fe9f4a0e7a3bfeb9",
+      "seeds": "NA (确定性首次缩口计数盘点)"
+    },
+    "review": "本地独立红队 REVISE_LOCAL / LOCAL_ONLY / NEXT_NONE (2026-12-19T14:34:52Z)，严禁推送；公开可核验引用见 W20-REV1 DELIVERY.json 与 INDEPENDENT_REVIEW_LOCAL.md。",
+    "science": "HOLD_CAPACITY (2020-2023 外折 H32 310/381/356/372; NOT_MEASURED_NO_Y)",
+    "scope": "LC5-EVO-D1.2.1 / W20 首次缩口 G0 盲容量盘点初版 (LOCAL_ONLY / REVISE_LOCAL, 未公开推送)",
+    "verdict": "REVISE_LOCAL / SUPERSEDED"
+  },
+  "sha256": "72340131110a19115ca27bda60b29e845be8654dda5444849022048b48a3c182",
+  "version": 1
+}

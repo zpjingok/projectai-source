@@ -1,0 +1,53 @@
+{
+  "indexed_utc": "2026-12-20T12:35:36.185120+00:00",
+  "record": {
+    "commit": "df29943beeeaf802469b59fcaa1273bd23842a56",
+    "components": [
+      "d10_clock_bridge@df29943b",
+      "d10_capacity_mde@df29943b",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "EV01.01b": "继承 01b 单品种时钟边界、换月审计规范及红队建议项"
+    },
+    "evidence": {
+      "work/evo_ev01_01c_d10_v1/ARTIFACT_MANIFEST.json": "b8139fc0937a2362626ed55485a7351ce84a1c5c2c6576da5842fec12dfdffdb",
+      "work/evo_ev01_01c_d10_v1/AUTHORIZATION.md": "8c94bd42ec7b6eb12775bf99c4bb7b413eb45d582cc1331bdfa65ed1d1020fd0",
+      "work/evo_ev01_01c_d10_v1/BUDGET.json": "912abf6a4fcc355264b4c61a97428881bd701e296fd48e89d17f5c42aed246cc",
+      "work/evo_ev01_01c_d10_v1/EV01_01C_SUMMARY.md": "78a167ba3a658c5364eadd32260865fe59296f4b8970439a53ca70d54efc5a66",
+      "work/evo_ev01_01c_d10_v1/EXPOSURE.json": "912dd5b0f54c59dbac1bc5291ba9e09a6610c1a777bb9ba5e7bc6a30195dd44d",
+      "work/evo_ev01_01c_d10_v1/FOLD_PROOF.json": "49f1b79999c655c48cd73802b336e56b979cfddbde6b47ff932a24be77d1c310",
+      "work/evo_ev01_01c_d10_v1/INDEPENDENT_REVIEW_LOCAL.md": "79490acadc0a14f9d064ca7f32c81776790ea119d868b51cad4a7d2d21c02ac2",
+      "work/evo_ev01_01c_d10_v1/INPUT_MANIFEST.json": "bd00078fe8d5e56a2d0b27796b0c0d7bf118cac1695a318cb864bc5efdcaa806",
+      "work/evo_ev01_01c_d10_v1/PROTOCOL.json": "bee11dc23ce8f6ce2f905876a3e48ff5ffa9c9b8a6e67b741ba32b56521a27eb",
+      "work/evo_ev01_01c_d10_v1/REDTEAM_PRIOR_SEAL.json": "cd9e5851fb647dcdf410c0e3545cc2da578c43d6154f0cfe1493a039515d9971",
+      "work/evo_ev01_01c_d10_v1/commands.txt": "efe4cb1b1bb8a664577cd07fd0a8d5dba901ea8e4a08d007d6bc7abf746f3dee",
+      "work/evo_ev01_01c_d10_v1/evidence/REPORT.md": "b9570f5edd8c0bec662013bdfc2752546f819967420ab5c2648a2b1a049f794e",
+      "work/evo_ev01_01c_d10_v1/evidence/checks.json": "3eb02c8fb1632c1423d9c19242bacc06b4997f10ca0525fa056861769ef85959",
+      "work/evo_ev01_01c_d10_v1/evidence/coverage_by_fold.json": "10e56eaf4621eab22df91ae1a100d0befb751a94d57d91b0558485d71b32d997",
+      "work/evo_ev01_01c_d10_v1/evidence/detectable_effect.json": "7f68a0b3d63aef3ed08017be0736f7d173a0b241f4547e1e068b69db607d25d4"
+    },
+    "id": "EV01.01c",
+    "rationale": "将 01b 盲时钟边界扩展至 D10 全部 10 品种 60m (<1704067200)，冻结 107685 活跃/107092 合格事件容量与折边界，为 EV02/EV03/U20 及后续 W20/W23 提供统一 D10 基线。",
+    "reasons": [],
+    "replay": {
+      "alternatives": "严格保留 T5 5 品种与 2024 A24 锁区不扩入 D10",
+      "authorization": "D-86/D-88 CP-1 书面授权 (见 work/evo_ev01_01c_d10_v1/AUTHORIZATION.md 与 work/LC5_EVO_CHECKPOINT_GATE.md)",
+      "code_version": "df29943beeeaf802469b59fcaa1273bd23842a56 (branch codex/stop-r2p1-closure-archive)",
+      "commands": "PYTHONPATH=src python3 -B -m unittest discover -s tests -v ; PYTHONPATH=src python3 -B src/verify_01c.py verify --bundle-dir . (见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200 (UTC < 1704038400); max_timestamp_shanghai_accessed = 1703862000; post_2023_rows_materialized = 0; T5/A24/OOT_2025/Vault_2026 = 0",
+      "data_version": "tq-pro-archive D10 10 品种合约与指数 60m parquet + 日历清单 + 静态成本表 (全量哈希见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件; 输入与成本表哈希见 INPUT_MANIFEST.json)",
+      "environment": "macOS Darwin arm64; commands.txt 使用 python3 -B; 归档未另存操作系统完整补丁号",
+      "model_versions": "rule_spec=LC5-EVO-D1.2_01c_G0; executor_llm=UNKNOWN (归档仅记角色，未锁大模型具体 build)",
+      "parameters": "D10 10 品种 60m, 各品种夜盘收市分钟表, 外折 2020..2023 切分与 MDE 假定网格 (见 PROTOCOL.json)",
+      "seeds": "NA (确定性 D10 时钟对齐与折容量盘点)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (INDEPENDENT_REVIEW_LOCAL.md) + 云端 Gemini CP-1 终验签收 (snapshot_registry CP1_01C_EV01_D10)。",
+    "science": "NOT_APPLICABLE_G0 (BLIND_CAPACITY_AND_MDE_NO_Y)",
+    "scope": "LC5-EVO-D1.2 / CP-1 / 01c / EV01 扩量 D10 全 10 品种 60m 盲容量与 MDE 基线 (G0)",
+    "verdict": "ACCEPTED_G0_D10_BLIND_CAPACITY_MDE"
+  },
+  "sha256": "e34da802141a4c77afbce710f28589ec1463ab31054cd3562db73a3e1d7c1ba1",
+  "version": 1
+}
