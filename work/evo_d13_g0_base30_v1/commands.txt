@@ -1,0 +1,13 @@
+# D13-G0-BASE30-01 Reproducible Commands (zero host paths)
+# 1. Offline pure Python 3.9+ stdlib public verification (run in blank directory or unpacked ZIP)
+/usr/bin/python3 -I -B verify.py --public
+/usr/bin/python3 -I -B verify.py --tamper-test
+/usr/bin/python3 -I -B -m unittest discover -s tests -v
+
+# 2. Local full pipeline replay from repository root (requires locked local market-data/tq-pro-archive)
+/usr/bin/python3 -B -m work.evo_d13_g0_base30_v1.src.protocol_init
+.venv/bin/python3 -B -m work.evo_d13_g0_base30_v1.src.run_d13_base30 --pilot
+.venv/bin/python3 -B -m work.evo_d13_g0_base30_v1.src.run_d13_base30 --run-full
+
+# 3. Public whitelist check from repository root (staged files)
+python3 scripts/check_d121_public_whitelist.py
