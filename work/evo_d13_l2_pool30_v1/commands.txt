@@ -1,0 +1,8 @@
+# D13-L2-POOL30-01 deterministic offline replay & verification commands
+/usr/bin/python3 -I -B verify.py --public
+/usr/bin/python3 -I -B verify.py --tamper-test
+/usr/bin/python3 -I -B -m unittest discover -s tests -v
+# Repository root whitelist check (run from repo root):
+/usr/bin/python3 -B scripts/check_d121_public_whitelist.py
+# Local full blind rebuild from sealed read-only BASE30 (requires local private_local/tables of BASE30):
+.venv/bin/python3 -B work/evo_d13_l2_pool30_v1/src/run_d13_l2_pool30.py
