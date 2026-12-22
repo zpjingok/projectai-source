@@ -1,0 +1,119 @@
+{
+  "all_tables_strictly_lt_cutoff": true,
+  "cutoff_shanghai_sec_exclusive": 1577836800,
+  "cutoff_shanghai_wall_clock_exclusive": "2020-01-01 00:00:00",
+  "czce_oi701_double_check": {
+    "max_close_ts": 1480116600,
+    "min_close_ts": 1465830000,
+    "rows_retained_pre20": 1416,
+    "strictly_lt_2020": true,
+    "ten_year_rollover_leak_count": 0
+  },
+  "decision_base_date_range": "2016-01-01..2019-12-31",
+  "expected_slots_dropped_post20_count": 122179,
+  "expected_slots_null_ts_preserved_count": 241,
+  "observed_bars_dropped_post20_segment_warmup": 3246,
+  "observed_bars_dropped_post20_ts": 336758,
+  "observed_bars_dropped_post_main_rolled_out": 13525,
+  "per_table_bounds": {
+    "contract_segments": {
+      "clamped_segment_count": 9,
+      "clamped_segment_ids": [
+        "CZCE.OI005|2019-12-10|2020-04-03",
+        "CZCE.SA005|2019-12-06|2020-04-16",
+        "DCE.jm2005|2019-12-19|2020-04-02",
+        "DCE.p2005|2019-12-03|2020-04-03",
+        "INE.sc2002|2019-12-10|2020-01-03",
+        "SHFE.ni2003|2019-12-24|2020-01-23",
+        "SHFE.ru2005|2019-12-02|2020-03-20",
+        "SHFE.sn2006|2019-12-31|2020-04-27",
+        "SHFE.sp2005|2019-12-17|2020-04-01"
+      ],
+      "max_dom_end_date_clamped": "2019-12-31",
+      "max_dom_start_date": "2019-12-31",
+      "post20_tail_columns_stripped": true,
+      "row_count": 106,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "decision_base": {
+      "max_close_ts": 1577804400,
+      "min_close_ts": 1451899800,
+      "row_count": 91024,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "expected_slots": {
+      "max_calendar_date": "2019-12-31",
+      "max_close_ts": 1577804400,
+      "min_calendar_date": "2016-01-04",
+      "min_close_ts": 1451899800,
+      "null_close_ts_rows_preserved": 241,
+      "observed_close_ts_rows": 91024,
+      "row_count": 91265,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "ma_availability": {
+      "max_close_ts": 1577804400,
+      "min_close_ts": 1451899800,
+      "row_count": 91024,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "me_raw_metrics": {
+      "max_close_ts": 1577804400,
+      "min_close_ts": 1451899800,
+      "row_count": 91024,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "me_state_evidence": {
+      "max_close_ts": 1577804400,
+      "min_close_ts": 1451899800,
+      "row_count": 91024,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "observed_bars": {
+      "max_close_ts": 1577804400,
+      "min_close_ts": 1451899800,
+      "row_count": 173439,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "pre20_e09_compat_ref": {
+      "max_close_ts": 1577804400,
+      "min_close_ts": 1451899800,
+      "row_count": 91024,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "pre20_e09_pb_quiet_ref": {
+      "max_close_ts": 1577804400,
+      "min_close_ts": 1452211200,
+      "row_count": 27032,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "relay_events": {
+      "max_close_ts": 1577752200,
+      "min_close_ts": 1451899800,
+      "row_count": 150,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    },
+    "time_block_skeleton": {
+      "max_close_ts": 1577804400,
+      "min_close_ts": 1451899800,
+      "row_count": 91024,
+      "rows_ge_2020": 0,
+      "strictly_lt_cutoff": true
+    }
+  },
+  "schema_version": "D13_PRE20_CUTOFF_AUDIT_V1",
+  "total_rows_ge_2020_written": 0,
+  "verdict": "PASS_ZERO_GE2020_BYTES",
+  "version": "V1.0",
+  "work_order": "D13-FSM-CORE-S-BLIND-01"
+}

@@ -1,0 +1,242 @@
+{
+  "five_layer_partition": {
+    "L0": [
+      3,
+      5,
+      10
+    ],
+    "L1": [
+      20,
+      35
+    ],
+    "L2": [
+      50,
+      60
+    ],
+    "L3": [
+      120,
+      168
+    ],
+    "L4": [
+      300,
+      600
+    ]
+  },
+  "mature_8_layer_coverage": {
+    "L0": {
+      "classification_reason": "EXPECTED_WARMUP_OR_DOMAIN_SATURATION",
+      "counts": {
+        "PARTIAL": 49,
+        "READY": 90742,
+        "UNKNOWN": 21
+      },
+      "degeneracy_alarm_ge_995": true,
+      "degeneracy_rate_D": 0.9994603,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "READY",
+      "entropy_alarm_lt_005": true,
+      "machine_classification": "STRUCTURAL_CONSTRAINT",
+      "normalized_entropy_H_star": 0.00663717,
+      "theoretical_valid_states": 2,
+      "total": 90812,
+      "unknown_count": 21,
+      "valid_count": 90791,
+      "valid_coverage_rate": 0.99976875
+    },
+    "L1": {
+      "classification_reason": "EXPECTED_WARMUP_OR_DOMAIN_SATURATION",
+      "counts": {
+        "PARTIAL": 120,
+        "READY": 90546,
+        "UNKNOWN": 146
+      },
+      "degeneracy_alarm_ge_995": true,
+      "degeneracy_rate_D": 0.99867646,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "READY",
+      "entropy_alarm_lt_005": true,
+      "machine_classification": "STRUCTURAL_CONSTRAINT",
+      "normalized_entropy_H_star": 0.01456306,
+      "theoretical_valid_states": 2,
+      "total": 90812,
+      "unknown_count": 146,
+      "valid_count": 90666,
+      "valid_coverage_rate": 0.99839228
+    },
+    "L2": {
+      "classification_reason": "EXPECTED_WARMUP_OR_DOMAIN_SATURATION",
+      "counts": {
+        "PARTIAL": 80,
+        "READY": 90346,
+        "UNKNOWN": 386
+      },
+      "degeneracy_alarm_ge_995": true,
+      "degeneracy_rate_D": 0.9991153,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "READY",
+      "entropy_alarm_lt_005": true,
+      "machine_classification": "STRUCTURAL_CONSTRAINT",
+      "normalized_entropy_H_star": 0.01024889,
+      "theoretical_valid_states": 2,
+      "total": 90812,
+      "unknown_count": 386,
+      "valid_count": 90426,
+      "valid_coverage_rate": 0.99574946
+    },
+    "L3": {
+      "classification_reason": "EXPECTED_WARMUP_OR_DOMAIN_SATURATION",
+      "counts": {
+        "PARTIAL": 384,
+        "READY": 89482,
+        "UNKNOWN": 946
+      },
+      "degeneracy_alarm_ge_995": true,
+      "degeneracy_rate_D": 0.99572697,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "READY",
+      "entropy_alarm_lt_005": true,
+      "machine_classification": "STRUCTURAL_CONSTRAINT",
+      "normalized_entropy_H_star": 0.03978247,
+      "theoretical_valid_states": 2,
+      "total": 90812,
+      "unknown_count": 946,
+      "valid_count": 89866,
+      "valid_coverage_rate": 0.98958287
+    },
+    "L4": {
+      "classification_reason": "WITHIN_HEALTHY_ENTROPY_AND_DEGENERACY_BOUNDS",
+      "counts": {
+        "PARTIAL": 2700,
+        "READY": 85669,
+        "UNKNOWN": 2443
+      },
+      "degeneracy_alarm_ge_995": false,
+      "degeneracy_rate_D": 0.9694463,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "READY",
+      "entropy_alarm_lt_005": false,
+      "machine_classification": "HEALTHY",
+      "normalized_entropy_H_star": 0.19716109,
+      "theoretical_valid_states": 2,
+      "total": 90812,
+      "unknown_count": 2443,
+      "valid_count": 88369,
+      "valid_coverage_rate": 0.97309827
+    }
+  },
+  "mature_8_ready_layer_count_distribution": {
+    "0": 70,
+    "1": 196,
+    "2": 200,
+    "3": 864,
+    "4": 3813,
+    "5": 85669
+  },
+  "non_gating_slow_ma_isolation_verified": true,
+  "not_listed_pre20": {
+    "DCE.lh": {
+      "bars": 0
+    }
+  },
+  "schema_version": "D13_CENSUS_FAN_BACKGROUND_V1",
+  "short_history_czce_sa_layer_coverage": {
+    "L0": {
+      "counts": {
+        "PARTIAL": 7,
+        "READY": 202,
+        "UNKNOWN": 3
+      },
+      "degeneracy_alarm_ge_995": false,
+      "degeneracy_rate_D": 0.96650718,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "READY",
+      "entropy_alarm_lt_005": false,
+      "normalized_entropy_H_star": 0.21161653,
+      "theoretical_valid_states": 2,
+      "total": 212,
+      "unknown_count": 3,
+      "valid_count": 209,
+      "valid_coverage_rate": 0.98584906
+    },
+    "L1": {
+      "counts": {
+        "PARTIAL": 15,
+        "READY": 177,
+        "UNKNOWN": 20
+      },
+      "degeneracy_alarm_ge_995": false,
+      "degeneracy_rate_D": 0.921875,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "READY",
+      "entropy_alarm_lt_005": false,
+      "normalized_entropy_H_star": 0.39553781,
+      "theoretical_valid_states": 2,
+      "total": 212,
+      "unknown_count": 20,
+      "valid_count": 192,
+      "valid_coverage_rate": 0.90566038
+    },
+    "L2": {
+      "counts": {
+        "PARTIAL": 10,
+        "READY": 152,
+        "UNKNOWN": 50
+      },
+      "degeneracy_alarm_ge_995": false,
+      "degeneracy_rate_D": 0.9382716,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "READY",
+      "entropy_alarm_lt_005": false,
+      "normalized_entropy_H_star": 0.33426813,
+      "theoretical_valid_states": 2,
+      "total": 212,
+      "unknown_count": 50,
+      "valid_count": 162,
+      "valid_coverage_rate": 0.76415094
+    },
+    "L3": {
+      "counts": {
+        "PARTIAL": 48,
+        "READY": 44,
+        "UNKNOWN": 120
+      },
+      "degeneracy_alarm_ge_995": false,
+      "degeneracy_rate_D": 0.52173913,
+      "distinct_valid_states_observed": 2,
+      "dominant_state": "PARTIAL",
+      "entropy_alarm_lt_005": false,
+      "normalized_entropy_H_star": 0.99863596,
+      "theoretical_valid_states": 2,
+      "total": 212,
+      "unknown_count": 120,
+      "valid_count": 92,
+      "valid_coverage_rate": 0.43396226
+    },
+    "L4": {
+      "counts": {
+        "UNKNOWN": 212
+      },
+      "degeneracy_alarm_ge_995": false,
+      "degeneracy_rate_D": 1.0,
+      "distinct_valid_states_observed": 0,
+      "dominant_state": "NONE",
+      "entropy_alarm_lt_005": false,
+      "normalized_entropy_H_star": 0.0,
+      "theoretical_valid_states": 2,
+      "total": 212,
+      "unknown_count": 212,
+      "valid_count": 0,
+      "valid_coverage_rate": 0.0
+    }
+  },
+  "short_history_czce_sa_ready_layer_count_distribution": {
+    "0": 10,
+    "1": 25,
+    "2": 25,
+    "3": 108,
+    "4": 44,
+    "5": 0
+  },
+  "version": "V1.0",
+  "work_order": "D13-FSM-CORE-S-BLIND-01"
+}
