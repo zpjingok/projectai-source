@@ -1,0 +1,16 @@
+# D13-L2-CAL30-02-CLOSEOUT V1.0 Exact Pure-Stdlib Reproducible Commands
+
+# 1. Pure-stdlib zero-simulation closeout reconciliation & bundle packaging (<10s, 0 subagents, 0 third-party imports)
+/usr/bin/python3 -I -B work/evo_d13_l2_cal30_closeout_v1/reconcile.py
+
+# 2. Pure-stdlib unit tests
+/usr/bin/python3 -I -B -m unittest discover -s work/evo_d13_l2_cal30_closeout_v1/tests -v
+
+# 3. Offline public verification & 14-vector tamper suite (re-render + re-sign + re-zip)
+/usr/bin/python3 -I -B work/evo_d13_l2_cal30_closeout_v1/verify.py --public
+/usr/bin/python3 -I -B work/evo_d13_l2_cal30_closeout_v1/verify.py --tamper-test
+
+# 4. Repository public whitelist & research audit checks (run from repo root)
+/usr/bin/python3 -I -B scripts/check_d121_public_whitelist.py
+/usr/bin/python3 -I -B research_audit/audit.py check
+git diff --check
