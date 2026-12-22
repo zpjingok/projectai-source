@@ -1,0 +1,107 @@
+{
+  "cutoff_ts_utc_exclusive": 1514764800,
+  "local_prefix_score_invariance": {
+    "feature_diff": 0.0,
+    "htf_covered": [
+      "240m",
+      "1d"
+    ],
+    "score_diff": 0.0,
+    "t_cut": 1148,
+    "tested_segment": "SHFE.sn1801|2017-08-31|2017-12-27"
+  },
+  "local_time_lock_and_embargo": {
+    "10m": {
+      "max_close_ts": 1514530800,
+      "rows": 122287
+    },
+    "15m": {
+      "max_close_ts": 1514530800,
+      "rows": 85542
+    },
+    "1d": {
+      "max_close_ts": 1514534400,
+      "rows": 5028
+    },
+    "240m": {
+      "max_close_ts": 1514534400,
+      "rows": 15066
+    },
+    "30m": {
+      "max_close_ts": 1514530800,
+      "rows": 68437
+    },
+    "60m": {
+      "max_close_ts": 1514530800,
+      "rows": 31821
+    },
+    "cross_year_overlap_leaks": 0,
+    "flares_total": 16761,
+    "max_fwd_close_ts": 1514530800
+  },
+  "public_code_and_ast": {
+    "breakdown": {
+      "src/__init__.py": 1,
+      "src/funnel_eval_and_models.py": 562,
+      "src/intake_multitf_htf.py": 395,
+      "src/report_builder.py": 299,
+      "src/run_all.py": 40,
+      "src/stage1_flares.py": 428,
+      "src/stage2_features.py": 367,
+      "tests/test_flare_funnel_1617.py": 151,
+      "verify.py": 311
+    },
+    "images": 0,
+    "total_py_lines": 2554,
+    "val_lines": 462,
+    "val_share": 0.1809
+  },
+  "public_manifest_and_protected": {
+    "manifest_files": 24,
+    "protected_baselines_intact": 6
+  },
+  "schema_version": "D13_L_FLARE_FUNNEL_VERIFY_V1",
+  "tamper_tests_10": {
+    "T01_BAR_CUTOFF_LEAK": {
+      "caught": true,
+      "reason": "30m: ge_cut=1, bad_syms=[]"
+    },
+    "T02_FWD_WINDOW_CUTOFF": {
+      "caught": true,
+      "reason": "stage1_flares_1617 leaked >= CUTOFF_TS"
+    },
+    "T03_CROSS_YEAR_EMBARGO_LEAK": {
+      "caught": true,
+      "reason": "Cross-year overlap leak: yr16=1, yr17=0"
+    },
+    "T04_TRANSFER_SYMBOL_LEAK": {
+      "caught": true,
+      "reason": "stage1_flares_1617 contains non-D10 symbol"
+    },
+    "T05_MOVIE_TENSOR_SHAPE": {
+      "caught": true,
+      "reason": "Movie tensor shape mismatch: (2, 32, 24) vs 2"
+    },
+    "T06_PREFIX_LOOKAHEAD": {
+      "caught": true,
+      "reason": "Future close leak into Stage 2 features detected"
+    },
+    "T07_CODE_BUDGET_OVERFLOW": {
+      "caught": true,
+      "reason": "Python line budget exceeded: 2601 > 2600"
+    },
+    "T08_IMAGE_FILE_BLOCKED": {
+      "caught": true,
+      "reason": "Forbidden image files: ['plot.png']"
+    },
+    "T09_FORBIDDEN_AST_REF": {
+      "caught": true,
+      "reason": "Forbidden reference strategy-research-v2 in src/bad.py"
+    },
+    "T10_MANIFEST_SHA_TAMPER": {
+      "caught": true,
+      "reason": "Manifest mismatch: a.md"
+    }
+  },
+  "verdict": "PASS_ALL_REQUESTED_GATES"
+}
