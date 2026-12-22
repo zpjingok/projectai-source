@@ -31,8 +31,8 @@
 - 历史复算严格对账：复算 12 棒去重 `R2_H64_WIDE` 总笔数 **`18606`**（5m=11681 / 15m=3878 / 30m=1945 / 60m=1102），与上一张卡 `18,606` **零差一致**。
 - **独立自然大波（`>= 4 ATR` 去重可评估 `6583` 波）**：起点 `A` 漏识别率 **33.92%**（`C=2233`，`A=4350`）；早期启动区漏识别率 31.51%；波段内任意时刻漏识别率 29.83%。
 - **独立自然超大波（`>= 8 ATR` 去重可评估 `2931` 波）**：起点 `A` 漏识别率 **8.80%**（`C=258`，`A=2673`）；早期启动区漏识别率 7.37%；波段内任意时刻漏识别率 6.24%。
-- **`>= 4 ATR` C 类顺序瀑布前三主因**：`ENDED_EARLY`=93.64%，`BAR64_GIVEBACK`=3.54%，`EARLY_MAE_EXCEEDED`=2.33%，`DURATION_GT_64`=0.49%。
-- **`>= 8 ATR` C 类顺序瀑布前三主因**：`ENDED_EARLY`=72.87%，`BAR64_GIVEBACK`=16.67%，`EARLY_MAE_EXCEEDED`=8.91%，`DURATION_GT_64`=1.55%。
+- **`>= 4 ATR` C 类顺序瀑布前四主因**：`ENDED_EARLY`=93.64%，`BAR64_GIVEBACK`=3.54%，`EARLY_MAE_EXCEEDED`=2.33%，`DURATION_GT_64`=0.49%。
+- **`>= 8 ATR` C 类顺序瀑布前四主因**：`ENDED_EARLY`=72.87%，`BAR64_GIVEBACK`=16.67%，`EARLY_MAE_EXCEEDED`=8.91%，`DURATION_GT_64`=1.55%。
 
 ### 1.3 稳定自然形态类别数量与典型画像（§7 & §8.5，详见 `NATURAL_WAVE_ATLAS.md`）
 - **稳定离散自然形态类别数**：**`0`**（裁决：`CONTINUOUS_SPECTRUM` / `NO_STABLE_DISCRETE_TAXONOMY`）。
