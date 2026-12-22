@@ -1,0 +1,45 @@
+{
+  "indexed_utc": "2026-12-22T08:44:09.703174+00:00",
+  "record": {
+    "commit": "bd0db1f7a822fe0896d03916e33a3678eefc91b9",
+    "components": [
+      "d13_step3a_entry30@1.0",
+      "cal30_scope_engine@1.0",
+      "pool30_l4_common_age4@1.0",
+      "d13_step3a_gov_archive@1.0"
+    ],
+    "dependencies": {
+      "D13-STEP3A-01-DELIVERY": "dual Cloud L3 and local Codex verification plus main ledger 437/438 governance sync"
+    },
+    "evidence": {
+      "shotcut/conversations/2026-12-22_lc5_d13_step3a_archive.md": "770d06e4ef652cc1e2c7059c9cd260a37ad4ce4abc06c2bdecdd6d6301ec4ec6",
+      "work/evo_d13_l2_step3a_entry30_v1/INDEPENDENT_REVIEW_LOCAL.md": "033e0b7bf784ebd38ba89760f1a4b115b88d4db80eed29c338f8b36d31beb20d",
+      "work/evo_d13_l2_step3a_entry30_v1/REPORT.md": "7d164fe778950b67be961dcefd6ebbd19a60657d5151c5f4e4eb32c0451e4ffe",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/scientific_trial_receipt.json": "82a8a2b49b3633d4a6631aa1a5533b5777d6a929c41a3f70595faf9d157a93dd"
+    },
+    "id": "D13-STEP3A-01-REVIEW",
+    "rationale": "Dual independent audit VERIFIED_PASS: Cloud L3 verified dual cleanroom stdlib replay, 6/6 prediction seal chain recomputation, zero-shared-code recomputation of 31 public evidence JSONs within <=1e-12, and 100% blocking of 20 built-in plus 19 external black-box rerender/resign attacks; local Codex verified private prediction files, 6537 first-passage records, 63 child sub-bar ordering records, and 16-state machine consistency. Main ledger runs/evolution_ledger.jsonl byte-exactly appended trial_id 437 and 438 (345 -> 347 lines, 245951 -> 247712 bytes, 00ce1ee7... -> 705bd062...). Closes NB-L3-CAL30-03-01 (21/21 strict-int mirrors) and promotes NB-L3-STEP3A-01 (exact summary.json top-level key-set equality, duplicate-key rejection, strict type equality, full mirror recomputation) as mandatory for all future verify.py scripts. Locks 2020-2023 exposure disclosure, Step 3B DEFERRED, G2_FORMAL_PROMOTION NOT_AUTHORIZED, NEXT_SCIENTIFIC_TICKET NOT_ISSUED, and NEXT NONE.",
+    "reasons": [
+      "INCONCLUSIVE"
+    ],
+    "replay": {
+      "alternatives": "Retains immutable historical frozen_main_ledger_lines=345 snapshots in prior cards; records NB-L3-STEP3A-01 for future cards without mutating bd0db1f7",
+      "authorization": "ISSUED_BY_CLOUD_L3_AND_ZPJ: GOV-D13-STEP3A-LEDGER-ARCHIVE-01 V1.0; Step 3B DEFERRED, G2 NOT_AUTHORIZED, NEXT_SCIENTIFIC_TICKET NOT_ISSUED, NEXT NONE",
+      "code_version": "bd0db1f7a822fe0896d03916e33a3678eefc91b9 (governance sync GOV-D13-STEP3A-LEDGER-ARCHIVE-01 V1.0 on codex/stop-r2p1-closure-archive)",
+      "commands": "python3 -B scripts/check_d121_public_whitelist.py ; python3 -B research_audit/audit.py check ; python3 -B research_audit/audit.py graph ; python3 -B research_audit/audit.py negative ; python3 -B work/evo_d13_l2_step3a_entry30_v1/verify.py --public",
+      "data_cutoff": "Historical exposure permanently disclosed for D10 x 30m l4_common_age4 2016-2023 (2020-2023 outer); 2024(A24), T5, OOT_2025, Vault_2026 remain zero-touched",
+      "data_version": "Governance closure zero real-Y/private-data reads; main ledger runs/evolution_ledger.jsonl synced 345->347 lines (sha256 705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429)",
+      "dependencies_lock": "Python 3 standard library only for audit.py check, check_d121_public_whitelist.py, and verify.py --public",
+      "environment": "macOS Darwin arm64 (local Codex + governance closure) and Cloud L3 isolated cleanroom; pure Python 3 stdlib verification",
+      "model_versions": "d13_step3a_entry30@1.0 audited unchanged; zero model execution during governance closure",
+      "parameters": "protocol_hash=343cefb2c266bdfc67285163e5d71b887a8d9a8e90616bee9d6801f695bc359b; archived_trial_ids=[437,438]; research_audit_records=34",
+      "seeds": "Governance closure consumes 0 new seeds; Step 3A bootstrap seeds immutable in work/evo_d13_l2_step3a_entry30_v1/evidence/cluster_inference.json"
+    },
+    "review": "Cloud L3 VERIFIED_PASS + local Codex VERIFIED_PASS + local 1x1 auditor PASS (INDEPENDENT_REVIEW_LOCAL.md); governance archive closed under GOV-D13-STEP3A-LEDGER-ARCHIVE-01 (zero compute, zero private data reads, zero subagents).",
+    "science": "G1_ENTRY_RANKING_NOT_ESTABLISHED",
+    "scope": "LC5-EVO-D1.3 Step 3A (D13-L2-STEP3A-ENTRY30-01 V1.0) dual independent verification (Cloud L3 + local Codex) and GOV-D13-STEP3A-LEDGER-ARCHIVE-01 governance sync",
+    "verdict": "VERIFIED_PASS"
+  },
+  "sha256": "3d2a699bdc642b75c4a03416b7eb65e1f540e0e64d788f40aaea505331e300a0",
+  "version": 1
+}

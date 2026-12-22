@@ -1,0 +1,42 @@
+{
+  "indexed_utc": "2026-12-22T08:44:09.049133+00:00",
+  "record": {
+    "commit": "bd0db1f7a822fe0896d03916e33a3678eefc91b9",
+    "components": [
+      "d13_step3a_entry30@1.0",
+      "cal30_scope_engine@1.0",
+      "pool30_l4_common_age4@1.0",
+      "base30_d10_30m@1.0"
+    ],
+    "dependencies": {},
+    "evidence": {
+      "shotcut/conversations/2026-12-22_lc5_d13_step3a_archive.md": "770d06e4ef652cc1e2c7059c9cd260a37ad4ce4abc06c2bdecdd6d6301ec4ec6",
+      "work/evo_d13_l2_step3a_entry30_v1/DELIVERY.json": "26b7b27d02fd0cbd23b6834afd45d9648626e7f1a77c964b3b7a367a20b72ad6",
+      "work/evo_d13_l2_step3a_entry30_v1/SCOPE.json": "fbeecd0ed90134101e2240f19a95cdd119895a5b845b6ee56c11df424d03f27b",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/stage_a_closeout.json": "744789b42c5eac09c75158e7369d9244984347e508c770131396aad35d06a710",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/upstream_binding.json": "5cc8756647dec54c26ae93d385ae45dda7741035c66e0cfe65021a20ef8819b1"
+    },
+    "id": "D13-STEP3A-01-PLAN",
+    "rationale": "Preregisters one-shot real historical entry-ranking test D13-L2-STEP3A-ENTRY30-01-TKT01 (reserved main ledger trial_id 437 status PRE_REGISTERED_RESERVED_PENDING_GOVERNANCE_SYNC from work/evo_d13_l2_step3a_entry30_v1/contract/PREREGISTRATION.json sha256 02ba7ef879a18acf032f9b00b3e0b87fd0aa55816db4a11d95bcef4f1bb8cd07 and paired terminal ID 438, anchored via shotcut/conversations/2026-12-22_lc5_d13_step3a_archive.md). Discloses unregistered D1.3 upstream commit chain: 33cc5e06 (D1.3 addendum) -> 793570ca (BASE30 VERIFIED_PASS) -> db26f246 (GOV-POST-BASE30) -> 62f38b71 (POOL30 VERIFIED_PASS) -> b680affc (CAL30-V1 CALIBRATION_FAIL) -> dc19c278 (CAL30-V2 CALIBRATION_FAIL) -> cfaf055d (CLOSEOUT VERIFIED_PASS) -> 47ca7025 (CAL30-03-SCOPE VERIFIED_PASS + CALIBRATION_PASS for STEP_3A_G1_ENTRY_RANKING). Stage A A01..A06 passed with real_y=0 before any real label access, locking D10 x 30m x H8 x AGE4 (3776 outer H12 clean events / 2086 waves), 2 slots (S1/S2), delta_auc=0.010, IUT + Holm 0.025/0.050, G0..G7, non-rescue clauses, Step 3B DEFERRED, and G2 NOT_AUTHORIZED.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Strict non-rescue preregistration: no slot add/drop, no delta relaxation, no year/symbol drop, no G2 or alarm hit-rate substitution for G1",
+      "authorization": "ZPJ dispatch of D13-L2-STEP3A-ENTRY30-01 V1.0 (1 planned ticket D13-L2-STEP3A-ENTRY30-01-TKT01, reserved trial_ids 437/438); Step 3B DEFERRED, G2 NOT_AUTHORIZED, NEXT NONE",
+      "code_version": "bd0db1f7a822fe0896d03916e33a3678eefc91b9 (parent 47ca702526c544ab4f2bb36a32afcf687ad6def9)",
+      "commands": "python3 -B work/evo_d13_l2_step3a_entry30_v1/src/run_d13_l2_step3a_entry30_v1.py --run-stage-a ; python3 -B work/evo_d13_l2_step3a_entry30_v1/verify.py --public",
+      "data_cutoff": "2024-01-01 00:00:00 CST exclusive (Shanghai close_ts < 1704067200); 2024(A24), T5, OOT_2025, Vault_2026, SHFE.au/ag, MT4, and hand-drawn outcomes physically blocked",
+      "data_version": "Zero real Y in Stage A (real_y_count_in_stage_a=0); read-only binding to BASE30 (793570ca), POOL30 (62f38b71: 6558 AGE4, 3776 outer H12 clean events, 2086 unique waves), CAL30-V2 (dc19c278), CAL30-03-SCOPE (47ca7025)",
+      "dependencies_lock": "Offline verify.py uses Python 3 standard library only (zero third-party deps); Stage A upstream SHA-256 bindings frozen in work/evo_d13_l2_step3a_entry30_v1/evidence/upstream_binding.json",
+      "environment": "macOS Darwin arm64; Stage A executed in repo .venv Python 3.12 (OMP/OPENBLAS/MKL_NUM_THREADS=1); offline verification uses /usr/bin/python3 -I -B pure stdlib",
+      "model_versions": "4 frozen logistic+Platt arms: M0 (8 cols), M1_unordered (59 cols), M1_L2_01 (63 cols), M1_L2_02 (63 cols); frozen CAL30-V2 cal_engine.py",
+      "parameters": "protocol_hash=343cefb2c266bdfc67285163e5d71b887a8d9a8e90616bee9d6801f695bc359b; stage_a_seal_sha256=744789b42c5eac09c75158e7369d9244984347e508c770131396aad35d06a710; D10 x 30m x H8 (+4 purge), u=1.0, d=1.0, ATR60_T0, AGE4, m=2 (S1/S2), delta_auc=0.010, B=20000, primary_sync=calendar_5d",
+      "seeds": "Seed namespace D13-L2-STEP3A-ENTRY30-01 verified zero-collision in Stage A A06 (real_y=0)"
+    },
+    "review": "Stage A A01..A06 zero-Y gates 6/6 PASS (e08_backtest/core_v1/FROZEN.sha256 11/11, POOL30/BASE30 10/10 Parquets, A05 V2 parity max abs diff 4.97e-13 <= 1e-12, A06 16/16 counterexamples and 6/6 guard sentinels); audited at commit bd0db1f7 by local 1x1 auditor, Cloud L3, and local Codex.",
+    "science": "PREREGISTERED_PENDING_EXECUTION",
+    "scope": "LC5-EVO-D1.3 Step 3A (D13-L2-STEP3A-ENTRY30-01 V1.0) pre-unblind Stage A preregistration and zero-Y gate closeout (STEP_3A_G1_ENTRY_RANKING)",
+    "verdict": "PREREGISTERED"
+  },
+  "sha256": "7469cc5005b38b61218d0098903e90bfa42bfc4b13e752cd0aefda1d95d218cb",
+  "version": 1
+}
