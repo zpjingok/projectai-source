@@ -1,12 +1,12 @@
 {
   "counts_by_risk_type": {
-    "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK": 5,
-    "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING": 4,
+    "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK": 6,
+    "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING": 5,
     "WARMUP_OR_BOUNDARY_APPROXIMATION": 3
   },
   "counts_by_severity": {
     "CRITICAL": 3,
-    "HIGH": 6,
+    "HIGH": 8,
     "MEDIUM": 3
   },
   "risks": [
@@ -165,11 +165,37 @@
       "risk_type": "WARMUP_OR_BOUNDARY_APPROXIMATION",
       "severity": "MEDIUM",
       "source_path": "quant_lib/self_learner/phase3_atlas/wide_context_features.py"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.SCURVE_ENTRY_GATES_V1",
+      "description": "Architectural layering inversion (`regimes -> exits / entries`) found across 4 `quant_lib/regimes/` modules: `scurve_entry_gates/v1.py`, `ma355060_conduction/v1.py`, `ma5060_dynamic_support/v1.py` import `quant_lib.exits.*`, and `fresh_slow_arc_first_wave/v2.py` imports `quant_lib.entries.*`.",
+      "line_range": [
+        17,
+        20
+      ],
+      "remediation": "Physically prohibit any `CORE.*` module from importing `entries/` or `exits/`; keep strategy gates out of objective core.",
+      "risk_id": "CR-13",
+      "risk_type": "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING",
+      "severity": "HIGH",
+      "source_path": "quant_lib/regimes/scurve_entry_gates/v1.py"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT",
+      "description": "8 offline `Design_2025_2026` forward-excursion / sample-pool audit CLI scripts (`multi_ma_s_fsm/gate12_*` [6], `pocket_drop_s_fsm/gate12_*` [1], `entries/.../run_agent_benchmark.py` [1]) reside directly inside causal `regimes/` and `entries/` directories.",
+      "line_range": [
+        1,
+        20
+      ],
+      "remediation": "Explicitly quarantined as `OUT_OF_CORE_OFFLINE_AUDIT_CLI` (`DEPRECATE`); strictly barred from blind core imports.",
+      "risk_id": "CR-14",
+      "risk_type": "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK",
+      "severity": "HIGH",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/gate12_dacb_audit.py"
     }
   ],
   "schema_version": "D13_FSM_INVENTORY_CAUSAL_RISK_REGISTER_V1",
   "strict_distinction_rule": "Future lookahead / post-hoc leaks are separated physically from strategy threshold / outcome coupling and warmup approximations.",
-  "total_risks": 12,
-  "version": "V1.0",
+  "total_risks": 14,
+  "version": "V1.1",
   "work_order": "D13-FSM-INVENTORY-01"
 }

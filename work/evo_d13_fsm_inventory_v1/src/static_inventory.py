@@ -31,10 +31,33 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 WORK_ORDER_ID = "D13-FSM-INVENTORY-01"
-VERSION = "V1.0"
+VERSION = "V1.1"
+CONTRACT_VERSION = "V1.0"
 EXPECTED_BRANCH = "codex/stop-r2p1-closure-archive"
-EXPECTED_HEAD = "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0"
-EXPECTED_PARENT = "bd0db1f7a822fe0896d03916e33a3678eefc91b9"
+EXPECTED_BASE_PARENT = "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0"
+EXPECTED_HEAD = "3d8d9a112856a7b080bf90f54529247956174189"
+EXPECTED_PARENT = "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0"
+
+MANDATORY_DEEP_AUDIT_DOMAINS: Tuple[str, ...] = (
+    "quant_lib/regimes/",
+    "quant_lib/entries/",
+    "quant_lib/exits/",
+    "quant_lib/strategies/",
+    "quant_lib/diagnostics/",
+)
+
+
+def is_mandatory_impl_py(rel: str) -> bool:
+    """Return True iff `rel` is a non-test, non-archive implementation `.py` inside mandatory core strategy domains."""
+    if not rel.endswith(".py"):
+        return False
+    if not rel.startswith(MANDATORY_DEEP_AUDIT_DOMAINS):
+        return False
+    if "/test_" in rel or rel.endswith("_test.py") or "/tests/" in rel or "/archive/" in rel:
+        return False
+    if rel.endswith("__init__.py") and rel != "quant_lib/regimes/ma_primitives/__init__.py":
+        return False
+    return True
 
 EXPECTED_LEDGER_LINES = 347
 EXPECTED_LEDGER_BYTES = 247712
@@ -2692,6 +2715,964 @@ def _build_asset_catalog_specs() -> List[Dict[str, Any]]:
             "required_changes": "Prototype only; excluded from CORE.*.",
             "evidence_reference": "strategy-research-v2/STR-V2-0014_离场研究_均线离场/当前研究/exit_deceleration_v0.py",
         },
+    ] + _build_extended_core_domain_specs()
+
+
+def _mk_ext(
+    asset_id: str,
+    source_path: str,
+    symbol_name: str,
+    lineage_id: str,
+    canonical_definition: str,
+    target_core_module: str,
+    reuse_class: str,
+    *,
+    input_columns: Optional[List[str]] = None,
+    output_columns: Optional[List[str]] = None,
+    lookback_bars: int = 60,
+    required_warmup: str = "60 bars",
+    availability_rule: str = "Strictly causal <= i; continuous OHLC bar sequence.",
+    confirmation_delay: int = 0,
+    future_lookahead: str = "NONE",
+    direction_convention: str = "AFFINE_MIRROR_FLOAT64_ORIGIN_SHIFT",
+    normalization: str = "ATR14_LEGACY",
+    missing_semantics: str = "Returns inactive/0/NaN on warmup; lacks explicit 8-category UNKNOWN_*.",
+    parameter_count: int = 5,
+    parameter_provenance: str = "EMPIRICAL_LEGACY_RULE",
+    strategy_coupling: str = "MEDIUM",
+    outcome_coupling: str = "NONE",
+    side_effects: str = "NONE",
+    dependency_ids: Optional[List[str]] = None,
+    required_changes: str = "Superseded by or decomposed onto frozen CORE.* 11-MA ATR60_raw contracts.",
+) -> Dict[str, Any]:
+    return {
+        "asset_id": asset_id,
+        "source_path": source_path,
+        "symbol_name": symbol_name,
+        "legacy_fsm_id": None,
+        "lineage_id": lineage_id,
+        "canonical_definition": canonical_definition,
+        "target_core_module": target_core_module,
+        "input_columns": list(input_columns or ["opens", "highs", "lows", "closes"]),
+        "output_columns": list(output_columns or ["state_or_signals"]),
+        "lookback_bars": int(lookback_bars),
+        "required_warmup": required_warmup,
+        "availability_rule": availability_rule,
+        "confirmation_delay": int(confirmation_delay),
+        "future_lookahead": future_lookahead,
+        "direction_convention": direction_convention,
+        "normalization": normalization,
+        "missing_semantics": missing_semantics,
+        "parameter_count": int(parameter_count),
+        "parameter_provenance": parameter_provenance,
+        "strategy_coupling": strategy_coupling,
+        "outcome_coupling": outcome_coupling,
+        "side_effects": side_effects,
+        "dependency_ids": list(dependency_ids or []),
+        "reuse_class": reuse_class,
+        "review_status": "STATIC_REVIEWED",
+        "required_changes": required_changes,
+        "evidence_reference": source_path,
+    }
+
+
+def _build_extended_core_domain_specs() -> List[Dict[str, Any]]:
+    """V1.1 complete static audit of all remaining 107 non-test implementation files across regimes/entries/exits/strategies."""
+    r = "quant_lib/regimes/"
+    e = "quant_lib/entries/"
+    x = "quant_lib/exits/"
+    s = "quant_lib/strategies/"
+
+    return [
+        # ---- A. Remaining 49 non-test implementation files in quant_lib/regimes/ (100% coverage = 75/75) ----
+        _mk_ext(
+            "LEGACY.REGIMES.BIG_MA_BACKGROUND_V1", r + "big_ma_background/v1.py", "precompute_big_ma_background", "big_ma_background",
+            "Big-MA (P1,P2,P3) background direction & pullback location classifier (F1 slope consensus, F2 price location, F3 stack order) via 3-bar sqrt(p) slope.",
+            "CORE.FAN_STRUCTURE", "WRAP_INTERFACE",
+            output_columns=["f1_state", "f2_state", "f3_state"], lookback_bars=303, required_warmup="max(P3+3, 14) = 303 bars",
+            normalization="SMA_ATR14_AND_SQRT_P_3BAR", parameter_count=3, strategy_coupling="LOW",
+            dependency_ids=["LEGACY.REGIMES.MA355060_ORBIT_V1"],
+            required_changes="Decompose onto CORE.MA_KINEMATICS + CORE.FAN_STRUCTURE L3/L4 read-only aggregation on ATR60_raw.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.BIG_MA_BACKGROUND_V2", r + "big_ma_background/v2.py", "classify_big_ma_background_v2", "big_ma_background",
+            "Big-MA background v2 partitioning MIXED into 3 sub-states (M1_FastLead, M2_EnvelopeBreak, M3_SlopeDiverge).",
+            "CORE.FAN_STRUCTURE", "WRAP_INTERFACE",
+            output_columns=["v2_state"], lookback_bars=303, required_warmup="303 bars",
+            normalization="SMA_ATR14_AND_SQRT_P_3BAR", parameter_count=4, strategy_coupling="LOW",
+            dependency_ids=["LEGACY.REGIMES.BIG_MA_BACKGROUND_V1"],
+            required_changes="Express MIXED sub-states from CORE.MA_KINEMATICS 9-cell signs + CORE.MA_RELATION.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.CLIMAX_ORBIT_V1", r + "climax_orbit_fsm/v1.py", "scan_climax_orbit_for_side", "climax_orbit",
+            "Legacy v1 climax detachment vs steady orbit FSM (superseded by LEGACY.FSM_10 climax_orbit_fsm/v2.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=120, required_warmup="120 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=6,
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.REGIMES.FLOW_FLUENCY_MA"],
+            required_changes="Superseded by LEGACY.FSM_10 (v2.py) and listed in forbidden_legacy_v1_aliases.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.DISTILLED_PRESETS_V1", r + "distilled_c0_microvalley_fsm/distilled_presets_v1.py", "scan_box_pinch_guard_for_side", "distilled_c0_microvalley",
+            "Composite pre-2025 white-box presets (BoxPinchGuard, SwingC0CompressedFan, ShortMicroValley) mounting 8 legacy FSMs + LOWCOST6 metadata.",
+            "OUT_OF_CORE_REGIME_CONSUMER", "WRAP_INTERFACE",
+            output_columns=["bpg_state", "sc0_state", "smv_state"], lookback_bars=168, required_warmup="168 bars",
+            normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=12, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_01", "LEGACY.FSM_03", "LEGACY.FSM_04", "LEGACY.FSM_05", "LEGACY.FSM_06", "LEGACY.FSM_07", "LEGACY.FSM_09", "LEGACY.FSM_10"],
+            required_changes="Keep outside CORE.*; composite strategy consumer over base kinematics & fan layers.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.EARLY_ARC_PRE_CROSS_V1", r + "early_arc_pre_cross_fsm/early_arc_pre_cross_v1.py", "precompute_early_arc_pre_cross_context", "early_arc_pre_cross",
+            "Zero-magic pre-cross reversal-arc initial turn FSM on domain s*(MA20-MA35)<=0 with 5/10 aligned, v20>v35, and optional ~is_coil.",
+            "CORE.MA_RELATION", "WRAP_INTERFACE",
+            output_columns=["F1", "F2", "F3", "pre_cross"], lookback_bars=60, required_warmup="37 bars (+ box_ma_comp 60)",
+            normalization="SIGN_ONLY_PURE_SMA", parameter_count=0, strategy_coupling="LOW",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_09"],
+            required_changes="Directly expressible via CORE.MA_RELATION (INVERTED_NARROWING on 20-35 & ORDERED on 5-10) + CORE.MA_KINEMATICS without adding a core module.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.FAST_MA_OVERTAKE_STALL_V1", r + "fast_ma_overtake_stall_fsm/fast_ma_overtake_stall_v1.py", "scan_fast_ma_overtake_stall_for_side", "fast_ma_overtake_stall",
+            "Left-side fast/slow MA overtake (v5>v3 while a3<0) & MA10 causal peak-stall (v10<=0.78*v10_pk) + SMA5 dropout break C(t)<C(t-4).",
+            "CORE.MA_KINEMATICS", "WRAP_INTERFACE",
+            output_columns=["FMS0..FMS3", "FMS_F1..F3"], lookback_bars=25, required_warmup="25 bars",
+            normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=5, strategy_coupling="LOW",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"],
+            required_changes="Expressible cleanly via CORE.MA_KINEMATICS (v_3, a_3, v_5, v_10) + CORE.MA_CONTRIBUTION + CORE.PRICE_PATH_MINIMAL on ATR60_raw.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.FLOW_FLUENCY_KLINE", r + "flow_fluency/kline_fluency.py", "scan_kline_fluency", "flow_fluency_kline",
+            "Layer-A pure-OHLC K-line laminar flow, path efficiency, midpoint linearity, and single-bar spike guard (zero MA dependency).",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["k_state", "efficiency", "overlap"], lookback_bars=20, required_warmup="20 bars",
+            normalization="WILDER_ATR14_FROM_CTX", parameter_count=4, strategy_coupling="LOW",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"],
+            required_changes="Migrate pure-OHLC efficiency & bar range metrics onto CORE.PRICE_PATH_MINIMAL on ATR60_raw.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.FLOW_FLUENCY_MA", r + "flow_fluency/ma_fluency.py", "scan_ma_fluency", "flow_fluency_ma",
+            "Layer-B single-MA trajectory smoothness & jerkiness/kink continuous state stream over ma_primitives.",
+            "CORE.MA_KINEMATICS", "WRAP_INTERFACE",
+            output_columns=["m_state", "jerk_flag"], lookback_bars=60, required_warmup="p + 20 bars",
+            normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="LOW",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"],
+            required_changes="Express smoothness/kink transitions via CORE.MA_KINEMATICS R15-B 9-cell signs and acceleration.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.FOREFRONT_MA_SYNC_V1", r + "forefront_ma_sync_fsm/v1.py", "scan_forefront_sync_for_side", "forefront_ma_sync",
+            "Upstream forefront-trigger MA sync FSM defining echo_uf = v_f - (u/f)*v_u (window drop-out desync when MA10 turns up from rolloff while MA5 presses down) + Good-K compensation.",
+            "CORE.MA_CONTRIBUTION", "WRAP_INTERFACE",
+            output_columns=["S0..S4", "echo_uf", "K0..K3"], lookback_bars=40, required_warmup="max(2*f, 35) = 40 bars",
+            normalization="WILDER_ATR14_AND_SQRT_P", parameter_count=6, strategy_coupling="MEDIUM",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12"],
+            required_changes="Window drop-out echo directly superseded by CORE.MA_CONTRIBUTION exact I vs R (PASSIVE_ROLLOFF_ONLY vs ACTIVE_DOMINANT); strip Good-K entry rescue.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.FRESH_SLOW_ARC_V1", r + "fresh_slow_arc_first_wave/v1.py", "precompute_fresh_arc_context", "fresh_slow_arc_first_wave",
+            "Slow-MA reversal-arc first-wave ('only trade first wave') counter and signal filter.",
+            "CORE.TEMPORAL_EVENTS", "WRAP_INTERFACE",
+            output_columns=["arc_wave_count", "is_first_wave"], lookback_bars=120, required_warmup="120 bars",
+            normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=3, strategy_coupling="MEDIUM",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12"],
+            required_changes="Track wave/roundtrip index objectively via CORE.TEMPORAL_EVENTS roundtrip_cycle_index without entry filtering.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.FRESH_SLOW_ARC_V2", r + "fresh_slow_arc_first_wave/v2.py", "precompute_fresh_arc_v2_context", "fresh_slow_arc_first_wave",
+            "Fresh slow-arc v2 combining first-wave + pro-slow S3 relay + counter-slow gate; VIOLATES layering by importing entries.s_curve.single_ma_scurve inside regimes/.",
+            "CORE.TEMPORAL_EVENTS", "REFACTOR_CAUSAL",
+            output_columns=["v2_policy_mask"], lookback_bars=120, required_warmup="120 bars",
+            normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=5, strategy_coupling="HIGH (regimes->entries layering inversion)",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12", "LEGACY.REGIMES.FRESH_SLOW_ARC_V1", "LEGACY.ENTRIES.SINGLE_MA_SCURVE"],
+            required_changes="Break regimes->entries layering inversion; reconstruct cleanly atop CORE.TEMPORAL_EVENTS + CORE.FAN_STRUCTURE.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.KLINE_CONSEC_K", r + "kline_primitives/consec_k.py", "scan_consec_k", "kline_primitives_sub",
+            "Neutral pure-OHLC consecutive top/bottom K-line geometry scanner.",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["consec_k_events"], lookback_bars=20, required_warmup="15 bars",
+            normalization="GAP_RESET_SMA_ATR14", parameter_count=3, strategy_coupling="NONE",
+            dependency_ids=["LEGACY.FSM_08"],
+            required_changes="Align ATR normalization with ATR60_raw / CORE.PRICE_PATH_MINIMAL if promoted.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.KLINE_FRACTAL", r + "kline_primitives/fractal.py", "scan_fractal", "kline_primitives_sub",
+            "Neutral pure-OHLC 3-bar/multi-bar fractal top/bottom scanner (strict causal confirmation delay >= 1..2 bars after pivot).",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["fractal_events"], lookback_bars=20, required_warmup="15 bars", confirmation_delay=1,
+            normalization="GAP_RESET_SMA_ATR14", parameter_count=3, strategy_coupling="NONE",
+            dependency_ids=["LEGACY.FSM_08"],
+            required_changes="Enforce explicit event_time < confirmed_at timestamp ordering in Layer C.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.KLINE_FRACTAL_SEQ", r + "kline_primitives/fractal_seq.py", "scan_fractal_seq", "kline_primitives_sub",
+            "Composite fractal sequence (top-then-consec-bottom / bottom-then-consec-top) neutral geometry scanner.",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["fractal_seq_events"], lookback_bars=30, required_warmup="20 bars", confirmation_delay=1,
+            normalization="GAP_RESET_SMA_ATR14", parameter_count=3, strategy_coupling="NONE",
+            dependency_ids=["LEGACY.REGIMES.KLINE_FRACTAL"],
+            required_changes="Keep as optional pure-price consumer with explicit confirmation_delay timestamps.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.KLINE_PULLBACK_GOODK_SEQ", r + "kline_primitives/pullback_goodk_seq_v1.py", "scan_pullback_goodk_seq_for_side", "kline_primitives_sub",
+            "Pullback body-decay sequence & multi-bar three-methods relay FSM over twin_ma_floor_fsm.",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["pb_goodk_state"], lookback_bars=60, required_warmup="60 bars",
+            normalization="SMA_ATR14_TWIN_FLOOR", parameter_count=5, strategy_coupling="MEDIUM",
+            dependency_ids=["LEGACY.REGIMES.TWIN_MA_FLOOR"],
+            required_changes="Decouple candle body-decay metrics onto CORE.PRICE_PATH_MINIMAL.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.KLINE_SINGLE_K", r + "kline_primitives/single_k.py", "scan_single_k", "kline_primitives_sub",
+            "Neutral pure-OHLC single-bar (K1) strong-body / wick-absorption geometry primitive.",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["single_k_events"], lookback_bars=15, required_warmup="15 bars",
+            normalization="GAP_RESET_SMA_ATR14", parameter_count=3, strategy_coupling="NONE",
+            dependency_ids=["LEGACY.FSM_08"],
+            required_changes="Normalize bar range & body by ATR60_raw when paired with CORE.PRICE_PATH_MINIMAL.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.KLINE_TREND_K", r + "kline_primitives/trend_k.py", "scan_trend_k", "kline_primitives_sub",
+            "Neutral pure-OHLC 1..5 bar trend continuation K-line sequence primitive.",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["trend_k_events"], lookback_bars=20, required_warmup="15 bars",
+            normalization="GAP_RESET_SMA_ATR14", parameter_count=3, strategy_coupling="NONE",
+            dependency_ids=["LEGACY.FSM_08"],
+            required_changes="Align with CORE.PRICE_PATH_MINIMAL impulse_duration & range_atr.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.KLINE_TWO_BAR_K", r + "kline_primitives/two_bar_k.py", "scan_two_bar_k", "kline_primitives_sub",
+            "Neutral pure-OHLC 2-bar reversal & sweep-reclaim K-line geometry primitive.",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["two_bar_k_events"], lookback_bars=15, required_warmup="15 bars",
+            normalization="GAP_RESET_SMA_ATR14", parameter_count=3, strategy_coupling="NONE",
+            dependency_ids=["LEGACY.FSM_08"],
+            required_changes="Normalize by ATR60_raw if used as downstream P1/price-action consumer.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MA102035_REL_5060_ACCEL", r + "ma102035_rel_5060_accel_fsm/ma102035_rel_5060_accel_v1.py", "scan_ma102035_rel_5060_accel_for_side", "ma102035_rel_5060_accel",
+            "Singularity-free arctan angular-diff & linear excess velocity grading FSM (ACC0..ACC4) for 10-20-35 vs 50/60; duplicates local SMA/ATR14.",
+            "CORE.FAN_STRUCTURE", "WRAP_INTERFACE",
+            output_columns=["ACC0..ACC4", "dtheta10", "dtheta20"], lookback_bars=65, required_warmup="65 bars",
+            normalization="LOCAL_SMA_ATR14_5BAR_ARCTAN", parameter_count=10, strategy_coupling="MEDIUM",
+            required_changes="Remove duplicate local SMA/ATR14 kernel; derive relative layer velocities from CORE.MA_KINEMATICS + CORE.FAN_STRUCTURE on ATR60_raw.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MA2035_ORBIT_V1", r + "ma2035_orbit_fsm/ma2035_orbit_v1.py", "scan_ma2035_orbit_for_side", "ma2035_orbit",
+            "Legacy v1 MA20-MA35 parallel orbit FSM (superseded by LEGACY.FSM_03 ma2035_orbit_v2.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", confirmation_delay=2, normalization="WILDER_ATR14_LEVER_ARM", parameter_count=6,
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12", "LEGACY.REGIMES.MA_LINE_PRIMITIVE", "LEGACY.FSM_07"],
+            required_changes="Superseded by LEGACY.FSM_03 (v2) and listed in forbidden_legacy_v1_aliases.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MA355060_CONDUCTION_V1", r + "ma355060_conduction/v1.py", "evaluate_bar_conduction", "ma355060_conduction",
+            "MA35/MA50/MA60 dynamic conduction state machine; VIOLATES layering by importing exits.parabolic_danger_k.v1 inside regimes/.",
+            "CORE.FAN_STRUCTURE", "REFACTOR_CAUSAL",
+            output_columns=["conduction_state"], lookback_bars=65, required_warmup="65 bars",
+            normalization="LOCAL_SMA_ATR14_FROM_EXITS", parameter_count=5, strategy_coupling="MEDIUM (regimes->exits layering inversion)",
+            dependency_ids=["LEGACY.EXITS.PARABOLIC_DANGER_K"],
+            required_changes="Remove regimes->exits import inversion; express 35-50-60 conduction via CORE.MA_RELATION + CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MA355060_ORBIT_V1", r + "ma355060_orbit_fsm/v1.py", "precompute_orbit_fsm_context", "ma355060_orbit",
+            "MA35-50/60 dual-stage orbit FSM (A_Ignition / B_Cruise) featuring causal 5-bar flat-price deduction openness Z_hat_N and sliding_window_view SMA/ATR14.",
+            "CORE.MA_CONTRIBUTION", "WRAP_INTERFACE",
+            output_columns=["state", "Z_hat_N", "G12", "G23"], lookback_bars=65, required_warmup="65 bars", confirmation_delay=2,
+            normalization="LOCAL_SMA_ATR14_SQRT_N", parameter_count=5, strategy_coupling="MEDIUM",
+            required_changes="Consolidate 5-bar window deduction primitive into CORE.MA_CONTRIBUTION and remove duplicate SMA/ATR14 kernel.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MA5060_DYNAMIC_SUPPORT_V1", r + "ma5060_dynamic_support/v1.py", "classify_ma5060_state", "ma5060_dynamic_support",
+            "MA50/MA60 dynamic floor support classifier; VIOLATES layering by importing exits.parabolic_danger_k.v1 inside regimes/.",
+            "CORE.FAN_STRUCTURE", "REFACTOR_CAUSAL",
+            output_columns=["ma5060_state"], lookback_bars=65, required_warmup="65 bars",
+            normalization="LOCAL_SMA_ATR14_FROM_EXITS", parameter_count=4, strategy_coupling="MEDIUM (regimes->exits layering inversion)",
+            dependency_ids=["LEGACY.EXITS.PARABOLIC_DANGER_K"],
+            required_changes="Remove regimes->exits import inversion; read L2 (50-60) directly from CORE.MA_RELATION + CORE.FAN_STRUCTURE.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MA_CASCADE_V1", r + "ma_cascade_progression_fsm/ma_cascade_v1.py", "scan_ma_cascade_for_side", "ma_cascade_progression",
+            "Legacy v1 sequential MA cascade progression FSM (superseded by ma_cascade_v3.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=6, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.CONSOLIDATION_BREAKOUT", "LEGACY.FSM_03", "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12"],
+            required_changes="Superseded by ma_cascade_v3 and CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MA_CASCADE_V2", r + "ma_cascade_progression_fsm/ma_cascade_v2.py", "scan_ma_cascade_v2_for_side", "ma_cascade_progression",
+            "Legacy v2 modular lifecycle orchestrator mounting 4 sub-FSMs (superseded by ma_cascade_v3.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=6, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.FSM_09", "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT", "LEGACY.FSM_03", "LEGACY.REGIMES.MA60120_BRIDGE"],
+            required_changes="Superseded by ma_cascade_v3 and decoupled CORE.FAN_STRUCTURE + CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MACRO_CONTEXT_V1", r + "macro_context_fsm/v1.py", "scan_macro_context_for_side", "macro_context",
+            "Layer-1 80-bar macro script FSM (M0..M4: cons ignition, trend/arc, deep rev W1, range-edge chase) using box efficiency er80, pos80, MA20/60 crosses, MA60 quadratic arc.",
+            "CORE.PRICE_PATH_MINIMAL", "WRAP_INTERFACE",
+            output_columns=["M0..M4", "er80", "pos80", "q_a60"], lookback_bars=160, required_warmup="140 bars",
+            normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=8, strategy_coupling="MEDIUM",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT"],
+            required_changes="Decompose box efficiency/position onto CORE.PRICE_PATH_MINIMAL and MA20/60 crossings onto CORE.MA_RELATION.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MESO_WAVE_EVOLUTION_V1", r + "meso_wave_evolution/v1.py", "scan_meso_wave_evolution", "meso_wave_evolution",
+            "Multi-scale mesoscopic wave evolution sensor (5-10-20, 10-20-35, 20-35-60) introducing causal EMA alongside SMA to suppress SMA window-drop echo.",
+            "CORE.MA_CONTRIBUTION", "WRAP_INTERFACE",
+            output_columns=["S0..S5"], lookback_bars=65, required_warmup="65 bars",
+            normalization="LOCAL_SMA_ATR14_AND_EMA_SQRT_N", parameter_count=6, strategy_coupling="MEDIUM",
+            required_changes="Replace EMA workaround with CORE.MA_CONTRIBUTION exact SMA active-vs-rolloff decomposition (I vs R) on ATR60_raw.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT", r + "multi_ma_s_fsm/gate12_dacb_audit.py", "main", "offline_regime_audit_cli",
+            "Offline Gate-1/Gate-2 Design_2025_2026 evaluation CLI script sitting inside quant_lib/regimes/ (NOT a causal regime module).",
+            "OUT_OF_CORE_OFFLINE_AUDIT_CLI", "DEPRECATE",
+            lookback_bars=0, required_warmup="0", availability_rule="OFFLINE_AUDIT_SCRIPT_FORBIDDEN_IN_CORE",
+            future_lookahead="INTENTIONAL_OFFLINE_EVAL_AUDIT_FORBIDDEN_IN_CORE", direction_convention="AUDIT_SCRIPT", normalization="AUDIT_SCRIPT",
+            parameter_count=0, strategy_coupling="HIGH", outcome_coupling="OFFLINE_FORWARD_EVAL_AUDIT", side_effects="READS_DESIGN_2025_2026_DATA",
+            dependency_ids=["LEGACY.REGIMES.IN_TREND_S_FSM", "LEGACY.REGIMES.MULTI_MA_S_V1", "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER", "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK"],
+            required_changes="Physically exclude from CORE.*; relocate/retire offline audit scripts out of causal regimes/.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO12_AUDIT", r + "multi_ma_s_fsm/gate12_evo12_audit.py", "main", "offline_regime_audit_cli",
+            "Offline Gate-1/Gate-2 Design_2025_2026 evaluation CLI for Evo1+Evo2 sitting inside quant_lib/regimes/.",
+            "OUT_OF_CORE_OFFLINE_AUDIT_CLI", "DEPRECATE",
+            lookback_bars=0, required_warmup="0", availability_rule="OFFLINE_AUDIT_SCRIPT_FORBIDDEN_IN_CORE",
+            future_lookahead="INTENTIONAL_OFFLINE_EVAL_AUDIT_FORBIDDEN_IN_CORE", direction_convention="AUDIT_SCRIPT", normalization="AUDIT_SCRIPT",
+            parameter_count=0, strategy_coupling="HIGH", outcome_coupling="OFFLINE_FORWARD_EVAL_AUDIT", side_effects="READS_DESIGN_2025_2026_DATA",
+            dependency_ids=["LEGACY.REGIMES.IN_TREND_S_FSM", "LEGACY.ENTRIES.SCURVE_EVOLVED_V1", "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK"],
+            required_changes="Physically exclude from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO_STEPA_AUDIT", r + "multi_ma_s_fsm/gate12_evo_step_a_audit.py", "main", "offline_regime_audit_cli",
+            "Offline Option-A Gate-1/Gate-2 Design_2025_2026 dissection audit CLI sitting inside quant_lib/regimes/.",
+            "OUT_OF_CORE_OFFLINE_AUDIT_CLI", "DEPRECATE",
+            lookback_bars=0, required_warmup="0", availability_rule="OFFLINE_AUDIT_SCRIPT_FORBIDDEN_IN_CORE",
+            future_lookahead="INTENTIONAL_OFFLINE_EVAL_AUDIT_FORBIDDEN_IN_CORE", direction_convention="AUDIT_SCRIPT", normalization="AUDIT_SCRIPT",
+            parameter_count=0, strategy_coupling="HIGH", outcome_coupling="OFFLINE_FORWARD_EVAL_AUDIT", side_effects="READS_DESIGN_2025_2026_DATA",
+            dependency_ids=["LEGACY.REGIMES.IN_TREND_S_FSM", "LEGACY.ENTRIES.SCURVE_EVOLVED_V1", "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK"],
+            required_changes="Physically exclude from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_GATE12_V3_AUDIT", r + "multi_ma_s_fsm/gate12_v3_audit.py", "main", "offline_regime_audit_cli",
+            "Offline Gate-2 Design_2025_2026 audit CLI for multi_ma_s_fsm.v3 sitting inside quant_lib/regimes/.",
+            "OUT_OF_CORE_OFFLINE_AUDIT_CLI", "DEPRECATE",
+            lookback_bars=0, required_warmup="0", availability_rule="OFFLINE_AUDIT_SCRIPT_FORBIDDEN_IN_CORE",
+            future_lookahead="INTENTIONAL_OFFLINE_EVAL_AUDIT_FORBIDDEN_IN_CORE", direction_convention="AUDIT_SCRIPT", normalization="AUDIT_SCRIPT",
+            parameter_count=0, strategy_coupling="HIGH", outcome_coupling="OFFLINE_FORWARD_EVAL_AUDIT", side_effects="READS_DESIGN_2025_2026_DATA",
+            dependency_ids=["LEGACY.REGIMES.MACRO_CONTEXT_V1", "LEGACY.REGIMES.MULTI_MA_S_V3"],
+            required_changes="Physically exclude from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK", r + "multi_ma_s_fsm/gate1_samples_check.py", "main", "offline_regime_audit_cli",
+            "Offline sample-pool Gate-1 regression script for multi_ma_s_fsm.v3 sitting inside quant_lib/regimes/.",
+            "OUT_OF_CORE_OFFLINE_AUDIT_CLI", "DEPRECATE",
+            lookback_bars=0, required_warmup="0", availability_rule="OFFLINE_AUDIT_SCRIPT_FORBIDDEN_IN_CORE",
+            future_lookahead="INTENTIONAL_OFFLINE_EVAL_AUDIT_FORBIDDEN_IN_CORE", direction_convention="AUDIT_SCRIPT", normalization="AUDIT_SCRIPT",
+            parameter_count=0, strategy_coupling="HIGH", outcome_coupling="SAMPLE_POOL_REGRESSION", side_effects="READS_SAMPLE_POOLS",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.REGIMES.MA_LINE_PRIMITIVE", "LEGACY.REGIMES.MULTI_MA_S_V3"],
+            required_changes="Physically exclude from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_GATE2_BIGSTAGE_AUDIT", r + "multi_ma_s_fsm/gate2_bigstage_audit.py", "main", "offline_regime_audit_cli",
+            "Offline Gate-2 Big-Stage audit CLI sitting inside quant_lib/regimes/.",
+            "OUT_OF_CORE_OFFLINE_AUDIT_CLI", "DEPRECATE",
+            lookback_bars=0, required_warmup="0", availability_rule="OFFLINE_AUDIT_SCRIPT_FORBIDDEN_IN_CORE",
+            future_lookahead="INTENTIONAL_OFFLINE_EVAL_AUDIT_FORBIDDEN_IN_CORE", direction_convention="AUDIT_SCRIPT", normalization="AUDIT_SCRIPT",
+            parameter_count=0, strategy_coupling="HIGH", outcome_coupling="OFFLINE_FORWARD_EVAL_AUDIT", side_effects="READS_DESIGN_2025_2026_DATA",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_07", "LEGACY.REGIMES.MULTI_MA_S_V3"],
+            required_changes="Physically exclude from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_GENTLE_V4_PROBE", r + "multi_ma_s_fsm/gentle_v4_probe.py", "scan_gentle_v4_for_side", "multi_ma_s_fsm",
+            "Gentle-uncoil & anti-spike probe built over multi_ma_s_fsm/v4 and v5_ignition_refined.",
+            "OUT_OF_CORE_REGIME_CONSUMER", "WRAP_INTERFACE",
+            lookback_bars=65, required_warmup="65 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=5, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.REGIMES.MULTI_MA_S_V1", "LEGACY.REGIMES.MULTI_MA_S_V4", "LEGACY.REGIMES.MULTI_MA_S_V5"],
+            required_changes="Keep as hypothesis-specific diagnostic consumer outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER", r + "multi_ma_s_fsm/macro_tf_scanner.py", "scan_macro_states_for_micro", "multi_ma_s_fsm",
+            "Multi-TF macro background scanner aligning higher-TF closed bars to micro bars for multi_ma_s_fsm.",
+            "OUT_OF_CORE_REGIME_CONSUMER", "WRAP_INTERFACE",
+            lookback_bars=120, required_warmup="120 higher-TF bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="MEDIUM",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_07", "LEGACY.REGIMES.MULTI_MA_S_V1", "LEGACY.REGIMES.MULTI_MA_S_V4"],
+            required_changes="Multi-TF alignment should consume CORE.* closed-bar close_ts <= tau clock contract.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_V1", r + "multi_ma_s_fsm/v1.py", "scan_multi_ma_s_for_side", "multi_ma_s_fsm",
+            "Legacy v1 multi-MA coupled S-curve lifecycle FSM (superseded by v5_ignition_refined.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=65, required_warmup="65 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=8, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12", "LEGACY.REGIMES.MA_LINE_PRIMITIVE", "LEGACY.REGIMES.FLOW_FLUENCY_MA"],
+            required_changes="Superseded by CORE.TEMPORAL_EVENTS + blind 11-line S dynamics.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_V2", r + "multi_ma_s_fsm/v2.py", "scan_multi_ma_s_v2_for_side", "multi_ma_s_fsm",
+            "Legacy v2 purified multi-MA S-curve FSM (superseded by v5_ignition_refined.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=65, required_warmup="65 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=8, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12", "LEGACY.REGIMES.FLOW_FLUENCY_KLINE", "LEGACY.REGIMES.FLOW_FLUENCY_MA"],
+            required_changes="Superseded by CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_V3", r + "multi_ma_s_fsm/v3.py", "scan_multi_ma_s_v3_for_side", "multi_ma_s_fsm",
+            "Legacy v3 soft-defect full-stack multi-MA S-curve FSM (superseded by v5_ignition_refined.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=65, required_warmup="65 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=10, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.REGIMES.MA_LINE_PRIMITIVE", "LEGACY.REGIMES.MULTI_MA_S_V1", "LEGACY.REGIMES.MULTI_MA_S_V2"],
+            required_changes="Superseded by CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.MULTI_MA_S_V4", r + "multi_ma_s_fsm/v4.py", "scan_multi_ma_s_v4_for_side", "multi_ma_s_fsm",
+            "Legacy v4 geometry-corrected soft-defect multi-MA S-curve FSM (superseded by v5_ignition_refined.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=65, required_warmup="65 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=10, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.REGIMES.MA_LINE_PRIMITIVE", "LEGACY.REGIMES.MULTI_MA_S_V1", "LEGACY.REGIMES.MULTI_MA_S_V2", "LEGACY.REGIMES.MULTI_MA_S_V3"],
+            required_changes="Superseded by CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.ORBIT102035_MA3_PIERCE_V1", r + "orbit102035_ma3_pierce_fsm/orbit102035_ma3_pierce_v1.py", "scan_orbit102035_ma3_pierce_for_side", "orbit102035_ma3_pierce",
+            "Pure-OHLC MA10-20-35 intact-orbit + MA3 turn / MA5 stall multi-MA pierce FSM introducing EMA5 to counter SMA5 5-bar window deduction lag.",
+            "CORE.MA_CONTRIBUTION", "WRAP_INTERFACE",
+            output_columns=["OMP0..OMP4"], lookback_bars=40, required_warmup="40 bars",
+            normalization="LOCAL_SMA_ATR14_AND_EMA5", parameter_count=5, strategy_coupling="MEDIUM",
+            required_changes="SMA5 window-deduction lag directly captured by CORE.MA_CONTRIBUTION R15-A COUNTERACTED_ACTIVE_POS without introducing non-SMA EMA.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.POCKET_DROP_S_GATE12_AUDIT", r + "pocket_drop_s_fsm/gate12_funnel_and_slotc_audit.py", "main", "offline_regime_audit_cli",
+            "Offline Gate-1/Gate-2 Design_2025_2026 funnel & Slot-C audit CLI sitting inside quant_lib/regimes/.",
+            "OUT_OF_CORE_OFFLINE_AUDIT_CLI", "DEPRECATE",
+            lookback_bars=0, required_warmup="0", availability_rule="OFFLINE_AUDIT_SCRIPT_FORBIDDEN_IN_CORE",
+            future_lookahead="INTENTIONAL_OFFLINE_EVAL_AUDIT_FORBIDDEN_IN_CORE", direction_convention="AUDIT_SCRIPT", normalization="AUDIT_SCRIPT",
+            parameter_count=0, strategy_coupling="HIGH", outcome_coupling="OFFLINE_FORWARD_EVAL_AUDIT", side_effects="READS_DESIGN_2025_2026_DATA",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.REGIMES.IN_TREND_S_FSM", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.REGIMES.POCKET_DROP_S_V1"],
+            required_changes="Physically exclude from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.POCKET_DROP_S_V1", r + "pocket_drop_s_fsm/v1.py", "scan_pocket_drop_s_for_side", "pocket_drop_s",
+            "Slot-C pocket-drop multi-MA S-curve FSM for sideways dwell inside intact (MA_f, MA_m) corridor while (MA_m, MA_s) opens.",
+            "CORE.TEMPORAL_EVENTS", "WRAP_INTERFACE",
+            output_columns=["PD0_IDLE", "PD3_POCKET_DROP_CONFIRM"], lookback_bars=80, required_warmup="80 bars",
+            normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=10, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12", "LEGACY.REGIMES.MA_LINE_PRIMITIVE", "LEGACY.REGIMES.IN_TREND_S_FSM", "LEGACY.REGIMES.MULTI_MA_S_V1", "LEGACY.REGIMES.MULTI_MA_S_V3", "LEGACY.REGIMES.MULTI_MA_S_V4"],
+            required_changes="Represent pocket-drop dynamics via CORE.MA_RELATION + CORE.TEMPORAL_EVENTS + CORE.PRICE_PATH_MINIMAL without empirical slot masks.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.RAIL_DEEP_SQUAT_ARC_V1", r + "rail_deep_squat_arc_fsm/rail_deep_squat_arc_v1.py", "scan_rail_deep_squat_arc_for_side", "rail_deep_squat_arc",
+            "Dual-scale isomorphic rail deep-squat (20-35 & 50-60) & top-deceleration-arc + MA3 recross FSM (RDS0..RDS4).",
+            "CORE.TEMPORAL_EVENTS", "WRAP_INTERFACE",
+            output_columns=["RDS0..RDS4"], lookback_bars=168, required_warmup="168 bars",
+            normalization="WILDER_ATR14_AND_TWIN_FLOOR", parameter_count=8, strategy_coupling="MEDIUM",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12", "LEGACY.REGIMES.TWIN_MA_FLOOR"],
+            required_changes="Decompose deep-squat + top-arc + MA3 recross onto CORE.MA_RELATION (R16) + CORE.MA_KINEMATICS + CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.RIVER_CONTEXT", r + "river_context.py", "classify_tier_1to4", "river_context",
+            "Pure-OHLC MA120/MA168/MA300 river background & Tier 1..4 classifier (WO-02 lossless extraction); maps <40/NaN warmup to inside_river_tangle.",
+            "CORE.FAN_STRUCTURE", "WRAP_INTERFACE",
+            output_columns=["river_state", "tier_1to4"], lookback_bars=303, required_warmup="303 bars",
+            normalization="EXTERNAL_ATR_EFF", parameter_count=3, strategy_coupling="LOW",
+            missing_semantics="Maps <40 or NaN warmup to 'inside_river_tangle' instead of explicit UNKNOWN.",
+            required_changes="Replace warmup collapse with explicit UNKNOWN and read L3/L4 ordering from CORE.FAN_STRUCTURE.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.SCURVE_ENTRY_GATES_V1", r + "scurve_entry_gates/v1.py", "precompute_entry_gate_masks", "scurve_entry_gates",
+            "Entry-side S-curve regime & spoon-ban filter gates sitting inside regimes/ and importing exits.ma_spoon & exits.parabolic_danger_k (double layering violation).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "REFACTOR_CAUSAL",
+            output_columns=["gate_block_masks"], lookback_bars=60, required_warmup="60 bars",
+            normalization="LOCAL_SMA_ATR14_FROM_EXITS", parameter_count=6, strategy_coupling="HIGH (regimes->exits layering inversion + entry filter)",
+            dependency_ids=["LEGACY.EXITS.MA_SPOON_V1_1", "LEGACY.EXITS.PARABOLIC_DANGER_K"],
+            required_changes="Keep out of CORE.*; move strategy entry gates out of regimes/ and eliminate regimes->exits dependency.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.SEQ_ARC_CASCADE_V1", r + "seq_arc_cascade_fsm/seq_arc_cascade_v1.py", "scan_seq_arc_cascade_for_side", "seq_arc_cascade",
+            "Legacy v1 sequential multi-MA reversal-arc cascade FSM (superseded by LEGACY.FSM_02 seq_arc_cascade_v2.py; in forbidden_legacy_v1_aliases).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=150, required_warmup="150 bars", confirmation_delay=2, normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=5,
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12", "LEGACY.FSM_09"],
+            required_changes="Superseded by LEGACY.FSM_02 and CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.TURTLE_SOUP_V1", r + "turtle_soup_state/v1.py", "precompute_turtle_soup_masks", "turtle_soup",
+            "Legacy v1 Turtle Soup sweep-reclaim detector (superseded by LEGACY.FSM_11 v4.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=60, required_warmup="60 bars", normalization="LOCAL_SMA_ATR14", parameter_count=5,
+            required_changes="Superseded by LEGACY.FSM_11 (v4.py).",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.TURTLE_SOUP_V2", r + "turtle_soup_state/v2.py", "precompute_turtle_soup_v2", "turtle_soup",
+            "Legacy v2 Turtle Soup no-S-wave vacuum + sweep-reclaim FSM (superseded by LEGACY.FSM_11 v4.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=80, required_warmup="80 bars", normalization="LOCAL_SMA_ATR14", parameter_count=6,
+            required_changes="Superseded by LEGACY.FSM_11 (v4.py).",
+        ),
+        _mk_ext(
+            "LEGACY.REGIMES.TURTLE_SOUP_V3", r + "turtle_soup_state/v3.py", "precompute_turtle_soup_v3", "turtle_soup",
+            "Legacy v3 Turtle Soup extended shelf coiling + breakout thrust + tip reversal K FSM (superseded by LEGACY.FSM_11 v4.py).",
+            "OUT_OF_CORE_REGIME_CONSUMER", "DEPRECATE",
+            lookback_bars=100, required_warmup="100 bars", normalization="LOCAL_SMA_ATR14", parameter_count=7,
+            required_changes="Superseded by LEGACY.FSM_11 (v4.py).",
+        ),
+
+        # ---- B. Remaining 25 non-test implementation files in quant_lib/entries/ (100% coverage = 32/32) ----
+        _mk_ext(
+            "LEGACY.ENTRIES.GOODK_V1_CORE", e + "goodk/v1_core.py", "__all__", "goodk_entry_compat",
+            "Thin compatibility re-export shell forwarding quant_lib.regimes.kline_primitives to live_monitor/entries.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "REUSE_AS_IS",
+            lookback_bars=15, required_warmup="15 bars", normalization="GAP_RESET_SMA_ATR14", parameter_count=0, strategy_coupling="LOW",
+            dependency_ids=["LEGACY.FSM_08", "LEGACY.REGIMES.KLINE_SINGLE_K", "LEGACY.REGIMES.KLINE_CONSEC_K", "LEGACY.REGIMES.KLINE_FRACTAL", "LEGACY.REGIMES.KLINE_FRACTAL_SEQ", "LEGACY.REGIMES.KLINE_TREND_K"],
+            required_changes="Compatibility shim only; do not register in CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V1", e + "inflight_curv_rainbow/inflight_curv_rainbow_v1.py", "scan_inflight_curv_rainbow_entries", "inflight_curv_rainbow",
+            "Legacy v1 in-flight positive-slope curvature re-acceleration & rainbow micro-pause entry (superseded by v2).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=150, required_warmup="150 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=7, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_09", "LEGACY.FSM_02", "LEGACY.FSM_01"],
+            required_changes="Superseded by LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V2.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V1", e + "ma2035_wedge_pullback/v1.py", "scan_wedge_pullback", "ma2035_wedge_pullback",
+            "Legacy v1 MA35 arc -> MA20xMA35 cross -> first wedge pullback -> MA3xMA5 entry (superseded by v2).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=80, required_warmup="80 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=8, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"],
+            required_changes="Superseded by v2; express wedge pullback kinematics via CORE.MA_RELATION + CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V2", e + "ma2035_wedge_pullback/v2.py", "scan_wedge_pullback_v2", "ma2035_wedge_pullback",
+            "v2 MA35 arc/carrier -> MA20xMA35 impulse -> wedge pullback -> MA3xMA5 entry strategy engine.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "WRAP_INTERFACE",
+            lookback_bars=80, required_warmup="80 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=8, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V1"],
+            required_changes="Strategy entry consumer only; never embed in CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.MA_V4_5_THREE_LINE_S_RELAY", e + "ma_v4_5_rhythm_and_fresh_switch_package/ma_three_line_s_relay_v3.py", "recognize_three_line_s_relay", "ma_three_line_s_relay",
+            "Legacy V4.5 double-arc 4-stage S-curve relay recognizer carrying 77 dataclass parameters in ThreeLineRelayConfig.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=300, required_warmup="300 bars", normalization="GAP_RESET_SMA_ATR14", parameter_count=77,
+            parameter_provenance="LEGACY_OVERPARAMETERIZED_77_PARAMS", strategy_coupling="HIGH",
+            required_changes="Deprecate (77 free params far exceeds Iron Law #4 <=5 cap); superseded by CORE.MA_KINEMATICS + CORE.MA_CONTRIBUTION.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.MA_V4_7_LEGACY_OVERFITTED", e + "ma_v4_7_rounded_turn_branch_package/legacy_overfitted_v4_7/ma_three_line_s_relay_v3.py", "recognize_three_line_s_relay", "ma_three_line_s_relay",
+            "Explicitly marked legacy_overfitted_v4_7 4-stage S-curve relay recognizer carrying 84 dataclass parameters (exact duplicate of entries/s_curve/v4_7_relay_v3.py).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=300, required_warmup="300 bars", normalization="GAP_RESET_SMA_ATR14", parameter_count=84,
+            parameter_provenance="LEGACY_OVERFITTED_84_PARAMS", strategy_coupling="HIGH",
+            required_changes="Explicitly overfitted legacy archive copy; permanently excluded from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.MA_V4_7_POST_SCORER", e + "ma_v4_7_rounded_turn_branch_package/s_relay_post_scorer.py", "evaluate_signal_at_bar", "s_relay_post_scorer",
+            "Legacy V4.7 post-signal feature scorer, sizing weighter, and river TP router (12 params; exact duplicate of entries/s_curve/v1_relay_scorer.py).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=300, required_warmup="300 bars", normalization="LOCAL_SMA_ATR14", parameter_count=12, strategy_coupling="HIGH",
+            required_changes="Legacy duplicate post-scorer; excluded from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.MIDTREND_FAST_S_V1", e + "midtrend_orbit_scurve/midtrend_fast_s_v1.py", "scan_midtrend_fast_s_entries", "midtrend_fast_s",
+            "Decoupled mid-trend fast S-curve (MA5 & MA10 forefront-synced) + Good-K entry trigger and stop resolver.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "WRAP_INTERFACE",
+            lookback_bars=60, required_warmup="60 bars", normalization="SMA_ATR14_TWIN_FLOOR", parameter_count=6, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.FSM_07", "LEGACY.REGIMES.TWIN_MA_FLOOR"],
+            required_changes="Keep in entry layer; migrate upstream S detection onto CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.ORBIT2035_LEAD_REENTRY_V1", e + "midtrend_orbit_scurve/orbit2035_lead_reentry_v1.py", "scan_orbit2035_lead_reentry_v1", "orbit2035_lead_reentry",
+            "Run 271 zero-magic MA20-35 orbit lead re-entry module.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "WRAP_INTERFACE",
+            lookback_bars=60, required_warmup="60 bars", normalization="LOCAL_SMA_ATR14", parameter_count=3, strategy_coupling="HIGH",
+            required_changes="Keep in entry layer; source orbit kinematics from CORE.MA_RELATION + CORE.MA_KINEMATICS.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1", e + "midtrend_orbit_scurve/rail_touch_goodk_v1.py", "scan_rail_touch_goodk_entries", "rail_touch_goodk",
+            "Legacy v1 rail-touch & two-bar pause-reclaim Good-K entry module (superseded by rail_touch_goodk_v2.py).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=60, required_warmup="60 bars", normalization="SMA_ATR14_TWIN_FLOOR", parameter_count=6, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.TWIN_MA_FLOOR"],
+            required_changes="Superseded by LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V2.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2", e + "s_curve/c8_macro_or_c2.py", "scan_c8_macro_or_c2", "scurve_v3_c8",
+            "Unified C8_MacroOrC2 S-curve v3 entry engine combining macro context and consolidation breakout (contains cross-regime OR routing).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "REFACTOR_CAUSAL",
+            lookback_bars=160, required_warmup="160 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=8,
+            strategy_coupling="HIGH (bundles C8/C2 entry OR routing + unified stop)",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT", "LEGACY.FSM_07", "LEGACY.ENTRIES.SCURVE_V1_CORE"],
+            required_changes="Split macro vs consolidation branches per Iron Law #5; keep outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.GEMINI_1020_COUPLED_RAW", e + "s_curve/gemini_10-20/gemini-code-1796120004369.py", "scan_coupled_direction", "gemini_1020_pack",
+            "Prototype zero-split coupled mask registration engine for SMA10-SMA20 S-curves (superseded by coupled_mask_registration.py).",
+            "OUT_OF_CORE_RESEARCH_PROTOTYPE", "DEPRECATE",
+            lookback_bars=40, required_warmup="40 bars", normalization="LOCAL_SMA_ATR14", parameter_count=6, strategy_coupling="HIGH",
+            required_changes="Prototype archive copy; excluded from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.GEMINI_1020_COUPLED_PACK", e + "s_curve/gemini_10-20/sma10_sma20_agent_pack/coupled_mask_registration.py", "scan_coupled_direction", "gemini_1020_pack",
+            "Agent-pack coupled mask registration engine for pure-SMA SMA10-SMA20 dynamic S-curves (8 params).",
+            "OUT_OF_CORE_RESEARCH_PROTOTYPE", "WRAP_INTERFACE",
+            lookback_bars=40, required_warmup="40 bars", normalization="LOCAL_SMA_ATR14", parameter_count=8, strategy_coupling="HIGH",
+            required_changes="Research prototype; compare against blind 11-line CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.GEMINI_1020_BENCHMARK_CLI", e + "s_curve/gemini_10-20/sma10_sma20_agent_pack/run_agent_benchmark.py", "main", "offline_entry_audit_cli",
+            "Offline benchmark runner evaluating forward excursions (eval_forward_excursions) inside quant_lib/entries/.",
+            "OUT_OF_CORE_OFFLINE_AUDIT_CLI", "DEPRECATE",
+            lookback_bars=0, required_warmup="0", availability_rule="OFFLINE_BENCHMARK_FORBIDDEN_IN_CORE",
+            future_lookahead="INTENTIONAL_OFFLINE_EVAL_AUDIT_FORBIDDEN_IN_CORE", direction_convention="AUDIT_SCRIPT", normalization="AUDIT_SCRIPT",
+            parameter_count=0, strategy_coupling="HIGH", outcome_coupling="OFFLINE_FORWARD_EVAL_AUDIT", side_effects="READS_BENCHMARK_DATA",
+            required_changes="Physically exclude offline benchmark CLI from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.GEMINI_1020_SCANNER", e + "s_curve/gemini_10-20/sma10_sma20_agent_pack/sma10_sma20_scurve_scanner.py", "scan_direction", "gemini_1020_pack",
+            "Baseline stage-split (Stage 1 L1 + Stage 2 L2) SMA10-SMA20 S-curve scanner (9 params).",
+            "OUT_OF_CORE_RESEARCH_PROTOTYPE", "DEPRECATE",
+            lookback_bars=40, required_warmup="40 bars", normalization="LOCAL_SMA_ATR14", parameter_count=9, strategy_coupling="HIGH",
+            required_changes="Research prototype; superseded by CORE.MA_KINEMATICS + CORE.TEMPORAL_EVENTS.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_EVO3_V1", e + "s_curve/scurve_evo3_v1.py", "scan_scurve_evo3_entries", "scurve_evo3",
+            "Legacy v1 multi-scale pure-SMA S-curve Evolved v3 entry (superseded by LEGACY.ENTRIES.SCURVE_EVO3_V2).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=150, required_warmup="150 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=9, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_12", "LEGACY.REGIMES.MA_LINE_PRIMITIVE", "LEGACY.FSM_09"],
+            required_changes="Superseded by LEGACY.ENTRIES.SCURVE_EVO3_V2.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_EVOLVED_V1", e + "s_curve/scurve_evolved_v1.py", "scan_scurve_evolved_v1", "scurve_evolved",
+            "Legacy v1 unified evolved S-curve entry engine (superseded by LEGACY.ENTRIES.SCURVE_EVOLVED_V2).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=120, required_warmup="120 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=9, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.REGIMES.IN_TREND_S_FSM", "LEGACY.REGIMES.MULTI_MA_S_V1", "LEGACY.REGIMES.MULTI_MA_S_V3"],
+            required_changes="Superseded by LEGACY.ENTRIES.SCURVE_EVOLVED_V2.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_V1_CORE", e + "s_curve/v1_core.py", "scan_f3_clean", "scurve_v1_core",
+            "Shared strictly-causal Pure-SMA DuckHead triad entry core & unified stop calculator for D-73 incubator plugins.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "WRAP_INTERFACE",
+            lookback_bars=120, required_warmup="120 bars", normalization="LOCAL_SMA_ATR14", parameter_count=4, strategy_coupling="HIGH",
+            required_changes="Keep frozen for legacy D-73 incubator parity; do not import in CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_V1_RELAY_SCORER", e + "s_curve/v1_relay_scorer.py", "evaluate_signal_at_bar", "s_relay_post_scorer",
+            "Exact duplicate of ma_v4_7_rounded_turn_branch_package/s_relay_post_scorer.py (12 params).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=300, required_warmup="300 bars", normalization="LOCAL_SMA_ATR14", parameter_count=12, strategy_coupling="HIGH",
+            required_changes="Duplicate copy of legacy post-scorer; excluded from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_V2_CORE", e + "s_curve/v2_core.py", "scan_scurve_v2", "scurve_v2_core",
+            "Causal D-73 adapter wrapping frozen Run 196 S-Curve v2.0 dual-track engine.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "WRAP_INTERFACE",
+            lookback_bars=168, required_warmup="168 bars", normalization="LOCAL_SMA_ATR14", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_V2_DUAL_TRACK"],
+            required_changes="Frozen incubator adapter; keep outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_V2_DUAL_TRACK", e + "s_curve/v2_dual_track_engine.py", "evaluate_bar_dual_track", "scurve_v2_dual_track",
+            "Monolithic 1,632-LOC Run 196 continuous bar-sequence dual-track S-curve engine (Track 1 B4 + Track 2 B5 + AP1 5 rules).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "REFACTOR_CAUSAL",
+            lookback_bars=168, required_warmup="168 bars", normalization="LOCAL_SMA_ATR14", parameter_count=14, strategy_coupling="HIGH",
+            required_changes="Monolithic empirical entry engine; replace exploratory S analysis with blind 11-line CORE.* kinematics/events.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_V3_UNIFIED", e + "s_curve/v3_unified.py", "scan_v3_unified", "scurve_v3_unified",
+            "Unified scale-invariant S-curve v3 entry engine over single_ma_scurve & ma_primitives.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "WRAP_INTERFACE",
+            lookback_bars=120, required_warmup="120 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=6, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.ENTRIES.SINGLE_MA_SCURVE"],
+            required_changes="Keep in entry layer outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SCURVE_V4_7_RELAY_V3", e + "s_curve/v4_7_relay_v3.py", "recognize_three_line_s_relay", "ma_three_line_s_relay",
+            "Exact duplicate of legacy_overfitted_v4_7/ma_three_line_s_relay_v3.py (84 params).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=300, required_warmup="300 bars", normalization="GAP_RESET_SMA_ATR14", parameter_count=84,
+            parameter_provenance="LEGACY_OVERFITTED_84_PARAMS", strategy_coupling="HIGH",
+            required_changes="Duplicate overfitted legacy copy; permanently excluded from CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.SB1_TREND_PULLBACK", e + "sb1_trend_pullback.py", "scan_sb1_raw_candidates", "sb1_trend_pullback",
+            "Modular decomposition of S-B1_StepBE_W25 entry pipeline (STrendSetup + B1Trigger + W25RiskGate) with explicit WarmupSignalLeakError guard.",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "WRAP_INTERFACE",
+            lookback_bars=300, required_warmup="300 bars", normalization="EXTERNAL_ATR_EFF", parameter_count=6, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.RIVER_CONTEXT"],
+            required_changes="Preserve WarmupSignalLeakError design pattern; keep entry rules outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V1", e + "steep_corridor_sync/steep_corridor_sync_v1.py", "scan_steep_corridor_sync_entries", "steep_corridor_sync",
+            "Legacy v1 steep parallel corridor 3-line synchronous micro-turn entry (superseded by LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V2).",
+            "OUT_OF_CORE_STRATEGY_ENTRY", "DEPRECATE",
+            lookback_bars=150, required_warmup="150 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=7, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.FSM_09", "LEGACY.FSM_02", "LEGACY.FSM_01"],
+            required_changes="Superseded by LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V2.",
+        ),
+
+        # ---- C. Remaining 12 non-test implementation files in quant_lib/exits/ (100% coverage = 18/18) ----
+        _mk_ext(
+            "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1", x + "climax_ma3_exit/v1.py", "simulate_climax_ma3_exit_causal", "climax_ma3_exit",
+            "Legacy v1 regime-routed climax MA3 fast-exit simulator (superseded by LEGACY.EXITS.CLIMAX_MA3_EXIT_V2).",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "DEPRECATE",
+            lookback_bars=120, required_warmup="120 bars", normalization="WILDER_ATR14_AND_PARABOLIC_ATR14", parameter_count=6, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.PARABOLIC_DANGER_K", "LEGACY.REGIMES.CLIMAX_ORBIT_V1"],
+            required_changes="Superseded by v2; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.DUALSPEED_EXIT_V1", x + "dualspeed_rail_fast_exit/dualspeed_rail_fast_exit_v1.py", "simulate_dualspeed_exit_causal", "dualspeed_rail_fast_exit",
+            "Legacy v1 dual-speed exit simulator (superseded by v3).",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=8, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.ORBIT_RAIL_EXIT_V2", "LEGACY.FSM_09", "LEGACY.FSM_03", "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"],
+            required_changes="Superseded by v3; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.DUALSPEED_EXIT_V2", x + "dualspeed_rail_fast_exit/dualspeed_rail_fast_exit_v2.py", "simulate_dualspeed_exit_v2_causal", "dualspeed_rail_fast_exit",
+            "Legacy v2 dual-speed exit mounting fast_ma_overtake_stall_v1 left-side active harvest (superseded by v3).",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=9, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.DUALSPEED_EXIT_V1", "LEGACY.REGIMES.FAST_MA_OVERTAKE_STALL_V1", "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"],
+            required_changes="Superseded by v3; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.FAST_SCALP_EXIT_V1", x + "fast_scalp_exit/v1.py", "simulate_fast_scalp_exit_causal", "fast_scalp_exit",
+            "Decoupled S-curve fast-scalp / R4 low-efficiency tightened take-profit exit simulator.",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "WRAP_INTERFACE",
+            lookback_bars=168, required_warmup="168 bars", normalization="LOCAL_SMA_ATR14", parameter_count=6, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.PARABOLIC_DANGER_K", "LEGACY.FSM_11"],
+            required_changes="Exit simulator strictly outside CORE.*; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.MA5_EXHAUST_V1", x + "ma5_exhaust/v1.py", "scan_ts_ma5_exhaust_causal", "ma5_exhaust",
+            "Legacy v1 MA5 window-dropout exhaustion detector (superseded by LEGACY.EXITS.MA5_UNIFIED_EXHAUST_FSM).",
+            "OUT_OF_CORE_EXIT_PRIMITIVE_STEP3B_DEFERRED", "DEPRECATE",
+            lookback_bars=60, required_warmup="60 bars", normalization="LOCAL_SMA_ATR14", parameter_count=5, strategy_coupling="MEDIUM",
+            required_changes="Superseded by v2_unified_fsm.py and CORE.MA_CONTRIBUTION.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.MA_SPOON_V1_1", x + "ma_spoon/v1_1.py", "scan_ma_spoon_v1_1", "ma_spoon",
+            "Parabolic/fast-MA spoon deceleration exit & 5K anti-chase operator (D-73); imported upward by regimes/scurve_entry_gates.",
+            "OUT_OF_CORE_EXIT_PRIMITIVE_STEP3B_DEFERRED", "WRAP_INTERFACE",
+            lookback_bars=60, required_warmup="60 bars", normalization="LOCAL_SMA_ATR14", parameter_count=5, strategy_coupling="MEDIUM",
+            required_changes="Decouple pure fast-MA deceleration onto CORE.MA_KINEMATICS (R15-B POS_DECELERATING) in future Step 3B.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.MEANREV_TARGET_V1", x + "meanrev_target/v1.py", "simulate_meanrev_exit_causal", "meanrev_target",
+            "Mean-reversion target take-profit exit simulator.",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "WRAP_INTERFACE",
+            lookback_bars=60, required_warmup="60 bars", normalization="LOCAL_SMA_ATR14", parameter_count=5, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.PARABOLIC_DANGER_K"],
+            required_changes="Exit simulator outside CORE.*; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.ORBIT_RAIL_EXIT_V1", x + "orbit_rail_exit/orbit_rail_exit_v1.py", "simulate_orbit_rail_exit_causal", "orbit_rail_exit",
+            "Legacy v1 MA20-35 orbit rail-break & climax-ratchet dynamic exit simulator (superseded by LEGACY.EXITS.ORBIT_RAIL_EXIT_V2).",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=6, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.SCURVE_TIER_ROUTED_V1", "LEGACY.FSM_03"],
+            required_changes="Superseded by orbit_rail_exit_v2.py; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.SCURVE_TIER_ROUTED_V1", x + "scurve_tier_routed_exit/v1.py", "simulate_tier_routed_exit_causal", "scurve_tier_routed_exit",
+            "Legacy v1 tier-routed exit simulator for Evolved S-Curve v2.",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "DEPRECATE",
+            lookback_bars=60, required_warmup="60 bars", normalization="LOCAL_SMA_ATR14", parameter_count=7, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.PARABOLIC_DANGER_K"],
+            required_changes="Superseded by v2; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.SCURVE_TIER_ROUTED_V2", x + "scurve_tier_routed_exit/v2.py", "simulate_tier_routed_exit_causal", "scurve_tier_routed_exit",
+            "v2 tier-routed exit simulator (Run 230) extending v1.",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "WRAP_INTERFACE",
+            lookback_bars=60, required_warmup="60 bars", normalization="LOCAL_SMA_ATR14", parameter_count=7, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.SCURVE_TIER_ROUTED_V1"],
+            required_changes="Exit simulator outside CORE.*; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.SCURVE_TRAJ_RIVER_V1", x + "scurve_traj_river/v1.py", "simulate_traj_river_exit_causal", "scurve_traj_river",
+            "S-Curve post-entry trajectory invalidation & timeframe-routed river exit simulator.",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "WRAP_INTERFACE",
+            lookback_bars=300, required_warmup="300 bars", normalization="LOCAL_SMA_ATR14", parameter_count=6, strategy_coupling="HIGH", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.EXITS.PARABOLIC_DANGER_K"],
+            required_changes="Exit simulator outside CORE.*; Step 3B DEFERRED.",
+        ),
+        _mk_ext(
+            "LEGACY.EXITS.STEP_BE_CH3", x + "step_be_ch3.py", "simulate_step_be_ch3_causal", "step_be_ch3",
+            "Lossless modular extraction of X-CH3_StepBE causal stepped-breakeven & 3-ATR chandelier exit (11+3 config params).",
+            "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED", "REUSE_AS_IS",
+            lookback_bars=15, required_warmup="15 bars", normalization="SHADOW_ATR14", parameter_count=11, strategy_coupling="MEDIUM", outcome_coupling="EXIT_SIMULATOR",
+            dependency_ids=["LEGACY.SELF_LEARNER.DATA_GUARD"],
+            required_changes="Keep frozen for future Step 3B / Route-D execution verification; strictly outside CORE.*.",
+        ),
+
+        # ---- D. Remaining 21 non-test implementation files in quant_lib/strategies/ (100% coverage = 24/24) ----
+        _mk_ext(
+            "LEGACY.STRATEGIES.TEMPLATE_RECIPE", s + "_template_recipe.py", "REGIME_FN", "strategy_template",
+            "Standard thin strategy assembly recipe template (underscore-prefixed; not auto-scanned).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "REUSE_AS_IS",
+            lookback_bars=0, required_warmup="0", normalization="TEMPLATE_ONLY", parameter_count=0, strategy_coupling="NONE",
+            required_changes="Template only; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE", s + "cascade_v2_fs3_core_15m_1d_v1.py", "compute_cascade_fs3_scan_bundle", "cascade_strategy_recipe",
+            "D-73 core strategy recipe: ma_cascade_v2 x FS3 progressive routing x A1a staged exit (15m..1d).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=6, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_CASCADE_V2", "LEGACY.ENTRIES.MIDTREND_FAST_S_V1", "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1", "LEGACY.ENTRIES.SCURVE_V1_CORE"],
+            required_changes="Superseded by cascade_v3_p3_fs3_swing_60m_1d_v2.py; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.CASCADE_V2_P3_FS3_SWING", s + "cascade_v2_p3_fs3_swing_60m_1d_v1.py", "REGIME_FN", "cascade_strategy_recipe",
+            "D-73 swing pocket recipe wrapping cascade_v2_fs3_core_15m_1d_v1 (60m..1d).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=3, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE"],
+            required_changes="Superseded by cascade_v3_p3_fs3_swing_60m_1d_v2.py.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.HIGHWR_EVO3_DS4_V1", s + "highwr_evo3_ds4_3m_1d_v1.py", "detect_signals", "highwr_strategy_recipe",
+            "D-73/D-81 thin strategy recipe binding EVO3_Solo x DS4_ProfitLock_065_NetPos (3m..1d ex 15m).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=2, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.EXITS.DUALSPEED_EXIT_V3", "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1"],
+            required_changes="Thin strategy recipe; strictly outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1", s + "highwr_routed_v2_x0_3m_1d_v1.py", "compute_highwr_scan_bundle", "highwr_strategy_recipe",
+            "D-73/D-81 high-WR routed recipe combining EVO3_v2 + ICR_v2 + SCS_v2 x X0_StepBE_Base (3m..1d ex 15m).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_EVO3_V2", "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V2", "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V2", "LEGACY.ENTRIES.SCURVE_V1_CORE"],
+            required_changes="Strategy recipe; strictly outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.MA2035_WEDGE_PULLBACK_V1", s + "ma2035_wedge_pullback_v1.py", "REGIME_FN", "wedge_strategy_recipe",
+            "Thin strategy recipe wrapping entries/ma2035_wedge_pullback.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=80, required_warmup="80 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=2, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V2"],
+            required_changes="Strategy recipe; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.MA_LEGO_ARC60_LINE35_S20", s + "ma_lego_arc60_line35_s20.py", "REGIME_FN", "lego_demo_recipe",
+            "Decoupled assembly example combining MA60(arc->line) + MA35(line) + MA20(S-curve).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=120, required_warmup="120 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=3, strategy_coupling="MEDIUM",
+            dependency_ids=["LEGACY.REGIMES.MA_PRIMITIVES_KERNEL", "LEGACY.ENTRIES.SINGLE_MA_SCURVE"],
+            required_changes="Reference assembly example; future version mounts CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6", s + "midtrend_cascade_v2_orx6_v1.py", "evaluate_cascade_v2_route_bar", "cascade_strategy_recipe",
+            "Thin strategy recipe: ma_cascade_v2 x midtrend_fast_s_v1 x orbit_rail_exit_v2 ORX6.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_CASCADE_V2", "LEGACY.ENTRIES.MIDTREND_FAST_S_V1", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.EXITS.ORBIT_RAIL_EXIT_V2"],
+            required_changes="Superseded by cascade_v3 recipes.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ROUTED_RTG", s + "midtrend_cascade_v2_routed_exit_rtg_v1.py", "resolve_stage_routed_exit_policy", "cascade_strategy_recipe",
+            "Thin strategy recipe (A1+B): ma_cascade_v2 x (rail_touch_goodk_v1 / midtrend_fast_s_v1) x orbit_rail_exit_v2.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_CASCADE_V2", "LEGACY.ENTRIES.MIDTREND_FAST_S_V1", "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1", "LEGACY.EXITS.ORBIT_RAIL_EXIT_V2"],
+            required_changes="Superseded by cascade_v3 recipes.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_STAGE_SPEC", s + "midtrend_cascade_v2_stage_spec_v1.py", "select_stage_specialized_source", "cascade_strategy_recipe",
+            "Thin strategy recipe (FS1..FS4 x A1): ma_cascade_v2 x staged entry routing.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_CASCADE_V2", "LEGACY.ENTRIES.MIDTREND_FAST_S_V1", "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1", "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6"],
+            required_changes="Superseded by cascade_v3 recipes.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.MIDTREND_ORBIT_STACK_S_V1", s + "midtrend_orbit_stack_s_v1.py", "REGIME_FN", "orbit_strategy_recipe",
+            "Thin strategy recipe: ma2035_orbit_v2 x midtrend_fast_s_v1 x orbit_rail_exit_v1.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=3, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.FSM_03", "LEGACY.ENTRIES.MIDTREND_FAST_S_V1", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.EXITS.ORBIT_RAIL_EXIT_V1"],
+            required_changes="Uses legacy orbit_rail_exit_v1; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.ORBIT2035_LEAD_REENTRY_X0_V1", s + "orbit2035_lead_reentry_x0_60m_1d_v1.py", "compute_orbit2035_scan_bundle", "orbit_strategy_recipe",
+            "D-73/D-81 swing reserve recipe: orbit2035_lead_reentry_v1 x X0_StepBE_Base (60m..1d).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=60, required_warmup="60 bars", normalization="LOCAL_SMA_ATR14", parameter_count=3, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.ORBIT2035_LEAD_REENTRY_V1", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.EXITS.DUALSPEED_EXIT_V3"],
+            required_changes="Strategy recipe; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SCURVE_C8_3M_EARLY_CLIMAX_V1", s + "scurve_c8_3m_early_climax_v1.py", "resolve_policy_for_tf", "scurve_strategy_recipe",
+            "Strategy recipe: C8_MacroOrC2 + 3m early climax MA3 exit / Base hold on other TFs.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=160, required_warmup="160 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1", "LEGACY.REGIMES.CLIMAX_ORBIT_V1"],
+            required_changes="Uses legacy v1 climax exit & v1 orbit; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SCURVE_CLIMAX_ORBIT_ROUTED_V1", s + "scurve_climax_orbit_routed_v1.py", "REGIME_FN", "scurve_strategy_recipe",
+            "Strategy recipe: S-curve v2 + climax_orbit_fsm/v1 + climax_ma3_exit/v1.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_V2_CORE", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1", "LEGACY.REGIMES.CLIMAX_ORBIT_V1"],
+            required_changes="Legacy v1 climax recipe; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1", s + "scurve_evo2_full_routed_5m_1d_v1.py", "REGIME_FN_WITH_MODE", "scurve_strategy_recipe",
+            "Legacy v1 S-Curve Evo2 full routed recipe (superseded by LEGACY.STRATEGIES.SCURVE_EVO2_ROUTED v2).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=5, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_EVOLVED_V2", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.EXITS.SCURVE_TIER_ROUTED_V2", "LEGACY.REGIMES.MULTI_MA_S_V5"],
+            required_changes="Superseded by scurve_evo2_full_routed_5m_1d_v2.py.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SCURVE_EVO2_GOLD_AIT_V1", s + "scurve_evo2_gold_ait_5m_2d_v1.py", "REGIME_FN", "scurve_strategy_recipe",
+            "Thin strategy recipe selecting Gold_Core_A_IT single-core from scurve_evo2_full_routed v1 (5m..2d).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=1, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1"],
+            required_changes="Superseded by v2.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SCURVE_EVO2_GOLD_AIT_V2", s + "scurve_evo2_gold_ait_5m_2d_v2.py", "detect_gated_signals", "scurve_strategy_recipe",
+            "Thin strategy recipe selecting Gold_Core_A_IT + V1 gate from scurve_evo2_full_routed v2 (5m..2d).",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=2, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.STRATEGIES.SCURVE_EVO2_ROUTED"],
+            required_changes="Strategy recipe; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SCURVE_EVOLVED_V2_ROUTED_V1", s + "scurve_evolved_v2_routed_v1.py", "resolve_evolved_stop_for_event", "scurve_strategy_recipe",
+            "Strategy recipe: Evolved S-Curve v2 x tier-routed & traj-river exit.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "DEPRECATE",
+            lookback_bars=300, required_warmup="300 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_EVOLVED_V2", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.EXITS.SCURVE_TIER_ROUTED_V2", "LEGACY.EXITS.SCURVE_TRAJ_RIVER_V1"],
+            required_changes="Superseded by scurve_evo2_full_routed_5m_1d_v2.py.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SCURVE_V2_T1_5_10_20_E3", s + "scurve_v2_t1_5_10_20_e3.py", "REGIME_FN", "scurve_strategy_recipe",
+            "Strategy recipe: S-Curve v2 Track-1 5-10-20 + E3 intraday peak-resistance tightening.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=300, required_warmup="300 bars", normalization="LOCAL_SMA_ATR14", parameter_count=4, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_V2_CORE", "LEGACY.ENTRIES.SCURVE_V1_CORE", "LEGACY.EXITS.SCURVE_TRAJ_RIVER_V1"],
+            required_changes="Strategy recipe; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SCURVE_V3_C8_NON_V2_V1", s + "scurve_v3_c8_non_v2_v1.py", "ENTRY_FN", "scurve_strategy_recipe",
+            "Strategy recipe: S-Curve v3 C8 incremental fill-in causally deduplicated against V2.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=3, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2", "LEGACY.ENTRIES.SCURVE_V2_CORE", "LEGACY.ENTRIES.SCURVE_V1_CORE"],
+            required_changes="Strategy recipe; outside CORE.*.",
+        ),
+        _mk_ext(
+            "LEGACY.STRATEGIES.SMALLTF_CASCADE_V2_W1_SUBLEDGER", s + "smalltf_cascade_v2_w1_subledger_v1.py", "evaluate_smalltf_cascade_gate_bar", "cascade_strategy_recipe",
+            "Small-TF (3m..10m) independent subledger recipe: ma_cascade_v2 x Wave-1 rail-lock x ORX6 exit.",
+            "OUT_OF_CORE_STRATEGY_RECIPE", "WRAP_INTERFACE",
+            lookback_bars=168, required_warmup="168 bars", normalization="WILDER_ATR14_MA_PRIMITIVES", parameter_count=5, strategy_coupling="HIGH",
+            dependency_ids=["LEGACY.REGIMES.MA_CASCADE_V2", "LEGACY.ENTRIES.MIDTREND_FAST_S_V1", "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1", "LEGACY.EXITS.ORBIT_RAIL_EXIT_V2"],
+            required_changes="Strategy recipe; outside CORE.*.",
+        ),
     ]
 
 
@@ -3742,9 +4723,119 @@ def run_static_inventory(repo_root: Path, card_root: Path) -> Dict[str, Any]:
             "semantic_divergence": "Three divergent loaders, all performing post-read truncation/stripping or future +2/+200 lookahead and mixing index/contract/live snapshots.",
             "canonical_target": "H20 Pure-Morphology Source-Prefix Adapter (CONTRACT ONLY in this card; CURRENT_DIRECT_ROUTE = NOT_APPROVED)",
         },
+        {
+            "group_id": "DUP_09_EMA_ROLLOFF_WORKAROUNDS",
+            "concept": "Causal EMA introduced alongside SMA to bypass SMA window-dropout lag/echo",
+            "member_asset_ids": [
+                "LEGACY.REGIMES.MESO_WAVE_EVOLUTION_V1",
+                "LEGACY.REGIMES.ORBIT102035_MA3_PIERCE_V1",
+                "LEGACY.REGIMES.FOREFRONT_MA_SYNC_V1",
+                "LEGACY.REGIMES.MA355060_ORBIT_V1",
+            ],
+            "semantic_divergence": "meso_wave_evolution and orbit102035_ma3_pierce inject recursive EMA5 alongside SMA to bypass SMA5 window-deduction lag; forefront_ma_sync computes echo_uf = v_f - (u/f)*v_u; ma355060_orbit uses 5-bar flat-price deduction Z_hat_N.",
+            "canonical_target": "CORE.MA_CONTRIBUTION (exact active I vs rolloff R on pure exact-int SMA separating COUNTERACTED_ACTIVE_POS from PASSIVE_ROLLOFF_ONLY without departing from SMA)",
+        },
+        {
+            "group_id": "DUP_10_LEGACY_V4_7_EXACT_COPIES",
+            "concept": "Byte-identical duplicated legacy V4.7 84-parameter S-relay and 12-parameter post-scorer files",
+            "member_asset_ids": [
+                "LEGACY.ENTRIES.MA_V4_7_LEGACY_OVERFITTED",
+                "LEGACY.ENTRIES.SCURVE_V4_7_RELAY_V3",
+                "LEGACY.ENTRIES.MA_V4_7_POST_SCORER",
+                "LEGACY.ENTRIES.SCURVE_V1_RELAY_SCORER",
+            ],
+            "semantic_divergence": "Exact duplicate copies across ma_v4_7_rounded_turn_branch_package/ and entries/s_curve/ carrying 84 overfitted parameters.",
+            "canonical_target": "DEPRECATE (permanently excluded from CORE.*)",
+        },
     ]
 
-    # Source inventory with exact conservation (§4.2)
+    # Dynamic Asset-Level Conservation & 100% File-to-Asset Disposition Map (V1.1 Hard Gate)
+    assets_by_path: Dict[str, List[str]] = {}
+    for a in reviewed_assets:
+        assets_by_path.setdefault(a["source_path"], []).append(a["asset_id"])
+    parse_error_paths = {e["path"] for e in parse_errors}
+
+    file_map_entries: List[Dict[str, Any]] = []
+    mandatory_impl_paths: Set[str] = set()
+    mandatory_impl_audited: Set[str] = set()
+    mandatory_by_domain: Dict[str, Dict[str, int]] = {
+        d.rstrip("/"): {"mandatory_impl": 0, "audited": 0, "unresolved": 0}
+        for d in MANDATORY_DEEP_AUDIT_DOMAINS
+    }
+
+    for rel, bucket in eligible_files:
+        suf = Path(rel).suffix.lower()
+        kind = "python" if suf == ".py" else ("json" if suf == ".json" else "markdown")
+        is_mand = is_mandatory_impl_py(rel)
+        matched_ids = sorted(assets_by_path.get(rel, []))
+        if is_mand:
+            mandatory_impl_paths.add(rel)
+            dom_key = next(d.rstrip("/") for d in MANDATORY_DEEP_AUDIT_DOMAINS if rel.startswith(d))
+            mandatory_by_domain[dom_key]["mandatory_impl"] += 1
+            if matched_ids:
+                mandatory_impl_audited.add(rel)
+                mandatory_by_domain[dom_key]["audited"] += 1
+            else:
+                mandatory_by_domain[dom_key]["unresolved"] += 1
+
+        if rel in parse_error_paths:
+            disp = "PARSE_ERROR_LEGACY_PY311_312_SYNTAX"
+        elif matched_ids:
+            disp = "DEEP_AUDITED_ASSET"
+        elif is_mand:
+            disp = "UNRESOLVED_MANDATORY_IMPLEMENTATION"
+        elif kind != "python":
+            disp = "CONTRACT_OR_GOVERNANCE_DOC_OR_JSON"
+        elif "/test_" in rel or rel.endswith("_test.py") or "/tests/" in rel:
+            disp = "UNIT_TEST_OR_REGRESSION_PY"
+        elif rel.endswith("__init__.py"):
+            disp = "PACKAGE_INIT_REEXPORT_ONLY_PY"
+        elif "/archive/" in rel:
+            disp = "ARCHIVE_LEGACY_PY"
+        elif rel.startswith("work/evo_d13_"):
+            disp = "UPSTREAM_D13_CARD_INFRA_OR_CLI_PY"
+        elif rel.startswith("quant_lib/backtests/"):
+            disp = "BACKTEST_RUN_SCRIPT_PY"
+        elif rel.startswith("quant_lib/self_learner/"):
+            disp = "SELF_LEARNER_OFFLINE_PIPELINE_OR_KAGGLE_PY"
+        elif rel.startswith("strategy-research-v2/"):
+            disp = "STRATEGY_V2_MAINTENANCE_UTILITY_PY"
+        elif rel.startswith("knowledge/"):
+            disp = "KNOWLEDGE_HELPER_SCRIPT_PY"
+        else:
+            disp = "UNCLASSIFIED_PY"
+
+        file_map_entries.append(
+            {
+                "path": rel,
+                "domain": bucket,
+                "kind": kind,
+                "is_mandatory_core_domain_impl": is_mand,
+                "disposition": disp,
+                "asset_ids": matched_ids,
+            }
+        )
+
+    unresolved_mandatory_files = sorted(mandatory_impl_paths - mandatory_impl_audited)
+    unresolved_asset_count = len(unresolved_mandatory_files)
+    if unresolved_asset_count != 0:
+        raise RuntimeError(f"UNRESOLVED_MANDATORY_IMPL_ASSETS:{unresolved_asset_count}:{unresolved_mandatory_files[:5]}")
+
+    file_to_asset_map_doc = {
+        "schema_version": "D13_FSM_INVENTORY_FILE_TO_ASSET_MAP_V1",
+        "work_order": WORK_ORDER_ID,
+        "version": VERSION,
+        "mandatory_core_domains": list(MANDATORY_DEEP_AUDIT_DOMAINS),
+        "total_eligible_files": len(file_map_entries),
+        "mandatory_impl_file_count": len(mandatory_impl_paths),
+        "mandatory_impl_audited_count": len(mandatory_impl_audited),
+        "unresolved_mandatory_impl_files": unresolved_mandatory_files,
+        "mandatory_coverage_by_domain": mandatory_by_domain,
+        "counts_by_disposition": dict(sorted(Counter(e["disposition"] for e in file_map_entries).items())),
+        "files": file_map_entries,
+    }
+
+    # Source inventory with exact file-level & asset-level conservation (§4.2)
     tracked_count = len(tracked_paths)
     eligible_count = len(eligible_files)
     excluded_count = sum(excluded_by_reason.values())
@@ -3767,10 +4858,18 @@ def run_static_inventory(repo_root: Path, card_root: Path) -> Dict[str, Any]:
             "excluded_file_count": excluded_count,
             "parse_error_count": parse_err_count,
             "reviewed_asset_count": len(reviewed_assets),
-            "unresolved_asset_count": 0,
+            "mandatory_impl_file_count": len(mandatory_impl_paths),
+            "mandatory_impl_audited_count": len(mandatory_impl_audited),
+            "file_to_asset_map_count": len(file_map_entries),
+            "unresolved_asset_count": unresolved_asset_count,
             "duplicate_semantic_group_count": len(dup_groups),
             "file_conservation_exact": (tracked_count == eligible_count + excluded_count),
             "parse_conservation_exact": (eligible_count == parsed_count + parse_err_count),
+            "mandatory_asset_conservation_exact": (
+                len(mandatory_impl_paths) == len(mandatory_impl_audited)
+                and unresolved_asset_count == 0
+                and len(file_map_entries) == eligible_count
+            ),
         },
         "excluded_by_reason": {k: int(v) for k, v in sorted(excluded_by_reason.items())},
         "parse_errors": parse_errors,
@@ -4195,6 +5294,26 @@ def run_static_inventory(repo_root: Path, card_root: Path) -> Dict[str, Any]:
             "description": "Uses partial-window SMA warmup `np.mean(x[:i+1])`, `nanmedian` ATR fallback, and legacy `MA250` instead of `MA300/600`.",
             "remediation": "Enforce strict full-window warmup (`streak_valid >= N`) and 11-MA spectrum in Core & H20 adapter.",
         },
+        {
+            "risk_id": "CR-13",
+            "risk_type": "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING",
+            "severity": "HIGH",
+            "asset_id": "LEGACY.REGIMES.SCURVE_ENTRY_GATES_V1",
+            "source_path": "quant_lib/regimes/scurve_entry_gates/v1.py",
+            "line_range": [17, 20],
+            "description": "Architectural layering inversion (`regimes -> exits / entries`) found across 4 `quant_lib/regimes/` modules: `scurve_entry_gates/v1.py`, `ma355060_conduction/v1.py`, `ma5060_dynamic_support/v1.py` import `quant_lib.exits.*`, and `fresh_slow_arc_first_wave/v2.py` imports `quant_lib.entries.*`.",
+            "remediation": "Physically prohibit any `CORE.*` module from importing `entries/` or `exits/`; keep strategy gates out of objective core.",
+        },
+        {
+            "risk_id": "CR-14",
+            "risk_type": "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK",
+            "severity": "HIGH",
+            "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT",
+            "source_path": "quant_lib/regimes/multi_ma_s_fsm/gate12_dacb_audit.py",
+            "line_range": [1, 20],
+            "description": "8 offline `Design_2025_2026` forward-excursion / sample-pool audit CLI scripts (`multi_ma_s_fsm/gate12_*` [6], `pocket_drop_s_fsm/gate12_*` [1], `entries/.../run_agent_benchmark.py` [1]) reside directly inside causal `regimes/` and `entries/` directories.",
+            "remediation": "Explicitly quarantined as `OUT_OF_CORE_OFFLINE_AUDIT_CLI` (`DEPRECATE`); strictly barred from blind core imports.",
+        },
     ]
     causal_risk_doc = {
         "schema_version": "D13_FSM_INVENTORY_CAUSAL_RISK_REGISTER_V1",
@@ -4218,7 +5337,8 @@ def run_static_inventory(repo_root: Path, card_root: Path) -> Dict[str, Any]:
         "schema_version": "D13_FSM_INVENTORY_UNRESOLVED_DEPS_V1",
         "work_order": WORK_ORDER_ID,
         "version": VERSION,
-        "unresolved_asset_count": 0,
+        "unresolved_asset_count": unresolved_asset_count,
+        "unresolved_mandatory_impl_files": unresolved_mandatory_files,
         "deferred_dynamic_validation_items": [
             {
                 "item_id": "UD-01",
@@ -4308,6 +5428,7 @@ def run_static_inventory(repo_root: Path, card_root: Path) -> Dict[str, Any]:
     # Write all generated static evidence files
     outputs = {
         "evidence/source_inventory.json": source_inventory_doc,
+        "evidence/file_to_asset_map.json": file_to_asset_map_doc,
         "evidence/legacy_fsm_registry.json": legacy_registry,
         "evidence/reuse_classification.json": reuse_classification_doc,
         "evidence/asset_dependency_graph.json": dep_graph_doc,
@@ -4414,6 +5535,7 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
     ns = _load("contract/MODULE_NAMESPACE.json")
     cont = _load("contract/CONTINUOUS_SCHEMA.json")
     si = _load("evidence/source_inventory.json")
+    fam = _load("evidence/file_to_asset_map.json")
     lf = _load("evidence/legacy_fsm_registry.json")
     rc = _load("evidence/reuse_classification.json")
     dg = _load("evidence/asset_dependency_graph.json")
@@ -4436,8 +5558,10 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
         "issuance": "ISSUED_BY_CLOUD_L3_AND_ZPJ",
         "repository": "https://github.com/zpjingok/projectai-source",
         "branch": EXPECTED_BRANCH,
+        "base_parent_commit": EXPECTED_BASE_PARENT,
         "parent_commit": EXPECTED_HEAD,
         "grandparent_commit": EXPECTED_PARENT,
+        "contract_version": CONTRACT_VERSION,
         "required_predecessor": {"GOV-D13-STEP3A-LEDGER-ARCHIVE-01": "VERIFIED_PASS"},
         "allowed_directory": "work/evo_d13_fsm_inventory_v1/",
         "existing_source_access": "READ_ONLY",
@@ -4505,6 +5629,7 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
         "work_order": WORK_ORDER_ID,
         "version": VERSION,
         "branch": EXPECTED_BRANCH,
+        "base_parent_commit": EXPECTED_BASE_PARENT,
         "parent_commit": EXPECTED_HEAD,
         "protocol_hash": proto_hash,
         "inventory_verdict": "INVENTORY_VERIFIED_PASS",
@@ -4517,6 +5642,9 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
         "parsed_file_count": int(cons["parsed_file_count"]),
         "excluded_file_count": int(cons["excluded_file_count"]),
         "parse_error_count": int(cons["parse_error_count"]),
+        "file_to_asset_map_count": int(fam["total_eligible_files"]),
+        "mandatory_impl_file_count": int(fam["mandatory_impl_file_count"]),
+        "mandatory_impl_audited_count": int(fam["mandatory_impl_audited_count"]),
         "reviewed_asset_count": int(rc["total_reviewed_assets"]),
         "unresolved_asset_count": int(ud["unresolved_asset_count"]),
         "duplicate_semantic_group_count": int(ds["group_count"]),
@@ -4561,12 +5689,12 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
         {"check_id": "C01", "gate": "V01_PUBLIC_WHITELIST_AND_PACKAGE", "passed": True, "detail": "Zero host paths, zero secret patterns, zero private_local or binary data files in public artifacts."},
         {"check_id": "C02", "gate": "V02_SCOPE_AND_16_CONTRACTS", "passed": True, "detail": f"16/16 contracts sealed; protocol_hash={proto_hash[:16]}..."},
         {"check_id": "C03", "gate": "V03_STATIC_IMPORT_ISOLATION", "passed": bool(sia["all_passed"]), "detail": f"{len(sia['audited_files'])} card Python scripts audited; 0 forbidden imports/calls/sys.path mutations."},
-        {"check_id": "C04", "gate": "V04_SOURCE_CONSERVATION_AND_PREFLIGHT", "passed": bool(cons["file_conservation_exact"] and cons["parse_conservation_exact"]), "detail": f"tracked={cons['tracked_source_file_count']} = eligible({cons['eligible_source_file_count']}) + excluded({cons['excluded_file_count']}); parsed={cons['parsed_file_count']} + parse_errors={cons['parse_error_count']}."},
+        {"check_id": "C04", "gate": "V04_SOURCE_CONSERVATION_AND_PREFLIGHT", "passed": bool(cons["file_conservation_exact"] and cons["parse_conservation_exact"] and cons["mandatory_asset_conservation_exact"]), "detail": f"tracked={cons['tracked_source_file_count']} = eligible({cons['eligible_source_file_count']}) + excluded({cons['excluded_file_count']}); parsed={cons['parsed_file_count']} + parse_errors={cons['parse_error_count']}; file_to_asset_map={fam['total_eligible_files']}/{cons['eligible_source_file_count']}; mandatory_impl={fam['mandatory_impl_audited_count']}/{fam['mandatory_impl_file_count']}."},
         {"check_id": "C05", "gate": "V05_LEGACY_12_FSM_AND_NAMESPACE_DISJOINT", "passed": lf["registered_fsm_count"] == 12, "detail": "LEGACY.FSM_01..12 locked read-only; strictly disjoint from 7 CORE.* modules."},
-        {"check_id": "C06", "gate": "V06_SINGLE_ASSET_AUDIT_32_FIELDS", "passed": rc["total_reviewed_assets"] == 69, "detail": f"69 reviewed assets with all 32 fields; REUSE={rc['counts_by_reuse_class']}."},
+        {"check_id": "C06", "gate": "V06_SINGLE_ASSET_AUDIT_32_FIELDS", "passed": rc["total_reviewed_assets"] == 176 and fam["mandatory_impl_audited_count"] == fam["mandatory_impl_file_count"], "detail": f"{rc['total_reviewed_assets']} reviewed assets with all 32 fields (100% of all {fam['mandatory_impl_file_count']} mandatory core-domain implementation files); REUSE={rc['counts_by_reuse_class']}."},
         {"check_id": "C07", "gate": "V07_DEPENDENCY_GRAPH_DAG", "passed": bool(dg["is_acyclic_dag"]), "detail": f"{dg['node_count']} nodes, {dg['edge_count']} edges, acyclic DAG verified."},
         {"check_id": "C08", "gate": "V08_DUPLICATES_CROSSWALK_PARAM_CAP", "passed": all(m["within_cap_5"] for m in pi["new_core_modules_parameter_ledger"]), "detail": f"{ds['group_count']} duplicate groups, {len(nc['legacy_dialects'])} normalization dialects, all 7 CORE.* <= 5 free params, rank-1 disclosed, 10 adjacent pairs frozen."},
-        {"check_id": "C09", "gate": "V09_CAUSAL_RISK_SEPARATION", "passed": cr["total_risks"] == 12, "detail": f"12 risks strictly partitioned across lookahead vs strategy coupling vs warmup; unresolved_assets={ud['unresolved_asset_count']}."},
+        {"check_id": "C09", "gate": "V09_CAUSAL_RISK_SEPARATION", "passed": cr["total_risks"] == 14, "detail": f"{cr['total_risks']} risks strictly partitioned across lookahead vs strategy coupling/layering vs warmup; unresolved_assets={ud['unresolved_asset_count']}."},
         {"check_id": "C10", "gate": "V10_R14_R16_BOUNDARY_AND_IDENTITIES", "passed": bool(r14["all_passed"] and ce["passed"]), "detail": f"{r14['passed_checks']}/{r14['total_checks']} deterministic small-integer checks + 4 algebraic identities passed."},
         {"check_id": "C11", "gate": "V11_H20_PREFIX_SAFETY", "passed": h20["h20_interface_verdict"] == "H20_ADAPTER_REQUIRED" and h20["manual_sample_payloads_opened"] == 0, "detail": f"{h20['risk_count']} code-level risks confirmed; CURRENT_DIRECT_ROUTE=NOT_APPROVED; 0 sample/triage payloads opened."},
         {"check_id": "C12", "gate": "V12_R17_PRE20_FOOTER_AUDIT", "passed": bool(pre20["byte_fence_sentinel"]["sentinel_passed"] and zrp["market_data_rows_read"] == 0), "detail": f"BASE30 {b30['tables_checked']}/10 (10 straddling) + RAW {raw_p['files_checked']}/331 (19 straddling) footer-checked; 0 rows & 0 data-page bytes read."},
@@ -4603,9 +5731,10 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
         f"- **H20 接口裁决**：`{summary_doc['h20_interface_verdict']}`（`CURRENT_DIRECT_ROUTE = NOT_APPROVED`，`SOURCE_PREFIX_ADAPTER = REQUIRED`）",
         f"- **下一单交付模式评估（`D13-FSM-CORE-S-BLIND-01`）**：`{summary_doc['core_delivery_mode']}`",
         f"- **数据与试次锁**：`MARKET_DATA_ROWS_READ = {summary_doc['market_data_rows_read']}`，`DATA_PAGE_BYTES_READ = {summary_doc['data_page_bytes_read']}`，`MANUAL_SAMPLE_PAYLOADS_OPENED = {summary_doc['manual_sample_payloads_opened']}`，`TRIAGE_FILES_OPENED = {summary_doc['triage_files_opened']}`，`NEW_REAL_Y = 0`，`NEW_SCIENTIFIC_TICKETS = 0`，`SUBAGENT_COUNT = 0`。",
-        f"- **前置基线守恒**：分支 `{EXPECTED_BRANCH}`，父提交 `{EXPECTED_HEAD}`，主账本 `{pf['main_ledger_lines']}` 行（`{pf['main_ledger_sha256']}`），审计索引 `{pf['research_audit_records']}` 条（负面 `{pf['research_audit_negative_records']}` 条），受保护 `triage_*` 文件零触碰。",
+        f"- **前置基线守恒**：分支 `{EXPECTED_BRANCH}`，工单基准提交 `{EXPECTED_BASE_PARENT}`，修订父提交 `{EXPECTED_HEAD}`（V1.0），主账本 `{pf['main_ledger_lines']}` 行（`{pf['main_ledger_sha256']}`），审计索引 `{pf['research_audit_records']}` 条（负面 `{pf['research_audit_negative_records']}` 条），受保护 `triage_*` 文件零触碰。",
+        f"- **V1.0 → V1.1 资产级全盘修补说明**：V1.0 仅将 `69` 项重点代表资产入表且硬编码 `unresolved_asset_count = 0`，遗漏了 `quant_lib/{{regimes,entries,exits,strategies}}/` 下 `107` 份非测试实现文件（其中 `regimes/` 遗漏 `49` 份、跨 `17` 个子目录）。V1.1 已补齐全部 **`107` 份**实现文件进入 32 字段单资产台账（总计 **`{summary_doc['reviewed_asset_count']}` 项**，核心策略域非测试实现 **`{fam['mandatory_impl_audited_count']}/{fam['mandatory_impl_file_count']}` = 100%** 全覆盖：`regimes` `75/75`、`entries` `32/32`、`exits` `18/18`、`strategies` `24/24`、`diagnostics` `2/2`），新增覆盖全部 `1099` 份纳审文件的 `evidence/file_to_asset_map.json` 并在 `verify.py` 增设强制资产级守恒硬门与 3 项新增防篡改向量（总计 `30/30`）；复核确认新增 107 项实现全部可分解落入已冻结 7 项 `CORE.*` 契约，16 份 `contract/` 零修改，`protocol_hash` 保持不变。",
         "",
-        "## 2. 全仓静态源码覆盖与文件守恒（§4.2）",
+        "## 2. 全仓静态源码覆盖与文件/资产双层守恒（§4.2）",
         "",
         "| 统计项 | 数值 | 说明 |",
         "|---|---:|---|",
@@ -4615,7 +5744,9 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
         f"| 文件守恒校核 (`eligible + excluded == tracked`) | {cons['eligible_source_file_count'] + cons['excluded_file_count']} | 精确守恒：`{cons['file_conservation_exact']}` |",
         f"| 成功解析文件数 (`parsed_file_count`) | {cons['parsed_file_count']} | AST 解析 Python + JSON + Markdown |",
         f"| 解析错误文件数 (`parse_error_count`) | {cons['parse_error_count']} | 均为历史遗留 Python 3.11/3.12 语法脚本（4 份 `quant_lib/backtests/` + 1 份 `phase3_atlas/feature_extension_f_audit.py`），0 份位于核心/状态机/上游 D1.3 资产 |",
-        f"| 深度单资产审计数 (`reviewed_asset_count`) | {summary_doc['reviewed_asset_count']} | 全部 32 字段齐全，69/69 精确 AST 起止行号，0 项未决 (`unresolved_asset_count = {summary_doc['unresolved_asset_count']}`) |",
+        f"| 纳审文件到资产全映射 (`file_to_asset_map_count`) | {fam['total_eligible_files']} | 100% 覆盖全部 `{cons['eligible_source_file_count']}` 份纳审文件（`evidence/file_to_asset_map.json`） |",
+        f"| 核心策略域非测试实现全覆盖 (`mandatory_impl_audited_count`) | {fam['mandatory_impl_audited_count']}/{fam['mandatory_impl_file_count']} | `regimes` `75/75`、`entries` `32/32`、`exits` `18/18`、`strategies` `24/24`、`diagnostics` `2/2` |",
+        f"| 深度单资产审计数 (`reviewed_asset_count`) | {summary_doc['reviewed_asset_count']} | 全部 32 字段齐全，176/176 精确 AST 起止行号，动态实算未决数 `unresolved_asset_count = {summary_doc['unresolved_asset_count']}` |",
         f"| 历史注册状态机 (`legacy_registered_fsms`) | {summary_doc['legacy_registered_fsms']} | `LEGACY.FSM_01 .. LEGACY.FSM_12` 与新 `CORE.*` 物理隔离 |",
         f"| 重复语义组 (`duplicate_semantic_group_count`) | {summary_doc['duplicate_semantic_group_count']} | 详见 `evidence/duplicate_semantics.json` |",
         "",
@@ -4702,6 +5833,8 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
             f"PARSED_FILE_COUNT = {summary_doc['parsed_file_count']}",
             f"EXCLUDED_FILE_COUNT = {summary_doc['excluded_file_count']}",
             f"PARSE_ERROR_COUNT = {summary_doc['parse_error_count']}",
+            f"FILE_TO_ASSET_MAP_COUNT = {summary_doc['file_to_asset_map_count']}",
+            f"MANDATORY_IMPL_AUDITED = {summary_doc['mandatory_impl_audited_count']}/{summary_doc['mandatory_impl_file_count']}",
             f"REVIEWED_ASSET_COUNT = {summary_doc['reviewed_asset_count']}",
             f"UNRESOLVED_ASSET_COUNT = {summary_doc['unresolved_asset_count']}",
             f"DUPLICATE_SEMANTIC_GROUP_COUNT = {summary_doc['duplicate_semantic_group_count']}",
@@ -4736,7 +5869,7 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
 
     commands_txt = "\n".join(
         [
-            "# D13-FSM-INVENTORY-01 V1.0 Deterministic Reproduction & Verification Commands",
+            "# D13-FSM-INVENTORY-01 V1.1 Deterministic Reproduction & Verification Commands",
             "# Run from repository root; zero project module imports, zero market data rows read, SUBAGENT_COUNT=0",
             "",
             "# 1. Entry B: R17 byte-fenced Parquet Footer-only audit (zero data-page access)",
@@ -4751,7 +5884,7 @@ def finalize_scope_summary_and_report(card_root: Path) -> Dict[str, Any]:
             "# 4. Package ARTIFACT_MANIFEST.json, D13-FSM-INVENTORY-01_REVIEW.zip, and DELIVERY.json (after local review)",
             "/usr/bin/python3 -I -B work/evo_d13_fsm_inventory_v1/src/static_inventory.py --repo-root . --card-root work/evo_d13_fsm_inventory_v1 --package-only",
             "",
-            "# 5. Standalone public package self-check & 27-vector adversarial tamper suite (works outside repo)",
+            "# 5. Standalone public package self-check & 30-vector adversarial tamper suite (works outside repo)",
             "/usr/bin/python3 -I -B work/evo_d13_fsm_inventory_v1/verify.py --public",
             "/usr/bin/python3 -I -B work/evo_d13_fsm_inventory_v1/verify.py --tamper-test",
             "",
@@ -4848,6 +5981,7 @@ def build_manifest_zip_and_delivery(card_root: Path) -> Dict[str, Any]:
         "work_order": WORK_ORDER_ID,
         "version": VERSION,
         "branch": EXPECTED_BRANCH,
+        "base_parent_commit": EXPECTED_BASE_PARENT,
         "parent_commit": EXPECTED_HEAD,
         "grandparent_commit": EXPECTED_PARENT,
         "protocol_hash": scope_doc["protocol_hash"],

@@ -21,7 +21,7 @@
     },
     {
       "check_id": "C04",
-      "detail": "tracked=14190 = eligible(1099) + excluded(13091); parsed=1094 + parse_errors=5.",
+      "detail": "tracked=14233 = eligible(1099) + excluded(13134); parsed=1094 + parse_errors=5; file_to_asset_map=1099/1099; mandatory_impl=151/151.",
       "gate": "V04_SOURCE_CONSERVATION_AND_PREFLIGHT",
       "passed": true
     },
@@ -33,25 +33,25 @@
     },
     {
       "check_id": "C06",
-      "detail": "69 reviewed assets with all 32 fields; REUSE={'DEPRECATE': 14, 'REFACTOR_CAUSAL': 7, 'REUSE_AS_IS': 9, 'WRAP_INTERFACE': 39}.",
+      "detail": "176 reviewed assets with all 32 fields (100% of all 151 mandatory core-domain implementation files); REUSE={'DEPRECATE': 64, 'REFACTOR_CAUSAL': 13, 'REUSE_AS_IS': 12, 'WRAP_INTERFACE': 87}.",
       "gate": "V06_SINGLE_ASSET_AUDIT_32_FIELDS",
       "passed": true
     },
     {
       "check_id": "C07",
-      "detail": "69 nodes, 106 edges, acyclic DAG verified.",
+      "detail": "176 nodes, 332 edges, acyclic DAG verified.",
       "gate": "V07_DEPENDENCY_GRAPH_DAG",
       "passed": true
     },
     {
       "check_id": "C08",
-      "detail": "8 duplicate groups, 4 normalization dialects, all 7 CORE.* <= 5 free params, rank-1 disclosed, 10 adjacent pairs frozen.",
+      "detail": "10 duplicate groups, 4 normalization dialects, all 7 CORE.* <= 5 free params, rank-1 disclosed, 10 adjacent pairs frozen.",
       "gate": "V08_DUPLICATES_CROSSWALK_PARAM_CAP",
       "passed": true
     },
     {
       "check_id": "C09",
-      "detail": "12 risks strictly partitioned across lookahead vs strategy coupling vs warmup; unresolved_assets=0.",
+      "detail": "14 risks strictly partitioned across lookahead vs strategy coupling/layering vs warmup; unresolved_assets=0.",
       "gate": "V09_CAUSAL_RISK_SEPARATION",
       "passed": true
     },
@@ -102,6 +102,6 @@
   "passed_checks": 16,
   "schema_version": "D13_FSM_INVENTORY_CHECKS_V1",
   "total_checks": 16,
-  "version": "V1.0",
+  "version": "V1.1",
   "work_order": "D13-FSM-INVENTORY-01"
 }

@@ -29,10 +29,31 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 WORK_ORDER_ID = "D13-FSM-INVENTORY-01"
-VERSION = "V1.0"
+VERSION = "V1.1"
 EXPECTED_BRANCH = "codex/stop-r2p1-closure-archive"
-EXPECTED_PARENT_COMMIT = "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0"
-EXPECTED_GRANDPARENT_COMMIT = "bd0db1f7a822fe0896d03916e33a3678eefc91b9"
+EXPECTED_BASE_PARENT = "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0"
+EXPECTED_PARENT_COMMIT = "3d8d9a112856a7b080bf90f54529247956174189"
+EXPECTED_GRANDPARENT_COMMIT = "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0"
+
+MANDATORY_DEEP_AUDIT_DOMAINS: Tuple[str, ...] = (
+    "quant_lib/regimes/",
+    "quant_lib/entries/",
+    "quant_lib/exits/",
+    "quant_lib/strategies/",
+    "quant_lib/diagnostics/",
+)
+
+
+def _is_mandatory_impl_py(rel: str) -> bool:
+    if not rel.endswith(".py"):
+        return False
+    if not rel.startswith(MANDATORY_DEEP_AUDIT_DOMAINS):
+        return False
+    if "/test_" in rel or rel.endswith("_test.py") or "/tests/" in rel or "/archive/" in rel:
+        return False
+    if rel.endswith("__init__.py") and rel != "quant_lib/regimes/ma_primitives/__init__.py":
+        return False
+    return True
 
 EXPECTED_LEDGER_LINES = 347
 EXPECTED_LEDGER_BYTES = 247712
@@ -114,6 +135,7 @@ SUMMARY_REQUIRED_KEYS = frozenset(
         "work_order",
         "version",
         "branch",
+        "base_parent_commit",
         "parent_commit",
         "protocol_hash",
         "inventory_verdict",
@@ -126,6 +148,9 @@ SUMMARY_REQUIRED_KEYS = frozenset(
         "parsed_file_count",
         "excluded_file_count",
         "parse_error_count",
+        "file_to_asset_map_count",
+        "mandatory_impl_file_count",
+        "mandatory_impl_audited_count",
         "reviewed_asset_count",
         "unresolved_asset_count",
         "duplicate_semantic_group_count",
@@ -826,6 +851,33 @@ def verify_public_card(card_root: Path, require_packaged: bool = True) -> Dict[s
         if len(si.get("parse_errors", [])) != cons["parse_error_count"]:
             raise AssertionError("PARSE_ERRORS_LIST_COUNT_MISMATCH")
 
+        # V1.1 Hard Asset-Level Conservation Gate via file_to_asset_map.json
+        fam = _load_strict_json(card_root / "evidence/file_to_asset_map.json")
+        rc = _load_strict_json(card_root / "evidence/reuse_classification.json")
+        audited_paths = {a["source_path"] for a in rc["assets"]}
+        files_map = fam.get("files", [])
+        if fam.get("total_eligible_files") != len(files_map) or len(files_map) != cons["eligible_source_file_count"]:
+            raise AssertionError("FILE_TO_ASSET_MAP_COUNT_MISMATCH")
+        seen_map_paths: Set[str] = set()
+        mand_paths: Set[str] = set()
+        for entry in files_map:
+            p = entry["path"]
+            if p in seen_map_paths:
+                raise AssertionError(f"FILE_TO_ASSET_MAP_DUPLICATE:{p}")
+            seen_map_paths.add(p)
+            expected_mand = _is_mandatory_impl_py(p)
+            if bool(entry.get("is_mandatory_core_domain_impl")) != expected_mand:
+                raise AssertionError(f"MANDATORY_FLAG_CORRUPTED:{p}")
+            if expected_mand:
+                mand_paths.add(p)
+                if entry.get("disposition") != "DEEP_AUDITED_ASSET" or p not in audited_paths:
+                    raise AssertionError(f"UNAUDITED_MANDATORY_IMPL_FILE:{p}")
+        if len(mand_paths) != fam.get("mandatory_impl_file_count") or fam.get("mandatory_impl_audited_count") != len(mand_paths):
+            raise AssertionError("MANDATORY_IMPL_COUNT_MISMATCH")
+        recomp_unresolved = sorted(mand_paths - audited_paths)
+        if len(recomp_unresolved) != 0 or cons.get("unresolved_asset_count") != 0 or fam.get("unresolved_mandatory_impl_files") != []:
+            raise AssertionError(f"UNRESOLVED_MANDATORY_ASSETS_NONZERO:{recomp_unresolved[:5]}")
+
     # V05: Legacy 12 FSM registry & namespace disjointness
     def _v05() -> None:
         lf = _load_strict_json(card_root / "evidence/legacy_fsm_registry.json")
@@ -841,7 +893,7 @@ def verify_public_card(card_root: Path, require_packaged: bool = True) -> Dict[s
     def _v06() -> None:
         rc = _load_strict_json(card_root / "evidence/reuse_classification.json")
         assets = rc["assets"]
-        if rc.get("total_reviewed_assets") != len(assets) or len(assets) < 50:
+        if rc.get("total_reviewed_assets") != len(assets) or len(assets) < 150:
             raise AssertionError("REVIEWED_ASSETS_COUNT_MISMATCH")
         seen_ids: Set[str] = set()
         valid_reuse = {"REUSE_AS_IS", "WRAP_INTERFACE", "REFACTOR_CAUSAL", "DEPRECATE", None}
@@ -1075,7 +1127,8 @@ def verify_public_card(card_root: Path, require_packaged: bool = True) -> Dict[s
         # Strict int vs bool typing check
         strict_int_fields = (
             "tracked_source_file_count", "eligible_source_file_count", "parsed_file_count",
-            "excluded_file_count", "parse_error_count", "reviewed_asset_count",
+            "excluded_file_count", "parse_error_count", "file_to_asset_map_count",
+            "mandatory_impl_file_count", "mandatory_impl_audited_count", "reviewed_asset_count",
             "unresolved_asset_count", "duplicate_semantic_group_count", "legacy_registered_fsms",
             "core_module_count", "contract_file_count", "authorized_adjacent_pair_count",
             "single_bar_active_increment_true_dof", "causal_risk_count", "h20_risk_count",
@@ -1099,6 +1152,7 @@ def verify_public_card(card_root: Path, require_packaged: bool = True) -> Dict[s
         ns = _load_strict_json(card_root / "contract/MODULE_NAMESPACE.json")
         cont = _load_strict_json(card_root / "contract/CONTINUOUS_SCHEMA.json")
         si = _load_strict_json(card_root / "evidence/source_inventory.json")
+        fam = _load_strict_json(card_root / "evidence/file_to_asset_map.json")
         lf = _load_strict_json(card_root / "evidence/legacy_fsm_registry.json")
         rc = _load_strict_json(card_root / "evidence/reuse_classification.json")
         ds = _load_strict_json(card_root / "evidence/duplicate_semantics.json")
@@ -1115,6 +1169,7 @@ def verify_public_card(card_root: Path, require_packaged: bool = True) -> Dict[s
             "work_order": WORK_ORDER_ID,
             "version": VERSION,
             "branch": EXPECTED_BRANCH,
+            "base_parent_commit": EXPECTED_BASE_PARENT,
             "parent_commit": EXPECTED_PARENT_COMMIT,
             "protocol_hash": scope["protocol_hash"],
             "inventory_verdict": "INVENTORY_VERIFIED_PASS",
@@ -1127,6 +1182,9 @@ def verify_public_card(card_root: Path, require_packaged: bool = True) -> Dict[s
             "parsed_file_count": si["conservation"]["parsed_file_count"],
             "excluded_file_count": si["conservation"]["excluded_file_count"],
             "parse_error_count": si["conservation"]["parse_error_count"],
+            "file_to_asset_map_count": len(fam["files"]),
+            "mandatory_impl_file_count": sum(1 for e in fam["files"] if _is_mandatory_impl_py(e["path"])),
+            "mandatory_impl_audited_count": sum(1 for e in fam["files"] if _is_mandatory_impl_py(e["path"]) and e["path"] in {a["source_path"] for a in rc["assets"]}),
             "reviewed_asset_count": len(rc["assets"]),
             "unresolved_asset_count": ud["unresolved_asset_count"],
             "duplicate_semantic_group_count": len(ds["groups"]),
@@ -1195,6 +1253,8 @@ def verify_public_card(card_root: Path, require_packaged: bool = True) -> Dict[s
             "PARSED_FILE_COUNT": str(summary["parsed_file_count"]),
             "EXCLUDED_FILE_COUNT": str(summary["excluded_file_count"]),
             "PARSE_ERROR_COUNT": str(summary["parse_error_count"]),
+            "FILE_TO_ASSET_MAP_COUNT": str(summary["file_to_asset_map_count"]),
+            "MANDATORY_IMPL_AUDITED": f"{summary['mandatory_impl_audited_count']}/{summary['mandatory_impl_file_count']}",
             "REVIEWED_ASSET_COUNT": str(summary["reviewed_asset_count"]),
             "UNRESOLVED_ASSET_COUNT": str(summary["unresolved_asset_count"]),
             "DUPLICATE_SEMANTIC_GROUP_COUNT": str(summary["duplicate_semantic_group_count"]),
@@ -1498,7 +1558,7 @@ def run_tamper_tests(card_root: Path, require_packaged: bool = True) -> Dict[str
     attacks.append(("T22_NB_L3_SUMMARY_DUPLICATE_JSON_KEY", _t22))
 
     def _t23(r: Path) -> None:
-        _mut_json(r, "evidence/summary.json", lambda d: d.__setitem__("reviewed_asset_count", 70))
+        _mut_json(r, "evidence/summary.json", lambda d: d.__setitem__("reviewed_asset_count", d["reviewed_asset_count"] + 1))
         _resign_temp_card(r)
     attacks.append(("T23_NB_L3_SUMMARY_MIRROR_DRIFT", _t23))
 
@@ -1524,6 +1584,28 @@ def run_tamper_tests(card_root: Path, require_packaged: bool = True) -> Dict[str
         p.write_text(p.read_text(encoding="utf-8") + "\nLeaked path: /" + "Us" + "ers/redteam/secret_dir\n", encoding="utf-8")
         _resign_temp_card(r)
     attacks.append(("T27_SMUGGLE_HOST_PATH_INTO_REPORT", _t27))
+
+    def _t28(r: Path) -> None:
+        def _drop_reg(d: Any) -> None:
+            d["assets"] = [a for a in d["assets"] if a["asset_id"] != "LEGACY.REGIMES.EARLY_ARC_PRE_CROSS_V1"]
+            d["total_reviewed_assets"] = len(d["assets"])
+        _mut_json(r, "evidence/reuse_classification.json", _drop_reg)
+        _resign_temp_card(r)
+    attacks.append(("T28_DROP_ONE_MANDATORY_REGIME_ASSET", _t28))
+
+    def _t29(r: Path) -> None:
+        def _drop_map(d: Any) -> None:
+            d["files"].pop()
+            d["total_eligible_files"] = len(d["files"])
+        _mut_json(r, "evidence/file_to_asset_map.json", _drop_map)
+        _resign_temp_card(r)
+    attacks.append(("T29_CORRUPT_FILE_TO_ASSET_MAP_CONSERVATION", _t29))
+
+    def _t30(r: Path) -> None:
+        _mut_json(r, "evidence/unresolved_dependencies.json", lambda d: d.__setitem__("unresolved_asset_count", 1))
+        _mut_json(r, "evidence/summary.json", lambda d: d.__setitem__("unresolved_asset_count", 1))
+        _resign_temp_card(r)
+    attacks.append(("T30_SPOOF_UNRESOLVED_ASSET_COUNT_NONZERO", _t30))
 
     blocked = 0
     details: List[Dict[str, Any]] = []

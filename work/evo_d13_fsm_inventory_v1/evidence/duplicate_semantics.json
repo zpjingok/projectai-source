@@ -1,5 +1,5 @@
 {
-  "group_count": 8,
+  "group_count": 10,
   "groups": [
     {
       "canonical_target": "CORE.MA_KINEMATICS (exact-int 11-MA + BASE30 raw SMA ATR60/ATR14, zero partial warmup)",
@@ -105,9 +105,33 @@
         "LEGACY.STRAT_V2.SAMPLE_INTAKE"
       ],
       "semantic_divergence": "Three divergent loaders, all performing post-read truncation/stripping or future +2/+200 lookahead and mixing index/contract/live snapshots."
+    },
+    {
+      "canonical_target": "CORE.MA_CONTRIBUTION (exact active I vs rolloff R on pure exact-int SMA separating COUNTERACTED_ACTIVE_POS from PASSIVE_ROLLOFF_ONLY without departing from SMA)",
+      "concept": "Causal EMA introduced alongside SMA to bypass SMA window-dropout lag/echo",
+      "group_id": "DUP_09_EMA_ROLLOFF_WORKAROUNDS",
+      "member_asset_ids": [
+        "LEGACY.REGIMES.MESO_WAVE_EVOLUTION_V1",
+        "LEGACY.REGIMES.ORBIT102035_MA3_PIERCE_V1",
+        "LEGACY.REGIMES.FOREFRONT_MA_SYNC_V1",
+        "LEGACY.REGIMES.MA355060_ORBIT_V1"
+      ],
+      "semantic_divergence": "meso_wave_evolution and orbit102035_ma3_pierce inject recursive EMA5 alongside SMA to bypass SMA5 window-deduction lag; forefront_ma_sync computes echo_uf = v_f - (u/f)*v_u; ma355060_orbit uses 5-bar flat-price deduction Z_hat_N."
+    },
+    {
+      "canonical_target": "DEPRECATE (permanently excluded from CORE.*)",
+      "concept": "Byte-identical duplicated legacy V4.7 84-parameter S-relay and 12-parameter post-scorer files",
+      "group_id": "DUP_10_LEGACY_V4_7_EXACT_COPIES",
+      "member_asset_ids": [
+        "LEGACY.ENTRIES.MA_V4_7_LEGACY_OVERFITTED",
+        "LEGACY.ENTRIES.SCURVE_V4_7_RELAY_V3",
+        "LEGACY.ENTRIES.MA_V4_7_POST_SCORER",
+        "LEGACY.ENTRIES.SCURVE_V1_RELAY_SCORER"
+      ],
+      "semantic_divergence": "Exact duplicate copies across ma_v4_7_rounded_turn_branch_package/ and entries/s_curve/ carrying 84 overfitted parameters."
     }
   ],
   "schema_version": "D13_FSM_INVENTORY_DUP_SEMANTICS_V1",
-  "version": "V1.0",
+  "version": "V1.1",
   "work_order": "D13-FSM-INVENTORY-01"
 }

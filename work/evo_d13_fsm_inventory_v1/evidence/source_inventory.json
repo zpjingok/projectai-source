@@ -134,20 +134,25 @@
     }
   },
   "conservation": {
-    "duplicate_semantic_group_count": 8,
+    "duplicate_semantic_group_count": 10,
     "eligible_source_file_count": 1099,
-    "excluded_file_count": 13091,
+    "excluded_file_count": 13134,
     "file_conservation_exact": true,
+    "file_to_asset_map_count": 1099,
+    "mandatory_asset_conservation_exact": true,
+    "mandatory_impl_audited_count": 151,
+    "mandatory_impl_file_count": 151,
     "parse_conservation_exact": true,
     "parse_error_count": 5,
     "parsed_file_count": 1094,
-    "reviewed_asset_count": 69,
-    "tracked_source_file_count": 14190,
+    "reviewed_asset_count": 176,
+    "tracked_source_file_count": 14233,
     "unresolved_asset_count": 0
   },
   "excluded_by_reason": {
     "AUXILIARY_SUBDIR_MARKDOWN_EXCLUDED": 99,
     "BACKTEST_RUN_RESULT_OR_REPORT_EXCLUDED": 1605,
+    "CURRENT_WORK_ORDER_OUTPUT_EXCLUDED": 43,
     "DIAGNOSTIC_RUNTIME_OR_TRIAGE_JSON_FORBIDDEN": 3,
     "MANUAL_SAMPLE_PAYLOAD_OR_DATASET_FORBIDDEN": 5949,
     "NON_PYTHON_AUXILIARY_FILE_EXCLUDED": 9,
@@ -290,14 +295,14 @@
       "W23_P1": "CALIBRATION_FAIL",
       "W23_P2": "BLOCKED"
     },
-    "head_sha": "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0",
+    "head_sha": "3d8d9a112856a7b080bf90f54529247956174189",
     "historical_tickets_consumed": 1,
     "main_ledger_bytes": 247712,
     "main_ledger_lines": 347,
     "main_ledger_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
     "max_numeric_trial_id": 438,
     "original_345_lines_sha256": "00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91",
-    "parent_sha": "bd0db1f7a822fe0896d03916e33a3678eefc91b9",
+    "parent_sha": "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0",
     "preflight_passed": true,
     "protected_triage_files_present_unopened": {
       "quant_lib/diagnostics/triage_bars/TRG-0130.json": true,
@@ -307,6 +312,6 @@
     "research_audit_records": 34
   },
   "schema_version": "D13_FSM_INVENTORY_SOURCE_INVENTORY_V1",
-  "version": "V1.0",
+  "version": "V1.1",
   "work_order": "D13-FSM-INVENTORY-01"
 }

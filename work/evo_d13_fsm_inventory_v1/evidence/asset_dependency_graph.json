@@ -1,5 +1,5 @@
 {
-  "edge_count": 106,
+  "edge_count": 332,
   "edges": [
     {
       "from_asset_id": "LEGACY.BASE30.ME_ENGINE",
@@ -530,10 +530,1140 @@
       "from_asset_id": "LEGACY.DIAGNOSTICS.SCURVE_MASK_XRAY",
       "relation": "DEPENDS_ON",
       "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.BIG_MA_BACKGROUND_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA355060_ORBIT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.BIG_MA_BACKGROUND_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.BIG_MA_BACKGROUND_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.CLIMAX_ORBIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.CLIMAX_ORBIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_MA"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_01"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_03"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_04"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_05"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_06"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_07"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_09"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_10"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.EARLY_ARC_PRE_CROSS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.EARLY_ARC_PRE_CROSS_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_09"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FAST_MA_OVERTAKE_STALL_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_KLINE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_MA",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FOREFRONT_MA_SYNC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FOREFRONT_MA_SYNC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SINGLE_MA_SCURVE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.KLINE_CONSEC_K",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_08"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.KLINE_FRACTAL",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_08"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.KLINE_FRACTAL_SEQ",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.KLINE_FRACTAL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.KLINE_PULLBACK_GOODK_SEQ",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.TWIN_MA_FLOOR"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.KLINE_SINGLE_K",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_08"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.KLINE_TREND_K",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_08"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.KLINE_TWO_BAR_K",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_08"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA2035_ORBIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA2035_ORBIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA2035_ORBIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_LINE_PRIMITIVE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA2035_ORBIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_07"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA355060_CONDUCTION_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA5060_DYNAMIC_SUPPORT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA_CASCADE_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA_CASCADE_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_03"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA_CASCADE_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA_CASCADE_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_09"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_03"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA60120_BRIDGE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MACRO_CONTEXT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MACRO_CONTEXT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.IN_TREND_S_FSM"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO12_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.IN_TREND_S_FSM"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO12_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO12_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO_STEPA_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.IN_TREND_S_FSM"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO_STEPA_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO_STEPA_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_V3_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MACRO_CONTEXT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_V3_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_LINE_PRIMITIVE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE2_BIGSTAGE_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE2_BIGSTAGE_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_07"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE2_BIGSTAGE_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GENTLE_V4_PROBE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GENTLE_V4_PROBE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GENTLE_V4_PROBE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_GENTLE_V4_PROBE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V5"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_07"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_LINE_PRIMITIVE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_MA"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_KLINE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_MA"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_LINE_PRIMITIVE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_LINE_PRIMITIVE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_GATE12_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_GATE12_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.IN_TREND_S_FSM"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_GATE12_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_GATE12_AUDIT",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_LINE_PRIMITIVE"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.IN_TREND_S_FSM"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.RAIL_DEEP_SQUAT_ARC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.RAIL_DEEP_SQUAT_ARC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.RAIL_DEEP_SQUAT_ARC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.TWIN_MA_FLOOR"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.SCURVE_ENTRY_GATES_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.MA_SPOON_V1_1"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.SCURVE_ENTRY_GATES_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.SEQ_ARC_CASCADE_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.SEQ_ARC_CASCADE_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.REGIMES.SEQ_ARC_CASCADE_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_09"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.GOODK_V1_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_08"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.GOODK_V1_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.KLINE_SINGLE_K"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.GOODK_V1_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.KLINE_CONSEC_K"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.GOODK_V1_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.KLINE_FRACTAL"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.GOODK_V1_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.KLINE_FRACTAL_SEQ"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.GOODK_V1_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.KLINE_TREND_K"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_09"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_02"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_01"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_07"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.TWIN_MA_FLOOR"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.TWIN_MA_FLOOR"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_07"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_EVO3_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_EVO3_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_12"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_EVO3_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_LINE_PRIMITIVE"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_EVO3_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_09"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.IN_TREND_S_FSM"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_V2_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V2_DUAL_TRACK"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_V3_UNIFIED",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SCURVE_V3_UNIFIED",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SINGLE_MA_SCURVE"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.SB1_TREND_PULLBACK",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.RIVER_CONTEXT"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_09"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_02"
+    },
+    {
+      "from_asset_id": "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_01"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.CLIMAX_ORBIT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_09"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_03"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.FAST_MA_OVERTAKE_STALL_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.FAST_SCALP_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.FAST_SCALP_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_11"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.MEANREV_TARGET_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_03"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.SCURVE_TRAJ_RIVER_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K"
+    },
+    {
+      "from_asset_id": "LEGACY.EXITS.STEP_BE_CH3",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.SELF_LEARNER.DATA_GUARD"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.CASCADE_V2_P3_FS3_SWING",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.HIGHWR_EVO3_DS4_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V3"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.HIGHWR_EVO3_DS4_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_EVO3_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MA2035_WEDGE_PULLBACK_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MA_LEGO_ARC60_LINE35_S20",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MA_LEGO_ARC60_LINE35_S20",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SINGLE_MA_SCURVE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ROUTED_RTG",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ROUTED_RTG",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ROUTED_RTG",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ROUTED_RTG",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_STAGE_SPEC",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_STAGE_SPEC",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_STAGE_SPEC",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_STAGE_SPEC",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_ORBIT_STACK_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.FSM_03"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_ORBIT_STACK_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_ORBIT_STACK_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.MIDTREND_ORBIT_STACK_S_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.ORBIT2035_LEAD_REENTRY_X0_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.ORBIT2035_LEAD_REENTRY_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.ORBIT2035_LEAD_REENTRY_X0_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.ORBIT2035_LEAD_REENTRY_X0_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V3"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_C8_3M_EARLY_CLIMAX_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_C8_3M_EARLY_CLIMAX_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_C8_3M_EARLY_CLIMAX_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_C8_3M_EARLY_CLIMAX_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.CLIMAX_ORBIT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_CLIMAX_ORBIT_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V2_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_CLIMAX_ORBIT_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_CLIMAX_ORBIT_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_CLIMAX_ORBIT_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.CLIMAX_ORBIT_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MULTI_MA_S_V5"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_GOLD_AIT_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_GOLD_AIT_V2",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_ROUTED"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVOLVED_V2_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVOLVED_V2_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVOLVED_V2_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_EVOLVED_V2_ROUTED_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.SCURVE_TRAJ_RIVER_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_V2_T1_5_10_20_E3",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V2_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_V2_T1_5_10_20_E3",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_V2_T1_5_10_20_E3",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.SCURVE_TRAJ_RIVER_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_V3_C8_NON_V2_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_V3_C8_NON_V2_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V2_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SCURVE_V3_C8_NON_V2_V1",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SMALLTF_CASCADE_V2_W1_SUBLEDGER",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.REGIMES.MA_CASCADE_V2"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SMALLTF_CASCADE_V2_W1_SUBLEDGER",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SMALLTF_CASCADE_V2_W1_SUBLEDGER",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1"
+    },
+    {
+      "from_asset_id": "LEGACY.STRATEGIES.SMALLTF_CASCADE_V2_W1_SUBLEDGER",
+      "relation": "DEPENDS_ON",
+      "to_asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V2"
     }
   ],
   "is_acyclic_dag": true,
-  "node_count": 69,
+  "node_count": 176,
   "nodes": [
     {
       "asset_id": "LEGACY.BASE30.EXACT_MATH",
@@ -1017,9 +2147,758 @@
       "reuse_class": "DEPRECATE",
       "source_path": "strategy-research-v2/STR-V2-0014_离场研究_均线离场/当前研究/exit_deceleration_v0.py",
       "target_core_module": "OUT_OF_CORE_RESEARCH_PROTOTYPE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.BIG_MA_BACKGROUND_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/big_ma_background/v1.py",
+      "target_core_module": "CORE.FAN_STRUCTURE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.BIG_MA_BACKGROUND_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/big_ma_background/v2.py",
+      "target_core_module": "CORE.FAN_STRUCTURE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.CLIMAX_ORBIT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/climax_orbit_fsm/v1.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/distilled_c0_microvalley_fsm/distilled_presets_v1.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.EARLY_ARC_PRE_CROSS_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/early_arc_pre_cross_fsm/early_arc_pre_cross_v1.py",
+      "target_core_module": "CORE.MA_RELATION"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FAST_MA_OVERTAKE_STALL_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/fast_ma_overtake_stall_fsm/fast_ma_overtake_stall_v1.py",
+      "target_core_module": "CORE.MA_KINEMATICS"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_KLINE",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/flow_fluency/kline_fluency.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_MA",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/flow_fluency/ma_fluency.py",
+      "target_core_module": "CORE.MA_KINEMATICS"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FOREFRONT_MA_SYNC_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/forefront_ma_sync_fsm/v1.py",
+      "target_core_module": "CORE.MA_CONTRIBUTION"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/fresh_slow_arc_first_wave/v1.py",
+      "target_core_module": "CORE.TEMPORAL_EVENTS"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "REFACTOR_CAUSAL",
+      "source_path": "quant_lib/regimes/fresh_slow_arc_first_wave/v2.py",
+      "target_core_module": "CORE.TEMPORAL_EVENTS"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_CONSEC_K",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/kline_primitives/consec_k.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_FRACTAL",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/kline_primitives/fractal.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_FRACTAL_SEQ",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/kline_primitives/fractal_seq.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_PULLBACK_GOODK_SEQ",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/kline_primitives/pullback_goodk_seq_v1.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_SINGLE_K",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/kline_primitives/single_k.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_TREND_K",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/kline_primitives/trend_k.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_TWO_BAR_K",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/kline_primitives/two_bar_k.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA102035_REL_5060_ACCEL",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/ma102035_rel_5060_accel_fsm/ma102035_rel_5060_accel_v1.py",
+      "target_core_module": "CORE.FAN_STRUCTURE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA2035_ORBIT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/ma2035_orbit_fsm/ma2035_orbit_v1.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA355060_CONDUCTION_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "REFACTOR_CAUSAL",
+      "source_path": "quant_lib/regimes/ma355060_conduction/v1.py",
+      "target_core_module": "CORE.FAN_STRUCTURE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA355060_ORBIT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/ma355060_orbit_fsm/v1.py",
+      "target_core_module": "CORE.MA_CONTRIBUTION"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA5060_DYNAMIC_SUPPORT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "REFACTOR_CAUSAL",
+      "source_path": "quant_lib/regimes/ma5060_dynamic_support/v1.py",
+      "target_core_module": "CORE.FAN_STRUCTURE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_CASCADE_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/ma_cascade_progression_fsm/ma_cascade_v1.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_CASCADE_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/ma_cascade_progression_fsm/ma_cascade_v2.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MACRO_CONTEXT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/macro_context_fsm/v1.py",
+      "target_core_module": "CORE.PRICE_PATH_MINIMAL"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MESO_WAVE_EVOLUTION_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/meso_wave_evolution/v1.py",
+      "target_core_module": "CORE.MA_CONTRIBUTION"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/gate12_dacb_audit.py",
+      "target_core_module": "OUT_OF_CORE_OFFLINE_AUDIT_CLI"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO12_AUDIT",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/gate12_evo12_audit.py",
+      "target_core_module": "OUT_OF_CORE_OFFLINE_AUDIT_CLI"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO_STEPA_AUDIT",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/gate12_evo_step_a_audit.py",
+      "target_core_module": "OUT_OF_CORE_OFFLINE_AUDIT_CLI"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_V3_AUDIT",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/gate12_v3_audit.py",
+      "target_core_module": "OUT_OF_CORE_OFFLINE_AUDIT_CLI"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/gate1_samples_check.py",
+      "target_core_module": "OUT_OF_CORE_OFFLINE_AUDIT_CLI"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE2_BIGSTAGE_AUDIT",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/gate2_bigstage_audit.py",
+      "target_core_module": "OUT_OF_CORE_OFFLINE_AUDIT_CLI"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GENTLE_V4_PROBE",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/gentle_v4_probe.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/macro_tf_scanner.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/v1.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/v2.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/v3.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/multi_ma_s_fsm/v4.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.ORBIT102035_MA3_PIERCE_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/orbit102035_ma3_pierce_fsm/orbit102035_ma3_pierce_v1.py",
+      "target_core_module": "CORE.MA_CONTRIBUTION"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.POCKET_DROP_S_GATE12_AUDIT",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/pocket_drop_s_fsm/gate12_funnel_and_slotc_audit.py",
+      "target_core_module": "OUT_OF_CORE_OFFLINE_AUDIT_CLI"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/pocket_drop_s_fsm/v1.py",
+      "target_core_module": "CORE.TEMPORAL_EVENTS"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.RAIL_DEEP_SQUAT_ARC_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/rail_deep_squat_arc_fsm/rail_deep_squat_arc_v1.py",
+      "target_core_module": "CORE.TEMPORAL_EVENTS"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.RIVER_CONTEXT",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/regimes/river_context.py",
+      "target_core_module": "CORE.FAN_STRUCTURE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.SCURVE_ENTRY_GATES_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "REFACTOR_CAUSAL",
+      "source_path": "quant_lib/regimes/scurve_entry_gates/v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.SEQ_ARC_CASCADE_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/seq_arc_cascade_fsm/seq_arc_cascade_v1.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.TURTLE_SOUP_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/turtle_soup_state/v1.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.TURTLE_SOUP_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/turtle_soup_state/v2.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.TURTLE_SOUP_V3",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/regimes/turtle_soup_state/v3.py",
+      "target_core_module": "OUT_OF_CORE_REGIME_CONSUMER"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GOODK_V1_CORE",
+      "legacy_fsm_id": null,
+      "reuse_class": "REUSE_AS_IS",
+      "source_path": "quant_lib/entries/goodk/v1_core.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/inflight_curv_rainbow/inflight_curv_rainbow_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/ma2035_wedge_pullback/v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/entries/ma2035_wedge_pullback/v2.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA_V4_5_THREE_LINE_S_RELAY",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/ma_v4_5_rhythm_and_fresh_switch_package/ma_three_line_s_relay_v3.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA_V4_7_LEGACY_OVERFITTED",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/ma_v4_7_rounded_turn_branch_package/legacy_overfitted_v4_7/ma_three_line_s_relay_v3.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA_V4_7_POST_SCORER",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/ma_v4_7_rounded_turn_branch_package/s_relay_post_scorer.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/entries/midtrend_orbit_scurve/midtrend_fast_s_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.ORBIT2035_LEAD_REENTRY_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/entries/midtrend_orbit_scurve/orbit2035_lead_reentry_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/midtrend_orbit_scurve/rail_touch_goodk_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2",
+      "legacy_fsm_id": null,
+      "reuse_class": "REFACTOR_CAUSAL",
+      "source_path": "quant_lib/entries/s_curve/c8_macro_or_c2.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GEMINI_1020_COUPLED_RAW",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/s_curve/gemini_10-20/gemini-code-1796120004369.py",
+      "target_core_module": "OUT_OF_CORE_RESEARCH_PROTOTYPE"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GEMINI_1020_COUPLED_PACK",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/entries/s_curve/gemini_10-20/sma10_sma20_agent_pack/coupled_mask_registration.py",
+      "target_core_module": "OUT_OF_CORE_RESEARCH_PROTOTYPE"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GEMINI_1020_BENCHMARK_CLI",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/s_curve/gemini_10-20/sma10_sma20_agent_pack/run_agent_benchmark.py",
+      "target_core_module": "OUT_OF_CORE_OFFLINE_AUDIT_CLI"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GEMINI_1020_SCANNER",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/s_curve/gemini_10-20/sma10_sma20_agent_pack/sma10_sma20_scurve_scanner.py",
+      "target_core_module": "OUT_OF_CORE_RESEARCH_PROTOTYPE"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_EVO3_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/s_curve/scurve_evo3_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/s_curve/scurve_evolved_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/entries/s_curve/v1_core.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V1_RELAY_SCORER",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/s_curve/v1_relay_scorer.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V2_CORE",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/entries/s_curve/v2_core.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V2_DUAL_TRACK",
+      "legacy_fsm_id": null,
+      "reuse_class": "REFACTOR_CAUSAL",
+      "source_path": "quant_lib/entries/s_curve/v2_dual_track_engine.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V3_UNIFIED",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/entries/s_curve/v3_unified.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V4_7_RELAY_V3",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/s_curve/v4_7_relay_v3.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SB1_TREND_PULLBACK",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/entries/sb1_trend_pullback.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/entries/steep_corridor_sync/steep_corridor_sync_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_ENTRY"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/exits/climax_ma3_exit/v1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/exits/dualspeed_rail_fast_exit/dualspeed_rail_fast_exit_v1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/exits/dualspeed_rail_fast_exit/dualspeed_rail_fast_exit_v2.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.FAST_SCALP_EXIT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/exits/fast_scalp_exit/v1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.MA5_EXHAUST_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/exits/ma5_exhaust/v1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_PRIMITIVE_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.MA_SPOON_V1_1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/exits/ma_spoon/v1_1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_PRIMITIVE_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.MEANREV_TARGET_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/exits/meanrev_target/v1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/exits/orbit_rail_exit/orbit_rail_exit_v1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/exits/scurve_tier_routed_exit/v1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/exits/scurve_tier_routed_exit/v2.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.SCURVE_TRAJ_RIVER_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/exits/scurve_traj_river/v1.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.STEP_BE_CH3",
+      "legacy_fsm_id": null,
+      "reuse_class": "REUSE_AS_IS",
+      "source_path": "quant_lib/exits/step_be_ch3.py",
+      "target_core_module": "OUT_OF_CORE_EXIT_SIMULATOR_STEP3B_DEFERRED"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.TEMPLATE_RECIPE",
+      "legacy_fsm_id": null,
+      "reuse_class": "REUSE_AS_IS",
+      "source_path": "quant_lib/strategies/_template_recipe.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/cascade_v2_fs3_core_15m_1d_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.CASCADE_V2_P3_FS3_SWING",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/cascade_v2_p3_fs3_swing_60m_1d_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.HIGHWR_EVO3_DS4_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/highwr_evo3_ds4_3m_1d_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/highwr_routed_v2_x0_3m_1d_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MA2035_WEDGE_PULLBACK_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/ma2035_wedge_pullback_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MA_LEGO_ARC60_LINE35_S20",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/ma_lego_arc60_line35_s20.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/midtrend_cascade_v2_orx6_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ROUTED_RTG",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/midtrend_cascade_v2_routed_exit_rtg_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_STAGE_SPEC",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/midtrend_cascade_v2_stage_spec_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MIDTREND_ORBIT_STACK_S_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/midtrend_orbit_stack_s_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.ORBIT2035_LEAD_REENTRY_X0_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/orbit2035_lead_reentry_x0_60m_1d_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_C8_3M_EARLY_CLIMAX_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/scurve_c8_3m_early_climax_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_CLIMAX_ORBIT_ROUTED_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/scurve_climax_orbit_routed_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/scurve_evo2_full_routed_5m_1d_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_GOLD_AIT_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/scurve_evo2_gold_ait_5m_2d_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_GOLD_AIT_V2",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/scurve_evo2_gold_ait_5m_2d_v2.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVOLVED_V2_ROUTED_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "DEPRECATE",
+      "source_path": "quant_lib/strategies/scurve_evolved_v2_routed_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_V2_T1_5_10_20_E3",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/scurve_v2_t1_5_10_20_e3.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_V3_C8_NON_V2_V1",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/scurve_v3_c8_non_v2_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SMALLTF_CASCADE_V2_W1_SUBLEDGER",
+      "legacy_fsm_id": null,
+      "reuse_class": "WRAP_INTERFACE",
+      "source_path": "quant_lib/strategies/smalltf_cascade_v2_w1_subledger_v1.py",
+      "target_core_module": "OUT_OF_CORE_STRATEGY_RECIPE"
     }
   ],
   "schema_version": "D13_FSM_INVENTORY_DEP_GRAPH_V1",
-  "version": "V1.0",
+  "version": "V1.1",
   "work_order": "D13-FSM-INVENTORY-01"
 }

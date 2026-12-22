@@ -1,4 +1,4 @@
-# D13-FSM-INVENTORY-01 V1.0 Deterministic Reproduction & Verification Commands
+# D13-FSM-INVENTORY-01 V1.1 Deterministic Reproduction & Verification Commands
 # Run from repository root; zero project module imports, zero market data rows read, SUBAGENT_COUNT=0
 
 # 1. Entry B: R17 byte-fenced Parquet Footer-only audit (zero data-page access)
@@ -13,7 +13,7 @@
 # 4. Package ARTIFACT_MANIFEST.json, D13-FSM-INVENTORY-01_REVIEW.zip, and DELIVERY.json (after local review)
 /usr/bin/python3 -I -B work/evo_d13_fsm_inventory_v1/src/static_inventory.py --repo-root . --card-root work/evo_d13_fsm_inventory_v1 --package-only
 
-# 5. Standalone public package self-check & 27-vector adversarial tamper suite (works outside repo)
+# 5. Standalone public package self-check & 30-vector adversarial tamper suite (works outside repo)
 /usr/bin/python3 -I -B work/evo_d13_fsm_inventory_v1/verify.py --public
 /usr/bin/python3 -I -B work/evo_d13_fsm_inventory_v1/verify.py --tamper-test
 

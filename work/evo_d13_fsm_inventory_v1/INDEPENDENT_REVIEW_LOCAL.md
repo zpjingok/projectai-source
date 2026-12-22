@@ -1,36 +1,31 @@
-# INDEPENDENT_REVIEW_LOCAL — `D13-FSM-INVENTORY-01`（V1.0）本地只读独立复核纪要
+# INDEPENDENT_REVIEW_LOCAL — `D13-FSM-INVENTORY-01`（V1.1）本地只读独立复核纪要
 
 ## 1. 复核配额与执行身份锁
 - `WORK_ORDER = D13-FSM-INVENTORY-01`
-- `VERSION = V1.0`
+- `VERSION = V1.1`（在 V1.0 提交 `3d8d9a112856a7b080bf90f54529247956174189` 基础上补齐核心策略域 100% 资产级全盘覆盖与守恒硬门）
 - `SUBAGENT_COUNT = 0`（严格遵守 §0 禁启子代理硬约束，未调用任何子代理）
 - `SUBAGENT_ROUNDS = 0`
-- `LOCAL_AUDIT_QUOTA = 1`（本纪要为 1x1 唯一一轮本地只读独立复核）
+- `LOCAL_AUDIT_QUOTA = 1`（本纪要为 V1.1 修订本地只读独立复核）
 - `LOCAL_AUDIT_VERDICT = PASS`
 
-## 2. 工作区边界与前置治理基线核验
-1. **单目录净差异验证**：`git status --porcelain=v1 -uall` 确认新增文件 100% 位于 `work/evo_d13_fsm_inventory_v1/`；`private_local/` 被 `.gitignore` 第 78 行（`/work/**/private_local/`）物理排除；主仓库已有源码、历史状态机、`NOW.md` 与 `research_audit/` 零字节改动。
-2. **用户预存文件保护锁**：`quant_lib/diagnostics/triage_samples_pool.json` 与 `quant_lib/diagnostics/triage_bars/TRG-0130.json` 未打开业务内容、未修改、未暂存、未恢复或删除（`PROTECTED_TRIAGE_FILES_UNTOUCHED = TRUE`）。
-3. **主账本与审计台账零漂移**：
-   - 分支 `codex/stop-r2p1-closure-archive`，父提交 `dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0`（祖父提交 `bd0db1f7a822fe0896d03916e33a3678eefc91b9`）。
-   - `runs/evolution_ledger.jsonl` 保持 `347` 行、`247,712` 字节、SHA-256 `705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429`（前 345 行 SHA-256 `00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91`）。
-   - `python3 -B research_audit/audit.py check` 确认 `34` 条记录（负面 `22` 条）、`drift_or_missing = {}`。
+## 2. V1.0 漏盘缺陷复盘与 V1.1 彻底修补核验
+1. **V1.0 缺陷实录**：V1.0 的 `reuse_classification.json` 仅手工列举 `69` 项重点代表资产并硬编码 `unresolved_asset_count = 0`，遗漏了 `quant_lib/{regimes,entries,exits,strategies}/` 下共 `107` 份非测试实现 `.py` 文件（其中 `quant_lib/regimes/` 遗漏 `49` 份、跨 `17` 个未覆子目录及多版本文件）。
+2. **V1.1 全盘补齐核验**：
+   - `evidence/reuse_classification.json` 已扩展至 **`176` 项** 32 字段完整资产（`176/176` AST 精确起止行号，0 项退回第 1 行；`REUSE_AS_IS = 12`、`WRAP_INTERFACE = 87`、`REFACTOR_CAUSAL = 13`、`DEPRECATE = 64`）。
+   - 核心策略域全部非测试实现文件 100% 入表（**`151/151`**）：`quant_lib/regimes` **`75/75`**、`quant_lib/entries` **`32/32`**、`quant_lib/exits` **`18/18`**、`quant_lib/strategies` **`24/24`**、`quant_lib/diagnostics` **`2/2`**。
+   - 新增 `evidence/file_to_asset_map.json` 完整映射全部 **`1099/1099`** 份纳审文件（含 `DEEP_AUDITED_ASSET = 176`、`ARCHIVE_LEGACY_PY = 233`、`SELF_LEARNER_OFFLINE_PIPELINE_OR_KAGGLE_PY = 160`、`CONTRACT_OR_GOVERNANCE_DOC_OR_JSON = 133`、`UNIT_TEST_OR_REGRESSION_PY = 115`、`BACKTEST_RUN_SCRIPT_PY = 114`、`PACKAGE_INIT_REEXPORT_ONLY_PY = 85`、`UPSTREAM_D13_CARD_INFRA_OR_CLI_PY = 70`、`KNOWLEDGE_HELPER_SCRIPT_PY = 7`、`PARSE_ERROR_LEGACY_PY311_312_SYNTAX = 5`、`STRATEGY_V2_MAINTENANCE_UTILITY_PY = 1`）。
+   - `unresolved_asset_count` 改为由 `mandatory_impl - audited` 动态实算（`= 0`），并在 `verify.py` 的 `V04/V06` 增设资产级守恒硬门与 `T28..T30` 3 项新增防篡改向量（总计 `30/30` 阻断）。
+3. **新增结构性审计发现**：
+   - 全部新增 `49` 份 `regimes/` 实现（含 `fast_ma_overtake_stall_v1`、`ma102035_rel_5060_accel_v1`、`early_arc_pre_cross_v1`、`forefront_ma_sync_v1`、`ma355060_orbit_v1`、`orbit102035_ma3_pierce_v1`、`rail_deep_squat_arc_v1`、`pocket_drop_s_v1`、`meso_wave_evolution_v1`、`big_ma_background`、`macro_context_fsm`、`river_context`、`distilled_presets_v1` 及 `kline_primitives` / `flow_fluency` 子原语）均可完全分解落入已冻结 7 项 `CORE.*` 模块，无需修改任何数学契约（16 份 `contract/` 零改动，`protocol_hash = 7a30d0dc11d5160cb1dc7043aba07f850263918ff48fd7e265a7cdd2c5cf9842` 保持不变）。
+   - 新增登记 `CR-13`（4 份 `regimes/` 模块向上导入 `exits/` 或 `entries/` 的分层倒置）与 `CR-14`（8 份离线 `Design_2025_2026` 前向审计脚本混放于 `regimes/` 与 `entries/` 目录下），以及 `DUP_09_EMA_ROLLOFF_WORKAROUNDS`（以 EMA 绕过 SMA 滚出滞后的权宜方案，由 `CORE.MA_CONTRIBUTION` 精确 `I/R` 取代）与 `DUP_10_LEGACY_V4_7_EXACT_COPIES`（84 参数过拟合遗留文件重复拷贝）。
+   - 依赖图 `176` 节点、`332` 有向边，Kahn 拓扑排序确认无环（`is_acyclic_dag = True`）。
 
-## 3. 双入口物理隔离与零行访问复核
-1. **入口 A（`src/static_inventory.py`）与验证器（`verify.py`）**：AST 静态审查确认 100% 纯 Python 3.9+ 标准库，0 项项目模块导入，0 项第三方数值库导入，0 项动态导入/执行调用，0 处 `sys.path` 修改；`evidence/static_import_audit.json` 与磁盘 SHA-256 逐字节吻合。
-2. **入口 B（`src/footer_metadata_audit.py`）**：`FooterOnlySeekableReader` 物理字节围栏 6/6 数据页越界探针全部抛出 `DATA_PAGE_ACCESS_FORBIDDEN`；核查 `BASE30` `10/10` 私有表与 `331/331` 原始合约 Parquet（共 `341` 份），本地私密回执 `private_local/LOCAL_METADATA_RECEIPT.json` 与 `341` 行 `private_local/ACCESS_LOG.jsonl` 确认 `market_data_rows_read == 0`、`total_data_page_bytes_read == 0`，累计读取页脚与魔数 `1,496,521` 字节、物理跳过 `334,231,537` 字节数据页。
+## 3. 工作区边界、前置治理与零行访问守恒
+- 单目录净差异 100% 位于 `work/evo_d13_fsm_inventory_v1/`；`private_local/` 由 `.gitignore` 物理排除；受保护 `quant_lib/diagnostics/triage_samples_pool.json` 与 `quant_lib/diagnostics/triage_bars/TRG-0130.json` 全程零触碰。
+- 主账本 `runs/evolution_ledger.jsonl` 维持 `347` 行、`247,712` 字节、SHA-256 `705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429`；`research_audit` 维持 `34` 条记录（负面 `22` 条）、零漂移。
+- `BASE30` `10/10` + 原始合约 `331/331` 页脚审计保持 `market_data_rows_read == 0`、`data_page_bytes_read == 0`；H20 样本载荷与 `triage_*` 打开数均为 `0`；`NEW_REAL_Y = 0`、`NEW_SCIENTIFIC_TICKETS = 0`、`STEP_3B = DEFERRED`、`G2_FORMAL_PROMOTION = NOT_AUTHORIZED`。
 
-## 4. 九项核心交付内容逐项复核
-1. **文件级与资产级守恒**：`tracked_source_file_count = 14190 == eligible (1099) + excluded (13091)`；`eligible (1099) == parsed (1094) + parse_errors (5)`。5 份 AST 解析错误经逐行人工核查全部为历史回测/旧离线脚本中的 Python 3.11/3.12 语法（PEP 646 下标解包或 PEP 701 f-string 嵌套引号/反斜杠），0 份属于核心/状态机/上游 D1.3/H20 资产。`69/69` 深度审计资产全部通过 AST 精确解析起止行号（0 项退回第 1 行）且满足全部 32 项必审字段，依赖图 `69` 节点 `106` 边无环（DAG）。
-2. **命名空间物理隔离**：`LEGACY.FSM_01 .. LEGACY.FSM_12` 与 `strategy_native_distiller.py` 原注册表一致，与 7 项新 `CORE.*` 模块严格不相交。
-3. **公共核心契约与 R14–R16 终锁**：16 份 `contract/` 文档与 Schema 完整冻结（`protocol_hash = 7a30d0dc11d5160cb1dc7043aba07f850263918ff48fd7e265a7cdd2c5cf9842`），全部新核心模块自由参数 `<= 5`，强制锁定 10 组相邻线对、11 列单棒主动项真实自由度 `= 1`、R15-B 9 格、R15-A 7 态（严禁合并两类抵消态）、R14 有向低谷与 `k=0` `AT_RUNNING_TROUGH`、R16 异侧穿越 vs 同侧接触返回及 `22/22` 确定性反例与 4 项代数恒等式全过。
-4. **H20 安全审计**：0 份手绘样本或 `triage_*` 文件被打开；静态源码确证 12 项风险（5 `CRITICAL`、6 `HIGH`、1 `MEDIUM`），锁定 `CURRENT_DIRECT_ROUTE = NOT_APPROVED`、`SOURCE_PREFIX_ADAPTER = REQUIRED`。
-5. **PRE20 物理隔离与下一单评估**：`10/10` `BASE30` 私有表与 `19/331` 原始输入均在单 Row-Group 内跨 `2020-01-01`（含 `expected_slots` `1,842` 个时间戳空值与 `CZCE.OI701` 10 年跨 `2016..2026` 重号隐患），确证 `PRE20_ISOLATION_VERDICT = PRE20_SNAPSHOT_REQUIRED`；下一单 `D13-FSM-CORE-S-BLIND-01` 评估为 `CORE_SINGLE_CARD_CONDITIONAL`（一卡三段门禁 + 4 项硬前置条件），`CORE_IMPLEMENTATION = NOT_ISSUED`、`STEP_3B = DEFERRED`、`G2_FORMAL_PROMOTION = NOT_AUTHORIZED`、`NEXT = NONE`。
-
-## 5. 独立公开验证与防篡改自检结论
-- `NB-L3-STEP3A-01` 严苛摘要校验（53 键严格集合一致、禁止重复键、严格 `int` vs `bool` 类型区分、100% 子证据自底向上重推、`REPORT.md` 关键指标重验）通过。
-- `verify.py --public`（`V01..V16` 全 16 门）与 `verify.py --tamper-test`（27/27 重渲染重签名攻击 100% 阻断）并在脱离主仓库的临时干净目录复验通过。
+## 4. 独立公开验证与 30 项防篡改自检结论
+- `NB-L3-STEP3A-01` 严苛摘要校验（57 键严格集合一致、禁止重复键、严格 `int` vs `bool` 类型区分、100% 子证据自底向上重推、`REPORT.md` 关键指标重验）通过。
+- `verify.py --public`（`V01..V16` 全 16 门）与 `verify.py --tamper-test`（`30/30` 重渲染重签名攻击 100% 阻断）在仓内及脱离主仓库的临时干净目录均复验通过。
 - 全部公开文件与 `D13-FSM-INVENTORY-01_REVIEW.zip` 成员零宿主机路径、零凭证特征、零 `private_local`、零 `.parquet/.npz/.pkl`。
-
-## 6. 结论
-本单 `D13-FSM-INVENTORY-01`（V1.0）所有范围、隔离锁、数学契约、安全审计、页脚元数据证据与可复验包装均符合施工令要求，准予单目录提交并推送至 `origin codex/stop-r2p1-closure-archive`。

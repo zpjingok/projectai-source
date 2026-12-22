@@ -1,4 +1,4 @@
-# D13-FSM-INVENTORY-01（V1.0）— 全仓状态机资产盘点、公共地基契约冻结与 PRE20 物理隔离审计报告
+# D13-FSM-INVENTORY-01（V1.1）— 全仓状态机资产盘点、公共地基契约冻结与 PRE20 物理隔离审计报告
 
 ## 1. 最终裁决与治理边界
 
@@ -8,32 +8,35 @@
 - **H20 接口裁决**：`H20_ADAPTER_REQUIRED`（`CURRENT_DIRECT_ROUTE = NOT_APPROVED`，`SOURCE_PREFIX_ADAPTER = REQUIRED`）
 - **下一单交付模式评估（`D13-FSM-CORE-S-BLIND-01`）**：`CORE_SINGLE_CARD_CONDITIONAL`
 - **数据与试次锁**：`MARKET_DATA_ROWS_READ = 0`，`DATA_PAGE_BYTES_READ = 0`，`MANUAL_SAMPLE_PAYLOADS_OPENED = 0`，`TRIAGE_FILES_OPENED = 0`，`NEW_REAL_Y = 0`，`NEW_SCIENTIFIC_TICKETS = 0`，`SUBAGENT_COUNT = 0`。
-- **前置基线守恒**：分支 `codex/stop-r2p1-closure-archive`，父提交 `dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0`，主账本 `347` 行（`705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429`），审计索引 `34` 条（负面 `22` 条），受保护 `triage_*` 文件零触碰。
+- **前置基线守恒**：分支 `codex/stop-r2p1-closure-archive`，工单基准提交 `dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0`，修订父提交 `3d8d9a112856a7b080bf90f54529247956174189`（V1.0），主账本 `347` 行（`705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429`），审计索引 `34` 条（负面 `22` 条），受保护 `triage_*` 文件零触碰。
+- **V1.0 → V1.1 资产级全盘修补说明**：V1.0 仅将 `69` 项重点代表资产入表且硬编码 `unresolved_asset_count = 0`，遗漏了 `quant_lib/{regimes,entries,exits,strategies}/` 下 `107` 份非测试实现文件（其中 `regimes/` 遗漏 `49` 份、跨 `17` 个子目录）。V1.1 已补齐全部 **`107` 份**实现文件进入 32 字段单资产台账（总计 **`176` 项**，核心策略域非测试实现 **`151/151` = 100%** 全覆盖：`regimes` `75/75`、`entries` `32/32`、`exits` `18/18`、`strategies` `24/24`、`diagnostics` `2/2`），新增覆盖全部 `1099` 份纳审文件的 `evidence/file_to_asset_map.json` 并在 `verify.py` 增设强制资产级守恒硬门与 3 项新增防篡改向量（总计 `30/30`）；复核确认新增 107 项实现全部可分解落入已冻结 7 项 `CORE.*` 契约，16 份 `contract/` 零修改，`protocol_hash` 保持不变。
 
-## 2. 全仓静态源码覆盖与文件守恒（§4.2）
+## 2. 全仓静态源码覆盖与文件/资产双层守恒（§4.2）
 
 | 统计项 | 数值 | 说明 |
 |---|---:|---|
-| Git 跟踪总文件数 (`tracked_source_file_count`) | 14190 | 直接解析 `.git/index`（零 `subprocess`） |
+| Git 跟踪总文件数 (`tracked_source_file_count`) | 14233 | 直接解析 `.git/index`（零 `subprocess`） |
 | 纳审静态源码与契约文件数 (`eligible_source_file_count`) | 1099 | 覆盖全部 §4.1 资产域 |
-| 排除文件数 (`excluded_file_count`) | 13091 | 100% 附明确排除理由（见 `evidence/source_inventory.json`） |
-| 文件守恒校核 (`eligible + excluded == tracked`) | 14190 | 精确守恒：`True` |
+| 排除文件数 (`excluded_file_count`) | 13134 | 100% 附明确排除理由（见 `evidence/source_inventory.json`） |
+| 文件守恒校核 (`eligible + excluded == tracked`) | 14233 | 精确守恒：`True` |
 | 成功解析文件数 (`parsed_file_count`) | 1094 | AST 解析 Python + JSON + Markdown |
 | 解析错误文件数 (`parse_error_count`) | 5 | 均为历史遗留 Python 3.11/3.12 语法脚本（4 份 `quant_lib/backtests/` + 1 份 `phase3_atlas/feature_extension_f_audit.py`），0 份位于核心/状态机/上游 D1.3 资产 |
-| 深度单资产审计数 (`reviewed_asset_count`) | 69 | 全部 32 字段齐全，69/69 精确 AST 起止行号，0 项未决 (`unresolved_asset_count = 0`) |
+| 纳审文件到资产全映射 (`file_to_asset_map_count`) | 1099 | 100% 覆盖全部 `1099` 份纳审文件（`evidence/file_to_asset_map.json`） |
+| 核心策略域非测试实现全覆盖 (`mandatory_impl_audited_count`) | 151/151 | `regimes` `75/75`、`entries` `32/32`、`exits` `18/18`、`strategies` `24/24`、`diagnostics` `2/2` |
+| 深度单资产审计数 (`reviewed_asset_count`) | 176 | 全部 32 字段齐全，176/176 精确 AST 起止行号，动态实算未决数 `unresolved_asset_count = 0` |
 | 历史注册状态机 (`legacy_registered_fsms`) | 12 | `LEGACY.FSM_01 .. LEGACY.FSM_12` 与新 `CORE.*` 物理隔离 |
-| 重复语义组 (`duplicate_semantic_group_count`) | 8 | 详见 `evidence/duplicate_semantics.json` |
+| 重复语义组 (`duplicate_semantic_group_count`) | 10 | 详见 `evidence/duplicate_semantics.json` |
 
 ## 3. 既有资产复用分类与能力缺口（任务 1–5）
 
 | 分类等级 (`reuse_class`) | 资产数 | 处置策略 |
 |---|---:|---|
-| `REUSE_AS_IS` | 9 | 精确整数基础、会话聚合、时间块、ME 引擎、Wilson 门禁与历史基准原样冻结复用 |
-| `WRAP_INTERFACE` | 39 | 数学原语有效，统一至 `ATR60_raw` / 11 线 / 10 相邻对 / 剥离策略过滤门后接入 |
-| `REFACTOR_CAUSAL` | 7 | 存在未来前视或深度策略分支耦合（如 `sample_loader.py`、`seed_fast_query.py`、`seq_arc_cascade_v2`、`ma_cascade_v3`、`window_queue_pinch_v2`），须另版因果重构 |
-| `DEPRECATE` | 14 | 旧 UI 样本入口 `sample_intake.py`、冗余旧版与高耦合策略脚本明确停用 |
+| `REUSE_AS_IS` | 12 | 精确整数基础、会话聚合、时间块、ME 引擎、Wilson 门禁与历史基准原样冻结复用 |
+| `WRAP_INTERFACE` | 87 | 数学原语有效，统一至 `ATR60_raw` / 11 线 / 10 相邻对 / 剥离策略过滤门后接入 |
+| `REFACTOR_CAUSAL` | 13 | 存在未来前视或深度策略分支耦合（如 `sample_loader.py`、`seed_fast_query.py`、`seq_arc_cascade_v2`、`ma_cascade_v3`、`window_queue_pinch_v2`），须另版因果重构 |
+| `DEPRECATE` | 64 | 旧 UI 样本入口 `sample_intake.py`、冗余旧版与高耦合策略脚本明确停用 |
 
-审查状态分布：`STATIC_REVIEWED = 68`，`DYNAMIC_VALIDATION_REQUIRED = 1`（仅 `LEGACY.BASE30.D10_LOADER` 需在下一单 Stage A 动态核验 `<2020` 行数对账）；依赖图 `69` 节点、`106` 有向边，`is_acyclic_dag = True`。
+审查状态分布：`STATIC_REVIEWED = 175`，`DYNAMIC_VALIDATION_REQUIRED = 1`（仅 `LEGACY.BASE30.D10_LOADER` 需在下一单 Stage A 动态核验 `<2020` 行数对账）；依赖图 `176` 节点、`332` 有向边，`is_acyclic_dag = True`。
 
 ### 3.1 四项重点历史资产专项拆解（§5.3）
 1. **`window_queue_pinch_v2` (`LEGACY.FSM_05`)**：保留纯几何窗口滚出分解与因果待退窗队列原语进入 `CORE.MA_CONTRIBUTION`；剔除旧策略否决阈值（`theta_pk=0.85`、`ret_ratio<=0.55/0.65`、`Q_pre<=0.15`）、处女浪 0 豁免及 `q_pre=99.0` 哨兵。
@@ -72,7 +75,7 @@
 
 - **三层解耦 Schema**：`CORE_INPUT_SCHEMA.json`（含 `release_seq = UNKNOWN` 与禁用列锁）、`CONTINUOUS_SCHEMA.json`（披露 11 列单棒主动项真实线性自由度 `true_linear_degrees_of_freedom = 1`）、`DISCRETE_STATE_SCHEMA.json`（R15-B 9 格、R15-A 7 态、R14 锚点态、R16 7 态、五态生命周期与 8 类 `UNKNOWN_*`）、`TEMPORAL_EVENT_SCHEMA.json`（`event_time <= observed_at <= confirmed_at <= available_at` 只追加事件流）。
 - **R14–R16 确定性边界反例与 4 项代数恒等式**：`22/22` 全部通过（含 18 项 R14–R16 专项与 4 项代数恒等式，容差 `1e-12`，离散 0 差异）。
-- **因果风险分类台账 (`causal_risk_register.json`)**：共 `12` 项，严格区分未来前视（`5` 项）、策略阈值耦合（`4` 项）与预热/边界近似（`3` 项）。
+- **因果风险分类台账 (`causal_risk_register.json`)**：共 `14` 项，严格区分未来前视（`6` 项）、策略阈值耦合（`5` 项）与预热/边界近似（`3` 项）。
 
 ## 5. H20 源端前缀安全审计（任务 7）
 
@@ -94,27 +97,29 @@
 
 ```text
 WORK_ORDER = D13-FSM-INVENTORY-01
-VERSION = V1.0
+VERSION = V1.1
 PROTOCOL_HASH = 7a30d0dc11d5160cb1dc7043aba07f850263918ff48fd7e265a7cdd2c5cf9842
 INVENTORY_VERDICT = INVENTORY_VERIFIED_PASS
 CORE_SPEC_VERDICT = CORE_SPEC_READY
 PRE20_ISOLATION_VERDICT = PRE20_SNAPSHOT_REQUIRED
 H20_INTERFACE_VERDICT = H20_ADAPTER_REQUIRED
 CORE_DELIVERY_MODE = CORE_SINGLE_CARD_CONDITIONAL
-TRACKED_SOURCE_FILE_COUNT = 14190
+TRACKED_SOURCE_FILE_COUNT = 14233
 ELIGIBLE_SOURCE_FILE_COUNT = 1099
 PARSED_FILE_COUNT = 1094
-EXCLUDED_FILE_COUNT = 13091
+EXCLUDED_FILE_COUNT = 13134
 PARSE_ERROR_COUNT = 5
-REVIEWED_ASSET_COUNT = 69
+FILE_TO_ASSET_MAP_COUNT = 1099
+MANDATORY_IMPL_AUDITED = 151/151
+REVIEWED_ASSET_COUNT = 176
 UNRESOLVED_ASSET_COUNT = 0
-DUPLICATE_SEMANTIC_GROUP_COUNT = 8
+DUPLICATE_SEMANTIC_GROUP_COUNT = 10
 LEGACY_REGISTERED_FSMS = 12
 CORE_MODULE_COUNT = 7
 CONTRACT_FILE_COUNT = 16
 AUTHORIZED_ADJACENT_PAIR_COUNT = 10
 SINGLE_BAR_ACTIVE_INCREMENT_TRUE_DOF = 1
-CAUSAL_RISK_COUNT = 12
+CAUSAL_RISK_COUNT = 14
 H20_RISK_COUNT = 12
 R14_R17_CHECKS = 22/22
 BASE30_TABLES_FOOTER_CHECKED = 10/10
