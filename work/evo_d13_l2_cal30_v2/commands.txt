@@ -1,0 +1,13 @@
+# D13-L2-CAL30-02 V1.0 deterministic offline verification & replay commands
+/usr/bin/python3 -I -B -m unittest discover -s tests -v
+/usr/bin/python3 -I -B verify.py --public
+/usr/bin/python3 -I -B verify.py --tamper-test
+# Repository root governance & whitelist checks (run from repo root):
+/usr/bin/python3 -B -m unittest discover -s work/evo_d13_l2_cal30_v2/tests -v
+/usr/bin/python3 -B work/evo_d13_l2_cal30_v2/verify.py --public
+/usr/bin/python3 -B work/evo_d13_l2_cal30_v2/verify.py --tamper-test
+/usr/bin/python3 -B scripts/check_d121_public_whitelist.py
+/usr/bin/python3 -B research_audit/audit.py check
+git diff --check
+# Local full calibration run (Stages A -> B -> C -> D -> conditional E/F; reads ONLY sealed POOL30 private_local/tables):
+.venv/bin/python3 -B work/evo_d13_l2_cal30_v2/src/run_d13_l2_cal30_v2.py --stage ALL
