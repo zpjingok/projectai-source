@@ -1,0 +1,71 @@
+{
+  "bottom_up_recomputation": {
+    "benchmark_ge8_confirmable_n": 2487,
+    "bottom_up_coverage_verdict": "NOT_ESTABLISHED",
+    "bottom_up_ge8_recall": 0.386811,
+    "bottom_up_taxonomy_verdict": "CONTINUOUS_SPECTRUM",
+    "bottom_up_wave_extraction_verdict": "PASS",
+    "waves_verified": 156342
+  },
+  "cutoff_ts_utc_exclusive": 1514764800,
+  "hygiene_and_ast": {
+    "bruteforce_isolated_from_w1_dc": true,
+    "image_files": 0,
+    "manifest_files_verified": 34,
+    "protected_baselines_intact": true
+  },
+  "json_schemas_verified": 17,
+  "private_parquet_rows": {
+    "independent_reference_moves.parquet": 5099,
+    "legacy_r2_comparison.parquet": 9672,
+    "natural_waves.parquet": 156342,
+    "wave_cluster_membership.parquet": 156342,
+    "wave_descriptors.parquet": 156342,
+    "wave_relations.parquet": 156342
+  },
+  "schema_version": "D13_NATURAL_WAVE_VERIFY_V1",
+  "tamper_tests_10": {
+    "T01_UNKNOWN_KEY": {
+      "caught": true,
+      "reason": "Unknown top-level keys in evidence/summary.json: ['rogue_unknown_key']"
+    },
+    "T02_DUPLICATE_KEY": {
+      "caught": true,
+      "reason": "Duplicate JSON key 'a' in dup.json"
+    },
+    "T03_ILLEGAL_COUNT": {
+      "caught": true,
+      "reason": "Illegal active count in 5m"
+    },
+    "T04_TIMESTAMP_OUT_OF_BOUNDS": {
+      "caught": true,
+      "reason": "EXPOSURE timestamp >= CUTOFF_TS"
+    },
+    "T05_TRANSFER_SYMBOL": {
+      "caught": true,
+      "reason": "Forbidden transfer symbol in natural_waves.parquet: ['SHFE.rb']"
+    },
+    "T06_FALSE_REAL_Y_ZERO": {
+      "caught": true,
+      "reason": "EXPOSURE violation: post-hoc geometry MUST NOT claim real_y_zero_claim=True"
+    },
+    "T07_FALSIFIED_VERDICT": {
+      "caught": true,
+      "reason": "Falsified LARGE_MOVE_COVERAGE_VERDICT: expected NOT_ESTABLISHED, got ESTABLISHED"
+    },
+    "T08_IMAGE_FILE": {
+      "caught": true,
+      "reason": "Forbidden image files found: ['plot.png']"
+    },
+    "T09_HOST_PATH_LEAK": {
+      "caught": true,
+      "reason": "Host path leak in leak.txt"
+    },
+    "T10_MANIFEST_TAMPER": {
+      "caught": true,
+      "reason": "Manifest SHA256 mismatch on ok.txt"
+    }
+  },
+  "verdict": "PASS_ALL_GATES_AND_10_TAMPER_TESTS",
+  "work_order": "D13-NATURAL-WAVE-ATLAS-1617-01"
+}

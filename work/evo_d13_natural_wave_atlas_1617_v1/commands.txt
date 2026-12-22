@@ -1,0 +1,22 @@
+# Reproducible commands for D13-NATURAL-WAVE-ATLAS-1617-01 V1.0 (run from repo root)
+export PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$PWD/work/evo_d13_natural_wave_atlas_1617_v1/private_local/tmp"
+mkdir -p "$TMPDIR"
+
+# 1. Unit tests (320 synthetic ground-truth paths, mirror symmetry, brute-force parity, benchmark parity)
+.venv/bin/pytest -q work/evo_d13_natural_wave_atlas_1617_v1/tests/test_natural_wave_atlas.py
+
+# 2. Full 4-TF 2016-2017 natural wave extraction, 5-gate verification, clustering, R2 anatomy, and report build
+.venv/bin/python work/evo_d13_natural_wave_atlas_1617_v1/src/run_all.py
+
+# 3. Full strict verifier + bottom-up recomputation + 10 tamper-detection tests
+.venv/bin/python work/evo_d13_natural_wave_atlas_1617_v1/verify.py
+
+# 4. Fixed-point reseal after adding INDEPENDENT_REVIEW_LOCAL.md
+PYTHONPATH="$PWD/work/evo_d13_natural_wave_atlas_1617_v1/src" .venv/bin/python work/evo_d13_natural_wave_atlas_1617_v1/src/report_builder.py --include-review
+.venv/bin/python work/evo_d13_natural_wave_atlas_1617_v1/verify.py
+PYTHONPATH="$PWD/work/evo_d13_natural_wave_atlas_1617_v1/src" .venv/bin/python work/evo_d13_natural_wave_atlas_1617_v1/src/report_builder.py --include-review
+.venv/bin/python work/evo_d13_natural_wave_atlas_1617_v1/verify.py
+
+# 5. Public whitelist check on staged files
+.venv/bin/python scripts/check_d121_public_whitelist.py
