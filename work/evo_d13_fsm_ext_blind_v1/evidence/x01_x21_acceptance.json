@@ -1,0 +1,174 @@
+{
+  "all_gates_passed": true,
+  "gates": {
+    "X01": {
+      "discrete_diffs": 0,
+      "max_abs_err": 0.0,
+      "name": "UPSTREAM_BINDING",
+      "passed": true
+    },
+    "X02": {
+      "discrete_diffs": 0,
+      "max_abs_err": 0.0,
+      "name": "PRIMARY_KEY_CONSERVATION",
+      "passed": true
+    },
+    "X03": {
+      "discrete_diffs": 0,
+      "future_bars_perturbed": 20,
+      "max_abs_diff": 0.0,
+      "name": "PREFIX_CAUSALITY",
+      "passed": true,
+      "prefix_bars_checked": 70
+    },
+    "X04": {
+      "discrete_diffs": 0,
+      "events_checked": 19,
+      "max_float_diff": 0.0,
+      "name": "LONG_SHORT_MIRROR_SYMMETRY",
+      "passed": true
+    },
+    "X05": {
+      "discrete_diffs": 0,
+      "max_float_diff": 2.220446049250313e-16,
+      "name": "POSITIVE_SCALE_HOMOGENEITY",
+      "passed": true,
+      "scale_factors": [
+        3,
+        7,
+        100
+      ]
+    },
+    "X06": {
+      "discrete_diffs": 0,
+      "max_abs_err": 3.730349362740526e-14,
+      "name": "DEDUCTION_PROJECTION",
+      "passed": true
+    },
+    "X07": {
+      "discrete_diffs": 0,
+      "max_abs_err": 6.217248937900877e-15,
+      "name": "PRICE_GEOMETRY_AND_KENDALL",
+      "passed": true
+    },
+    "X08": {
+      "discrete_diffs": 0,
+      "max_abs_err": 3.552713678800501e-15,
+      "name": "TICK_COST_RECONCILIATION",
+      "null_mask_diff": 0,
+      "passed": true
+    },
+    "X09": {
+      "discrete_diffs": 0,
+      "max_abs_diff": 0.0,
+      "name": "EXTENDED_PRICE_PATH",
+      "null_mask_diff": 0,
+      "passed": true
+    },
+    "X10": {
+      "discrete_diffs": 0,
+      "event_clock_diff": 0,
+      "max_abs_err": 0.0,
+      "name": "DAILY_COMPLETENESS_AND_ROLLOVER",
+      "passed": true
+    },
+    "X11": {
+      "discrete_diffs": 0,
+      "max_abs_err": 0.0,
+      "name": "EVENT_STREAM_CONSERVATION",
+      "passed": true
+    },
+    "X12": {
+      "discrete_diffs": 0,
+      "event_clock_diff": 0,
+      "max_abs_err": 0.0,
+      "name": "ATOMIC_CLOCK_PARTIAL_ORDER_AND_L03",
+      "passed": true
+    },
+    "X13": {
+      "discrete_diffs": 0,
+      "max_abs_err": 0.0,
+      "name": "REGISTRY_IMMUTABILITY_AND_REPLAY",
+      "passed": true
+    },
+    "X14": {
+      "discrete_diffs": 0,
+      "max_abs_err": 0.0,
+      "name": "DISCOVERY_BUDGET_CONTRACT",
+      "passed": true
+    },
+    "X15": {
+      "discrete_diffs": 0,
+      "max_abs_err": 0.0,
+      "name": "DATA_COMPLETENESS_AND_ANTI_COLLAPSE",
+      "passed": true
+    },
+    "X16": {
+      "discrete_diffs": 0,
+      "max_abs_err": 0.0,
+      "name": "GOVERNANCE_AND_CODE_BUDGET",
+      "passed": true
+    },
+    "X17": {
+      "all_11_periods_verified": true,
+      "analytical_ma600_verified": true,
+      "discrete_diffs": 0,
+      "max_abs_err": 1.1102230246251565e-16,
+      "name": "MA_PERIOD_SUBSTITUTION",
+      "passed": true
+    },
+    "X18": {
+      "discrete_diffs": 0,
+      "name": "FIXED_LAYER_REMOVAL",
+      "passed": true,
+      "reference_views_blocked_count": 6,
+      "sealed_pk_91024_preserved": true
+    },
+    "X19": {
+      "directional_running_trough_not_negated": true,
+      "discrete_diffs": 0,
+      "flat_enter_exit_captured": true,
+      "name": "UNKNOWN_STRUCTURE_RETENTION",
+      "passed": true,
+      "post_gap_reset_verified": true,
+      "type_b_always_up_decel_reaccel_captured": true
+    },
+    "X20": {
+      "ast_violations": 0,
+      "discrete_diffs": 0,
+      "name": "STRATEGY_LEAK_AND_P2_FIREWALL",
+      "p2_counterexample": {
+        "forbidden_sequential_field_blocked": true,
+        "p2_a_equals_p2_b": true,
+        "p2_joint_perm_exact": true,
+        "p3_a_differs_from_p3_b": true,
+        "p3_a_order": [
+          0,
+          2
+        ],
+        "p3_b_order": [
+          2,
+          0
+        ],
+        "passed": true
+      },
+      "passed": true,
+      "unregistered_field_blocked": true,
+      "v8_clock_blocked": true
+    },
+    "X21": {
+      "channel_combinations_passed": 7,
+      "discrete_diffs": 0,
+      "name": "THREE_CHANNEL_AND_V2_VIEWS",
+      "passed": true,
+      "v6_explicit_opt_in_ok": true,
+      "v7_special_auth_ok": true
+    }
+  },
+  "gates_passed": 21,
+  "gates_total": 21,
+  "schema_version": "D13_FSM_EXT_X01_X21_ACCEPTANCE_V1",
+  "verdict": "EXT_ENGINEERING_PASS",
+  "version": "V1.1",
+  "work_order": "D13-FSM-EXT-BLIND-01"
+}

@@ -1,0 +1,63 @@
+{
+  "daily_accel_materialized_columns": 0,
+  "daily_ma60_false_unknown_when_ready_count": 0,
+  "daily_ma60_low_coverage_classification": "STRUCTURAL_WARMUP_LIMIT",
+  "daily_ma60_readiness_by_group": {
+    "ALL": {
+      "READY": 19267,
+      "STRUCTURAL_WARMUP_OR_ROLLOVER": 71757
+    },
+    "MATURE_8": {
+      "READY": 19267,
+      "STRUCTURAL_WARMUP_OR_ROLLOVER": 71545
+    },
+    "NOT_LISTED_PRE20": {
+      "READY": 0,
+      "STRUCTURAL_WARMUP_OR_ROLLOVER": 0
+    },
+    "SHORT_HISTORY": {
+      "READY": 0,
+      "STRUCTURAL_WARMUP_OR_ROLLOVER": 212
+    }
+  },
+  "discrete_diffs": 0,
+  "discrete_diffs_same_day_leak": 0,
+  "event_clock_diff": 0,
+  "htf_daily_status_by_group": {
+    "ALL": {
+      "NOT_YET_CONFIRMED": 963,
+      "UNKNOWN_DAILY_WARMUP": 7559,
+      "UNKNOWN_ROLLOVER_DAY": 1362,
+      "UNKNOWN_SESSION_COMPLETENESS": 108,
+      "VALID": 78781,
+      "VALID_WITH_SCHEDULED_CLOSURE": 2251
+    },
+    "MATURE_8": {
+      "NOT_YET_CONFIRMED": 955,
+      "UNKNOWN_DAILY_WARMUP": 7497,
+      "UNKNOWN_ROLLOVER_DAY": 1362,
+      "UNKNOWN_SESSION_COMPLETENESS": 95,
+      "VALID": 78652,
+      "VALID_WITH_SCHEDULED_CLOSURE": 2251
+    },
+    "NOT_LISTED_PRE20": {
+      "NOT_YET_CONFIRMED": 0,
+      "UNKNOWN_DAILY_WARMUP": 0,
+      "UNKNOWN_ROLLOVER_DAY": 0,
+      "UNKNOWN_SESSION_COMPLETENESS": 0,
+      "VALID": 0,
+      "VALID_WITH_SCHEDULED_CLOSURE": 0
+    },
+    "SHORT_HISTORY": {
+      "NOT_YET_CONFIRMED": 8,
+      "UNKNOWN_DAILY_WARMUP": 62,
+      "UNKNOWN_ROLLOVER_DAY": 0,
+      "UNKNOWN_SESSION_COMPLETENESS": 13,
+      "VALID": 129,
+      "VALID_WITH_SCHEDULED_CLOSURE": 0
+    }
+  },
+  "passed": true,
+  "rows_evaluated": 91024,
+  "schema_version": "D13_FSM_EXT_DAILY_ALIGNMENT_AUDIT_V1"
+}
