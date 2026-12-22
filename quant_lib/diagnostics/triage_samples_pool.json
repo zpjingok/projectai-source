@@ -1,7 +1,7 @@
 {
   "schema": "triage_samples_pool/v1",
   "description": "跨族统一日常样本与信号暂存收件池（D-77 / D-81）。用于日常看盘暂存好样本漏单、影子/预备役不合适信号及疑似代码 Bug；按 family/issue_type 攒簇达标（>=10~15 条或 L2 集中失血）后再统一立项研究，严禁 N=1~2 个例打补丁。",
-  "updated_at": "2026-12-09T03:46:25Z",
+  "updated_at": "2026-12-21T17:14:32.293805Z",
   "cluster_ready_threshold": 10,
   "issue_types": [
     "false_entry",
@@ -4704,6 +4704,55 @@
       "dedup_key": "temp_markup|SHFE.sp2701|15m|1796295600|1796651100|35",
       "created_at": "2026-12-08T17:12:24.387355Z",
       "updated_at": "2026-12-08T17:12:24.387355Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@CZCE.SH:30m:1797026400:1797516900",
+      "symbol": "KQ.i@CZCE.SH",
+      "timeframe": "30m",
+      "direction": "",
+      "signal_time": "1797026400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-11 22:00 ~ 2026-12-17 14:15",
+      "window_start": "2026-12-11T22:00:00+08:00",
+      "window_end": "2026-12-17T14:15:00+08:00",
+      "window_start_ts_utc": 1796997600,
+      "window_end_ts_utc": 1797488100,
+      "ma_periods": [
+        35
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1797026400,
+            "dt": "2026-12-11 22:00",
+            "price": 1556.2285714285715
+          },
+          "end": {
+            "time": 1797516900,
+            "dt": "2026-12-17 14:15",
+            "price": 1506.4857142857143
+          },
+          "period": 35
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:30m:2470c4647eebebae358c",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0130.json",
+      "bars_sha12": "a9097d4210bb",
+      "bars_count": 774,
+      "net_r": null,
+      "note": "临时标注：MA35(2026-12-11 22:00~2026-12-17 14:15)",
+      "status": "pending",
+      "id": "TRG-0130",
+      "dedup_key": "temp_markup|KQ.i@CZCE.SH|30m|1797026400|1797516900|35",
+      "created_at": "2026-12-21T17:14:32.288157Z",
+      "updated_at": "2026-12-21T17:14:32.288157Z"
     }
   ]
 }
