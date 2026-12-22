@@ -1,0 +1,127 @@
+{
+  "schema_version": "D13_L_GPU_FLARE_MOVIE_SUMMARY_V1",
+  "work_order": "D13-L-GPU-FLARE-MOVIE-1617-01",
+  "execution_route": "LOCAL_MPS",
+  "device_used": "mps",
+  "uploaded_to_cloud": false,
+  "elapsed_total_seconds": 5968.05,
+  "timing_probe_extrapolated_weighted_s": 5733.88,
+  "timing_probe_extrapolated_upper_s": 7021.08,
+  "oof_predictions_sha256": "15e117a32f4bbe7f498e85a84e4a451c927088ccfdad7ee52518ce69fe609e9a",
+  "oof_predictions_rows": 166746,
+  "stage0_all_pass": true,
+  "pooled_16_to_17_auc_by_arm": {
+    "ARM_0_CLEAN_TABULAR": {
+      "10m": 0.5276,
+      "15m": 0.5371,
+      "30m": 0.5453,
+      "60m": 0.5429
+    },
+    "ARM_A_LAST_FRAME": {
+      "10m": 0.5473,
+      "15m": 0.5218,
+      "30m": 0.5388,
+      "60m": 0.5542
+    },
+    "ARM_B_UNORDERED_BAG": {
+      "10m": 0.5423,
+      "15m": 0.5364,
+      "30m": 0.53,
+      "60m": 0.5276
+    },
+    "ARM_C_PURE_MOVIE_NET": {
+      "10m": 0.5563,
+      "15m": 0.5512,
+      "30m": 0.5574,
+      "60m": 0.5701
+    },
+    "ARM_D_SHUFFLED_FRAMES": {
+      "10m": 0.5422,
+      "15m": 0.5268,
+      "30m": 0.5328,
+      "60m": 0.5457
+    },
+    "ARM_E_MOVIE_FUSION_NET": {
+      "10m": 0.5456,
+      "15m": 0.55,
+      "30m": 0.5574,
+      "60m": 0.563
+    }
+  },
+  "pooled_2yr_top20_mean_r_gross_by_arm": {
+    "ARM_0_CLEAN_TABULAR": {
+      "10m": 0.0662,
+      "15m": 0.0608,
+      "30m": -0.0599,
+      "60m": 0.0198
+    },
+    "ARM_A_LAST_FRAME": {
+      "10m": 0.0907,
+      "15m": 0.022,
+      "30m": -0.0288,
+      "60m": 0.0828
+    },
+    "ARM_B_UNORDERED_BAG": {
+      "10m": 0.1709,
+      "15m": 0.1425,
+      "30m": 0.0762,
+      "60m": 0.0043
+    },
+    "ARM_C_PURE_MOVIE_NET": {
+      "10m": 0.12,
+      "15m": 0.1044,
+      "30m": 0.0201,
+      "60m": 0.0509
+    },
+    "ARM_D_SHUFFLED_FRAMES": {
+      "10m": 0.0711,
+      "15m": 0.1109,
+      "30m": 0.0446,
+      "60m": 0.1813
+    },
+    "ARM_E_MOVIE_FUSION_NET": {
+      "10m": 0.1365,
+      "15m": 0.0078,
+      "30m": 0.014,
+      "60m": -0.1078
+    }
+  },
+  "pooled_2yr_top10_mean_r_gross_by_arm": {
+    "ARM_0_CLEAN_TABULAR": {
+      "10m": 0.0359,
+      "15m": 0.0678,
+      "30m": -0.0382,
+      "60m": 0.0671
+    },
+    "ARM_A_LAST_FRAME": {
+      "10m": 0.1606,
+      "15m": 0.0693,
+      "30m": 0.159,
+      "60m": -0.0027
+    },
+    "ARM_B_UNORDERED_BAG": {
+      "10m": 0.2136,
+      "15m": 0.1421,
+      "30m": 0.0201,
+      "60m": 0.0895
+    },
+    "ARM_C_PURE_MOVIE_NET": {
+      "10m": 0.1536,
+      "15m": 0.0967,
+      "30m": 0.0529,
+      "60m": 0.2154
+    },
+    "ARM_D_SHUFFLED_FRAMES": {
+      "10m": 0.0909,
+      "15m": 0.0635,
+      "30m": 0.0573,
+      "60m": 0.1782
+    },
+    "ARM_E_MOVIE_FUSION_NET": {
+      "10m": 0.1245,
+      "15m": -0.0536,
+      "30m": -0.0345,
+      "60m": -0.2058
+    }
+  }
+}

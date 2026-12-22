@@ -1,0 +1,41 @@
+{
+  "arms": {
+    "ARM_0_CLEAN_TABULAR": 16653,
+    "ARM_A_LAST_FRAME": 16653,
+    "ARM_B_UNORDERED_BAG": 16653,
+    "ARM_C_PURE_MOVIE_NET": 50067,
+    "ARM_D_SHUFFLED_FRAMES": 16653,
+    "ARM_E_MOVIE_FUSION_NET": 50067
+  },
+  "columns": [
+    "sample_hash_id",
+    "eval_mode",
+    "fold_dir",
+    "tf",
+    "asset_id",
+    "arm",
+    "p_2r",
+    "p_15r",
+    "r_hat",
+    "S_joint",
+    "y1_win_2r",
+    "y1_win_15r",
+    "r_runner_64b",
+    "top50",
+    "top30",
+    "top20",
+    "top10",
+    "quintile"
+  ],
+  "contains_real_symbol_names": false,
+  "eval_modes": {
+    "LOSO_POOLED": 33522,
+    "PER_TF_OOF_YEAR": 33306,
+    "POOLED_OOF_YEAR": 99918
+  },
+  "file_path_local": "private_local/oof_predictions.parquet",
+  "rows": 166746,
+  "schema_version": "D13_L_GPU_FLARE_MOVIE_OOF_META_V1",
+  "sha256": "15e117a32f4bbe7f498e85a84e4a451c927088ccfdad7ee52518ce69fe609e9a",
+  "unique_sample_hash_ids": 16761
+}

@@ -104,8 +104,8 @@
   },
   "risk_atr_ratio_formula": "risk_ticks / np.maximum(amp_ticks, 1e-6) == R_1 / ATR20",
   "risk_atr_ratio_definition_verification": {
-    "numerator_definition": "stage1_flares.py::compute_risk_1r -> R_1 = min(2.5*ATR60, max(adv6 + 0.15*ATR60, 1.0*ATR60)) / tick_size (unclipped in stage1_flares_1617.parquet)",
-    "denominator_definition": "stage1_flares.py::compute_segment_kinematics -> amp_ticks = ATR20 / tick_size (unclipped in stage1_flares_1617.parquet)",
+    "numerator_definition": "stage1_flares.py::compute_risk_1r -> R_1 / tick_size (unclipped)",
+    "denominator_definition": "stage1_flares.py::compute_segment_kinematics -> ATR20 / tick_size (unclipped)",
     "tick_size_cancellation_verified": true,
     "max_abs_err_vs_direct_r1_over_atr20": 8.881784197001252e-16,
     "verified_status": "PASS"

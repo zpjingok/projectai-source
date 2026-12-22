@@ -1,0 +1,156 @@
+{
+  "ARM_E_MOVIE_FUSION_NET": {
+    "attention_top10_pct": {
+      "far_t63_to_t33": 45.19,
+      "mid_t32_to_t9": 37.63,
+      "near_t8_to_t0": 17.18
+    },
+    "attention_all_pct": {
+      "far_t63_to_t33": 43.89,
+      "mid_t32_to_t9": 38.5,
+      "near_t8_to_t0": 17.61
+    },
+    "base_pooled_auc": 0.535,
+    "base_top20_mean_r_gross": 0.0802,
+    "base_top10_mean_r_gross": 0.0545,
+    "channel_masking_ablation": [
+      {
+        "group": "G_CTX_DEDUCT_RISK",
+        "desc": "机械扣抵(5维)+无量纲风险比(1维)",
+        "masked_auc": 0.5287,
+        "delta_auc": -0.0063,
+        "masked_top20_mean_r": 0.0486,
+        "delta_top20_mean_r": -0.0316,
+        "masked_top10_mean_r": 0.035,
+        "delta_top10_mean_r": -0.0194
+      },
+      {
+        "group": "G_KBAR_DIST",
+        "desc": "K线形态与贴轨距离MA10/20/35",
+        "masked_auc": 0.529,
+        "delta_auc": -0.006,
+        "masked_top20_mean_r": 0.0378,
+        "delta_top20_mean_r": -0.0425,
+        "masked_top10_mean_r": 0.054,
+        "delta_top10_mean_r": -0.0005
+      },
+      {
+        "group": "G_CTX_RISK_ONLY",
+        "desc": "仅无量纲风险波动比(1维)",
+        "masked_auc": 0.5292,
+        "delta_auc": -0.0058,
+        "masked_top20_mean_r": 0.042,
+        "delta_top20_mean_r": -0.0382,
+        "masked_top10_mean_r": 0.0713,
+        "delta_top10_mean_r": 0.0168
+      },
+      {
+        "group": "G_SLOW_RIVER",
+        "desc": "慢线60/120大均线河道",
+        "masked_auc": 0.534,
+        "delta_auc": -0.001,
+        "masked_top20_mean_r": 0.0425,
+        "delta_top20_mean_r": -0.0378,
+        "masked_top10_mean_r": 0.0614,
+        "delta_top10_mean_r": 0.0069
+      },
+      {
+        "group": "G_MID_POS_SLOPE",
+        "desc": "中线20/35/50位置斜率曲率",
+        "masked_auc": 0.5358,
+        "delta_auc": 0.0008,
+        "masked_top20_mean_r": 0.0381,
+        "delta_top20_mean_r": -0.0421,
+        "masked_top10_mean_r": 0.0499,
+        "delta_top10_mean_r": -0.0045
+      },
+      {
+        "group": "G_CTX_DEDUCT_ONLY",
+        "desc": "仅机械扣抵(5维)",
+        "masked_auc": 0.5364,
+        "delta_auc": 0.0014,
+        "masked_top20_mean_r": 0.0427,
+        "delta_top20_mean_r": -0.0375,
+        "masked_top10_mean_r": 0.0736,
+        "delta_top10_mean_r": 0.0191
+      },
+      {
+        "group": "G_FAST_VEL_ACC",
+        "desc": "快线速度/加速度与3-10间距",
+        "masked_auc": 0.5366,
+        "delta_auc": 0.0016,
+        "masked_top20_mean_r": 0.0551,
+        "delta_top20_mean_r": -0.0252,
+        "masked_top10_mean_r": 0.0757,
+        "delta_top10_mean_r": 0.0213
+      },
+      {
+        "group": "G_CTX_HTF",
+        "desc": "高周期因果背景(8维)",
+        "masked_auc": 0.5376,
+        "delta_auc": 0.0026,
+        "masked_top20_mean_r": 0.0828,
+        "delta_top20_mean_r": 0.0025,
+        "masked_top10_mean_r": 0.0538,
+        "delta_top10_mean_r": -0.0006
+      }
+    ]
+  },
+  "ARM_C_PURE_MOVIE_NET": {
+    "attention_top10_pct": {
+      "far_t63_to_t33": 46.65,
+      "mid_t32_to_t9": 37.65,
+      "near_t8_to_t0": 15.7
+    },
+    "attention_all_pct": {
+      "far_t63_to_t33": 46.17,
+      "mid_t32_to_t9": 38.53,
+      "near_t8_to_t0": 15.31
+    },
+    "base_pooled_auc": 0.547,
+    "base_top20_mean_r_gross": 0.112,
+    "base_top10_mean_r_gross": 0.0997,
+    "channel_masking_ablation": [
+      {
+        "group": "G_KBAR_DIST",
+        "desc": "K线形态与贴轨距离MA10/20/35",
+        "masked_auc": 0.5363,
+        "delta_auc": -0.0107,
+        "masked_top20_mean_r": 0.0642,
+        "delta_top20_mean_r": -0.0478,
+        "masked_top10_mean_r": 0.0434,
+        "delta_top10_mean_r": -0.0564
+      },
+      {
+        "group": "G_SLOW_RIVER",
+        "desc": "慢线60/120大均线河道",
+        "masked_auc": 0.5396,
+        "delta_auc": -0.0074,
+        "masked_top20_mean_r": 0.0679,
+        "delta_top20_mean_r": -0.0441,
+        "masked_top10_mean_r": 0.0756,
+        "delta_top10_mean_r": -0.0241
+      },
+      {
+        "group": "G_FAST_VEL_ACC",
+        "desc": "快线速度/加速度与3-10间距",
+        "masked_auc": 0.5414,
+        "delta_auc": -0.0056,
+        "masked_top20_mean_r": 0.1001,
+        "delta_top20_mean_r": -0.0119,
+        "masked_top10_mean_r": 0.0963,
+        "delta_top10_mean_r": -0.0034
+      },
+      {
+        "group": "G_MID_POS_SLOPE",
+        "desc": "中线20/35/50位置斜率曲率",
+        "masked_auc": 0.5435,
+        "delta_auc": -0.0035,
+        "masked_top20_mean_r": 0.0569,
+        "delta_top20_mean_r": -0.055,
+        "masked_top10_mean_r": 0.0823,
+        "delta_top10_mean_r": -0.0174
+      }
+    ]
+  }
+}
