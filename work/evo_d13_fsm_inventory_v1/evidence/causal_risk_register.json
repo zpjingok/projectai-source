@@ -1,0 +1,175 @@
+{
+  "counts_by_risk_type": {
+    "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK": 5,
+    "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING": 4,
+    "WARMUP_OR_BOUNDARY_APPROXIMATION": 3
+  },
+  "counts_by_severity": {
+    "CRITICAL": 3,
+    "HIGH": 6,
+    "MEDIUM": 3
+  },
+  "risks": [
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.SAMPLE_LOADER",
+      "description": "`_load_domestic_archive` and `get_aux_caches` (L946-L959) materialize +200 future bars beyond `t_hint`.",
+      "line_range": [
+        787,
+        804
+      ],
+      "remediation": "Block direct H20 use; build strict source-prefix H20 adapter truncating at `close_ts <= t_star_close`.",
+      "risk_id": "CR-01",
+      "risk_type": "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK",
+      "severity": "CRITICAL",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.SAMPLE_LOADER",
+      "description": "`align_anchor_t_star` (L1252) and `audit_sample_anchor` (L2295) scan `[t0 - 3, t0 + 2]`, looking up to 2 future bars past `t0`.",
+      "line_range": [
+        1245,
+        1261
+      ],
+      "remediation": "Disallow any positive anchor shift `cand > t0`; enforce strictly causal `<= t0` alignment.",
+      "risk_id": "CR-02",
+      "risk_type": "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK",
+      "severity": "CRITICAL",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py"
+    },
+    {
+      "asset_id": "LEGACY.STRAT_V2.SAMPLE_INTAKE",
+      "description": "Reads full untruncated `frozen_datasets`, `live_market_snapshots`, `exit_candles`, and `post_entry_evolution`.",
+      "line_range": [
+        115,
+        160
+      ],
+      "remediation": "Permanently deprecate and exclude from D1.3 H20 pipelines.",
+      "risk_id": "CR-03",
+      "risk_type": "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK",
+      "severity": "CRITICAL",
+      "source_path": "strategy-research-v2/MR-模型复盘/sample_intake.py"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.SEED_FAST_QUERY",
+      "description": "Reads full triage JSON and post-anchor bars before slicing `bars[:e_idx+1]`, approximates `close_ts` via `median(diff)`, and calls `audit_sample_anchor`.",
+      "line_range": [
+        565,
+        666
+      ],
+      "remediation": "Require pre-truncated source-prefix H20 export carrying exact exchange session `close_ts`.",
+      "risk_id": "CR-04",
+      "risk_type": "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK",
+      "severity": "HIGH",
+      "source_path": "quant_lib/self_learner/phase3_atlas/seed_fast_query.py"
+    },
+    {
+      "asset_id": "LEGACY.BASE30.MATURITY_INDEX",
+      "description": "Evaluation-only index knows `rem_bars_same_contract_lt2024` (distance to future segment end); safe for evaluation censoring ONLY, catastrophic if fed into causal features.",
+      "line_range": [
+        87,
+        171
+      ],
+      "remediation": "Physically exclude `maturity_index` and any `future_segment_end` column from `CORE_INPUT_SCHEMA.json`.",
+      "risk_id": "CR-05",
+      "risk_type": "FUTURE_LOOKAHEAD_OR_POSTHOC_LEAK",
+      "severity": "HIGH",
+      "source_path": "work/evo_d13_g0_base30_v1/src/maturity_index.py"
+    },
+    {
+      "asset_id": "LEGACY.FSM_05",
+      "description": "Bundles objective window-dropout queue math with S-curve carrier-pair veto routing and Virgin-Wave0 exemption rules (NOT a future leak, purely strategy threshold coupling).",
+      "line_range": [
+        175,
+        240
+      ],
+      "remediation": "Separate pure contribution decomposition into `CORE.MA_CONTRIBUTION` (R14/R15-A); strip veto/exemption thresholds.",
+      "risk_id": "CR-06",
+      "risk_type": "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING",
+      "severity": "HIGH",
+      "source_path": "quant_lib/regimes/window_queue_pinch_fsm/window_queue_pinch_v2.py"
+    },
+    {
+      "asset_id": "LEGACY.FSM_02",
+      "description": "Hardcodes two preferred cascade branches (inner-first 20->35->50 and MA35 dome) plus `~is_coil` admission gate (strategy coupling, zero lookahead).",
+      "line_range": [
+        129,
+        219
+      ],
+      "remediation": "Publish raw per-MA lifecycle events in `CORE.TEMPORAL_EVENTS` supporting all 7 propagation topologies.",
+      "risk_id": "CR-07",
+      "risk_type": "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING",
+      "severity": "HIGH",
+      "source_path": "quant_lib/regimes/seq_arc_cascade_fsm/seq_arc_cascade_v2.py"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_CASCADE_V3",
+      "description": "Couples 6 sub-FSMs into strategy tier routing (`T1/T2/T2.5/T3/CS6`) with 14 empirical parameters and `-999.0` NaN sentinels (strategy coupling, zero lookahead).",
+      "line_range": [
+        112,
+        435
+      ],
+      "remediation": "Keep out of `CORE.*`; replace with decoupled `CORE.FAN_STRUCTURE` + `CORE.TEMPORAL_EVENTS`.",
+      "risk_id": "CR-08",
+      "risk_type": "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING",
+      "severity": "HIGH",
+      "source_path": "quant_lib/regimes/ma_cascade_progression_fsm/ma_cascade_v3.py"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V2",
+      "description": "Combines 4 entry tracks with empirical priority tiers, defect masks, and `Design_2025_2026` calibration provenance (strategy/design coupling, zero intrabar lookahead).",
+      "line_range": [
+        73,
+        299
+      ],
+      "remediation": "Do not embed in `CORE.*`; run blind `<2020` S dynamics on pure core kinematics/events.",
+      "risk_id": "CR-09",
+      "risk_type": "STRATEGY_THRESHOLD_OR_OUTCOME_COUPLING",
+      "severity": "MEDIUM",
+      "source_path": "quant_lib/entries/s_curve/scurve_evolved_v2.py"
+    },
+    {
+      "asset_id": "LEGACY.POOL30.L2_FEATURES",
+      "description": "`T03` (`fast_core_lead_excess`) returns `0.0` whenever `core` never went weak, collapsing `NEVER_WEAK` with simultaneous recovery `tau_a == tau_b`.",
+      "line_range": [
+        198,
+        220
+      ],
+      "remediation": "Resolved by `CORE.TEMPORAL_EVENTS` explicit 5-state lifecycle (`NEVER_WEAK`, `WEAK_UNRECOVERED`, `RECOVERED`, `RECOVERED_THEN_FAILED`, `UNKNOWN`).",
+      "risk_id": "CR-10",
+      "risk_type": "WARMUP_OR_BOUNDARY_APPROXIMATION",
+      "severity": "HIGH",
+      "source_path": "work/evo_d13_l2_pool30_v1/src/l2_features.py"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL",
+      "description": "Wilder ATR14 uses partial cumsum over bars `0..13`, lacks `gap_break` reset, masks zero ATR with `max(atr, 1e-12)`, and omits `MA168/300/600` from defaults.",
+      "line_range": [
+        44,
+        167
+      ],
+      "remediation": "Use `CORE.MA_KINEMATICS` exact integer `11-MA` + `BASE30` raw `ATR60_raw` with strict `gap_break` reset and explicit 8-category `UNKNOWN_*` reasons.",
+      "risk_id": "CR-11",
+      "risk_type": "WARMUP_OR_BOUNDARY_APPROXIMATION",
+      "severity": "MEDIUM",
+      "source_path": "quant_lib/regimes/ma_primitives/__init__.py"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.WIDE_CONTEXT_84D",
+      "description": "Uses partial-window SMA warmup `np.mean(x[:i+1])`, `nanmedian` ATR fallback, and legacy `MA250` instead of `MA300/600`.",
+      "line_range": [
+        92,
+        117
+      ],
+      "remediation": "Enforce strict full-window warmup (`streak_valid >= N`) and 11-MA spectrum in Core & H20 adapter.",
+      "risk_id": "CR-12",
+      "risk_type": "WARMUP_OR_BOUNDARY_APPROXIMATION",
+      "severity": "MEDIUM",
+      "source_path": "quant_lib/self_learner/phase3_atlas/wide_context_features.py"
+    }
+  ],
+  "schema_version": "D13_FSM_INVENTORY_CAUSAL_RISK_REGISTER_V1",
+  "strict_distinction_rule": "Future lookahead / post-hoc leaks are separated physically from strategy threshold / outcome coupling and warmup approximations.",
+  "total_risks": 12,
+  "version": "V1.0",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

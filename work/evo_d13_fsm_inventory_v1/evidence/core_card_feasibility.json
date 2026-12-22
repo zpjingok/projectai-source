@@ -1,0 +1,63 @@
+{
+  "core_delivery_mode": "CORE_SINGLE_CARD_CONDITIONAL",
+  "d10_pre20_symbol_coverage_warning": {
+    "czce_10year_code_rollover_hazard": "CZCE.OI701 raw 15m.parquet spans 2016..2026 in 1 single RowGroup; Stage A slicer MUST enforce hard UTC cutoff < 1577808000*1e9.",
+    "symbols_with_multi_year_pre20_files": [
+      "CZCE.OI",
+      "DCE.jm",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "symbols_with_partial_dec2019_only": [
+      "CZCE.SA"
+    ],
+    "symbols_with_zero_pre20_files": [
+      "DCE.lh"
+    ]
+  },
+  "evaluated_alternatives": [
+    "CORE_SINGLE_CARD_FEASIBLE",
+    "CORE_SINGLE_CARD_CONDITIONAL",
+    "CORE_TWO_CARD_REQUIRED"
+  ],
+  "four_hard_conditions": [
+    "Condition 1 (Physical PRE20 Firewall): Stage A seals private_local/pre20_snapshot/ before Stage B/C mounts bars; Stage B/C runtime guard blocks work/evo_d13_g0_base30_v1/private_local/tables/ and market-data/.",
+    "Condition 2 (Zero H20 Payload Exposure): D13-FSM-CORE-S-BLIND-01 reads 0 manual samples and 0 triage files (H20 adapter stays out of scope until a separate pure-morphology card).",
+    "Condition 3 (Zero Real-Y / Zero Scientific Tickets): Strictly G0 blind engineering & descriptive kinematics census; real_y = 0, scientific_tickets = 0, Step 3B = DEFERRED, G2 = NOT_AUTHORIZED.",
+    "Condition 4 (Automatic Split Trigger): If Stage A+B wall time or scope exceeds Tier-L guardrails or any E01..E09 fails, Stage C auto-defers to a dedicated second card without waiving any gate."
+  ],
+  "issuance_lock": {
+    "core_implementation": "NOT_ISSUED",
+    "g2_formal_promotion": "NOT_AUTHORIZED",
+    "h20_payload_access": "NOT_ISSUED",
+    "next": "NONE",
+    "pre20_mechanism_test": "NOT_ISSUED",
+    "step_3b": "DEFERRED"
+  },
+  "mandatory_stage_gates": [
+    {
+      "hard_stop_fallback": "If any cross-2020 row leaks or BASE30 reconciliation fails, HALT and do NOT enter Stage B/C.",
+      "objective": "Materialize immutable card-local private_local/pre20_snapshot/ strictly < 1577836800 Shanghai (calendar_date < '2020-01-01' for expected_slots; dom_start_date < '2020-01-01' with dom_end_date clamped <= '2019-12-31' for contract_segments) with zero modification to BASE30, and cryptographically seal max_close_ts < 1577836800 & row counts.",
+      "stage": "STAGE_A_PRE20_SNAPSHOT_SEAL"
+    },
+    {
+      "hard_stop_fallback": "If any E01..E09 gate fails or streaming vs batch parity exceeds 1e-12, HALT before Stage C and split Stage C into a separate card.",
+      "objective": "Implement all 5 P0 Core modules (MA_KINEMATICS, MA_CONTRIBUTION, MA_RELATION, TEMPORAL_EVENTS, PRICE_PATH_MINIMAL) + 2 thin wrappers (FAN_STRUCTURE, MARKET_ACTIVITY) mounting ONLY PRE20_SNAPSHOT (blocking BASE30 full tables & market-data/), and pass 100% of E01..E09 engineering acceptance gates + 18+ R14-R16 small-integer tests + 4 algebraic identities.",
+      "stage": "STAGE_B_CORE_BUILD_AND_E01_E09"
+    },
+    {
+      "hard_stop_fallback": "Zero access to >=2020 rows, zero access to real_y, zero access to H20 payloads, zero strategy tuning.",
+      "objective": "Execute zero-Y, zero-H20-payload, zero-ticket descriptive blind dynamics census of 11-line S mechanics on D10 x 30m <2020 (excluding DCE.lh which has 0 pre-2020 segments; noting CZCE.SA dec-2019 short coverage), measuring all 7 propagation topologies, active vs rolloff contribution shares, and P0/P1/P2/P3 structural collinearity.",
+      "stage": "STAGE_C_PRE20_11MA_S_BLIND_DYNAMICS"
+    }
+  ],
+  "rationale": "Single-card staged-gate delivery (Stage A: PRE20_SNAPSHOT Seal -> Stage B: 7 Core Modules + E01..E09 Engineering Gates -> Stage C: <2020 D10x30m 11-Line S Blind Dynamics Inventory) is feasible within Tier-L CPU compute (<1h wall time, 0 GPU, 0 real_y, 0 tickets), CONDITIONAL on 4 non-negotiable physical isolation gates necessitated by our empirical findings: 10/10 BASE30 tables and 19/331 raw inputs physically straddle 2020-01-01 (including CZCE.OI701 10-year 2016..2026 rollover and 1,842 null timestamps in expected_slots), and H20 legacy loaders have 12 confirmed causal/prefix breaches.",
+  "schema_version": "D13_FSM_INVENTORY_CORE_CARD_FEASIBILITY_V1",
+  "target_next_card": "D13-FSM-CORE-S-BLIND-01",
+  "version": "V1.0",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

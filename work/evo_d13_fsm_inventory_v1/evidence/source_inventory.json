@@ -1,0 +1,312 @@
+{
+  "by_domain": {
+    "d13_upstream_contracts": {
+      "eligible": 46,
+      "parse_errors": 0,
+      "parsed": 46,
+      "total_loc": 490
+    },
+    "docs": {
+      "eligible": 7,
+      "parse_errors": 0,
+      "parsed": 7,
+      "total_loc": 6518
+    },
+    "handoff_lifecycle_to_batch5_20261216": {
+      "eligible": 43,
+      "parse_errors": 0,
+      "parsed": 43,
+      "total_loc": 15583
+    },
+    "knowledge": {
+      "eligible": 7,
+      "parse_errors": 0,
+      "parsed": 7,
+      "total_loc": 1361
+    },
+    "knowledge_top_md": {
+      "eligible": 25,
+      "parse_errors": 0,
+      "parsed": 25,
+      "total_loc": 3113
+    },
+    "quant_lib_backtests_py": {
+      "eligible": 351,
+      "parse_errors": 4,
+      "parsed": 347,
+      "total_loc": 155059
+    },
+    "quant_lib_diagnostics_py": {
+      "eligible": 5,
+      "parse_errors": 0,
+      "parsed": 5,
+      "total_loc": 2180
+    },
+    "quant_lib_entries": {
+      "eligible": 56,
+      "parse_errors": 0,
+      "parsed": 56,
+      "total_loc": 16652
+    },
+    "quant_lib_exits": {
+      "eligible": 40,
+      "parse_errors": 0,
+      "parsed": 40,
+      "total_loc": 8224
+    },
+    "quant_lib_regimes": {
+      "eligible": 168,
+      "parse_errors": 0,
+      "parsed": 168,
+      "total_loc": 41866
+    },
+    "quant_lib_self_learner": {
+      "eligible": 212,
+      "parse_errors": 1,
+      "parsed": 211,
+      "total_loc": 105360
+    },
+    "quant_lib_strategies": {
+      "eligible": 33,
+      "parse_errors": 0,
+      "parsed": 33,
+      "total_loc": 6602
+    },
+    "strategy_research_v2_governance_md": {
+      "eligible": 7,
+      "parse_errors": 0,
+      "parsed": 7,
+      "total_loc": 1057
+    },
+    "strategy_research_v2_py": {
+      "eligible": 3,
+      "parse_errors": 0,
+      "parsed": 3,
+      "total_loc": 1233
+    },
+    "work_dual_route_review": {
+      "eligible": 5,
+      "parse_errors": 0,
+      "parsed": 5,
+      "total_loc": 2901
+    },
+    "work_evo_d13_g0_base30_v1_src": {
+      "eligible": 16,
+      "parse_errors": 0,
+      "parsed": 16,
+      "total_loc": 7442
+    },
+    "work_evo_d13_l2_cal30_closeout_v1_src": {
+      "eligible": 8,
+      "parse_errors": 0,
+      "parsed": 8,
+      "total_loc": 1477
+    },
+    "work_evo_d13_l2_cal30_scope_v3_src": {
+      "eligible": 10,
+      "parse_errors": 0,
+      "parsed": 10,
+      "total_loc": 4245
+    },
+    "work_evo_d13_l2_cal30_v1_src": {
+      "eligible": 14,
+      "parse_errors": 0,
+      "parsed": 14,
+      "total_loc": 6655
+    },
+    "work_evo_d13_l2_cal30_v2_src": {
+      "eligible": 14,
+      "parse_errors": 0,
+      "parsed": 14,
+      "total_loc": 10095
+    },
+    "work_evo_d13_l2_pool30_v1_src": {
+      "eligible": 16,
+      "parse_errors": 0,
+      "parsed": 16,
+      "total_loc": 6457
+    },
+    "work_evo_d13_l2_step3a_entry30_v1_src": {
+      "eligible": 13,
+      "parse_errors": 0,
+      "parsed": 13,
+      "total_loc": 7811
+    }
+  },
+  "conservation": {
+    "duplicate_semantic_group_count": 8,
+    "eligible_source_file_count": 1099,
+    "excluded_file_count": 13091,
+    "file_conservation_exact": true,
+    "parse_conservation_exact": true,
+    "parse_error_count": 5,
+    "parsed_file_count": 1094,
+    "reviewed_asset_count": 69,
+    "tracked_source_file_count": 14190,
+    "unresolved_asset_count": 0
+  },
+  "excluded_by_reason": {
+    "AUXILIARY_SUBDIR_MARKDOWN_EXCLUDED": 99,
+    "BACKTEST_RUN_RESULT_OR_REPORT_EXCLUDED": 1605,
+    "DIAGNOSTIC_RUNTIME_OR_TRIAGE_JSON_FORBIDDEN": 3,
+    "MANUAL_SAMPLE_PAYLOAD_OR_DATASET_FORBIDDEN": 5949,
+    "NON_PYTHON_AUXILIARY_FILE_EXCLUDED": 9,
+    "NON_SOURCE_DATA_OR_ARTIFACT_EXCLUDED": 88,
+    "OUT_OF_D13_FSM_INVENTORY_SCOPE_DIR": 3576,
+    "PROTECTED_USER_TRIAGE_FILE_FORBIDDEN": 130,
+    "RUNTIME_STATE_LEDGER_OR_CHECKPOINT_EXCLUDED": 1632
+  },
+  "parse_errors": [
+    {
+      "diagnosis": "PYTHON_312_PEP701_FSTRING_SYNTAX_UNDER_PY39_AST",
+      "domain": "quant_lib_backtests_py",
+      "error": "f-string: f-string: unmatched '[' (<unknown>, line 798)",
+      "loc": 1183,
+      "path": "quant_lib/backtests/2026-11-26_235_ma2035_wedge_v2_scurve_synergy_ag_explore/run235_ma2035_wedge_v2_scurve_synergy.py",
+      "sha256": "cd96869c326f760917b0f67be82538ab7e3392f5970352b7afc48e0a1783ddb0"
+    },
+    {
+      "diagnosis": "PYTHON_311_PEP646_OR_HIGHER_SYNTAX_UNDER_PY39_AST",
+      "domain": "quant_lib_backtests_py",
+      "error": "invalid syntax (<unknown>, line 217)",
+      "loc": 365,
+      "path": "quant_lib/backtests/archive/_claude_legacy/2026-11-06_37_sample_process_types_claude/study.py",
+      "sha256": "86cc342353a3522368276748e1aa254ff3a0613c73489c9cc28d810f8c7f5aad"
+    },
+    {
+      "diagnosis": "PYTHON_312_PEP701_FSTRING_SYNTAX_UNDER_PY39_AST",
+      "domain": "quant_lib_backtests_py",
+      "error": "f-string expression part cannot include a backslash (<unknown>, line 119)",
+      "loc": 152,
+      "path": "quant_lib/backtests/archive/_claude_legacy/2026-11-09_57_run56_gears_reverify_claude/check_report_claims.py",
+      "sha256": "1601cb11ae2c1215426f7f0e69e3a4360437d66853d5f05d968717105d426c2e"
+    },
+    {
+      "diagnosis": "PYTHON_312_PEP701_FSTRING_SYNTAX_UNDER_PY39_AST",
+      "domain": "quant_lib_backtests_py",
+      "error": "f-string: unmatched '[' (<unknown>, line 40)",
+      "loc": 72,
+      "path": "quant_lib/backtests/archive/_claude_legacy/2026-11-15_109_live_monitor_k1_archive_fix_reverify_claude/make_report.py",
+      "sha256": "a23a02b6b8b050d832d317371426e46fbfe2dba34368b9e2f90e6e9c367a22dd"
+    },
+    {
+      "diagnosis": "PYTHON_311_PEP646_OR_HIGHER_SYNTAX_UNDER_PY39_AST",
+      "domain": "quant_lib_self_learner",
+      "error": "invalid syntax (<unknown>, line 158)",
+      "loc": 348,
+      "path": "quant_lib/self_learner/phase3_atlas/feature_extension_f_audit.py",
+      "sha256": "d0d5e1f452829888d14de9c67545b01e46e115f4ad5a7d099315eebab4d725fe"
+    }
+  ],
+  "parsed_files_manifest_sha256": "6c9cecc4a037aa76785155a8cf2cfec42773c9e190af8f7cd646f1238191ed57",
+  "parsed_python_summary": {
+    "py_files_with_dynamic_import_or_eval": [
+      "quant_lib/backtests/2026-12-03_282_self_study_feature_lift_30m_ag_explore/verify/null_sensitivity.py",
+      "quant_lib/backtests/2026-12-03_282_self_study_feature_lift_30m_ag_explore/verify/tie_check.py",
+      "quant_lib/backtests/2026-12-03_282_self_study_feature_lift_30m_ag_explore/verify/verify282.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-05_23_整合裁判_棕榈油试跑_claude/run.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-05_24_入场解剖演示_claude/make_data.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-05_24_入场解剖演示_claude/zpj_review_check.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-05_25_entry_gates_ma20_exit_claude/run.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-05_28_good_k_score_claude/run.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-06_38_b_type_dynamics_claude/convergence.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-06_38_b_type_dynamics_claude/label_batch2.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-06_38_b_type_dynamics_claude/labels_check.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-06_38_b_type_dynamics_claude/study.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-09_54_run48_reverify_claude/probe_run48.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-09_54_run48_reverify_claude/repro_with_cutoff.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-09_56_env_exit_decomposition_claude/decompose.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-09_57_run56_gears_reverify_claude/probe_run56.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-09_57_run56_gears_reverify_claude/repro_with_cutoff.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-10_59_core_v1_acceptance_claude/accept_core_v1.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-10_65_run64_portfolio_batch3_reverify_claude/probe_portfolio.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-10_67_run66_final_combo_reverify_claude/debug_regate.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-10_67_run66_final_combo_reverify_claude/probe_ch3_causal.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-10_67_run66_final_combo_reverify_claude/probe_combo.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_71_run69_small_tf_entry_reverify_claude/probe_g10m.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_72_sample_s0364_small_tf_review_claude/look_s0364.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_79_sample_s0386_s60m_dynamics_claude/look_s0386.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_79_sample_s0386_s60m_dynamics_claude/look_s0387_s0389.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_80_short_segment_parts_claude/probe_cheap3.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_80_short_segment_parts_claude/run.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_81_bulge_impulse_entry_claude/make_gallery.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_81_bulge_impulse_entry_claude/run.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_82_zpj_reasons_on_run81_claude/run.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_83_s_trend_eye_round1_claude/make_round.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_84_s_trend_eye_round2_claude/analyze_bulge.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_84_s_trend_eye_round2_claude/make_round.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_85_s_trend_eye_round3_claude/analyze_kinks.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_85_s_trend_eye_round3_claude/make_round.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_86_s_trend_fold_marks_claude/compare_s0388_s0392.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_86_s_trend_fold_marks_claude/cubic_probe.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-11_86_s_trend_fold_marks_claude/make_page.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_103_forward_ledger_audit_claude/f_probe_h05_miss.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_104_run102_h25_ladder_reverify_claude/run102_copy.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_104_run102_h25_ladder_reverify_claude/v1_1013/run102_copy.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_105_run89_two_stage_bulge_reverify_claude/repro_with_sample_snapshot.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_105_run89_two_stage_bulge_reverify_claude/run89_copy.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_106_run99_kbar_v22_reverify_claude/run99_self_check.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_106_run99_kbar_v22_reverify_claude/run_variant.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_107_run87_88_stage1_geometry_reverify_claude/mutation_probe.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_107_run87_88_stage1_geometry_reverify_claude/repro.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-15_107_run87_88_stage1_geometry_reverify_claude/run88_copy.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-16_113_run112_dryrun_v2_reverify_claude/probe_run112_instrumented.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-16_113_run112_dryrun_v2_reverify_claude/run112_dryrun_counts_v2.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-16_120_run115_d61_engine_v2_reverify_claude/audit_run115_independent.py",
+      "quant_lib/backtests/archive/_claude_legacy/2026-11-16_120_run115_d61_engine_v2_reverify_claude/run115_d61_backtest_engine_v2.py",
+      "quant_lib/regimes/ma2035_orbit_fsm/test_ma2035_orbit_v1.py",
+      "quant_lib/regimes/ma2035_orbit_fsm/test_ma2035_orbit_v2.py",
+      "quant_lib/regimes/ma_cascade_progression_fsm/test_ma_cascade_v1.py",
+      "quant_lib/regimes/ma_cascade_progression_fsm/test_ma_cascade_v2.py",
+      "quant_lib/self_learner/kaggle_seq/batch1/verify_first_arm_local.py",
+      "quant_lib/self_learner/kaggle_seq/batch1/verify_first_arm_local_v2.py",
+      "quant_lib/self_learner/kaggle_seq/batch1/verify_paired_local_r4.py",
+      "quant_lib/self_learner/kaggle_seq/finish_v2/phase.py",
+      "quant_lib/self_learner/kaggle_seq/finish_v2/report.py",
+      "quant_lib/self_learner/kaggle_seq/finish_v3/build.py",
+      "quant_lib/self_learner/kaggle_seq/finish_v3/test_repair.py",
+      "quant_lib/self_learner/kaggle_seq/foundation_v2/adapter_smoke.py",
+      "quant_lib/self_learner/kaggle_seq/wo_r2_parsimony/run_r2_parsimony.py",
+      "quant_lib/self_learner/phase3_atlas/strategy_native_distiller.py",
+      "work/evo_d13_l2_cal30_scope_v3/src/run_d13_l2_cal30_scope_v3.py",
+      "work/evo_d13_l2_step3a_entry30_v1/src/inference_adapter.py"
+    ],
+    "py_files_with_negative_shift_call": [],
+    "total_json_files_parsed": 47,
+    "total_loc_parsed": 412381,
+    "total_md_files_parsed": 86,
+    "total_py_files_parsed": 961
+  },
+  "preflight_governance": {
+    "branch": "codex/stop-r2p1-closure-archive",
+    "frozen_history_anchors": {
+      "CAL30_V1": "CALIBRATION_FAIL",
+      "CAL30_V2": "CALIBRATION_FAIL",
+      "CAL30_V3": "CALIBRATION_PASS_SCOPE_G1_ONLY",
+      "G2_FORMAL_PROMOTION": "NOT_AUTHORIZED",
+      "NEXT": "NONE",
+      "STEP3A_SCIENCE": "G1_ENTRY_RANKING_NOT_ESTABLISHED",
+      "STEP3B": "DEFERRED",
+      "W23_P1": "CALIBRATION_FAIL",
+      "W23_P2": "BLOCKED"
+    },
+    "head_sha": "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0",
+    "historical_tickets_consumed": 1,
+    "main_ledger_bytes": 247712,
+    "main_ledger_lines": 347,
+    "main_ledger_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "max_numeric_trial_id": 438,
+    "original_345_lines_sha256": "00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91",
+    "parent_sha": "bd0db1f7a822fe0896d03916e33a3678eefc91b9",
+    "preflight_passed": true,
+    "protected_triage_files_present_unopened": {
+      "quant_lib/diagnostics/triage_bars/TRG-0130.json": true,
+      "quant_lib/diagnostics/triage_samples_pool.json": true
+    },
+    "research_audit_negative_records": 22,
+    "research_audit_records": 34
+  },
+  "schema_version": "D13_FSM_INVENTORY_SOURCE_INVENTORY_V1",
+  "version": "V1.0",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

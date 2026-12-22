@@ -1,0 +1,1003 @@
+{
+  "audit_method": "PURE_STDLIB_THRIFT_COMPACT_FOOTER_ONLY_BYTE_FENCED",
+  "base30_input_manifest_anchor": {
+    "declared_contract_parquet_count": 331,
+    "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/INPUT_MANIFEST.json",
+    "sha256": "4a0e95f707d1d52105ac8857ef38988bf5da81988a0c3ce27d2fcbf7cc3faaf2"
+  },
+  "base30_private_tables_summary": {
+    "row_groups_straddling_2020": 10,
+    "tables": [
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 20783,
+        "footer_length_bytes": 5680,
+        "num_columns": 24,
+        "num_row_groups": 1,
+        "num_rows": 331,
+        "primary_time_column": "dom_start_date..dom_end_date",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/contract_segments.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 331,
+            "primary_time_stats": {
+              "dom_end_max": "2023-12-29",
+              "dom_end_min": "2016-03-10",
+              "dom_start_max": "2023-12-26",
+              "dom_start_min": "2016-01-04",
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {}
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "contract_segments"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 3439641,
+        "footer_length_bytes": 4711,
+        "num_columns": 21,
+        "num_row_groups": 1,
+        "num_rows": 211602,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/decision_base.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 211602,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "available_at": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "fold": {
+                "max": "val_2023",
+                "min": "train_2016_2019",
+                "null_count": 0
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 0
+              },
+              "year": {
+                "max": 2023,
+                "min": 2016,
+                "null_count": 0
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "decision_base"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 1909666,
+        "footer_length_bytes": 3231,
+        "num_columns": 14,
+        "num_row_groups": 1,
+        "num_rows": 213444,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/expected_slots.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 213444,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 1842
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "calendar_date": {
+                "max": "2023-12-29",
+                "min": "2016-01-04",
+                "null_count": 0
+              },
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 1842
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 1842
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "expected_slots"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 1168441,
+        "footer_length_bytes": 16106,
+        "num_columns": 78,
+        "num_row_groups": 1,
+        "num_rows": 211602,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/ma_availability.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 211602,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "fold": {
+                "max": "val_2023",
+                "min": "train_2016_2019",
+                "null_count": 0
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 0
+              },
+              "year": {
+                "max": 2023,
+                "min": 2016,
+                "null_count": 0
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "ma_availability"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 2420708,
+        "footer_length_bytes": 8951,
+        "num_columns": 39,
+        "num_row_groups": 1,
+        "num_rows": 211602,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/maturity_index.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 211602,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "available_at": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "fold_id": {
+                "max": "val_2023",
+                "min": "train_2016_2019",
+                "null_count": 0
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 0
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "maturity_index"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 5869897,
+        "footer_length_bytes": 8315,
+        "num_columns": 36,
+        "num_row_groups": 1,
+        "num_rows": 211602,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/me_raw_metrics.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 211602,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "fold": {
+                "max": "val_2023",
+                "min": "train_2016_2019",
+                "null_count": 0
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 0
+              },
+              "year": {
+                "max": 2023,
+                "min": 2016,
+                "null_count": 0
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "me_raw_metrics"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 1519012,
+        "footer_length_bytes": 4821,
+        "num_columns": 21,
+        "num_row_groups": 1,
+        "num_rows": 211602,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/me_state_evidence.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 211602,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "fold": {
+                "max": "val_2023",
+                "min": "train_2016_2019",
+                "null_count": 0
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 0
+              },
+              "year": {
+                "max": 2023,
+                "min": 2016,
+                "null_count": 0
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "me_state_evidence"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 6381442,
+        "footer_length_bytes": 4465,
+        "num_columns": 21,
+        "num_row_groups": 1,
+        "num_rows": 526968,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/observed_bars.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 526968,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "available_at": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 0
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "observed_bars"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 14080,
+        "footer_length_bytes": 3384,
+        "num_columns": 16,
+        "num_row_groups": 1,
+        "num_rows": 403,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/relay_events.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 403,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 0
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "relay_events"
+      },
+      {
+        "can_isolate_pre20_by_row_group_pruning_alone": false,
+        "file_size_bytes": 1241641,
+        "footer_length_bytes": 5005,
+        "num_columns": 23,
+        "num_row_groups": 1,
+        "num_rows": 211602,
+        "primary_time_column": "close_ts",
+        "relative_anchor": "work/evo_d13_g0_base30_v1/private_local/tables/time_block_skeleton.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "row_groups": [
+          {
+            "boundary_class": "STRADDLES_2020_BOUNDARY",
+            "num_rows": 211602,
+            "primary_time_stats": {
+              "max": 1703862000,
+              "min": 1451899800,
+              "null_count": 0
+            },
+            "row_group_index": 0,
+            "time_columns_stats": {
+              "close_ts": {
+                "max": 1703862000,
+                "min": 1451899800,
+                "null_count": 0
+              },
+              "fold": {
+                "max": "val_2023",
+                "min": "train_2016_2019",
+                "null_count": 0
+              },
+              "open_ts": {
+                "max": 1703861100,
+                "min": 1451898000,
+                "null_count": 0
+              },
+              "year": {
+                "max": 2023,
+                "min": 2016,
+                "null_count": 0
+              }
+            }
+          }
+        ],
+        "table_boundary_class": "STRADDLES_2020_BOUNDARY",
+        "table_name": "time_block_skeleton"
+      }
+    ],
+    "tables_checked": 10,
+    "tables_isolatable_by_row_group_pruning_alone": 0,
+    "tables_straddling_2020": 10,
+    "total_row_groups": 10,
+    "total_rows_metadata_only": 2010758
+  },
+  "byte_fence_class": "FooterOnlySeekableReader",
+  "byte_fence_sentinel": {
+    "data_page_bytes_read": 0,
+    "probes": [
+      {
+        "blocked": true,
+        "error": "DATA_PAGE_ACCESS_FORBIDDEN",
+        "length": 1,
+        "offset": 4,
+        "probe": "start_of_data_page"
+      },
+      {
+        "blocked": true,
+        "error": "DATA_PAGE_ACCESS_FORBIDDEN",
+        "length": 8,
+        "offset": 50,
+        "probe": "mid_data_page"
+      },
+      {
+        "blocked": true,
+        "error": "DATA_PAGE_ACCESS_FORBIDDEN",
+        "length": 1,
+        "offset": 103,
+        "probe": "end_of_data_page"
+      },
+      {
+        "blocked": true,
+        "error": "DATA_PAGE_ACCESS_FORBIDDEN",
+        "length": 4,
+        "offset": 2,
+        "probe": "straddle_header_to_data"
+      },
+      {
+        "blocked": true,
+        "error": "DATA_PAGE_ACCESS_FORBIDDEN",
+        "length": 8,
+        "offset": 100,
+        "probe": "straddle_data_to_footer"
+      },
+      {
+        "blocked": true,
+        "error": "DATA_PAGE_ACCESS_FORBIDDEN",
+        "length": 122,
+        "offset": 0,
+        "probe": "full_file_read"
+      }
+    ],
+    "probes_blocked": 6,
+    "probes_tested": 6,
+    "sentinel_passed": true
+  },
+  "cutoff_anchor": {
+    "cutoff_shanghai_epoch_sec": 1577836800,
+    "cutoff_utc_epoch_sec": 1577808000,
+    "d_cutoff_shanghai_epoch_sec": 1704067200,
+    "d_cutoff_utc_epoch_sec": 1704038400,
+    "shanghai_wall_clock_exclusive": "2020-01-01 00:00:00"
+  },
+  "pre20_isolation_verdict": "PRE20_SNAPSHOT_REQUIRED",
+  "raw_input_parquets_summary": {
+    "by_symbol": {
+      "CZCE.OI": {
+        "straddles_2020_files": 2,
+        "straddling_row_groups": 2,
+        "strictly_post20_files": 12,
+        "strictly_pre20_files": 11,
+        "total_files": 25,
+        "total_row_groups": 25
+      },
+      "CZCE.SA": {
+        "straddles_2020_files": 1,
+        "straddling_row_groups": 1,
+        "strictly_post20_files": 12,
+        "strictly_pre20_files": 0,
+        "total_files": 13,
+        "total_row_groups": 13
+      },
+      "DCE.jm": {
+        "straddles_2020_files": 1,
+        "straddling_row_groups": 1,
+        "strictly_post20_files": 12,
+        "strictly_pre20_files": 12,
+        "total_files": 25,
+        "total_row_groups": 25
+      },
+      "DCE.lh": {
+        "straddles_2020_files": 0,
+        "straddling_row_groups": 0,
+        "strictly_post20_files": 13,
+        "strictly_pre20_files": 0,
+        "total_files": 13,
+        "total_row_groups": 13
+      },
+      "DCE.p": {
+        "straddles_2020_files": 1,
+        "straddling_row_groups": 1,
+        "strictly_post20_files": 12,
+        "strictly_pre20_files": 12,
+        "total_files": 25,
+        "total_row_groups": 25
+      },
+      "INE.sc": {
+        "straddles_2020_files": 5,
+        "straddling_row_groups": 5,
+        "strictly_post20_files": 44,
+        "strictly_pre20_files": 14,
+        "total_files": 63,
+        "total_row_groups": 63
+      },
+      "SHFE.ni": {
+        "straddles_2020_files": 4,
+        "straddling_row_groups": 4,
+        "strictly_post20_files": 40,
+        "strictly_pre20_files": 18,
+        "total_files": 62,
+        "total_row_groups": 62
+      },
+      "SHFE.ru": {
+        "straddles_2020_files": 2,
+        "straddling_row_groups": 2,
+        "strictly_post20_files": 11,
+        "strictly_pre20_files": 12,
+        "total_files": 25,
+        "total_row_groups": 25
+      },
+      "SHFE.sn": {
+        "straddles_2020_files": 2,
+        "straddling_row_groups": 2,
+        "strictly_post20_files": 43,
+        "strictly_pre20_files": 12,
+        "total_files": 57,
+        "total_row_groups": 57
+      },
+      "SHFE.sp": {
+        "straddles_2020_files": 1,
+        "straddling_row_groups": 1,
+        "strictly_post20_files": 19,
+        "strictly_pre20_files": 3,
+        "total_files": 23,
+        "total_row_groups": 23
+      }
+    },
+    "datetime_unit_counts": {
+      "TRUE_UTC_NANOSECONDS_INT64": 331
+    },
+    "file_boundary_class_counts": {
+      "STRADDLES_2020_BOUNDARY": 19,
+      "STRICTLY_POST20_GE2020": 218,
+      "STRICTLY_PRE20": 94,
+      "UNKNOWN_NO_STATS": 0
+    },
+    "files_checked": 331,
+    "files_extending_ge_2024_in_raw_footer": 13,
+    "row_group_boundary_class_counts": {
+      "STRADDLES_2020_BOUNDARY": 19,
+      "STRICTLY_POST20_GE2020": 218,
+      "STRICTLY_PRE20": 94,
+      "UNKNOWN_NO_STATS": 0
+    },
+    "straddling_2020_files": [
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "CZCE.OI005",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1587135540,
+        "min_open_ts_shanghai": 1568192400,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 44340,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_OI/CZCE_OI005/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "CZCE.OI"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "CZCE.OI701",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1796827500,
+        "min_open_ts_shanghai": 1465828200,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 8498,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_OI/CZCE_OI701/15m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 15,
+        "symbol": "CZCE.OI"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "CZCE.SA005",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1588258740,
+        "min_open_ts_shanghai": 1575622800,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 25665,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_SA/CZCE_SA005/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "CZCE.SA"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "DCE.jm2005",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1587049140,
+        "min_open_ts_shanghai": 1568970000,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 40455,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/DCE_jm/DCE_jm2005/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "DCE.jm"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "DCE.p2005",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1587135540,
+        "min_open_ts_shanghai": 1567587600,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 44355,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/DCE_p/DCE_p2005/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "DCE.p"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "INE.sc2002",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1579186740,
+        "min_open_ts_shanghai": 1568160000,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 45915,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/INE_sc/INE_sc2002/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "INE.sc"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "INE.sc2003",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1582124340,
+        "min_open_ts_shanghai": 1570525200,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 44910,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/INE_sc/INE_sc2003/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "INE.sc"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "INE.sc2004",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1584457140,
+        "min_open_ts_shanghai": 1573171200,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 36570,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/INE_sc/INE_sc2004/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "INE.sc"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "INE.sc2005",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1586530740,
+        "min_open_ts_shanghai": 1575504000,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 29850,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/INE_sc/INE_sc2005/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "INE.sc"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "INE.sc2006",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1590451200,
+        "min_open_ts_shanghai": 1577750400,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 30721,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/INE_sc/INE_sc2006/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "INE.sc"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.ni2002",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1578355200,
+        "min_open_ts_shanghai": 1565740800,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 44296,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ni/SHFE_ni2002/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.ni"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.ni2003",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1581001140,
+        "min_open_ts_shanghai": 1569369600,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 37815,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ni/SHFE_ni2003/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.ni"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.ni2004",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1584370740,
+        "min_open_ts_shanghai": 1572912000,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 32970,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ni/SHFE_ni2004/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.ni"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.ni2006",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1589328000,
+        "min_open_ts_shanghai": 1575417600,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 32671,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ni/SHFE_ni2006/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.ni"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.ru2005",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1585925940,
+        "min_open_ts_shanghai": 1567501200,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 42675,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ru/SHFE_ru2005/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.ru"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.ru2009",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1597791540,
+        "min_open_ts_shanghai": 1577178000,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 46500,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ru/SHFE_ru2009/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.ru"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.sn2005",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1578960000,
+        "min_open_ts_shanghai": 1568678400,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 36166,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_sn/SHFE_sn2005/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.sn"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.sn2006",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1589241600,
+        "min_open_ts_shanghai": 1570525200,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 51211,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_sn/SHFE_sn2006/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.sn"
+      },
+      {
+        "can_prune_by_row_group_alone": false,
+        "contract_id": "SHFE.sp2005",
+        "datetime_unit": "TRUE_UTC_NANOSECONDS_INT64",
+        "max_open_ts_shanghai": 1586962740,
+        "min_open_ts_shanghai": 1568797200,
+        "num_row_groups": 1,
+        "num_rows_metadata_only": 40920,
+        "relative_anchor": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_sp/SHFE_sp2005/1m.parquet",
+        "row_group_class_counts": {
+          "STRADDLES_2020_BOUNDARY": 1
+        },
+        "straddling_row_group_indices": [
+          0
+        ],
+        "sub_minutes": 1,
+        "symbol": "SHFE.sp"
+      }
+    ],
+    "total_file_bytes": 311742747,
+    "total_footer_bytes": 1427760,
+    "total_row_groups": 331,
+    "total_rows_metadata_only": 15378320
+  },
+  "recommended_stage_a_snapshot_plan": {
+    "modify_base30_in_place": false,
+    "primary_recommendation": "Generate an immutable card-local PRE20_SNAPSHOT inside the next card's private_local/pre20_snapshot/ during Stage A (zero mutation to BASE30), projecting ONLY strictly-pre-2020 rows (close_ts < 1577836800 Shanghai / datetime < 1577808000 UTC) and truncating straddling contract segments cleanly at the 2020-01-01 00:00:00 Shanghai boundary with cryptographic row/max_ts receipts; subsequent core calculation and blind S dynamics stages mount ONLY the PRE20_SNAPSHOT directory and physically block BASE30 full tables and market-data/.",
+    "source_mode": "READ_BASE30_TABLES_OR_RAW_INPUTS_UNDER_DEDICATED_STAGE_A_SLICER_WITH_HARD_TS_FILTER_LT_1577836800",
+    "stage_a_controlled_slicer_required": true,
+    "why_row_group_pruning_alone_is_insufficient": "10/10 BASE30 private tables contain row groups that physically straddle 1577836800 (total 10 straddling row groups across BASE30), and 19/331 raw input parquets (19 raw row groups) straddle 2020-01-01; therefore row-group pruning alone cannot guarantee zero 2020-2023 bytes in memory without an explicit Stage-A physical snapshot."
+  },
+  "schema_version": "D13_FSM_INVENTORY_PRE20_FEASIBILITY_V1",
+  "version": "V1.0",
+  "work_order": "D13-FSM-INVENTORY-01",
+  "zero_row_access_proof": {
+    "base30_tables_expected": 10,
+    "base30_tables_footer_checked": 10,
+    "market_data_rows_read": 0,
+    "raw_input_files_expected": 331,
+    "raw_input_files_footer_checked": 331,
+    "total_bytes_read_across_all_footers": 1496521,
+    "total_data_page_bytes_read": 0,
+    "total_files_footer_checked": 341,
+    "total_physical_file_bytes_skipped_data_pages": 334231537
+  }
+}

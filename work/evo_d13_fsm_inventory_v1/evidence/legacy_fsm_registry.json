@@ -1,0 +1,306 @@
+{
+  "authoritative_registry_path": "quant_lib/self_learner/phase3_atlas/strategy_native_distiller.py",
+  "authoritative_registry_sha256": "5161036c034ba2598d810b33399906de063e97d798ce3bcd3251d0e20de84803",
+  "core4_fsm_ids": [
+    "box_ma_comp",
+    "seq_arc_cascade_v2",
+    "trend_youth_vigor",
+    "window_queue_pinch_v2"
+  ],
+  "forbidden_legacy_v1_aliases": {
+    "climax_orbit_v1": "climax_orbit",
+    "ma2035_orbit_v1": "ma2035_orbit",
+    "sac1": "seq_arc_cascade",
+    "seq_arc_cascade_v1": "seq_arc_cascade",
+    "window_queue_pinch_v1": "window_queue_pinch",
+    "wqp1": "window_queue_pinch"
+  },
+  "legacy_fsms": [
+    {
+      "aliases": [
+        "trend_youth_vigor",
+        "tyv",
+        "fsm_01"
+      ],
+      "canonical_id": "trend_youth_vigor",
+      "cn_name": "趋势青春活力与鱼尾状态",
+      "fsm_code": "FSM_01",
+      "implementation_source_path": "quant_lib/regimes/trend_youth_vigor_fsm/trend_youth_vigor_v1.py",
+      "implementation_source_sha256": "5021ef73d923f2fcd58a0bb2db803fd6b471c8086c6b01f9854a3ce9b2e8859d",
+      "in_core4": true,
+      "legacy_canonical_id": "LEGACY.trend_youth_vigor",
+      "legacy_fsm_id": "LEGACY.FSM_01",
+      "lineage_key": "trend_youth_vigor",
+      "registry_extract_fn": "_eval_fsm_trend_youth",
+      "registry_extract_lines": [
+        234,
+        259
+      ],
+      "registry_key": "trend_youth_vigor",
+      "role": "positive"
+    },
+    {
+      "aliases": [
+        "seq_arc_cascade_v2",
+        "sac2",
+        "seq_arc_cascade",
+        "sac",
+        "fsm_02"
+      ],
+      "canonical_id": "seq_arc_cascade_v2",
+      "cn_name": "多级圆弧拱顶接力状态(v2)",
+      "fsm_code": "FSM_02",
+      "implementation_source_path": "quant_lib/regimes/seq_arc_cascade_fsm/seq_arc_cascade_v2.py",
+      "implementation_source_sha256": "6f9729afc77ae5587f6b4ad736bfe72cbe73dc44ec2308f39a5e0171021909ff",
+      "in_core4": true,
+      "legacy_canonical_id": "LEGACY.seq_arc_cascade_v2",
+      "legacy_fsm_id": "LEGACY.FSM_02",
+      "lineage_key": "seq_arc_cascade",
+      "registry_extract_fn": "_eval_fsm_seq_arc_v2",
+      "registry_extract_lines": [
+        209,
+        231
+      ],
+      "registry_key": "seq_arc_cascade_v2",
+      "role": "positive"
+    },
+    {
+      "aliases": [
+        "ma2035_orbit_v2",
+        "orbit2035",
+        "fsm_03"
+      ],
+      "canonical_id": "ma2035_orbit_v2",
+      "cn_name": "20-35双轨平行巡航状态(v2)",
+      "fsm_code": "FSM_03",
+      "implementation_source_path": "quant_lib/regimes/ma2035_orbit_fsm/ma2035_orbit_v2.py",
+      "implementation_source_sha256": "05f141327a6080f8102a65ac1d41d83c1da1eb6ed996fc8fef359b371f1f3483",
+      "in_core4": false,
+      "legacy_canonical_id": "LEGACY.ma2035_orbit_v2",
+      "legacy_fsm_id": "LEGACY.FSM_03",
+      "lineage_key": "ma2035_orbit",
+      "registry_extract_fn": "_eval_fsm_orbit2035",
+      "registry_extract_lines": [
+        286,
+        308
+      ],
+      "registry_key": "ma2035_orbit_v2",
+      "role": "positive"
+    },
+    {
+      "aliases": [
+        "macro_trend_bg",
+        "mbg",
+        "fsm_04"
+      ],
+      "canonical_id": "macro_trend_bg",
+      "cn_name": "50-60细轨大背景托底状态",
+      "fsm_code": "FSM_04",
+      "implementation_source_path": "quant_lib/regimes/macro_trend_bg_fsm/macro_trend_bg_v1.py",
+      "implementation_source_sha256": "6ff3a4044a56ca560965a9b429e64355d610292cde48d8be1c59b2d8c7238a11",
+      "in_core4": false,
+      "legacy_canonical_id": "LEGACY.macro_trend_bg",
+      "legacy_fsm_id": "LEGACY.FSM_04",
+      "lineage_key": "macro_trend_bg",
+      "registry_extract_fn": "_eval_fsm_macro_bg",
+      "registry_extract_lines": [
+        311,
+        336
+      ],
+      "registry_key": "macro_trend_bg",
+      "role": "positive"
+    },
+    {
+      "aliases": [
+        "window_queue_pinch_v2",
+        "wqp2",
+        "window_queue_pinch",
+        "wqp",
+        "fsm_05"
+      ],
+      "canonical_id": "window_queue_pinch_v2",
+      "cn_name": "外层队列退窗枯竭护栏(v2)",
+      "fsm_code": "FSM_05",
+      "implementation_source_path": "quant_lib/regimes/window_queue_pinch_fsm/window_queue_pinch_v2.py",
+      "implementation_source_sha256": "5c574b358a6f2e739229dd9cf363a8a475157a7766b6abda4fce018719c0f8bc",
+      "in_core4": true,
+      "legacy_canonical_id": "LEGACY.window_queue_pinch_v2",
+      "legacy_fsm_id": "LEGACY.FSM_05",
+      "lineage_key": "window_queue_pinch",
+      "registry_extract_fn": "_eval_fsm_wqp_v2",
+      "registry_extract_lines": [
+        262,
+        283
+      ],
+      "registry_key": "window_queue_pinch_v2",
+      "role": "veto"
+    },
+    {
+      "aliases": [
+        "ma_puff_shrink",
+        "puff",
+        "fsm_06"
+      ],
+      "canonical_id": "ma_puff_shrink",
+      "cn_name": "呼吸囊张口与干净缩口状态",
+      "fsm_code": "FSM_06",
+      "implementation_source_path": "quant_lib/regimes/ma_puff_shrink_fsm/v1.py",
+      "implementation_source_sha256": "94bc5cd59cef592e1d0b6b9aa32e977b5dc3cdd1a0e60f3252453000913a9199",
+      "in_core4": false,
+      "legacy_canonical_id": "LEGACY.ma_puff_shrink",
+      "legacy_fsm_id": "LEGACY.FSM_06",
+      "lineage_key": "ma_puff_shrink",
+      "registry_extract_fn": "_eval_fsm_puff_shrink",
+      "registry_extract_lines": [
+        339,
+        360
+      ],
+      "registry_key": "ma_puff_shrink",
+      "role": "positive"
+    },
+    {
+      "aliases": [
+        "single_ma_s",
+        "s_fsm",
+        "fsm_07"
+      ],
+      "canonical_id": "single_ma_s",
+      "cn_name": "单均线S弯减速再拐状态",
+      "fsm_code": "FSM_07",
+      "implementation_source_path": "quant_lib/regimes/single_ma_s_fsm/v1.py",
+      "implementation_source_sha256": "eb60a34b80cda2d90b5c2339fd7ff58b218df53e877a0365a201b3f3863db1c0",
+      "in_core4": false,
+      "legacy_canonical_id": "LEGACY.single_ma_s",
+      "legacy_fsm_id": "LEGACY.FSM_07",
+      "lineage_key": "single_ma_s",
+      "registry_extract_fn": "_eval_fsm_single_s",
+      "registry_extract_lines": [
+        363,
+        389
+      ],
+      "registry_key": "single_ma_s",
+      "role": "positive"
+    },
+    {
+      "aliases": [
+        "kline_good_k",
+        "good_k",
+        "fsm_08"
+      ],
+      "canonical_id": "kline_good_k",
+      "cn_name": "顺势实体好K原语状态",
+      "fsm_code": "FSM_08",
+      "implementation_source_path": "quant_lib/regimes/kline_primitives/primitives.py",
+      "implementation_source_sha256": "19ac6626e42aa7063e3c1fa7c73e3da1241fdceec5a36e2e6add3fad1eb4e47b",
+      "in_core4": false,
+      "legacy_canonical_id": "LEGACY.kline_good_k",
+      "legacy_fsm_id": "LEGACY.FSM_08",
+      "lineage_key": "kline_good_k",
+      "registry_extract_fn": "_eval_fsm_good_k",
+      "registry_extract_lines": [
+        437,
+        452
+      ],
+      "registry_key": "kline_good_k",
+      "role": "positive"
+    },
+    {
+      "aliases": [
+        "box_ma_comp",
+        "box_comp",
+        "fsm_09"
+      ],
+      "canonical_id": "box_ma_comp",
+      "cn_name": "箱体均线压缩与破箱状态",
+      "fsm_code": "FSM_09",
+      "implementation_source_path": "quant_lib/regimes/box_ma_compression_fsm/box_ma_comp_v1.py",
+      "implementation_source_sha256": "e384237d99e41e070b037e43799c5da35b5f5daa97c7572d3cd7ce24a81d2ce7",
+      "in_core4": true,
+      "legacy_canonical_id": "LEGACY.box_ma_comp",
+      "legacy_fsm_id": "LEGACY.FSM_09",
+      "lineage_key": "box_ma_comp",
+      "registry_extract_fn": "_eval_fsm_box_ma_comp",
+      "registry_extract_lines": [
+        183,
+        206
+      ],
+      "registry_key": "box_ma_comp",
+      "role": "positive"
+    },
+    {
+      "aliases": [
+        "climax_orbit_v2",
+        "climax",
+        "fsm_10"
+      ],
+      "canonical_id": "climax_orbit_v2",
+      "cn_name": "贴轨稳态与离轨高潮状态(v2)",
+      "fsm_code": "FSM_10",
+      "implementation_source_path": "quant_lib/regimes/climax_orbit_fsm/v2.py",
+      "implementation_source_sha256": "a0505f9a1ee8687d9a989d210abd248bb1c1abd00ee3b393a4f59684c48fb903",
+      "in_core4": false,
+      "legacy_canonical_id": "LEGACY.climax_orbit_v2",
+      "legacy_fsm_id": "LEGACY.FSM_10",
+      "lineage_key": "climax_orbit",
+      "registry_extract_fn": "_eval_fsm_climax_v2",
+      "registry_extract_lines": [
+        455,
+        478
+      ],
+      "registry_key": "climax_orbit_v2",
+      "role": "veto"
+    },
+    {
+      "aliases": [
+        "turtle_soup_v4",
+        "ts4",
+        "spoon",
+        "fsm_11"
+      ],
+      "canonical_id": "turtle_soup_v4",
+      "cn_name": "海龟汤勺子锚点扫损护栏(v4)",
+      "fsm_code": "FSM_11",
+      "implementation_source_path": "quant_lib/regimes/turtle_soup_state/v4.py",
+      "implementation_source_sha256": "86caa662e2865ae031895ae7e1ea4bd481a1eaf4d96c8735fcde00a00840bbdd",
+      "in_core4": false,
+      "legacy_canonical_id": "LEGACY.turtle_soup_v4",
+      "legacy_fsm_id": "LEGACY.FSM_11",
+      "lineage_key": "turtle_soup",
+      "registry_extract_fn": "_eval_fsm_turtle_soup_v4",
+      "registry_extract_lines": [
+        481,
+        498
+      ],
+      "registry_key": "turtle_soup_v4",
+      "role": "veto"
+    },
+    {
+      "aliases": [
+        "slow_ma_spine",
+        "spine",
+        "fsm_12"
+      ],
+      "canonical_id": "slow_ma_spine",
+      "cn_name": "慢线脊梁顺势直线或推进圆弧原语",
+      "fsm_code": "FSM_12",
+      "implementation_source_path": "quant_lib/regimes/ma_primitives/__init__.py",
+      "implementation_source_sha256": "58bcd1cb68c536a205e9e59775afa8c12fd6cbd0994293acde5b799cc6f8a20d",
+      "in_core4": false,
+      "legacy_canonical_id": "LEGACY.slow_ma_spine",
+      "legacy_fsm_id": "LEGACY.FSM_12",
+      "lineage_key": "slow_ma_spine",
+      "registry_extract_fn": "_eval_fsm_slow_ma_spine",
+      "registry_extract_lines": [
+        392,
+        434
+      ],
+      "registry_key": "slow_ma_spine",
+      "role": "positive"
+    }
+  ],
+  "namespace_isolation_rule": "LEGACY.FSM_01..LEGACY.FSM_12 physically isolated from CORE.*; old registry read-only unmodified.",
+  "registered_fsm_count": 12,
+  "schema_version": "D13_FSM_INVENTORY_LEGACY_REGISTRY_V1",
+  "version": "V1.0",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

@@ -1,0 +1,96 @@
+{
+  "allowed_directory": "work/evo_d13_fsm_inventory_v1/",
+  "branch": "codex/stop-r2p1-closure-archive",
+  "contract_file_count": 16,
+  "contract_hashes": {
+    "contract/CAUSAL_CLOCK.md": "5f0f3f96354b9166c29a61ab066759f315e29adf6e054c4b26f419763592a513",
+    "contract/CONTINUOUS_SCHEMA.json": "f9590738b40fb6df228761648c80955d99d136a16611788b500a29f603d81540",
+    "contract/CORE_INPUT_SCHEMA.json": "463163e723322d6399f541daf0359770d3eca3ac0190fae5aa715bfc5942c2db",
+    "contract/DISCRETE_STATE_SCHEMA.json": "91ca0ebc3f545a364df3ee4f547a3bcdf35814307e2feeb8a9d0354a0bd5f82a",
+    "contract/ENGINEERING_ACCEPTANCE.md": "a6769083b809b0cbec8d3202aed7db5b175b617522bbb708611871d10270f06d",
+    "contract/FAN_ME_INTERFACE.md": "b0a050b76b41458988ba5875c061f83ae3cb88a7c6792771ea8db8af8af4ebd0",
+    "contract/H20_ADAPTER_REQUIREMENTS.md": "ed31da092dd46167f8176a610fd5a34c2af915a16e4622fc0646745ef36f126c",
+    "contract/MA_CONTRIBUTION.md": "b5405a7e709bbdfadacae9c84b816ce398e555d769d3b183fa93f0911ac697f5",
+    "contract/MA_KINEMATICS.md": "5f34c759865728d0f6ccdbf877790fca4be805a53d26d8af70ee3db79c09ea8d",
+    "contract/MA_RELATION.md": "ade281bf7fcfbf85f2654805fcb48422d1e1c612ed19a7a9fa31c320a884bbd5",
+    "contract/MODULE_NAMESPACE.json": "52a524fc0ad1155e7613529496bc29cab503490d480dc53ada1973f169b7ac0a",
+    "contract/PRE20_SNAPSHOT_REQUIREMENTS.md": "6703c97b3b2562b31e3768d9497f6bd06cd9fe0ea38066d480cbf9084c882050",
+    "contract/PRICE_PATH_MINIMAL.md": "271e6b8f56cdfef284d56fc02f7630239b9be9fd73765ad90f5eb8789e27e650",
+    "contract/TEMPORAL_EVENTS.md": "ba8965b56e5b039d343cd4a3514b4b9785f80b9a9e0716efa42c0b7f9af1706b",
+    "contract/TEMPORAL_EVENT_SCHEMA.json": "c0746b20ca5f46140dc3a2dfbbdf75ae64d592893f8d8dc8738d014d4234dcde",
+    "contract/UNORDERED_CONTROL.md": "7c58485eeef113ecbb912888a891c849a2dcf071ffc8592759097233b7303c3c"
+  },
+  "existing_source_access": "READ_ONLY",
+  "existing_source_modification": "FORBIDDEN",
+  "forbidden": {
+    "manual_sample_payload_access": true,
+    "market_data_row_access": true,
+    "original_project_module_execution": true,
+    "predictive_model_execution": true,
+    "private_label_access": true,
+    "statistical_simulation": true,
+    "strategy_backtest": true
+  },
+  "frozen_history_anchors": {
+    "CAL30_V1": "CALIBRATION_FAIL",
+    "CAL30_V2": "CALIBRATION_FAIL",
+    "CAL30_V3": "CALIBRATION_PASS_SCOPE_G1_ONLY",
+    "G2_FORMAL_PROMOTION": "NOT_AUTHORIZED",
+    "NEXT": "NONE",
+    "STEP3A_SCIENCE": "G1_ENTRY_RANKING_NOT_ESTABLISHED",
+    "STEP3B": "DEFERRED",
+    "W23_P1": "CALIBRATION_FAIL",
+    "W23_P2": "BLOCKED"
+  },
+  "grandparent_commit": "bd0db1f7a822fe0896d03916e33a3678eefc91b9",
+  "issuance": "ISSUED_BY_CLOUD_L3_AND_ZPJ",
+  "issuance_lock": {
+    "core_implementation": "NOT_ISSUED",
+    "g2_formal_promotion": "NOT_AUTHORIZED",
+    "h20_payload_access": "NOT_ISSUED",
+    "next": "NONE",
+    "pre20_mechanism_test": "NOT_ISSUED",
+    "step_3b": "DEFERRED"
+  },
+  "parent_commit": "dcfb40c4ccc95c4e2566e515fc88ec56e7018ea0",
+  "preflight_anchors": {
+    "historical_tickets_consumed": 1,
+    "main_ledger_bytes": 247712,
+    "main_ledger_lines": 347,
+    "main_ledger_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "max_numeric_trial_id": 438,
+    "original_345_lines_sha256": "00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91",
+    "research_audit_negative_records": 22,
+    "research_audit_records": 34
+  },
+  "protected_user_triage_paths": [
+    "quant_lib/diagnostics/triage_bars/TRG-0130.json",
+    "quant_lib/diagnostics/triage_samples_pool.json"
+  ],
+  "protocol_hash": "7a30d0dc11d5160cb1dc7043aba07f850263918ff48fd7e265a7cdd2c5cf9842",
+  "quotas": {
+    "local_audit_quota": 1,
+    "market_data_rows_read": 0,
+    "new_outer_fold_tickets": 0,
+    "new_real_y": 0,
+    "new_scientific_tickets": 0,
+    "subagent_count": 0,
+    "subagent_rounds": 0
+  },
+  "repository": "https://github.com/zpjingok/projectai-source",
+  "required_predecessor": {
+    "GOV-D13-STEP3A-LEDGER-ARCHIVE-01": "VERIFIED_PASS"
+  },
+  "schema_version": "D13_FSM_INVENTORY_SCOPE_V1",
+  "scope_flags": {
+    "h20_source_safety_review": true,
+    "mathematical_contracts": true,
+    "pre20_footer_metadata_review": true,
+    "schema_freeze": true,
+    "static_source_inventory": true
+  },
+  "single_directory_diff": "REQUIRED",
+  "status": "APPROVED_FOR_EXECUTION",
+  "version": "V1.0",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

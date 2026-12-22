@@ -1,0 +1,26 @@
+{
+  "deferred_dynamic_validation_items": [
+    {
+      "asset_id": "LEGACY.BASE30.D10_LOADER",
+      "item_id": "UD-01",
+      "reason": "Static card forbids reading market data rows; exact `<2020` row-count parity between Stage-A `PRE20_SNAPSHOT` and `BASE30` `<1577836800` slice must be verified dynamically in next card Stage A.",
+      "status": "DYNAMIC_VALIDATION_REQUIRED"
+    },
+    {
+      "asset_id": "CORE.CAUSAL_CLOCK.RELEASE_SEQ",
+      "item_id": "UD-02",
+      "reason": "Historical Tianqin archive Parquets do not carry an exchange `release_seq` column; `CORE_INPUT_SCHEMA.json` locks `release_seq = UNKNOWN` when no verified source exists (forbidding synthetic fabrication).",
+      "status": "UNKNOWN_EXTERNAL_FEED_DEPENDENCY"
+    },
+    {
+      "asset_id": "CORE.MULTI_TF_PARITY_5M_60M",
+      "item_id": "UD-03",
+      "reason": "First engineering verification scene is locked to `D10 x 30m` `<2020`; `5m/10m/15m/60m` parity hooks are frozen in schema and deferred to multi-TF verification after `30m` E01..E09 pass.",
+      "status": "DEFERRED_TO_CORE_CARD_EXTENSION"
+    }
+  ],
+  "schema_version": "D13_FSM_INVENTORY_UNRESOLVED_DEPS_V1",
+  "unresolved_asset_count": 0,
+  "version": "V1.0",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

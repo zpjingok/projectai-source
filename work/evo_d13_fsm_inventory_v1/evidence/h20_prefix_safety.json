@@ -1,0 +1,186 @@
+{
+  "current_direct_route": "NOT_APPROVED",
+  "h20_interface_verdict": "H20_ADAPTER_REQUIRED",
+  "manual_sample_payloads_opened": 0,
+  "risk_count": 12,
+  "risks": [
+    {
+      "adapter_requirement": "Hard prefix truncation strictly at `close_ts <= t_star_close` BEFORE constructing any feature cache.",
+      "category": "FUTURE_BAR_MATERIALIZATION",
+      "finding": "Slices `b = min(o_ts.size, idx_h + 200)` on >120k-bar high-frequency series, materializing up to 200 future bars after t_hint into SeriesFeatureCache.",
+      "line_range": [
+        787,
+        804
+      ],
+      "risk_id": "H20-R01",
+      "severity": "CRITICAL",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "MarketSeriesResolver._load_domestic_archive"
+    },
+    {
+      "adapter_requirement": "Truncate any auxiliary TF strictly to closed bars with `aux.close_ts <= t_star_close` at source boundary.",
+      "category": "FUTURE_SUBBAR_MATERIALIZATION",
+      "finding": "Slices `b = min(o_ts.size, idx_h + 200)` for 1m sub-TF auxiliary cache and loads full untruncated series for upper-TF and 5m sub-TF caches.",
+      "line_range": [
+        946,
+        959
+      ],
+      "risk_id": "H20-R02",
+      "severity": "CRITICAL",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "MarketSeriesResolver.get_aux_caches"
+    },
+    {
+      "adapter_requirement": "Prohibit any positive shift `cand > t0`; anchor alignment must read only `<= t0` or require immutable pre-registered anchor `t*`.",
+      "category": "FUTURE_ANCHOR_LOOKAHEAD_PLUS_2",
+      "finding": "Tier-1 explicit anchor alignment scans `range(max(6, t0 - 3), min(n - 1, t0 + 2) + 1)`, inspecting up to 2 FUTURE bars beyond annotated `t0` to pick an inflection.",
+      "line_range": [
+        1245,
+        1261
+      ],
+      "risk_id": "H20-R03",
+      "severity": "CRITICAL",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "align_anchor_t_star"
+    },
+    {
+      "adapter_requirement": "Replace with prefix-only anchor validator rejecting any candidate index `> t_cutoff_idx`.",
+      "category": "AUDIT_HELPER_LOOKAHEAD_PLUS_2",
+      "finding": "SOP v3.1 `audit_sample_anchor` itself scans `range(max(6, t0 - 3), min(n - 1, t0 + 2) + 1)` when `exact_signal_anchor` is falsy, leaking up to +2 future bars.",
+      "line_range": [
+        2287,
+        2309
+      ],
+      "risk_id": "H20-R04",
+      "severity": "CRITICAL",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "audit_sample_anchor"
+    },
+    {
+      "adapter_requirement": "Enforce source-level prefix reader so bars with `close_ts > t_star_close` never enter process memory.",
+      "category": "FULL_SERIES_PRELOAD_BEFORE_ANCHOR",
+      "finding": "Loads full frozen datasets, CSVs, MT4 SQLite tables, and domestic archive files (including all post-anchor bars and post-2024 bars) into SeriesFeatureCache before feature extraction.",
+      "line_range": [
+        984,
+        1057
+      ],
+      "risk_id": "H20-R05",
+      "severity": "HIGH",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "MarketSeriesResolver.resolve_for_sample"
+    },
+    {
+      "adapter_requirement": "Explicit domain & date firewall tagging every sample as `<2020`, `2020-2023`, `2024`, or `>=2025` and blocking unauthorized domains.",
+      "category": "HARDCODED_2026_AND_INDEX_LOAD",
+      "finding": "Hardcodes `resolve_contract_dir(..., '2020-01-01', '2026-12-31')` and silently reads index contracts (`KQ.i@`/`KQ.m@`) without a PRE20 / D10 / real-contract firewall.",
+      "line_range": [
+        685,
+        736
+      ],
+      "risk_id": "H20-R06",
+      "severity": "HIGH",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "MarketSeriesResolver._load_domestic_raw_arrays"
+    },
+    {
+      "adapter_requirement": "Ban cross-contract or index splicing; require identical `contract_id` continuity or emit `UNKNOWN_INSUFFICIENT_HISTORY`.",
+      "category": "HEURISTIC_CROSS_SOURCE_SPLICE",
+      "finding": "Splices archive bars ahead of a frozen dataset using a 5% price-jump tolerance, risking cross-contract / index-vs-contract distortion.",
+      "line_range": [
+        864,
+        901
+      ],
+      "risk_id": "H20-R07",
+      "severity": "HIGH",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "MarketSeriesResolver._splice_archive_prefix"
+    },
+    {
+      "adapter_requirement": "Restrict MA verification points strictly to `point.time <= t_star_open` and forbid post-anchor segment coordinates.",
+      "category": "POST_ANCHOR_MA_RESEARCH_POINTS_AND_SEGMENT_END",
+      "finding": "Verifies SMA against `research_points` (or `display_points`) up to segment right-end `m_pts - 1`, and `_extract_t_hint` / `deduce_fms_scale` consume post-hoc hand-drawn segment ends.",
+      "line_range": [
+        1059,
+        1124
+      ],
+      "risk_id": "H20-R08",
+      "severity": "HIGH",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "verify_ma_research_points"
+    },
+    {
+      "adapter_requirement": "Physically exclude outcome/PnL/exit keys at source adapter schema projection; zero outcome side-tables in blind morphology path.",
+      "category": "POST_READ_OUTCOME_STRIPPING_AND_SIDE_TABLE",
+      "finding": "Reads raw PnL/outcome fields via `_extract_raw_outcome_diag` and `_detect_unilateral_win_bias` BEFORE stripping, and populates `SampleLoadReport.outcome_side_table`.",
+      "line_range": [
+        339,
+        408
+      ],
+      "risk_id": "H20-R09",
+      "severity": "HIGH",
+      "source_path": "quant_lib/self_learner/phase3_atlas/sample_loader.py",
+      "source_sha256": "6d96b69a29facb1c76f3ae6119bcffcaec1834d4e5ca7ddd2acf7e212b502b15",
+      "symbol_name": "load_shadow_signals"
+    },
+    {
+      "adapter_requirement": "Isolate triage payloads behind a pre-sanitized pure-morphology prefix export carrying exact session `close_ts`.",
+      "category": "TRIAGE_POST_READ_TRUNCATION_AND_APPROX_CLOCK",
+      "finding": "Reads full `triage_samples_pool.json` and `triage_bars/TRG-*.json` before stripping outcomes & slicing `bars[:e_idx+1]`, approximates `close_ts = open_ts + median(diff)` (ignoring session closes), and invokes `audit_sample_anchor`.",
+      "line_range": [
+        565,
+        666
+      ],
+      "risk_id": "H20-R10",
+      "severity": "HIGH",
+      "source_path": "quant_lib/self_learner/phase3_atlas/seed_fast_query.py",
+      "source_sha256": "bc5d370da0d6262c2371a7b2d789c58ac80b373bfb6d26cfa6e14c2efc1d97ab",
+      "symbol_name": "load_triage_pool_samples"
+    },
+    {
+      "adapter_requirement": "Route morphology projection through `CORE.*` exact 11-MA spectrum + `ATR60_raw` + explicit `UNKNOWN_*` warmup semantics.",
+      "category": "MA250_MISMATCH_AND_PARTIAL_WARMUP",
+      "finding": "Uses legacy `_DEFAULT_SMA_PERIODS` containing `MA250` (missing `MA300/MA600`), computes partial-window SMA warmup `np.mean(x[:i+1])`, and falls back to `nanmedian(atr14[:t+1])` instead of `UNKNOWN`.",
+      "line_range": [
+        92,
+        117
+      ],
+      "risk_id": "H20-R11",
+      "severity": "MEDIUM",
+      "source_path": "quant_lib/self_learner/phase3_atlas/wide_context_features.py",
+      "source_sha256": "9e842b6e708532003b3a6538d0d20fe217f1822b69fad2a0036ee17a7e48706a",
+      "symbol_name": "SeriesFeatureCache.from_arrays"
+    },
+    {
+      "adapter_requirement": "Permanently block `sample_intake.py` from H20 blind research; forbid any import of `research-ui` adapters.",
+      "category": "LEGACY_UI_INTAKE_FULL_UNTRUNCATED_AND_EXIT_FIELDS",
+      "finding": "Directly reads full untruncated `frozen_datasets`, `live_market_snapshots`, `data_adapter.bars`, `exit_candles`, and `post_entry_evolution` with zero causal boundary.",
+      "line_range": [
+        115,
+        160
+      ],
+      "risk_id": "H20-R12",
+      "severity": "CRITICAL",
+      "source_path": "strategy-research-v2/MR-模型复盘/sample_intake.py",
+      "source_sha256": "dc4b931d3cb2b52880d5764bef9a164919e2ee43ec4b83a24e170747ad1cc4f8",
+      "symbol_name": "load_sample_bars"
+    }
+  ],
+  "schema_version": "D13_FSM_INVENTORY_H20_SAFETY_V1",
+  "severity_counts": {
+    "CRITICAL": 5,
+    "HIGH": 6,
+    "MEDIUM": 1
+  },
+  "source_prefix_adapter": "REQUIRED",
+  "triage_files_opened": 0,
+  "version": "V1.0",
+  "work_order": "D13-FSM-INVENTORY-01"
+}
