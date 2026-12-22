@@ -1,0 +1,122 @@
+{
+  "all_passed": true,
+  "float_abs_tol": 1e-12,
+  "gates": {
+    "Y01_UPSTREAM_ZERO_DRIFT": {
+      "detail": "core16+ext5+anchors_checked=33",
+      "discrete_diffs": 0,
+      "passed": true
+    },
+    "Y02_FIVE_TABLES_PRE20_ZERO_SPLICE": {
+      "cross_contract_splices": 0,
+      "discrete_diffs": 0,
+      "max_close_ts": 1577804400,
+      "passed": true,
+      "table_count": 5
+    },
+    "Y03_NB_L3_EXT01_01_V0_V5_PRIMITIVES": {
+      "discrete_diffs": 0,
+      "passed": true,
+      "v0_v5_fields_checked": 440
+    },
+    "Y04_NB_L3_EXT01_02_03_ENUMS_AND_R21": {
+      "discrete_diffs": 0,
+      "passed": true
+    },
+    "Y05_L_PRICE_A_MIRROR_AND_CONSERVATION": {
+      "discrete_diffs": 0,
+      "l_price_a_mirror_diffs": 0,
+      "passed": true
+    },
+    "Y06_L_PRICE_B_BRUTE_FORCE_ORACLE": {
+      "checked_points": 936,
+      "discrete_diffs": 0,
+      "max_float_diff": 0.0,
+      "passed": true
+    },
+    "Y07_PREFIX_INVARIANCE_ZERO_DRIFT": {
+      "cases_tested": 12,
+      "discrete_diffs": 0,
+      "max_float_diff": 0.0,
+      "passed": true
+    },
+    "Y08_STAGE_B_CENSUS_AND_POWER_GATE": {
+      "complete_independent_waves": 10478,
+      "discrete_diffs": 0,
+      "passed": true,
+      "stage_b_verdict": "STAGE_B_PASS_RELEASE_STAGE_C"
+    },
+    "Y09_STAGE_C_BUDGET_240_AND_FULL_RETENTION": {
+      "discrete_diffs": 0,
+      "passed": true,
+      "total_trials_consumed": 240
+    },
+    "Y10_P0_P5_ABLATION_AND_P2A_PERM_INVARIANCE": {
+      "discrete_diffs": 0,
+      "max_float_diff": 5.551115123125783e-17,
+      "passed": true
+    },
+    "Y11_TIME_SPLIT_ZERO_CROSS_YEAR_OVERLAP": {
+      "discrete_diffs": 0,
+      "passed": true
+    },
+    "Y12_F02_L03_STREAK_GE_N_PLUS_2": {
+      "discrete_diffs": 0,
+      "l03_boundary_checked": 1172,
+      "max_float_diff": 4.547473508864641e-13,
+      "passed": true
+    },
+    "Y13_F03_SAME_BAR_ORDER_UNRESOLVED": {
+      "discrete_diffs": 0,
+      "passed": true,
+      "same_bar_multi_event_bars": 70136
+    },
+    "Y14_F04_REDUNDANCY_AND_F05_P4_BASELINE": {
+      "discrete_diffs": 0,
+      "max_float_diff": 1.7763568394002505e-15,
+      "passed": true
+    },
+    "Y15_F07_CAUSAL_POOL_CONSERVATIVE_DUAL_TOUCH": {
+      "discrete_diffs": 0,
+      "f07_trials": 30,
+      "passed": true
+    },
+    "Y16_L11_ZERO_REFIT_PLATEAU": {
+      "discrete_diffs": 0,
+      "formal_eligible_count": 0,
+      "passed": true,
+      "stable_plateau_candidates": 0
+    },
+    "Y17_BH_FDR_AND_STABILITY_MATRIX": {
+      "discrete_diffs": 0,
+      "passed": true,
+      "trials_fdr_q005": 1,
+      "trials_passed_main_gate": 0
+    },
+    "Y18_ZERO_IMAGES_AND_8_CHAPTER_FINDINGS_REPORT": {
+      "all_8_chapters_present": true,
+      "discrete_diffs": 0,
+      "image_or_chart_file_count": 0,
+      "passed": true
+    },
+    "Y19_CODE_BUDGET_AND_AST_FIREWALL": {
+      "ast_violations": 0,
+      "contract_routing_prod_sloc_ratio": 0.073706,
+      "discrete_diffs": 0,
+      "passed": true,
+      "total_python_physical_lines": 7917
+    },
+    "Y20_PUBLIC_PACKAGE_AND_GOVERNANCE_LOCK": {
+      "discrete_diffs": 0,
+      "passed": true
+    }
+  },
+  "gates_passed": 20,
+  "gates_total": 20,
+  "max_float_diff_overall": 4.547473508864641e-13,
+  "passed": true,
+  "schema_version": "D13_L_Y01_Y20_ACCEPTANCE_V1",
+  "total_discrete_diffs": 0,
+  "version": "V1.0",
+  "work_order_id": "D13-L-LIFECYCLE-PRE20-01"
+}

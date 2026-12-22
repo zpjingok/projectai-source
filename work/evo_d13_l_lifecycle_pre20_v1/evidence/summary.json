@@ -1,0 +1,85 @@
+{
+  "code_budget_physical_lines": 7917,
+  "code_budget_routing_ratio": 0.073706,
+  "decision_bars": 91024,
+  "governance_locks": {
+    "ACCOUNT_BACKTEST": "NOT_AUTHORIZED",
+    "BASE_TIMEFRAME": "30m",
+    "CORE_V1": "FROZEN",
+    "DECISION_BARS": 91024,
+    "DISCOVERY_INTERFACE_V2": "FROZEN",
+    "DOMAIN": "PRE20_ONLY (< 1577836800)",
+    "DYNAMIC_EXIT_OPTIMIZATION": "NOT_AUTHORIZED",
+    "EVENT_RECORDS": 402834,
+    "EXT_V1": "FROZEN",
+    "FOUNDATION_PHASE_1": "COMPLETE",
+    "G2_FORMAL_PROMOTION": "NOT_AUTHORIZED",
+    "GPU_HOURS": 0,
+    "IMAGE_OR_CHART_OUTPUT_FILES": 0,
+    "MODEL_BACKEND": "scikit-learn 1.9.1 (lightgbm forbidden)",
+    "MT0_WORK_ORDER": "DEFERRED",
+    "NEW_OUTER_TICKETS": 0,
+    "OOT_2025": "LOCKED",
+    "OUTER_2020_2023": "LOCKED",
+    "PRE20_DISCOVERY_OUTCOME_USED": true,
+    "STEP_3B": "DEFERRED",
+    "TRANSFER_SYMBOLS_5": "LOCKED",
+    "VAULT_2026": "LOCKED",
+    "YEAR_2024": "LOCKED",
+    "ZERO_HUMAN_CHART_REVIEW": "LOCKED"
+  },
+  "image_or_chart_file_count": 0,
+  "max_float_diff_overall": 4.547473508864641e-13,
+  "nb_l3_ext01_passed": true,
+  "new_private_parquet_tables": 5,
+  "passed": true,
+  "plateau_rejected_single_point": 0,
+  "plateau_stable_candidates": 0,
+  "private_table_manifests": {
+    "causal_state_snapshot.parquet": {
+      "canonical_sha256": "e75c4c1a32ff0a68e25738a5e4fbb13e19f0229b5fa65b4bb6c33cefc7b9890d",
+      "column_count": 130,
+      "physical_file_bytes": 15201248,
+      "physical_file_sha256": "d3c4dc5fd322fad38df7b9c17d65c2dee427dde63024a727a91e1d4980e18d1c",
+      "row_count": 91024
+    },
+    "discovery_trial_results.parquet": {
+      "canonical_sha256": "fa5987d34b475a1813fe4923bec806d8b7ac59a07aba57ea2b4e8077df758a5a",
+      "column_count": 24,
+      "physical_file_bytes": 26606,
+      "physical_file_sha256": "b61a2a2ef042fbdaf1c1993f2487c3bc9143e598390e5d7214352b7065c47c68",
+      "row_count": 240
+    },
+    "lifecycle_annotation.parquet": {
+      "canonical_sha256": "fcb27d890e725d90ef538745c77d0207f6b3beab02630a101256f3a535d27b80",
+      "column_count": 19,
+      "physical_file_bytes": 1390881,
+      "physical_file_sha256": "a4cfd6b1e3982ff27d4596b2d33586c5ac5c62ea7802297b576976a7f4e784b9",
+      "row_count": 91024
+    },
+    "matched_counterexamples.parquet": {
+      "canonical_sha256": "7bc03bc8251c1d0be723008e0784564f23f6016d6ec0819fe694887607211dbc",
+      "column_count": 16,
+      "physical_file_bytes": 864908,
+      "physical_file_sha256": "ed40e6034142e8bc1be1ee0a195bdbb6159275eaa5254f02f857f35a9358f1f1",
+      "row_count": 88584
+    },
+    "natural_wave_index.parquet": {
+      "canonical_sha256": "c944b3309f62c6dfd85fa22588b0f3f606581144bb6c4b2bd16d5c99448618f4",
+      "column_count": 23,
+      "physical_file_bytes": 358488,
+      "physical_file_sha256": "cd71ae7d53985a1e78e0f69ae9775255ce39dee263d7f8b4019569e6c79f06de",
+      "row_count": 10584
+    }
+  },
+  "schema_version": "D13_L_SUMMARY_V1",
+  "stage_b_verdict": "STAGE_B_PASS_RELEASE_STAGE_C",
+  "stage_c_passed_main_gate": 0,
+  "stage_c_reserved_budget": 1760,
+  "stage_c_trials_consumed": 240,
+  "total_discrete_diffs": 0,
+  "version": "V1.0",
+  "work_order_id": "D13-L-LIFECYCLE-PRE20-01",
+  "y01_y20_gates_passed": 20,
+  "y01_y20_gates_total": 20
+}

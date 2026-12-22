@@ -1,0 +1,3460 @@
+{
+  "causal_derived_allowed_fields": [
+    "causal_is_advancing",
+    "causal_price_dir_w10",
+    "causal_price_dir_w20",
+    "causal_regime_code",
+    "ev_accel_pos_lag1_3",
+    "ev_count_lag0",
+    "ev_count_lag1_3",
+    "ev_count_lag21_60",
+    "ev_count_lag4_8",
+    "ev_count_lag9_20",
+    "ev_flat_exit_lag1_3",
+    "ev_htf_dir_lag1_3",
+    "ev_pair_cross_lag1_3",
+    "ev_relay_accel_to_vel_1_3",
+    "ev_relay_fast_to_slow_1_8",
+    "ev_relay_flat_to_vel_1_3",
+    "ev_relay_htf_to_30m_1_8",
+    "ev_relay_vel_to_pair_1_3",
+    "ev_vel_neg_lag1_3",
+    "ev_vel_pos_lag1_3",
+    "l03_b_norm_10",
+    "l03_b_norm_120",
+    "l03_b_norm_168",
+    "l03_b_norm_20",
+    "l03_b_norm_3",
+    "l03_b_norm_300",
+    "l03_b_norm_35",
+    "l03_b_norm_5",
+    "l03_b_norm_50",
+    "l03_b_norm_60",
+    "l03_b_norm_600",
+    "l03_b_ready_10",
+    "l03_b_ready_120",
+    "l03_b_ready_168",
+    "l03_b_ready_20",
+    "l03_b_ready_3",
+    "l03_b_ready_300",
+    "l03_b_ready_35",
+    "l03_b_ready_5",
+    "l03_b_ready_50",
+    "l03_b_ready_60",
+    "l03_b_ready_600",
+    "l03_b_sign_10",
+    "l03_b_sign_120",
+    "l03_b_sign_168",
+    "l03_b_sign_20",
+    "l03_b_sign_3",
+    "l03_b_sign_300",
+    "l03_b_sign_35",
+    "l03_b_sign_5",
+    "l03_b_sign_50",
+    "l03_b_sign_60",
+    "l03_b_sign_600",
+    "p2a_bag_accel20_mean",
+    "p2a_bag_accel20_std",
+    "p2a_bag_close_inc_max",
+    "p2a_bag_close_inc_mean",
+    "p2a_bag_close_inc_min",
+    "p2a_bag_close_inc_std",
+    "p2a_bag_dist20_mean",
+    "p2a_bag_dist20_std",
+    "p2a_bag_ev_total_sum",
+    "p2a_bag_range_mean",
+    "p2a_bag_range_std",
+    "p2a_bag_vel20_mean",
+    "p2a_bag_vel20_std",
+    "p2a_bag_vel60_mean",
+    "p2a_bag_vel60_std",
+    "p3_accel20_lag1",
+    "p3_accel20_lag2",
+    "p3_close_inc_lag1",
+    "p3_close_inc_lag2",
+    "p3_close_inc_lag4",
+    "p3_dist20_lag1",
+    "p3_dist20_lag4",
+    "p3_vel20_lag1",
+    "p3_vel20_lag2",
+    "p3_vel20_lag4",
+    "p3_vel20_lag8",
+    "q_act_neg_rol_neg_share",
+    "q_act_neg_rol_pos_share",
+    "q_act_pos_rol_neg_share",
+    "q_act_pos_rol_pos_share",
+    "r28_gap_10_60",
+    "r28_gap_20_120",
+    "r28_gap_5_20",
+    "r28_gap_60_300",
+    "r28_opening_raw_10_60",
+    "r28_opening_raw_20_120",
+    "r28_opening_raw_5_20",
+    "r28_opening_raw_60_300",
+    "s1_any_count",
+    "s1_zero_cross_10",
+    "s1_zero_cross_120",
+    "s1_zero_cross_168",
+    "s1_zero_cross_20",
+    "s1_zero_cross_3",
+    "s1_zero_cross_300",
+    "s1_zero_cross_35",
+    "s1_zero_cross_5",
+    "s1_zero_cross_50",
+    "s1_zero_cross_60",
+    "s1_zero_cross_600",
+    "s2_any_count",
+    "s2_decel_reaccel_10",
+    "s2_decel_reaccel_120",
+    "s2_decel_reaccel_168",
+    "s2_decel_reaccel_20",
+    "s2_decel_reaccel_3",
+    "s2_decel_reaccel_300",
+    "s2_decel_reaccel_35",
+    "s2_decel_reaccel_5",
+    "s2_decel_reaccel_50",
+    "s2_decel_reaccel_60",
+    "s2_decel_reaccel_600",
+    "s3_any_count",
+    "s4_any_count",
+    "s5_any_count",
+    "s5_sustained_accel_10",
+    "s5_sustained_accel_120",
+    "s5_sustained_accel_168",
+    "s5_sustained_accel_20",
+    "s5_sustained_accel_3",
+    "s5_sustained_accel_300",
+    "s5_sustained_accel_35",
+    "s5_sustained_accel_5",
+    "s5_sustained_accel_50",
+    "s5_sustained_accel_60",
+    "s5_sustained_accel_600",
+    "s6_any_count",
+    "s6_decel_onset_10",
+    "s6_decel_onset_120",
+    "s6_decel_onset_168",
+    "s6_decel_onset_20",
+    "s6_decel_onset_3",
+    "s6_decel_onset_300",
+    "s6_decel_onset_35",
+    "s6_decel_onset_5",
+    "s6_decel_onset_50",
+    "s6_decel_onset_60",
+    "s6_decel_onset_600",
+    "s7_any_count",
+    "s8_multi_sync_count"
+  ],
+  "default_autonomous_views": [
+    "V0_RAW_OHLC",
+    "V1_MA_KINEMATICS",
+    "V2_MA_CONTRIBUTION",
+    "V3_ATOMIC_RELATIONS",
+    "V4_ATOMIC_EVENTS",
+    "V5_MARKET_PRIMITIVES"
+  ],
+  "explicit_reference_views": [
+    "V6_REFERENCE_VIEWS",
+    "V7_PATTERN_VIEWS"
+  ],
+  "on_demand_operators": {
+    "L03_B_n_t": {
+      "formula": "B_n(t) = D_n(t) - D_n(t-1)",
+      "min_streak_valid": "n + 2",
+      "periods_11": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        50,
+        60,
+        120,
+        168,
+        300,
+        600
+      ],
+      "streak_eq_n_plus_1_status": "UNKNOWN_INSUFFICIENT_WARMUP"
+    },
+    "R28_arbitrary_ma_pairs": {
+      "formula_gap": "s*(MA_a - MA_b)/ATR60_raw",
+      "formula_opening_raw": "s*Delta(MA_a - MA_b)/ATR60_raw",
+      "non_adjacent_pairs": [
+        [
+          5,
+          20
+        ],
+        [
+          10,
+          60
+        ],
+        [
+          20,
+          120
+        ],
+        [
+          60,
+          300
+        ]
+      ]
+    }
+  },
+  "p2_forbidden_sequential_fields": [
+    "directional_event_sequence",
+    "first_event_position",
+    "ordered_transition_count",
+    "recovery_age",
+    "running_trough_age",
+    "time_since_last_recovery"
+  ],
+  "permanent_forbidden_views": [
+    "V8_AUDIT_ONLY"
+  ],
+  "posthoc_forbidden_fields": [
+    "census_class_8",
+    "counterexample_type",
+    "end_confirmed_bar_idx",
+    "posthoc_future_total_advance_atr",
+    "posthoc_remaining_bars",
+    "posthoc_stage",
+    "rel_pos_in_wave",
+    "wave_amplitude_atr",
+    "wave_class",
+    "wave_direction",
+    "wave_duration_bars",
+    "wave_id"
+  ],
+  "schema_version": "D13_L_CAUSAL_FEATURE_ALLOWLIST_V1",
+  "unregistered_field_policy": "REJECT",
+  "v0_v5_allowed_fields": [
+    "accel_raw_10",
+    "accel_raw_120",
+    "accel_raw_168",
+    "accel_raw_20",
+    "accel_raw_3",
+    "accel_raw_300",
+    "accel_raw_35",
+    "accel_raw_5",
+    "accel_raw_50",
+    "accel_raw_60",
+    "accel_raw_600",
+    "accel_scaled_10",
+    "accel_scaled_120",
+    "accel_scaled_168",
+    "accel_scaled_20",
+    "accel_scaled_3",
+    "accel_scaled_300",
+    "accel_scaled_35",
+    "accel_scaled_5",
+    "accel_scaled_50",
+    "accel_scaled_60",
+    "accel_scaled_600",
+    "act1_10",
+    "act1_120",
+    "act1_168",
+    "act1_20",
+    "act1_3",
+    "act1_300",
+    "act1_35",
+    "act1_5",
+    "act1_50",
+    "act1_60",
+    "act1_600",
+    "atr14_raw",
+    "atr60_over_median_w600",
+    "atr60_pct_rank_w240",
+    "atr60_pct_rank_w600",
+    "atr60_raw",
+    "bar_body_atr",
+    "bar_body_to_range",
+    "bar_close_pos_clv",
+    "bar_geometry_status",
+    "bar_lower_wick_ratio",
+    "bar_upper_wick_ratio",
+    "close_int",
+    "contrib_state_10",
+    "contrib_state_120",
+    "contrib_state_168",
+    "contrib_state_20",
+    "contrib_state_3",
+    "contrib_state_300",
+    "contrib_state_35",
+    "contrib_state_5",
+    "contrib_state_50",
+    "contrib_state_60",
+    "contrib_state_600",
+    "daily_ma10_direction",
+    "daily_ma10_ready",
+    "daily_ma10_slope_atr14",
+    "daily_ma10_slope_ready",
+    "daily_ma20_direction",
+    "daily_ma20_ready",
+    "daily_ma20_slope_atr14",
+    "daily_ma20_slope_ready",
+    "daily_ma5_direction",
+    "daily_ma5_ready",
+    "daily_ma5_slope_atr14",
+    "daily_ma5_slope_ready",
+    "daily_ma60_direction",
+    "daily_ma60_ready",
+    "daily_ma60_slope_atr14",
+    "daily_ma60_slope_ready",
+    "dd_w10",
+    "dd_w120",
+    "dd_w168",
+    "dd_w20",
+    "dd_w3",
+    "dd_w300",
+    "dd_w35",
+    "dd_w5",
+    "dd_w60",
+    "dd_w600",
+    "deduct_status_ma10_k1",
+    "deduct_status_ma10_k3",
+    "deduct_status_ma10_k5",
+    "deduct_status_ma120_k1",
+    "deduct_status_ma120_k3",
+    "deduct_status_ma120_k5",
+    "deduct_status_ma168_k1",
+    "deduct_status_ma168_k3",
+    "deduct_status_ma168_k5",
+    "deduct_status_ma20_k1",
+    "deduct_status_ma20_k3",
+    "deduct_status_ma20_k5",
+    "deduct_status_ma300_k1",
+    "deduct_status_ma300_k3",
+    "deduct_status_ma300_k5",
+    "deduct_status_ma35_k1",
+    "deduct_status_ma35_k3",
+    "deduct_status_ma35_k5",
+    "deduct_status_ma3_k1",
+    "deduct_status_ma3_k3",
+    "deduct_status_ma3_k5",
+    "deduct_status_ma50_k1",
+    "deduct_status_ma50_k3",
+    "deduct_status_ma50_k5",
+    "deduct_status_ma5_k1",
+    "deduct_status_ma5_k3",
+    "deduct_status_ma5_k5",
+    "deduct_status_ma600_k1",
+    "deduct_status_ma600_k3",
+    "deduct_status_ma600_k5",
+    "deduct_status_ma60_k1",
+    "deduct_status_ma60_k3",
+    "deduct_status_ma60_k5",
+    "deduct_threshold_atr60_ma10_k1",
+    "deduct_threshold_atr60_ma10_k3",
+    "deduct_threshold_atr60_ma10_k5",
+    "deduct_threshold_atr60_ma120_k1",
+    "deduct_threshold_atr60_ma120_k3",
+    "deduct_threshold_atr60_ma120_k5",
+    "deduct_threshold_atr60_ma168_k1",
+    "deduct_threshold_atr60_ma168_k3",
+    "deduct_threshold_atr60_ma168_k5",
+    "deduct_threshold_atr60_ma20_k1",
+    "deduct_threshold_atr60_ma20_k3",
+    "deduct_threshold_atr60_ma20_k5",
+    "deduct_threshold_atr60_ma300_k1",
+    "deduct_threshold_atr60_ma300_k3",
+    "deduct_threshold_atr60_ma300_k5",
+    "deduct_threshold_atr60_ma35_k1",
+    "deduct_threshold_atr60_ma35_k3",
+    "deduct_threshold_atr60_ma35_k5",
+    "deduct_threshold_atr60_ma3_k1",
+    "deduct_threshold_atr60_ma3_k3",
+    "deduct_threshold_atr60_ma3_k5",
+    "deduct_threshold_atr60_ma50_k1",
+    "deduct_threshold_atr60_ma50_k3",
+    "deduct_threshold_atr60_ma50_k5",
+    "deduct_threshold_atr60_ma5_k1",
+    "deduct_threshold_atr60_ma5_k3",
+    "deduct_threshold_atr60_ma5_k5",
+    "deduct_threshold_atr60_ma600_k1",
+    "deduct_threshold_atr60_ma600_k3",
+    "deduct_threshold_atr60_ma600_k5",
+    "deduct_threshold_atr60_ma60_k1",
+    "deduct_threshold_atr60_ma60_k3",
+    "deduct_threshold_atr60_ma60_k5",
+    "disp_w10",
+    "disp_w120",
+    "disp_w168",
+    "disp_w20",
+    "disp_w3",
+    "disp_w300",
+    "disp_w35",
+    "disp_w5",
+    "disp_w60",
+    "disp_w600",
+    "dist_adverse_ma10_atr60",
+    "dist_adverse_ma120_atr60",
+    "dist_adverse_ma168_atr60",
+    "dist_adverse_ma20_atr60",
+    "dist_adverse_ma300_atr60",
+    "dist_adverse_ma35_atr60",
+    "dist_adverse_ma3_atr60",
+    "dist_adverse_ma50_atr60",
+    "dist_adverse_ma5_atr60",
+    "dist_adverse_ma600_atr60",
+    "dist_adverse_ma60_atr60",
+    "dist_close_ma10_atr60",
+    "dist_close_ma120_atr60",
+    "dist_close_ma168_atr60",
+    "dist_close_ma20_atr60",
+    "dist_close_ma300_atr60",
+    "dist_close_ma35_atr60",
+    "dist_close_ma3_atr60",
+    "dist_close_ma50_atr60",
+    "dist_close_ma5_atr60",
+    "dist_close_ma600_atr60",
+    "dist_close_ma60_atr60",
+    "dist_extreme_ma10_atr60",
+    "dist_extreme_ma120_atr60",
+    "dist_extreme_ma168_atr60",
+    "dist_extreme_ma20_atr60",
+    "dist_extreme_ma300_atr60",
+    "dist_extreme_ma35_atr60",
+    "dist_extreme_ma3_atr60",
+    "dist_extreme_ma50_atr60",
+    "dist_extreme_ma5_atr60",
+    "dist_extreme_ma600_atr60",
+    "dist_extreme_ma60_atr60",
+    "er_w10",
+    "er_w120",
+    "er_w168",
+    "er_w20",
+    "er_w3",
+    "er_w300",
+    "er_w35",
+    "er_w5",
+    "er_w60",
+    "er_w600",
+    "event_direction_s",
+    "event_event_type",
+    "event_payload",
+    "event_subject_id",
+    "event_subject_type",
+    "event_timeframe",
+    "event_transition_origin",
+    "event_unknown_reason",
+    "gap_10_20",
+    "gap_120_168",
+    "gap_168_300",
+    "gap_20_35",
+    "gap_300_600",
+    "gap_35_50",
+    "gap_3_5",
+    "gap_50_60",
+    "gap_5_10",
+    "gap_60_120",
+    "gap_open_atr",
+    "high_int",
+    "htf_daily_atr14_raw",
+    "htf_daily_status",
+    "htf_daily_valid_count",
+    "impulse_duration",
+    "kin_state_10",
+    "kin_state_120",
+    "kin_state_168",
+    "kin_state_20",
+    "kin_state_3",
+    "kin_state_300",
+    "kin_state_35",
+    "kin_state_5",
+    "kin_state_50",
+    "kin_state_60",
+    "kin_state_600",
+    "low_int",
+    "mae_w10",
+    "mae_w120",
+    "mae_w168",
+    "mae_w20",
+    "mae_w3",
+    "mae_w300",
+    "mae_w35",
+    "mae_w5",
+    "mae_w60",
+    "mae_w600",
+    "nu_fric_atr60",
+    "open_int",
+    "openv_10_20",
+    "openv_120_168",
+    "openv_168_300",
+    "openv_20_35",
+    "openv_300_600",
+    "openv_35_50",
+    "openv_3_5",
+    "openv_50_60",
+    "openv_5_10",
+    "openv_60_120",
+    "plen_w10",
+    "plen_w120",
+    "plen_w168",
+    "plen_w20",
+    "plen_w3",
+    "plen_w300",
+    "plen_w35",
+    "plen_w5",
+    "plen_w60",
+    "plen_w600",
+    "prev_nz_side_10_20",
+    "prev_nz_side_120_168",
+    "prev_nz_side_168_300",
+    "prev_nz_side_20_35",
+    "prev_nz_side_300_600",
+    "prev_nz_side_35_50",
+    "prev_nz_side_3_5",
+    "prev_nz_side_50_60",
+    "prev_nz_side_5_10",
+    "prev_nz_side_60_120",
+    "projected_absolute_gap_contraction_10_20_k1",
+    "projected_absolute_gap_contraction_10_20_k3",
+    "projected_absolute_gap_contraction_10_20_k5",
+    "projected_absolute_gap_contraction_120_168_k1",
+    "projected_absolute_gap_contraction_120_168_k3",
+    "projected_absolute_gap_contraction_120_168_k5",
+    "projected_absolute_gap_contraction_168_300_k1",
+    "projected_absolute_gap_contraction_168_300_k3",
+    "projected_absolute_gap_contraction_168_300_k5",
+    "projected_absolute_gap_contraction_20_35_k1",
+    "projected_absolute_gap_contraction_20_35_k3",
+    "projected_absolute_gap_contraction_20_35_k5",
+    "projected_absolute_gap_contraction_300_600_k1",
+    "projected_absolute_gap_contraction_300_600_k3",
+    "projected_absolute_gap_contraction_300_600_k5",
+    "projected_absolute_gap_contraction_35_50_k1",
+    "projected_absolute_gap_contraction_35_50_k3",
+    "projected_absolute_gap_contraction_35_50_k5",
+    "projected_absolute_gap_contraction_3_5_k1",
+    "projected_absolute_gap_contraction_3_5_k3",
+    "projected_absolute_gap_contraction_3_5_k5",
+    "projected_absolute_gap_contraction_50_60_k1",
+    "projected_absolute_gap_contraction_50_60_k3",
+    "projected_absolute_gap_contraction_50_60_k5",
+    "projected_absolute_gap_contraction_5_10_k1",
+    "projected_absolute_gap_contraction_5_10_k3",
+    "projected_absolute_gap_contraction_5_10_k5",
+    "projected_absolute_gap_contraction_60_120_k1",
+    "projected_absolute_gap_contraction_60_120_k3",
+    "projected_absolute_gap_contraction_60_120_k5",
+    "projected_cross_state_10_20_k1",
+    "projected_cross_state_10_20_k3",
+    "projected_cross_state_10_20_k5",
+    "projected_cross_state_120_168_k1",
+    "projected_cross_state_120_168_k3",
+    "projected_cross_state_120_168_k5",
+    "projected_cross_state_168_300_k1",
+    "projected_cross_state_168_300_k3",
+    "projected_cross_state_168_300_k5",
+    "projected_cross_state_20_35_k1",
+    "projected_cross_state_20_35_k3",
+    "projected_cross_state_20_35_k5",
+    "projected_cross_state_300_600_k1",
+    "projected_cross_state_300_600_k3",
+    "projected_cross_state_300_600_k5",
+    "projected_cross_state_35_50_k1",
+    "projected_cross_state_35_50_k3",
+    "projected_cross_state_35_50_k5",
+    "projected_cross_state_3_5_k1",
+    "projected_cross_state_3_5_k3",
+    "projected_cross_state_3_5_k5",
+    "projected_cross_state_50_60_k1",
+    "projected_cross_state_50_60_k3",
+    "projected_cross_state_50_60_k5",
+    "projected_cross_state_5_10_k1",
+    "projected_cross_state_5_10_k3",
+    "projected_cross_state_5_10_k5",
+    "projected_cross_state_60_120_k1",
+    "projected_cross_state_60_120_k3",
+    "projected_cross_state_60_120_k5",
+    "r_ticks",
+    "range_atr",
+    "rec_w10",
+    "rec_w120",
+    "rec_w168",
+    "rec_w20",
+    "rec_w3",
+    "rec_w300",
+    "rec_w35",
+    "rec_w5",
+    "rec_w60",
+    "rec_w600",
+    "rel_state_10_20",
+    "rel_state_120_168",
+    "rel_state_168_300",
+    "rel_state_20_35",
+    "rel_state_300_600",
+    "rel_state_35_50",
+    "rel_state_3_5",
+    "rel_state_50_60",
+    "rel_state_5_10",
+    "rel_state_60_120",
+    "ret_dur_w10",
+    "ret_dur_w120",
+    "ret_dur_w168",
+    "ret_dur_w20",
+    "ret_dur_w3",
+    "ret_dur_w300",
+    "ret_dur_w35",
+    "ret_dur_w5",
+    "ret_dur_w60",
+    "ret_dur_w600",
+    "rol1_10",
+    "rol1_120",
+    "rol1_168",
+    "rol1_20",
+    "rol1_3",
+    "rol1_300",
+    "rol1_35",
+    "rol1_5",
+    "rol1_50",
+    "rol1_60",
+    "rol1_600",
+    "rollout_directional_count_k1",
+    "rollout_directional_count_k3",
+    "rollout_directional_count_k5",
+    "rollout_directional_share_k1",
+    "rollout_directional_share_k3",
+    "rollout_directional_share_k5",
+    "rollout_eligible_count_k1",
+    "rollout_eligible_count_k3",
+    "rollout_eligible_count_k5",
+    "rollout_equal_count_k1",
+    "rollout_equal_count_k3",
+    "rollout_equal_count_k5",
+    "signed_close_increment",
+    "slope_raw_10",
+    "slope_raw_120",
+    "slope_raw_168",
+    "slope_raw_20",
+    "slope_raw_3",
+    "slope_raw_300",
+    "slope_raw_35",
+    "slope_raw_5",
+    "slope_raw_50",
+    "slope_raw_60",
+    "slope_raw_600",
+    "tot1_10",
+    "tot1_120",
+    "tot1_168",
+    "tot1_20",
+    "tot1_3",
+    "tot1_300",
+    "tot1_35",
+    "tot1_5",
+    "tot1_50",
+    "tot1_60",
+    "tot1_600",
+    "touch_dur_10_20",
+    "touch_dur_120_168",
+    "touch_dur_168_300",
+    "touch_dur_20_35",
+    "touch_dur_300_600",
+    "touch_dur_35_50",
+    "touch_dur_3_5",
+    "touch_dur_50_60",
+    "touch_dur_5_10",
+    "touch_dur_60_120",
+    "tr_raw",
+    "vel_p30_10",
+    "vel_p30_120",
+    "vel_p30_168",
+    "vel_p30_20",
+    "vel_p30_3",
+    "vel_p30_300",
+    "vel_p30_35",
+    "vel_p30_5",
+    "vel_p30_50",
+    "vel_p30_60",
+    "vel_p30_600",
+    "vol_ratio_14_60"
+  ],
+  "v0_v5_field_audit_snapshot": {
+    "accel_raw_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_raw_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "accel_scaled_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "act1_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "act1_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "atr14_raw": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "pre20_snapshot/me_raw_metrics.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "atr60_over_median_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "atr60_pct_rank_w240": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "atr60_pct_rank_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "atr60_raw": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "pre20_snapshot/me_raw_metrics.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "bar_body_atr": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "bar_body_to_range": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "bar_close_pos_clv": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "bar_geometry_status": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "bar_lower_wick_ratio": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "bar_upper_wick_ratio": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "close_int": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/bar_index.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "contrib_state_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "contrib_state_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "daily_ma10_direction": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma10_ready": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma10_slope_atr14": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma10_slope_ready": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma20_direction": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma20_ready": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma20_slope_atr14": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma20_slope_ready": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma5_direction": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma5_ready": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma5_slope_atr14": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma5_slope_ready": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma60_direction": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma60_ready": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma60_slope_atr14": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "daily_ma60_slope_ready": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dd_w10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dd_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "deduct_status_ma10_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma10_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma10_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma120_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma120_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma120_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma168_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma168_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma168_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma20_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma20_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma20_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma300_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma300_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma300_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma35_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma35_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma35_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma3_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma3_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma3_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma50_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma50_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma50_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma5_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma5_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma5_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma600_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma600_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma600_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma60_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma60_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_status_ma60_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma10_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma10_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma10_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma120_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma120_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma120_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma168_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma168_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma168_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma20_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma20_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma20_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma300_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma300_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma300_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma35_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma35_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma35_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma3_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma3_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma3_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma50_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma50_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma50_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma5_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma5_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma5_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma600_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma600_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma600_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma60_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma60_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "deduct_threshold_atr60_ma60_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "disp_w10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "disp_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "dist_adverse_ma10_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma120_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma168_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma20_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma300_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma35_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma3_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma50_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma5_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma600_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_adverse_ma60_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma10_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma120_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma168_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma20_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma300_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma35_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma3_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma50_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma5_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma600_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_close_ma60_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma10_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma120_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma168_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma20_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma300_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma35_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma3_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma50_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma5_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma600_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "dist_extreme_ma60_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "er_w10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "er_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "event_direction_s": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/unified_event_stream_ext_v1.parquet",
+      "view": "V4_ATOMIC_EVENTS"
+    },
+    "event_event_type": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/unified_event_stream_ext_v1.parquet",
+      "view": "V4_ATOMIC_EVENTS"
+    },
+    "event_payload": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/unified_event_stream_ext_v1.parquet",
+      "view": "V4_ATOMIC_EVENTS"
+    },
+    "event_subject_id": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/unified_event_stream_ext_v1.parquet",
+      "view": "V4_ATOMIC_EVENTS"
+    },
+    "event_subject_type": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/unified_event_stream_ext_v1.parquet",
+      "view": "V4_ATOMIC_EVENTS"
+    },
+    "event_timeframe": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/unified_event_stream_ext_v1.parquet",
+      "view": "V4_ATOMIC_EVENTS"
+    },
+    "event_transition_origin": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/unified_event_stream_ext_v1.parquet",
+      "view": "V4_ATOMIC_EVENTS"
+    },
+    "event_unknown_reason": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/unified_event_stream_ext_v1.parquet",
+      "view": "V4_ATOMIC_EVENTS"
+    },
+    "gap_10_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_120_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_168_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_20_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_300_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_35_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_3_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_50_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_5_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_60_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "gap_open_atr": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "high_int": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/bar_index.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "htf_daily_atr14_raw": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "htf_daily_status": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "htf_daily_valid_count": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/htf_daily_alignment_v1.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "impulse_duration": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "kin_state_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "kin_state_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "low_int": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/bar_index.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "mae_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "nu_fric_atr60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "open_int": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/bar_index.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "openv_10_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_120_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_168_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_20_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_300_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_35_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_3_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_50_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_5_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "openv_60_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "plen_w10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "plen_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "prev_nz_side_10_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_120_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_168_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_20_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_300_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_35_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_3_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_50_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_5_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "prev_nz_side_60_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_10_20_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_10_20_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_10_20_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_120_168_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_120_168_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_120_168_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_168_300_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_168_300_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_168_300_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_20_35_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_20_35_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_20_35_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_300_600_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_300_600_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_300_600_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_35_50_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_35_50_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_35_50_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_3_5_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_3_5_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_3_5_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_50_60_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_50_60_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_50_60_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_5_10_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_5_10_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_5_10_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_60_120_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_60_120_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_absolute_gap_contraction_60_120_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_10_20_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_10_20_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_10_20_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_120_168_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_120_168_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_120_168_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_168_300_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_168_300_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_168_300_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_20_35_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_20_35_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_20_35_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_300_600_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_300_600_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_300_600_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_35_50_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_35_50_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_35_50_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_3_5_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_3_5_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_3_5_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_50_60_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_50_60_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_50_60_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_5_10_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_5_10_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_5_10_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_60_120_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_60_120_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "projected_cross_state_60_120_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "r_ticks": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "pre20_snapshot/me_raw_metrics.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "range_atr": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rec_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rel_state_10_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_120_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_168_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_20_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_300_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_35_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_3_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_50_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_5_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "rel_state_60_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "ret_dur_w10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "ret_dur_w600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/price_path_extended_v1.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "rol1_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rol1_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_directional_count_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_directional_count_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_directional_count_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_directional_share_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_directional_share_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_directional_share_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_eligible_count_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_eligible_count_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_eligible_count_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_equal_count_k1": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_equal_count_k3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "rollout_equal_count_k5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/ma_deduction_projection_v1.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "signed_close_increment": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V0_RAW_OHLC"
+    },
+    "slope_raw_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "slope_raw_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "tot1_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "tot1_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "touch_dur_10_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_120_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_168_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_20_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_300_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_35_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_3_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_50_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_5_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "touch_dur_60_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/discrete_states.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "tr_raw": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "pre20_snapshot/me_raw_metrics.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    },
+    "vel_p30_10": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_120": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_168": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_20": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_3": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_300": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_35": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_5": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_50": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vel_p30_600": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "core_tables/continuous_features.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "vol_ratio_14_60": {
+      "learning_permission": "ALLOWED",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_tables/fluid_micro_derived_v1.parquet",
+      "view": "V5_MARKET_PRIMITIVES"
+    }
+  },
+  "v6_v7_explicit_reference_fields": [
+    "actk_10",
+    "actk_120",
+    "actk_168",
+    "actk_20",
+    "actk_3",
+    "actk_300",
+    "actk_35",
+    "actk_5",
+    "actk_50",
+    "actk_60",
+    "actk_600",
+    "atr14_safe",
+    "atr14_safe_status",
+    "contrib_k_state_10",
+    "contrib_k_state_120",
+    "contrib_k_state_168",
+    "contrib_k_state_20",
+    "contrib_k_state_3",
+    "contrib_k_state_300",
+    "contrib_k_state_35",
+    "contrib_k_state_5",
+    "contrib_k_state_50",
+    "contrib_k_state_60",
+    "contrib_k_state_600",
+    "fan_cov_L0",
+    "fan_cov_L1",
+    "fan_cov_L2",
+    "fan_cov_L3",
+    "fan_cov_L4",
+    "fan_kendall_tau_11",
+    "fan_layer_ready_count",
+    "fan_ordered_pair_share",
+    "full_11_ready",
+    "htf_alignment_L0",
+    "htf_alignment_L1",
+    "htf_alignment_L2",
+    "htf_alignment_L3",
+    "htf_alignment_L4",
+    "htf_alignment_valid_count_L0",
+    "htf_alignment_valid_count_L1",
+    "htf_alignment_valid_count_L2",
+    "htf_alignment_valid_count_L3",
+    "htf_alignment_valid_count_L4",
+    "me_activity_state",
+    "me_bg",
+    "me_bg_dormant",
+    "me_limit_lock_status",
+    "me_local",
+    "me_local_quiet_in_active_bg",
+    "me_pullback_quiet_l2_v1",
+    "rolk_10",
+    "rolk_120",
+    "rolk_168",
+    "rolk_20",
+    "rolk_3",
+    "rolk_300",
+    "rolk_35",
+    "rolk_5",
+    "rolk_50",
+    "rolk_60",
+    "rolk_600",
+    "rwin_state_10",
+    "rwin_state_120",
+    "rwin_state_168",
+    "rwin_state_20",
+    "rwin_state_3",
+    "rwin_state_300",
+    "rwin_state_35",
+    "rwin_state_5",
+    "rwin_state_50",
+    "rwin_state_60",
+    "rwin_state_600",
+    "s_propagation_topology_ref",
+    "temp_state_10",
+    "temp_state_120",
+    "temp_state_168",
+    "temp_state_20",
+    "temp_state_3",
+    "temp_state_300",
+    "temp_state_35",
+    "temp_state_5",
+    "temp_state_50",
+    "temp_state_60",
+    "temp_state_600",
+    "tied_pair_count",
+    "totk_10",
+    "totk_120",
+    "totk_168",
+    "totk_20",
+    "totk_3",
+    "totk_300",
+    "totk_35",
+    "totk_5",
+    "totk_50",
+    "totk_60",
+    "totk_600",
+    "valid_ma_count",
+    "valid_ma_mask",
+    "valid_pair_count",
+    "wlen_10",
+    "wlen_120",
+    "wlen_168",
+    "wlen_20",
+    "wlen_3",
+    "wlen_300",
+    "wlen_35",
+    "wlen_5",
+    "wlen_50",
+    "wlen_60",
+    "wlen_600"
+  ],
+  "v8_forbidden_audit_fields": [
+    "age4_close_ts",
+    "available_at",
+    "bar_id",
+    "bar_idx_in_segment",
+    "bars_since_session_open",
+    "bars_since_trading_day_open",
+    "close_ts",
+    "closed_trading_date",
+    "confirmed_at",
+    "contract_id",
+    "decision_at",
+    "end_reason",
+    "event_seq_id",
+    "event_time",
+    "event_uid",
+    "htf_available_at",
+    "htf_confirmed_at",
+    "htf_source_segment_id",
+    "is_night_session",
+    "is_session_open_bar",
+    "last_observed_bar_idx",
+    "last_observed_close_ts",
+    "n_obs_bars",
+    "observed_at",
+    "open_ts",
+    "reached_age4",
+    "release_seq",
+    "segment_id",
+    "session_clock_status",
+    "source_event_uid",
+    "symbol",
+    "symbol_group",
+    "t03_age4_value",
+    "year"
+  ]
+}

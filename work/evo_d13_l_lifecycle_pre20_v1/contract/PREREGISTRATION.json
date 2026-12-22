@@ -1,0 +1,103 @@
+{
+  "ablation_protocol_l08": {
+    "bh_fdr_q_max": 0.05,
+    "min_delta_auc_interest": 0.025,
+    "min_independent_waves": 100,
+    "min_mature_symbols_formal_same_sign": 6,
+    "min_mature_symbols_support": 5,
+    "min_temporal_gain_over_max_p2a_p2b": 0.01,
+    "min_temporal_gain_over_p3_shuffled": 0.01,
+    "min_years_support": 3,
+    "models_8": [
+      "P0",
+      "P1",
+      "P2a",
+      "P2b",
+      "P3",
+      "P3_SHUFFLED_HISTORY",
+      "P4",
+      "P5"
+    ],
+    "shuffle_seeds_5": [
+      101,
+      202,
+      303,
+      404,
+      505
+    ]
+  },
+  "f07_causal_entry_timing_l12": {
+    "causal_trigger_only": true,
+    "cost_levels_reported": [
+      "gross",
+      "1t",
+      "2t"
+    ],
+    "k_sl_grid": [
+      1.0,
+      1.5
+    ],
+    "miss_rate_and_opp_adj_required": true,
+    "mk_ratio_grid": [
+      1.5,
+      2.0
+    ],
+    "posthoc_wave_filtering_forbidden": true,
+    "same_bar_dual_touch_rule": "LOSS_SL_FIRST",
+    "t_max_grid": [
+      16,
+      32
+    ]
+  },
+  "model_families_locked": {
+    "M_LIN": "StandardScaler + LogisticRegression(C=1.0, max_iter=300, random_state=20200101)",
+    "M_TREE": "HistGradientBoostingClassifier(max_depth=3, max_iter=100, min_samples_leaf=50, random_state=20200101)",
+    "backend": "scikit-learn 1.9.1",
+    "hyperparameter_grid_search_forbidden": true,
+    "lightgbm_forbidden": true
+  },
+  "plateau_stability_l11": {
+    "atr_scales": [
+      "atr14_raw",
+      "atr60_raw"
+    ],
+    "dc_thresholds_atr": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "grid_cells_total": 18,
+    "horizons": [
+      8,
+      16,
+      32
+    ],
+    "max_top_candidates_per_family": 3,
+    "min_plateau_pass_rate": 0.6,
+    "refit_across_grid_forbidden": true,
+    "zero_refit_projection_required": true
+  },
+  "schema_version": "D13_L_PREREGISTRATION_V1",
+  "stage_b_hard_gate_l13": {
+    "halt_verdict_if_failed": "STAGE_B_POWER_HOLD",
+    "min_complete_independent_waves_main": 100,
+    "min_horizons_with_estimable_power_and_neff_100": 2,
+    "min_mature_symbol_coverage": 5,
+    "min_year_coverage": 3,
+    "stage_c_budget_if_failed": 0
+  },
+  "time_split_purging": {
+    "dev_oos_1_year": 2018,
+    "dev_oos_2_year": 2019,
+    "pre20_cutoff_ts": 1577836800,
+    "purge_rule": "t_maturity < next_split_start_ts",
+    "train_years": [
+      2016,
+      2017
+    ],
+    "y2018_start_ts": 1514764800,
+    "y2019_start_ts": 1546300800
+  },
+  "version": "V1.0",
+  "work_order_id": "D13-L-LIFECYCLE-PRE20-01"
+}

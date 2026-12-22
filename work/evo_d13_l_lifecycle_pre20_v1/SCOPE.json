@@ -1,0 +1,119 @@
+{
+  "branch": "codex/stop-r2p1-closure-archive",
+  "code_budget_caps": {
+    "max_contract_routing_prod_sloc_ratio": 0.25,
+    "max_new_python_physical_lines": 12000
+  },
+  "compute_tier": "L / CPU_ONLY",
+  "executor": "ANTIGRAVITY",
+  "governance_locks": {
+    "ACCOUNT_BACKTEST": "NOT_AUTHORIZED",
+    "BASE_TIMEFRAME": "30m",
+    "CORE_V1": "FROZEN",
+    "DECISION_BARS": 91024,
+    "DISCOVERY_INTERFACE_V2": "FROZEN",
+    "DOMAIN": "PRE20_ONLY (< 1577836800)",
+    "DYNAMIC_EXIT_OPTIMIZATION": "NOT_AUTHORIZED",
+    "EVENT_RECORDS": 402834,
+    "EXT_V1": "FROZEN",
+    "FOUNDATION_PHASE_1": "COMPLETE",
+    "G2_FORMAL_PROMOTION": "NOT_AUTHORIZED",
+    "GPU_HOURS": 0,
+    "IMAGE_OR_CHART_OUTPUT_FILES": 0,
+    "MODEL_BACKEND": "scikit-learn 1.9.1 (lightgbm forbidden)",
+    "MT0_WORK_ORDER": "DEFERRED",
+    "NEW_OUTER_TICKETS": 0,
+    "OOT_2025": "LOCKED",
+    "OUTER_2020_2023": "LOCKED",
+    "PRE20_DISCOVERY_OUTCOME_USED": true,
+    "STEP_3B": "DEFERRED",
+    "TRANSFER_SYMBOLS_5": "LOCKED",
+    "VAULT_2026": "LOCKED",
+    "YEAR_2024": "LOCKED",
+    "ZERO_HUMAN_CHART_REVIEW": "LOCKED"
+  },
+  "new_private_parquet_tables": [
+    "natural_wave_index.parquet",
+    "lifecycle_annotation.parquet",
+    "causal_state_snapshot.parquet",
+    "matched_counterexamples.parquet",
+    "discovery_trial_results.parquet"
+  ],
+  "parent_commit": "8832f56d8e8d04b091e568875c3ef9396a7ed4b3",
+  "phase": "PHASE_2_DISCOVERY",
+  "required_contracts": [
+    "contract/UPSTREAM_BINDING.json",
+    "contract/PREREGISTRATION.json",
+    "contract/PRICE_WAVE_DEFINITION.json",
+    "contract/CAUSAL_FEATURE_ALLOWLIST.json",
+    "contract/SEARCH_BUDGET.json",
+    "contract/CROSS_TF_DECISION_GATE.json"
+  ],
+  "required_evidence": [
+    "evidence/upstream_integrity.json",
+    "evidence/universe_conservation.json",
+    "evidence/stage_b_power_gate.json",
+    "evidence/lifecycle_distribution.json",
+    "evidence/censoring_audit.json",
+    "evidence/prefix_invariance.json",
+    "evidence/matched_counterexamples.json",
+    "evidence/discovery_budget_receipt.json",
+    "evidence/temporal_ablation.json",
+    "evidence/background_interaction.json",
+    "evidence/f07_entry_timing_audit.json",
+    "evidence/plateau_stability_audit.json",
+    "evidence/symbol_year_stability.json",
+    "evidence/code_budget.json",
+    "evidence/y01_y20_acceptance.json",
+    "evidence/summary.json"
+  ],
+  "schema_version": "D13_L_SCOPE_V1",
+  "universe": {
+    "decision_bars": 91024,
+    "event_records": 402834,
+    "legacy_s_opportunities_ref": 5450,
+    "mature_8": [
+      "CZCE.OI",
+      "DCE.jm",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "max_close_ts": 1577804400,
+    "not_listed_pre20": [
+      "DCE.lh"
+    ],
+    "observed_bars": 173439,
+    "pre20_cutoff_ts": 1577836800,
+    "segments": 106,
+    "short_history": [
+      "CZCE.SA"
+    ],
+    "symbols_all_10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "years_4": [
+      2016,
+      2017,
+      2018,
+      2019
+    ]
+  },
+  "upstream_core_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+  "version": "V1.0",
+  "version_tag": "V1.0 (FINAL_EXECUTING_SPEC)",
+  "work_directory": "work/evo_d13_l_lifecycle_pre20_v1",
+  "work_order_id": "D13-L-LIFECYCLE-PRE20-01"
+}

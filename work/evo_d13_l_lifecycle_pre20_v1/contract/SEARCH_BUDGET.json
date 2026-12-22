@@ -1,0 +1,48 @@
+{
+  "accounting_unit": "(family x target x channel_combo x fixed_model_family)",
+  "batch_1_total_cap": 240,
+  "event_lag_buckets_5": [
+    {
+      "bucket_id": "LAG_0",
+      "max_lag": 0,
+      "min_lag": 0
+    },
+    {
+      "bucket_id": "LAG_1_3",
+      "max_lag": 3,
+      "min_lag": 1
+    },
+    {
+      "bucket_id": "LAG_4_8",
+      "max_lag": 8,
+      "min_lag": 4
+    },
+    {
+      "bucket_id": "LAG_9_20",
+      "max_lag": 20,
+      "min_lag": 9
+    },
+    {
+      "bucket_id": "LAG_21_60",
+      "max_lag": 60,
+      "min_lag": 21
+    }
+  ],
+  "family_caps": {
+    "F01": 35,
+    "F02": 45,
+    "F03": 45,
+    "F04": 25,
+    "F05": 35,
+    "F06": 25,
+    "F07": 30
+  },
+  "hyperparameter_grid_escape_forbidden": true,
+  "reserved_budget_remaining": 1760,
+  "retain_all_failed_candidates": true,
+  "same_bar_order_rule": "UNRESOLVED",
+  "schema_version": "D13_L_SEARCH_BUDGET_V1",
+  "shared_discovery_budget_pool": 2000,
+  "sum_of_family_caps": 240,
+  "work_order_id": "D13-L-LIFECYCLE-PRE20-01"
+}
