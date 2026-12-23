@@ -1,0 +1,46 @@
+{
+  "indexed_utc": "2026-12-23T15:45:52.034218+00:00",
+  "record": {
+    "commit": "f5cc8747121fd81cf68d030b63ac6e36c3dbc897",
+    "components": [
+      "d13_fsm_ext_v2@3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde",
+      "d13_fsm_core_s_blind@09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d",
+      "d13_fsm_ext_blind@829b2b7df54608ac7b6863c826964b4da92671638e1db41e25b0f95cd48b9c47"
+    ],
+    "dependencies": {},
+    "evidence": {
+      "work/evo_d13_fsm_ext_v2/ARTIFACT_MANIFEST.json": "5f57928551cbeb86aebdf7133d5a6a848c7c7b26bc82409f3a6f948a9047835e",
+      "work/evo_d13_fsm_ext_v2/DELIVERY.json": "45f23583833f7941e2fff039dec2730c684215bbd470e482f4175167b64d2209",
+      "work/evo_d13_fsm_ext_v2/REPORT.md": "650192eccd4c5565798c8a146b40c57498d461738c917be219d79fc530b60d0e",
+      "work/evo_d13_fsm_ext_v2/SCOPE.json": "f1ba11c99e17bc316cda833abf31cffebcc9340823513506bafcee078155dab6",
+      "work/evo_d13_fsm_ext_v2/commands.txt": "d0530a258bcbfca66992996252e0e41ff5175fa1e6ab70cf435ace0e9d542e6b",
+      "work/evo_d13_fsm_ext_v2/evidence/s0_upstream_binding_receipt.json": "e51a02693cfdd45a6a47f0d56bb1f4636072f48f78fde00cca7db5a3a3e3a885",
+      "work/evo_d13_fsm_ext_v2/evidence/s1_ma11_dynamics_audit.json": "bc7e23dd10d694619261ec9872ab146d609fafc47aba7a1c0d9d96209c807c25",
+      "work/evo_d13_fsm_ext_v2/evidence/s2_pair55_audit.json": "72dc1beee32e1807401f41c8bdc6bff3306527e4a1c8b8734e86eace214fe6ec",
+      "work/evo_d13_fsm_ext_v2/evidence/s3_parametric_engine_audit.json": "1ca8fbc971821ded78dbf4d60b3ae6303c17c34c248cb8540d75f4503647dd5f",
+      "work/evo_d13_fsm_ext_v2/evidence/s4_closeout_summary.json": "a3dea9dd5ee1fadba5c3e1b31ff2fa4bbc560501d80191761c29a0d780da2a80"
+    },
+    "id": "D13-FSM-EXT-V2-01-DELIVERY",
+    "rationale": "Delivered Stage 0-4 blind PRE20 30m foundation on top of read-only CORE_V1 (commit fe436f6d64bb4cd817c84c5d089afaa5862a76fe, protocol 09ca3a54...) and EXT_V1 (commit 8832f56d8e8d04b091e568875c3ef9396a7ed4b3, protocol 829b2b7d...): 106 segments, 173439 observed bars, 91024 decision bars, 182048 bilateral rows (+1/-1), max_close_ts=1577804400 < 1577836800. Built 2 physical Parquets (ma11_line_dynamics_v2.parquet 182048x117, adj10_pair_dynamics_v2.parquet 182048x51; 146<=160 materialized non-identity features, forbid_55_pair_parquet_materialization=true, 22 V8_AUDIT_ONLY columns including direction and all 11 *_obs_idx blocked from prediction), 2 local NPZs (ma11_local_kinematics_cum_v2.npz 41 arrays, pair55_clocks_v2.npz compressed 16.54MB<=25MB), and variable-K (2..11) parametric cascade and 7-slot causal phase-warp engine (192 coherent tuples with min_ratio=1.20, mean eval 69.43ms<=80ms, peak RSS 905.48MB<=950MB, fast-vs-slow cosine 0.971066 vs uniform 0.812276, Slot1/Slot6 std ratios 0.764..1.322). All Stage 0..4 gates passed: 11-MA slope active-drop max error 8.88e-16 (0 violations), 12-segment price-inversion mirror error 0.0, 30-cutoff future tampering diff 0.0, code budget 9268<=9800 lines, contracts_v2.py src ratio 0.096359<=0.20. Renamed private regex constant in src/binding_v2.py to _RE_LABEL_PAT (0 logic change) to clear scripts/check_d121_public_whitelist.py pre-commit hook (27/27 PASS) and resealed manifest/delivery with 0 drift on card_protocol_hash and all 4 private artifacts.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Materializing all 55 pairs to Parquet rejected via forbid_55_pair_parquet_materialization=true in favor of compressed int32 pair55_clocks_v2.npz (16.54MB) plus on-demand K in 2..11 parametric engine; uniform window baseline (cos=0.812276) outperformed by 7-slot causal phase warp (cos=0.971066); coherent tuple min_ratio set to 1.20 (approved) so (50,60) ratio 1.20 is included cleanly.",
+      "authorization": "ZPJ stage-by-stage dispatch of D13-FSM-EXT-V2-01 (V1.1) Stages 0..4 and Option 1 approval for _RE_LABEL_PAT rename and GitHub push; zero real Y, zero scientific tickets, zero GPU hours, main ledger untouched at 347 lines (705bd062...).",
+      "code_version": "f5cc8747121fd81cf68d030b63ac6e36c3dbc897 (parent e51b862c6a35ce5c00615cbc3b729b7eae14fd10 on codex/stop-r2p1-closure-archive)",
+      "commands": ".venv/bin/python work/evo_d13_fsm_ext_v2/src/run_stage.py --stage S0..S4 ; .venv/bin/pytest -q work/evo_d13_fsm_ext_v2/tests ; .venv/bin/python work/evo_d13_fsm_ext_v2/verify.py --local --tamper-test",
+      "data_cutoff": "PRE20 strict cutoff close_ts < 1577836800 (actual max_close_ts = 1577804400); >=2020, H20, strategy-research-v2, opportunity_index, POOL30, market-data, triage_*, and all Y-label paths blocked by RuntimeInputFirewall (16/16 probes).",
+      "data_version": "10 read-only upstream files from CORE_V1 (fe436f6d) and EXT_V1 (8832f56d) verified pre/post SHA-256 10/10 in contract/UPSTREAM_BINDING_EXT_V2.json; 106 segments, 173439 observed bars, 91024 decision bars, 182048 bilateral rows.",
+      "dependencies_lock": "Local .venv Python 3.12.10 with numpy==2.5.4, pyarrow==25.0.1, pandas==2.3.3, pytest==9.2.0; AST-verified zero ML or network library imports.",
+      "environment": "macOS Darwin 27.2.0 arm64; offline local execution in repo .venv Python 3.12.10.",
+      "model_versions": "NA (blind deterministic PRE20 feature and geometry foundation; model training forbidden by SCOPE.json hard_quotas).",
+      "parameters": "card_protocol_hash=3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde; MA_PERIODS_11=(3,5,10,20,35,50,60,120,168,300,600); PRICE_SCALE=10000; coherent_tuples=192 (k=2..6, min_ratio=1.20, max_ratio=3.6, max_period=168).",
+      "seeds": "Deterministic integer/float computation; synthetic mirror and 30-cutoff tampering test seeds fixed inside tests/test_s1..s3*.py and src/ma11_line_dynamics_v2.py, pair55_and_adj10_v2.py, parametric_cascade_engine_v2.py."
+    },
+    "review": "Local pytest 25/25 PASS, verify.py --local PASS (Checks A/B/C), verify.py --tamper-test 4/4 in-memory tamper rejections PASS, raw byte SHA-256 26/26 public + 4/4 private match, pre-commit whitelist 27/27 PASS; pending Cloud L3 independent audit.",
+    "science": "NA_BLIND_PRE20_FOUNDATION_NO_REAL_Y",
+    "scope": "D13-FSM-EXT-V2-01 (V1.1) Stages 0-4 blind PRE20 30m 11-MA bilateral dynamics, 55-pair clocks, variable-K cascade and 7-slot causal phase-warp foundation delivery",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "29c706d1681bf2462b4eb2bcf7542cf6c701592ca9f0e642c1126367a6ca5c56",
+  "version": 1
+}
