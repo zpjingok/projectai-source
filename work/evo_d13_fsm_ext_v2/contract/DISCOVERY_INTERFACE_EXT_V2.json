@@ -1,0 +1,1506 @@
+{
+  "field_registry_ext_v2": {
+    "available_at": {
+      "dtype": "int64",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "bar_id": {
+      "dtype": "string",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "bar_idx_in_segment": {
+      "dtype": "int64",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "close_ts": {
+      "dtype": "int64",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "contract_id": {
+      "dtype": "string",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "decision_at": {
+      "dtype": "int64",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "direction": {
+      "dtype": "int8",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma10_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma10_deduct_tw_k3": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma10_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma10_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma10_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma10_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma10_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma10_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma10_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma10_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma120_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma120_deduct_tw_k3": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma120_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma120_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma120_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma120_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma120_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma120_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma120_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma120_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma168_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma168_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma168_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma168_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma168_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma168_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma168_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma168_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma168_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma20_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma20_deduct_tw_k3": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma20_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma20_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma20_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma20_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma20_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma20_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma20_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma20_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma300_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma300_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma300_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma300_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma300_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma300_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma300_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma300_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma300_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma35_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma35_deduct_tw_k3": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma35_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma35_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma35_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma35_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma35_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma35_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma35_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma35_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma3_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma3_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma3_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma3_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma3_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma3_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma3_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma3_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma3_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma50_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma50_deduct_tw_k3": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma50_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma50_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma50_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma50_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma50_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma50_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma50_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma50_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma5_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma5_deduct_tw_k3": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma5_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma5_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma5_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma5_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma5_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma5_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma5_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma5_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma600_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma600_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma600_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma600_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma600_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma600_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma600_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma600_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma600_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma60_act_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma60_deduct_tw_k3": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma60_dist_adv_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma60_dist_c_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma60_drop_imp_atr60": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V2_MA_CONTRIBUTION"
+    },
+    "ma60_laminar_never_weak": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma60_last_turn_up_obs_idx": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "CLOCK_INDEX_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "CLOCK_INDEX_ONLY",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma60_neg_feedback": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma60_ready": {
+      "dtype": "bool",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "ma60_vel_streak": {
+      "dtype": "int32",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V1_MA_KINEMATICS"
+    },
+    "pair_10_20_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_10_20_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_10_20_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_10_20_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_120_168_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_120_168_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_120_168_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_120_168_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_168_300_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_168_300_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_168_300_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_168_300_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_20_35_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_20_35_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_20_35_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_20_35_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_300_600_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_300_600_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_300_600_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_300_600_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_35_50_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_35_50_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_35_50_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_35_50_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_3_5_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_3_5_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_3_5_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_3_5_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_50_60_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_50_60_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_50_60_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_50_60_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_5_10_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_5_10_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_5_10_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_5_10_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_60_120_ordered_age_norm": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_60_120_turn_lag_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_60_120_turn_state": {
+      "dtype": "string",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "pair_60_120_turn_wait_ratio": {
+      "dtype": "double",
+      "is_identity_or_direction": false,
+      "learning_permission": "ALLOWED",
+      "prediction_input_allowed": true,
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_table": "ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "view": "V3_ATOMIC_RELATIONS"
+    },
+    "segment_id": {
+      "dtype": "string",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "symbol": {
+      "dtype": "string",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "symbol_group": {
+      "dtype": "string",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "year": {
+      "dtype": "int32",
+      "is_identity_or_direction": true,
+      "learning_permission": "AUDIT_ONLY_FORBIDDEN_IN_PREDICTION",
+      "prediction_input_allowed": false,
+      "semantic_layer": "AUDIT_IDENTITY_OR_CLOCK",
+      "source_table": "ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "view": "V8_AUDIT_ONLY"
+    }
+  },
+  "on_demand_parametric_operators": {
+    "PARAMETRIC.ENUMERATE_COHERENT_TUPLES@v1": {
+      "default_params": {
+        "k_max": 6,
+        "k_min": 2,
+        "max_period": 168,
+        "max_ratio": 3.6,
+        "min_ratio": 1.2
+      },
+      "entrypoint": "src/parametric_cascade_engine_v2.py:enumerate_coherent_ma_tuples",
+      "enumerated_count": 192,
+      "materialized": false
+    },
+    "PARAMETRIC.EVAL_MA_CASCADE@v1": {
+      "directions": [
+        1,
+        -1
+      ],
+      "entrypoint": "src/parametric_cascade_engine_v2.py:eval_ma_cascade",
+      "k_range": [
+        2,
+        11
+      ],
+      "materialized": false,
+      "returns": "Dict[str, np.ndarray] over 91,024 decision bars"
+    },
+    "PARAMETRIC.EXTRACT_PHASE_WARP@v1": {
+      "directions": [
+        1,
+        -1
+      ],
+      "dtype": "float32",
+      "entrypoint": "src/parametric_cascade_engine_v2.py:extract_phase_warp_tensor",
+      "k_range": [
+        2,
+        11
+      ],
+      "materialized": false,
+      "tensor_shape": [
+        91024,
+        7,
+        "K",
+        6
+      ]
+    }
+  },
+  "schema_version": "D13_FSM_EXT_V2_DISCOVERY_INTERFACE_V1",
+  "summary": {
+    "adj10_non_identity_columns": 40,
+    "direction_prediction_input_allowed": false,
+    "ma11_non_identity_columns": 106,
+    "materialized_feature_cap": 160,
+    "materialized_non_identity_feature_count": 146,
+    "obs_idx_prediction_input_allowed": false,
+    "prediction_input_allowed_count": 135,
+    "v8_audit_only_count": 22
+  },
+  "upstream_discovery_interface_v2": {
+    "path": "work/evo_d13_fsm_ext_blind_v1/contract/DISCOVERY_INTERFACE_V2.json",
+    "sha256": "d182561d6287e93882f3c8d05ae0631de0423a28ddadadfbd8eed9d2e2ebe3c8",
+    "upstream_field_count": 584,
+    "upstream_unchanged": true
+  },
+  "v8_audit_only_columns": [
+    "available_at",
+    "bar_id",
+    "bar_idx_in_segment",
+    "close_ts",
+    "contract_id",
+    "decision_at",
+    "direction",
+    "ma10_last_turn_up_obs_idx",
+    "ma120_last_turn_up_obs_idx",
+    "ma168_last_turn_up_obs_idx",
+    "ma20_last_turn_up_obs_idx",
+    "ma300_last_turn_up_obs_idx",
+    "ma35_last_turn_up_obs_idx",
+    "ma3_last_turn_up_obs_idx",
+    "ma50_last_turn_up_obs_idx",
+    "ma5_last_turn_up_obs_idx",
+    "ma600_last_turn_up_obs_idx",
+    "ma60_last_turn_up_obs_idx",
+    "segment_id",
+    "symbol",
+    "symbol_group",
+    "year"
+  ],
+  "version": "V1.1",
+  "work_order_id": "D13-FSM-EXT-V2-01"
+}

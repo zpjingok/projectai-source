@@ -1,0 +1,101 @@
+{
+  "artifacts_summary": {
+    "artifact_sha256": {
+      "adj10_pair_dynamics_v2.parquet": "e11490d7ca766d11e77d5f2cb9b57d54a33ff92a72c0726dad9233a1ad935bb1",
+      "ma11_line_dynamics_v2.parquet": "005f7900515b631c9610737ca79964d58e4aa23820319d9acb0e11979e3fdf30",
+      "ma11_local_kinematics_cum_v2.npz": "1cd53a381ae175c24c474116350c78e909d3a889391fb512a87bec006c2043bc",
+      "pair55_clocks_v2.npz": "5b4aa6297c54f32415a3626616228d3b96e7cc82d1c98a952aeb7d47ca821aa9"
+    },
+    "forbid_55_pair_parquet_materialization": true,
+    "materialized_non_identity_feature_count": 146,
+    "physical_npz_artifact_count": 2,
+    "physical_parquet_table_count": 2
+  },
+  "card_protocol_hash": "3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde",
+  "code_budget": {
+    "contracts_v2_lines": 704,
+    "contracts_v2_ratio_within_cap": true,
+    "contracts_v2_src_ratio": 0.096359,
+    "contracts_v2_src_ratio_cap": 0.2,
+    "passed": true,
+    "per_file_physical_lines": {
+      "src/__init__.py": 1,
+      "src/binding_v2.py": 683,
+      "src/contracts_v2.py": 704,
+      "src/ma11_line_dynamics_v2.py": 1316,
+      "src/pair55_and_adj10_v2.py": 1026,
+      "src/parametric_cascade_engine_v2.py": 1966,
+      "src/run_stage.py": 622,
+      "src/segment_stream_loader.py": 988,
+      "tests/test_s0_firewall_and_stream.py": 502,
+      "tests/test_s1_ma11_dynamics.py": 383,
+      "tests/test_s2_pair55_conduction.py": 371,
+      "tests/test_s3_parametric_engine.py": 235,
+      "tests/test_s4_contracts_and_verify.py": 110,
+      "verify.py": 361
+    },
+    "src_total_lines": 7306,
+    "tests_total_lines": 1601,
+    "total_python_lines": 9268,
+    "total_python_lines_cap": 9800,
+    "total_python_lines_within_cap": true,
+    "verify_py_lines": 361
+  },
+  "contract_hashes": {
+    "contract/DISCOVERY_INTERFACE_EXT_V2.json": "eb9b80cd945c42e5587b5f1974291fafa345013d36d85811bfd3bbac8857d5a2",
+    "contract/EXT_V2_ARTIFACTS_SCHEMA.json": "5f49201d8bce1497609b88ec3fcec2b75b4148136d7bdf5b1d00c7384eb005d9",
+    "contract/UPSTREAM_BINDING_EXT_V2.json": "e06f469e9385a3328eace2107726ec500755b0b73d50721fa13dbad1b35ab48e"
+  },
+  "finished_utc": "2026-12-23T15:21:27Z",
+  "hard_quotas": {
+    "external_upload": "FORBIDDEN",
+    "gpu_hours": 0,
+    "h20_payload_access": "FORBIDDEN",
+    "model_training": "FORBIDDEN",
+    "new_physical_parquet_tables": 2,
+    "new_real_y": 0,
+    "new_scientific_tickets": 0,
+    "outer_fold_access": "FORBIDDEN",
+    "zero_human_chart_review": "LOCKED"
+  },
+  "main_ledger_check": {
+    "actual_bytes": 247712,
+    "actual_lines": 347,
+    "actual_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "expected_bytes": 247712,
+    "expected_lines": 347,
+    "expected_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "path": "runs/evolution_ledger.jsonl",
+    "untouched": true
+  },
+  "overall_passed": true,
+  "performance": {
+    "peak_rss_mb": 231.7,
+    "wallclock_sec": 0.8245
+  },
+  "prior_stages_passed": {
+    "S0": true,
+    "S1": true,
+    "S2": true,
+    "S3": true
+  },
+  "runtime_input_firewall": {
+    "all_probes_passed": true,
+    "blacklist_probes_passed": 16,
+    "blacklist_probes_total": 16,
+    "passed": true,
+    "unexpected_denial_count": 0
+  },
+  "schema_version": "D13_FSM_EXT_V2_S4_CLOSEOUT_V1",
+  "stage": "S4",
+  "started_utc": "2026-12-23T15:21:26Z",
+  "upstream_sha256_dual_check": {
+    "all_passed": true,
+    "file_count": 10,
+    "post_all_matched": true,
+    "pre_all_matched": true,
+    "pre_post_identical": true
+  },
+  "version": "V1.1",
+  "work_order_id": "D13-FSM-EXT-V2-01"
+}
