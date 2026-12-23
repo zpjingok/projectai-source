@@ -1,0 +1,99 @@
+{
+  "bottom_up_recomputation": {
+    "anti_overlap_violations": 0,
+    "bottom_up_verdicts_exact_match": true,
+    "candidates_verified": 607,
+    "grade_counts": {
+      "A_DEVELOPMENT_PRIORITY": 2,
+      "B_EXPLORATORY_PROMISING": 80,
+      "C_DESCRIPTIVE_ONLY": 181,
+      "D_REJECTED_OR_UNSTABLE": 344
+    },
+    "matched_failure_verified": 21845,
+    "matched_success_verified": 8003,
+    "pool_b_rows_verified": 740884
+  },
+  "cutoff_ts_utc_exclusive": 1514764800,
+  "hygiene_and_delivery": {
+    "image_files": 0,
+    "independent_review_included": true,
+    "mandatory_reports_present": 12,
+    "manifest_files_verified": 60,
+    "review_zip_members_verified": 61
+  },
+  "json_schemas_verified": 29,
+  "private_parquet_rows": {
+    "causal_opportunity_outcomes_v1_1.parquet": 740884,
+    "causal_opportunity_pool.parquet": 740884,
+    "discovery_results.parquet": 607,
+    "local_leg_inventory.parquet": 156342,
+    "ma_temporal_sequences.parquet": 370442,
+    "macro_path_fit.parquet": 370442,
+    "macro_retracement.parquet": 370442,
+    "macro_structure.parquet": 370442,
+    "matched_counterexamples.parquet": 29848
+  },
+  "revision": "V1.1-RESUME",
+  "schema_version": "D13_LOCAL_LEG_DISCOVERY_VERIFY_V1_1",
+  "stage_ad_and_baselines": {
+    "frozen_stage_ad_zero_drift": 27,
+    "protected_baselines_intact": 3,
+    "upstream_ext_contract_intact": true
+  },
+  "tamper_tests_13": {
+    "T01_UNKNOWN_KEY": {
+      "caught": true,
+      "reason": "Unknown top-level keys in evidence/summary.json: ['rogue_key']"
+    },
+    "T02_DUPLICATE_KEY": {
+      "caught": true,
+      "reason": "Duplicate JSON key 'a' in dup.json"
+    },
+    "T03_STAGE_AD_HASH_DRIFT": {
+      "caught": true,
+      "reason": "Stage A-D frozen asset DRIFT on LOCAL_LEG_ATLAS.md: f13ec3e1910b266676421a88f68824c1b686fbe15cdda66084fb77fceed6f6e8 != 00000000000000000000"
+    },
+    "T04_TIMESTAMP_OUT_OF_BOUNDS": {
+      "caught": true,
+      "reason": "Timestamp boundary violation in exposure audit: {'account_backtest_executed': False, 'cutoff_ts_utc_exclusive': 1514764800, 'data_domain': '"
+    },
+    "T05_TRANSFER_SYMBOL_INJECTION": {
+      "caught": true,
+      "reason": "Forbidden transfer symbol in local_leg_inventory.parquet: ['SHFE.rb']"
+    },
+    "T06_FALSE_REAL_Y_ZERO": {
+      "caught": true,
+      "reason": "real_y_zero_claim MUST be False in V1.1-RESUME!"
+    },
+    "T07_FALSIFIED_VERDICT": {
+      "caught": true,
+      "reason": "Falsified \u00a716 verdict! Recomputed={'ENGINEERING_VERDICT': 'PASS', 'LOCAL_LEG_INVENTORY_VERDICT': 'DEVELOPMENT_SIGNAL_FOUND', 'MACRO_RECONSTR"
+    },
+    "T08_OUTCOME_LEAK_IN_BLIND_POOL_X": {
+      "caught": true,
+      "reason": "Outcome column leaked into blind Pool X: ['outcome_h32_code']"
+    },
+    "T09_IMMUTABLE_LOCK_BREACH": {
+      "caught": true,
+      "reason": "Immutable lock violation! got={'2018_2019': 'UNLOCKED', '2020_2023': 'LOCKED', '2024_2026': 'LOCKED', 'ACCOUNT_BACKTEST': 'NOT_AUTHORIZED', "
+    },
+    "T10_FORBIDDEN_IMAGE_FILE": {
+      "caught": true,
+      "reason": "Forbidden image files found: ['chart.png']"
+    },
+    "T11_HOST_PATH_LEAK": {
+      "caught": true,
+      "reason": "Host path leak in leak.txt"
+    },
+    "T12_MANIFEST_SHA256_TAMPER": {
+      "caught": true,
+      "reason": "Manifest SHA256 mismatch on ok.txt"
+    },
+    "T13_P2_POLARITY_LEAKAGE": {
+      "caught": true,
+      "reason": "X_p2_only mirror polarity leakage check failed: {'all_11_mas_finite': True, 'p2_bag_max_abs_diff_under_joint_row_perm': 5.551115123125783e-1"
+    }
+  },
+  "verdict": "PASS_ALL_GATES_AND_13_TAMPER_TESTS",
+  "work_order": "D13-LOCAL-LEG-DISCOVERY-1617-01"
+}
