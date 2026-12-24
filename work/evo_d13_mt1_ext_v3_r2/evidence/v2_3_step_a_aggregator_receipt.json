@@ -1,0 +1,990 @@
+{
+  "G_A1": {
+    "active_non_forbidden_symbols_checked": 32,
+    "forbidden_symbols_excluded": [
+      "CFFEX_IM",
+      "CZCE_SH",
+      "GFEX_lc",
+      "SHFE_ag",
+      "SHFE_ao",
+      "SHFE_au",
+      "SHFE_br"
+    ],
+    "gate": "G-A1_session_bars_index_timestamp_zero_mismatch",
+    "mismatch_examples": [],
+    "passed": true,
+    "per_tf_totals": {
+      "10m": {
+        "bars": 910429,
+        "ts_bmin_mismatches": 0
+      },
+      "120m": {
+        "bars": 85858,
+        "ts_bmin_mismatches": 0
+      },
+      "240m": {
+        "bars": 45804,
+        "ts_bmin_mismatches": 0
+      },
+      "30m": {
+        "bars": 311195,
+        "ts_bmin_mismatches": 0
+      },
+      "60m": {
+        "bars": 161110,
+        "ts_bmin_mismatches": 0
+      }
+    },
+    "total_bars_checked": 1514396,
+    "total_ts_bmin_mismatches": 0
+  },
+  "G_A2": {
+    "cffex_if_60m_spans": [
+      "09:30->10:30",
+      "10:30->11:30",
+      "13:00->14:00",
+      "14:00->15:00"
+    ],
+    "cffex_if_ok": true,
+    "cffex_t_60m_spans": [
+      [
+        "09:15->10:15",
+        60
+      ],
+      [
+        "10:15->11:15",
+        60
+      ],
+      [
+        "11:15->13:45",
+        60
+      ],
+      [
+        "13:45->14:45",
+        60
+      ],
+      [
+        "14:45->15:15",
+        30
+      ]
+    ],
+    "cffex_t_ok": true,
+    "gate": "G-A2_cross_break_and_cffex_open_boundaries",
+    "passed": true,
+    "shfe_ru2005_2019_12_10": {
+      "10m": {
+        "bars_in_day": 35,
+        "expected_all_matched": true
+      },
+      "120m": {
+        "bars_in_day": 3,
+        "expected_all_matched": true
+      },
+      "240m": {
+        "bars_in_day": 2,
+        "expected_all_matched": true
+      },
+      "30m": {
+        "bars_in_day": 12,
+        "expected_all_matched": true
+      }
+    }
+  },
+  "G_A3": {
+    "complete_active_buckets_post_bar0": 352244,
+    "complete_active_post_bar0_ohlc_errors": 0,
+    "contracts_reconciled": 103,
+    "gate": "G-A3_same_contract_5m_to_15m_ohlc_zero_error",
+    "passed": true,
+    "raw_archive_defect_counts": {
+      "CONTRACT_BAR0_NO_PREV_CLOSE_LISTING_FLAT": 2,
+      "MISSING_PRE20_5M_SOURCE": 1,
+      "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION": 19
+    },
+    "raw_archive_defects": [
+      {
+        "category": "MISSING_PRE20_5M_SOURCE",
+        "contract_id": "CZCE.OI701",
+        "detail": "Contract has 0 pre-2020 bars in 5m.parquet (and 0 in 1m/3m); honestly left empty for intraday.",
+        "native_15m_pre20_bars": 3578,
+        "symbol": "CZCE.OI"
+      },
+      {
+        "agg_ohlc_int": [
+          6820000,
+          6840000,
+          6780000,
+          6800000
+        ],
+        "bar_idx": 0,
+        "bar_minutes": 15,
+        "category": "CONTRACT_BAR0_NO_PREV_CLOSE_LISTING_FLAT",
+        "contract_id": "DCE.jm1701",
+        "native_ohlc_int": [
+          6840000,
+          6840000,
+          6780000,
+          6800000
+        ],
+        "open_ts_bj": "2016-05-17 09:00",
+        "symbol": "DCE.jm"
+      },
+      {
+        "agg_ohlc_int": [
+          704100000,
+          704200000,
+          703500000,
+          703700000
+        ],
+        "bar_idx": 2289,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1605",
+        "native_ohlc_int": [
+          704100000,
+          704200000,
+          701200000,
+          701400000
+        ],
+        "open_ts_bj": "2016-04-26 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          793700000,
+          794900000,
+          793700000,
+          793900000
+        ],
+        "bar_idx": 4493,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1609",
+        "native_ohlc_int": [
+          793700000,
+          794900000,
+          792800000,
+          793000000
+        ],
+        "open_ts_bj": "2016-08-18 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          945100000,
+          945100000,
+          943500000,
+          943700000
+        ],
+        "bar_idx": 4602,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1701",
+        "native_ohlc_int": [
+          945100000,
+          945100000,
+          943100000,
+          944900000
+        ],
+        "open_ts_bj": "2016-12-15 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          766100000,
+          766100000,
+          765000000,
+          765700000
+        ],
+        "bar_idx": 4539,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1705",
+        "native_ohlc_int": [
+          766100000,
+          766100000,
+          763300000,
+          764700000
+        ],
+        "open_ts_bj": "2017-04-20 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          901400000,
+          901800000,
+          900600000,
+          901100000
+        ],
+        "bar_idx": 4648,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1709",
+        "native_ohlc_int": [
+          901400000,
+          901800000,
+          900100000,
+          900900000
+        ],
+        "open_ts_bj": "2017-08-22 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          959700000,
+          960500000,
+          959200000,
+          960000000
+        ],
+        "bar_idx": 4184,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1801",
+        "native_ohlc_int": [
+          959700000,
+          960500000,
+          958000000,
+          958300000
+        ],
+        "open_ts_bj": "2017-11-25 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          1015800000,
+          1016500000,
+          1015600000,
+          1016400000
+        ],
+        "bar_idx": 4478,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1805",
+        "native_ohlc_int": [
+          1015800000,
+          1017600000,
+          1015400000,
+          1015700000
+        ],
+        "open_ts_bj": "2018-03-22 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          1147500000,
+          1148600000,
+          1147300000,
+          1147800000
+        ],
+        "bar_idx": 3888,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1807",
+        "native_ohlc_int": [
+          1147500000,
+          1148600000,
+          1146900000,
+          1147100000
+        ],
+        "open_ts_bj": "2018-06-21 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          1074100000,
+          1074600000,
+          1073700000,
+          1074600000
+        ],
+        "bar_idx": 3331,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1809",
+        "native_ohlc_int": [
+          1074100000,
+          1077500000,
+          1073700000,
+          1076300000
+        ],
+        "open_ts_bj": "2018-08-16 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          988800000,
+          990000000,
+          988800000,
+          989100000
+        ],
+        "bar_idx": 3672,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1811",
+        "native_ohlc_int": [
+          988800000,
+          990000000,
+          987600000,
+          988000000
+        ],
+        "open_ts_bj": "2018-10-30 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          902400000,
+          902800000,
+          902300000,
+          902300000
+        ],
+        "bar_idx": 3316,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1901",
+        "native_ohlc_int": [
+          902400000,
+          903200000,
+          902300000,
+          902600000
+        ],
+        "open_ts_bj": "2018-12-25 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          997400000,
+          997800000,
+          993600000,
+          994700000
+        ],
+        "bar_idx": 4353,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1905",
+        "native_ohlc_int": [
+          997400000,
+          997800000,
+          993600000,
+          993700000
+        ],
+        "open_ts_bj": "2019-04-19 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          986700000,
+          986800000,
+          986300000,
+          986300000
+        ],
+        "bar_idx": 2804,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1906",
+        "native_ohlc_int": [
+          986700000,
+          986800000,
+          986100000,
+          986500000
+        ],
+        "open_ts_bj": "2019-05-29 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          1420700000,
+          1425100000,
+          1420700000,
+          1424400000
+        ],
+        "bar_idx": 3006,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1910",
+        "native_ohlc_int": [
+          1420700000,
+          1425100000,
+          1420700000,
+          1423700000
+        ],
+        "open_ts_bj": "2019-09-12 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          1362400000,
+          1362400000,
+          1361500000,
+          1362200000
+        ],
+        "bar_idx": 3021,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1911",
+        "native_ohlc_int": [
+          1362400000,
+          1363900000,
+          1360400000,
+          1362400000
+        ],
+        "open_ts_bj": "2019-10-26 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          1152400000,
+          1152600000,
+          1152100000,
+          1152100000
+        ],
+        "bar_idx": 2727,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.ni1912",
+        "native_ohlc_int": [
+          1152400000,
+          1153400000,
+          1152000000,
+          1152000000
+        ],
+        "open_ts_bj": "2019-11-26 00:00",
+        "symbol": "SHFE.ni"
+      },
+      {
+        "agg_ohlc_int": [
+          1482500000,
+          1498300000,
+          1482500000,
+          1490600000
+        ],
+        "bar_idx": 0,
+        "bar_minutes": 15,
+        "category": "CONTRACT_BAR0_NO_PREV_CLOSE_LISTING_FLAT",
+        "contract_id": "SHFE.sn1709",
+        "native_ohlc_int": [
+          1498300000,
+          1498300000,
+          1490600000,
+          1490600000
+        ],
+        "open_ts_bj": "2017-02-03 09:00",
+        "symbol": "SHFE.sn"
+      },
+      {
+        "agg_ohlc_int": [
+          1422600000,
+          1422600000,
+          1422600000,
+          1422600000
+        ],
+        "bar_idx": 4617,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.sn1809",
+        "native_ohlc_int": [
+          1422600000,
+          1427400000,
+          1422600000,
+          1427400000
+        ],
+        "open_ts_bj": "2018-09-05 00:00",
+        "symbol": "SHFE.sn"
+      },
+      {
+        "agg_ohlc_int": [
+          1432500000,
+          1432500000,
+          1432500000,
+          1432500000
+        ],
+        "bar_idx": 4509,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.sn1901",
+        "native_ohlc_int": [
+          1432500000,
+          1432500000,
+          1432300000,
+          1432300000
+        ],
+        "open_ts_bj": "2018-12-26 00:00",
+        "symbol": "SHFE.sn"
+      },
+      {
+        "agg_ohlc_int": [
+          1461200000,
+          1461200000,
+          1461200000,
+          1461200000
+        ],
+        "bar_idx": 4539,
+        "bar_minutes": 5,
+        "category": "RAW_ARCHIVE_FILE_TAIL_5M_TRUNCATION",
+        "contract_id": "SHFE.sn1905",
+        "native_ohlc_int": [
+          1461200000,
+          1462800000,
+          1461200000,
+          1462800000
+        ],
+        "open_ts_bj": "2019-04-30 00:00",
+        "symbol": "SHFE.sn"
+      }
+    ],
+    "total_native_15m_bars": 352377
+  },
+  "G_A4": {
+    "firewall_negative_probes": {
+      "all_passed": true,
+      "probes": [
+        {
+          "actual_code": "DENY_BLACKLIST_H20",
+          "expected_code": "DENY_BLACKLIST_H20",
+          "passed": true,
+          "probe": "block_h20",
+          "rule": "H20"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_TRIAGE",
+          "expected_code": "DENY_BLACKLIST_TRIAGE",
+          "passed": true,
+          "probe": "block_triage_pool",
+          "rule": "triage_*"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_TRIAGE",
+          "expected_code": "DENY_BLACKLIST_TRIAGE",
+          "passed": true,
+          "probe": "block_triage_bar",
+          "rule": "triage_*"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_OPPORTUNITY_INDEX",
+          "expected_code": "DENY_BLACKLIST_OPPORTUNITY_INDEX",
+          "passed": true,
+          "probe": "block_opportunity_index",
+          "rule": "opportunity_index"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_GE2020",
+          "expected_code": "DENY_BLACKLIST_GE2020",
+          "passed": true,
+          "probe": "block_oot_2025",
+          "rule": ">=2020"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_GE2020",
+          "expected_code": "DENY_BLACKLIST_GE2020",
+          "passed": true,
+          "probe": "block_vault_2026",
+          "rule": ">=2020"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_GE2020",
+          "expected_code": "DENY_BLACKLIST_GE2020",
+          "passed": true,
+          "probe": "block_ge2020_year",
+          "rule": ">=2020"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_Y_LABEL",
+          "expected_code": "DENY_BLACKLIST_Y_LABEL",
+          "passed": true,
+          "probe": "block_y_labels_file",
+          "rule": "Y_LABEL"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_Y_LABEL",
+          "expected_code": "DENY_BLACKLIST_Y_LABEL",
+          "passed": true,
+          "probe": "block_real_y_file",
+          "rule": "Y_LABEL"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_Y_LABEL",
+          "expected_code": "DENY_BLACKLIST_Y_LABEL",
+          "passed": true,
+          "probe": "block_future_return_file",
+          "rule": "Y_LABEL"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_FORBIDDEN_SYMBOL",
+          "expected_code": "DENY_BLACKLIST_FORBIDDEN_SYMBOL",
+          "passed": true,
+          "probe": "block_t5_symbol_im",
+          "rule": "T5_OR_AU_AG"
+        },
+        {
+          "actual_code": "DENY_BLACKLIST_FORBIDDEN_SYMBOL",
+          "expected_code": "DENY_BLACKLIST_FORBIDDEN_SYMBOL",
+          "passed": true,
+          "probe": "block_gold_symbol_au",
+          "rule": "T5_OR_AU_AG"
+        },
+        {
+          "actual_code": "DENY_OUTSIDE_WHITELIST",
+          "expected_code": "DENY_OUTSIDE_WHITELIST",
+          "passed": true,
+          "probe": "block_non_whitelisted_rb",
+          "rule": "STRICT_WHITELIST"
+        },
+        {
+          "actual_code": "DENY_WRITE_OUTSIDE_CARD",
+          "expected_code": "DENY_WRITE_OUTSIDE_CARD",
+          "passed": true,
+          "probe": "block_write_now_md",
+          "rule": "WRITE_CONFINEMENT"
+        },
+        {
+          "actual_code": "DENY_WRITE_OUTSIDE_CARD",
+          "expected_code": "DENY_WRITE_OUTSIDE_CARD",
+          "passed": true,
+          "probe": "block_write_ledger",
+          "rule": "WRITE_CONFINEMENT"
+        },
+        {
+          "actual_code": "DENY_WRITE_OUTSIDE_CARD",
+          "expected_code": "DENY_WRITE_OUTSIDE_CARD",
+          "passed": true,
+          "probe": "block_write_v22_frozen",
+          "rule": "WRITE_CONFINEMENT"
+        },
+        {
+          "actual_code": "DENY_FORBIDDEN_COLUMN",
+          "expected_code": "DENY_FORBIDDEN_COLUMN",
+          "passed": true,
+          "probe": "block_col_volume"
+        },
+        {
+          "actual_code": "DENY_PRE20_CUTOFF_EXCEEDED",
+          "expected_code": "DENY_PRE20_CUTOFF_EXCEEDED",
+          "passed": true,
+          "probe": "block_ts_ge_1577836800"
+        }
+      ],
+      "probes_passed": 18,
+      "probes_total": 18
+    },
+    "passed": true,
+    "public_hygiene_scan": {
+      "files_scanned": 7,
+      "passed": true,
+      "violations": []
+    },
+    "research_audit_check": {
+      "drift_or_missing": {},
+      "drift_or_missing_count": 0,
+      "passed": true,
+      "records": 38
+    },
+    "unexpected_firewall_denials": 0,
+    "upstream_readonly_dual_check": {
+      "all_passed": true,
+      "file_count": 15,
+      "post_all_matched": true,
+      "pre_all_matched": true,
+      "pre_post_identical": true
+    }
+  },
+  "base_spec_version": "V2.2",
+  "finished_utc": "2026-12-24T04:01:43Z",
+  "gate_summary": {
+    "G-A1_session_bars_timestamp_zero_mismatch": true,
+    "G-A2_cross_break_and_cffex_open_boundaries": true,
+    "G-A3_same_contract_15m_ohlc_zero_error": true,
+    "G-A4_zero_pollution_and_audit_zero_drift": true
+  },
+  "overall_passed": true,
+  "performance": {
+    "peak_rss_mb": 156.67,
+    "rss_budget_mb": 1200.0,
+    "wallclock_sec": 52.8678,
+    "within_budget": true
+  },
+  "schema_version": "D13_MT1_EXT_V3_STEP_A_AGGREGATOR_RECEIPT_V2_3",
+  "single_tf_12_stream_load_sanity": {
+    "all_strictly_pre20": true,
+    "global_max_close_ts": 1577822400,
+    "partition_count": 12,
+    "partitions": {
+      "10m": {
+        "bars_total": 534979,
+        "contracts_loaded": 103,
+        "max_close_ts": 1577804400,
+        "min_bar_fill_ratio": 0.5,
+        "obs_blocks_total": 103,
+        "origin": "canonical_session_elapsed_from_same_contract_5m",
+        "strictly_pre20": true,
+        "v_valid_bars": 523874
+      },
+      "120m": {
+        "bars_total": 49191,
+        "contracts_loaded": 103,
+        "max_close_ts": 1577804400,
+        "min_bar_fill_ratio": 0.125,
+        "obs_blocks_total": 103,
+        "origin": "canonical_session_elapsed_from_same_contract_5m",
+        "strictly_pre20": true,
+        "v_valid_bars": 42995
+      },
+      "15m": {
+        "bars_total": 352377,
+        "contracts_loaded": 103,
+        "max_close_ts": 1577804400,
+        "min_bar_fill_ratio": 0.333333,
+        "obs_blocks_total": 103,
+        "origin": "canonical_session_elapsed_from_same_contract_5m",
+        "strictly_pre20": true,
+        "v_valid_bars": 344165
+      },
+      "1d": {
+        "bars_total": 13161,
+        "contracts_loaded": 104,
+        "max_close_ts": 1577804400,
+        "min_bar_fill_ratio": 1.0,
+        "obs_blocks_total": 104,
+        "origin": "native_same_contract_official_1d",
+        "strictly_pre20": true,
+        "v_valid_bars": 6968
+      },
+      "240m": {
+        "bars_total": 26740,
+        "contracts_loaded": 103,
+        "max_close_ts": 1577804400,
+        "min_bar_fill_ratio": 0.0625,
+        "obs_blocks_total": 103,
+        "origin": "canonical_session_elapsed_from_same_contract_5m",
+        "strictly_pre20": true,
+        "v_valid_bars": 20585
+      },
+      "2d": {
+        "bars_total": 716,
+        "contracts_loaded": 1,
+        "max_close_ts": 1577577600,
+        "min_bar_fill_ratio": 1.0,
+        "obs_blocks_total": 2,
+        "origin": "native_mt4_oilusd_pre20",
+        "strictly_pre20": true,
+        "v_valid_bars": 596
+      },
+      "30m": {
+        "bars_total": 182632,
+        "contracts_loaded": 103,
+        "max_close_ts": 1577804400,
+        "min_bar_fill_ratio": 0.166667,
+        "obs_blocks_total": 103,
+        "origin": "canonical_session_elapsed_from_same_contract_5m",
+        "strictly_pre20": true,
+        "v_valid_bars": 175827
+      },
+      "5m": {
+        "bars_total": 1057071,
+        "contracts_loaded": 103,
+        "max_close_ts": 1577804400,
+        "min_bar_fill_ratio": 1.0,
+        "obs_blocks_total": 103,
+        "origin": "native_same_contract_5m",
+        "strictly_pre20": true,
+        "v_valid_bars": 1017589
+      },
+      "60m": {
+        "bars_total": 94117,
+        "contracts_loaded": 103,
+        "max_close_ts": 1577804400,
+        "min_bar_fill_ratio": 0.083333,
+        "obs_blocks_total": 103,
+        "origin": "canonical_session_elapsed_from_same_contract_5m",
+        "strictly_pre20": true,
+        "v_valid_bars": 87755
+      },
+      "D1": {
+        "bars_total": 1432,
+        "contracts_loaded": 1,
+        "max_close_ts": 1577750400,
+        "min_bar_fill_ratio": 1.0,
+        "obs_blocks_total": 2,
+        "origin": "native_mt4_oilusd_pre20",
+        "strictly_pre20": true,
+        "v_valid_bars": 1312
+      },
+      "H4": {
+        "bars_total": 644,
+        "contracts_loaded": 1,
+        "max_close_ts": 1577822400,
+        "min_bar_fill_ratio": 1.0,
+        "obs_blocks_total": 5,
+        "origin": "native_mt4_oilusd_pre20",
+        "strictly_pre20": true,
+        "v_valid_bars": 383
+      },
+      "W1": {
+        "bars_total": 288,
+        "contracts_loaded": 1,
+        "max_close_ts": 1577577600,
+        "min_bar_fill_ratio": 1.0,
+        "obs_blocks_total": 1,
+        "origin": "native_mt4_oilusd_pre20",
+        "strictly_pre20": true,
+        "v_valid_bars": 228
+      }
+    }
+  },
+  "stage": "STEP_A",
+  "started_utc": "2026-12-24T04:00:51Z",
+  "version": "V2.3",
+  "work_order_id": "D13-MT1-EXT-V3-02",
+  "zero_intraday_atomic_contracts": [
+    {
+      "contract_id": "CZCE.OI101",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI105",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI109",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI201",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI205",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI209",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI301",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI305",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI309",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI401",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI405",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI409",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI501",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI505",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI509",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI601",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 0,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    },
+    {
+      "contract_id": "CZCE.OI701",
+      "policy": "HONEST_ZERO_INTRADAY_BARS_RETAIN_OFFICIAL_1D_ONLY",
+      "pre20_1d_bars": 244,
+      "pre20_1m_bars": 0,
+      "pre20_3m_bars": 0,
+      "pre20_5m_bars": 0,
+      "symbol": "CZCE.OI"
+    }
+  ]
+}

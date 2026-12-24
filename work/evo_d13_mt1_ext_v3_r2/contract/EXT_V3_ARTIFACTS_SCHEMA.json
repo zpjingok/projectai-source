@@ -1,0 +1,2578 @@
+{
+  "all_single_tf_partitions_12": [
+    "5m",
+    "10m",
+    "15m",
+    "30m",
+    "60m",
+    "120m",
+    "240m",
+    "1d",
+    "H4",
+    "D1",
+    "2d",
+    "W1"
+  ],
+  "audit_only_column_count": 43,
+  "authorized_adjacent_pairs_10": [
+    [
+      3,
+      5
+    ],
+    [
+      5,
+      10
+    ],
+    [
+      10,
+      20
+    ],
+    [
+      20,
+      35
+    ],
+    [
+      35,
+      50
+    ],
+    [
+      50,
+      60
+    ],
+    [
+      60,
+      120
+    ],
+    [
+      120,
+      168
+    ],
+    [
+      168,
+      300
+    ],
+    [
+      300,
+      600
+    ]
+  ],
+  "base_spec_version": "V2.2",
+  "continuous_feature_storage_dtype": "float32",
+  "domestic_tfs_8": [
+    "5m",
+    "10m",
+    "15m",
+    "30m",
+    "60m",
+    "120m",
+    "240m",
+    "1d"
+  ],
+  "external_oilusd_tfs_4": [
+    "H4",
+    "D1",
+    "2d",
+    "W1"
+  ],
+  "feature_parquet_column_count": 192,
+  "feature_parquet_columns": [
+    {
+      "dimensionless": false,
+      "dtype": "string",
+      "name": "symbol",
+      "prediction_input_allowed": false,
+      "unit": "identity",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "string",
+      "name": "contract_id",
+      "prediction_input_allowed": false,
+      "unit": "identity",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "string",
+      "name": "timeframe",
+      "prediction_input_allowed": false,
+      "unit": "identity",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "obs_block_id",
+      "prediction_input_allowed": false,
+      "unit": "block_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "obs_idx_in_block",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "open_ts",
+      "prediction_input_allowed": false,
+      "unit": "epoch_sec_shanghai",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "close_ts",
+      "prediction_input_allowed": false,
+      "unit": "epoch_sec_shanghai",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int8",
+      "name": "direction",
+      "prediction_input_allowed": false,
+      "unit": "bilateral_sign",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "streak_valid",
+      "prediction_input_allowed": false,
+      "unit": "bar_count",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int32",
+      "name": "bar_minutes",
+      "prediction_input_allowed": false,
+      "unit": "audit_only_bar_minutes",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "bar_fill_ratio",
+      "prediction_input_allowed": false,
+      "unit": "audit_only_bar_completeness_ratio",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma3_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma3_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma5_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma5_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma10_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma10_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma20_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma20_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma35_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma35_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma50_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma50_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma60_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma60_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma120_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma120_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma168_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma168_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma300_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma300_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma600_tau_act_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "ma600_tau_weak_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_3_5_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_5_10_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_10_20_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_20_35_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_35_50_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_50_60_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_60_120_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_120_168_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_168_300_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": false,
+      "dtype": "int64",
+      "name": "pair_300_600_tau_break_obs_idx",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "eta_t",
+      "prediction_input_allowed": true,
+      "unit": "tick_over_atr60",
+      "view": "VIEW_RESOLUTION_IMPULSE"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "v_valid",
+      "prediction_input_allowed": true,
+      "unit": "bool_gate",
+      "view": "VIEW_RESOLUTION_IMPULSE"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "bar_body_atr60",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_RESOLUTION_IMPULSE"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "clv_dir",
+      "prediction_input_allowed": true,
+      "unit": "clv_ratio",
+      "view": "VIEW_RESOLUTION_IMPULSE"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma3_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma3_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma3_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma3_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma3_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma3_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma3_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma3_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma3_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma3_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma5_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma5_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma5_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma5_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma5_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma5_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma5_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma5_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma5_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma5_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma10_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma10_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma10_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma10_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma10_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma10_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma10_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma10_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma10_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma10_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma20_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma20_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma20_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma20_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma20_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma20_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma20_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma20_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma20_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma20_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma35_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma35_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma35_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma35_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma35_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma35_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma35_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma35_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma35_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma35_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma50_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma50_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma50_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma50_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma50_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma50_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma50_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma50_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma50_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma50_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma60_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma60_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma60_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma60_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma60_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma60_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma60_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma60_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma60_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma60_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma120_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma120_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma120_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma120_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma120_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma120_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma120_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma120_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma120_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma120_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma168_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma168_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma168_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma168_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma168_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma168_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma168_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma168_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma168_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma168_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma300_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma300_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma300_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma300_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma300_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma300_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma300_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma300_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma300_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma300_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma600_z_curv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma600_z_vel",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma600_z_act",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma600_z_past",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma600_z_tw_m3",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma600_z_tw_prop",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma600_z_close",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "ma600_z_adv",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "ma600_l_act",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "ma600_passive_dropoff_drift",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_3_5_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_3_5_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_3_5_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_5_10_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_5_10_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_5_10_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_10_20_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_10_20_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_10_20_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_20_35_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_20_35_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_20_35_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_35_50_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_35_50_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_35_50_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_50_60_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_50_60_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_50_60_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_60_120_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_60_120_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_60_120_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_120_168_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_120_168_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_120_168_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_168_300_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_168_300_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_168_300_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "int8",
+      "name": "pair_300_600_state",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_300_600_ratio",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "pair_300_600_gap_g",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "rail_10_20_open",
+      "prediction_input_allowed": true,
+      "unit": "bool_gate",
+      "view": "VIEW_RAIL_COIL"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "rail_10_20_rho_adv",
+      "prediction_input_allowed": true,
+      "unit": "rail_depth_ratio",
+      "view": "VIEW_RAIL_COIL"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "rail_10_20_touch_valid",
+      "prediction_input_allowed": true,
+      "unit": "bool_gate",
+      "view": "VIEW_RAIL_COIL"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "bool",
+      "name": "rail_10_20_break",
+      "prediction_input_allowed": true,
+      "unit": "bool_gate",
+      "view": "VIEW_RAIL_COIL"
+    },
+    {
+      "dimensionless": true,
+      "dtype": "float32",
+      "name": "w_coil_tilde_5_10_20",
+      "prediction_input_allowed": true,
+      "unit": "brownian_coil_ratio",
+      "view": "VIEW_RAIL_COIL"
+    }
+  ],
+  "forbid_55_pair_parquet_materialization": true,
+  "forbid_fixed_tf_pair_materialization": true,
+  "htf_anchor_cache_spec": {
+    "actual_cache_count": 11,
+    "actual_total_bytes": 54901555,
+    "actual_total_mb": 52.3582,
+    "anchor_tfs_11": [
+      "10m",
+      "15m",
+      "30m",
+      "60m",
+      "120m",
+      "240m",
+      "1d",
+      "H4",
+      "D1",
+      "2d",
+      "W1"
+    ],
+    "arrays": {
+      "close_int": "int64[n_bars]",
+      "close_ts": "int64[n_bars]",
+      "contract_code": "int16[n_bars]",
+      "contract_vocab": "str[n_contracts]",
+      "obs_block_id": "int32[n_bars]",
+      "periods": "int32[11]",
+      "safe_atr60_int": "float64[n_bars]",
+      "sma11_int": "float64[n_bars, 11]",
+      "streak_valid": "int32[n_bars]",
+      "timeframe": "str"
+    },
+    "forbid_c_roll11_matrix": true,
+    "max_total_bytes": 125829120,
+    "max_total_mb": 120.0,
+    "rollout_index_rule": "O(1) 1D close_int[u_last - p + 1] under same obs_block_id lock",
+    "storage_mode": "per_htf_single_side_compressed_npz",
+    "within_budget": true
+  },
+  "pair55_npz_layout": {
+    "arrays": {
+      "close_ts": "int64[n_bars]",
+      "ratio": "float32[2, 55, n_bars]",
+      "state_code": "int8[2, 55, n_bars]",
+      "tau_break_obs_idx": "int32[2, 55, n_bars]"
+    },
+    "storage_mode": "per_tf_symbol_compressed_npz"
+  },
+  "parquet_compression": "zstd",
+  "partitions": {
+    "10m": {
+      "contracts_or_streams_built": 103,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=10m/ext_v3_features.parquet",
+        "rows": 1069958,
+        "sha256": "1e4216b59eac0dab82bc2ca6af3e0645bfd62e6493db4129a21b7a1aab638acc",
+        "size_bytes": 563135984
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 534979,
+        "contracts_count": 103,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=10m/htf_anchor_cache.npz",
+        "sha256": "f030ba1a2a9ce7d10cb7a7b5d8f0e2538aa1f241eb363a5db9109a970ee11c4a",
+        "size_bytes": 23454174
+      },
+      "market_group": "CN_FUTURES_D10",
+      "origin": "canonical_session_elapsed_from_same_contract_5m",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 53867,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_CZCE_OI.npz",
+          "sha256": "5d9813310aea7c67a668444497f1e2babf1ca0843f8594afb4d0d94449967c8d",
+          "size_bytes": 3786050,
+          "symbol": "CZCE.OI"
+        },
+        {
+          "bars_single_side": 618,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_CZCE_SA.npz",
+          "sha256": "0ac4af9d518875aec3ac2a4916817f6bdccbc0a46cb8407c04244c6fe9c73b0a",
+          "size_bytes": 24326,
+          "symbol": "CZCE.SA"
+        },
+        {
+          "bars_single_side": 66880,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_DCE_jm.npz",
+          "sha256": "983cef26ff69be624960ac1f75332b06a325edf99f1b78c2fed4a9d9ea07e500",
+          "size_bytes": 4648956,
+          "symbol": "DCE.jm"
+        },
+        {
+          "bars_single_side": 66301,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_DCE_p.npz",
+          "sha256": "6027a3cc9773c8daa73020e2eff7071b17f6a7f2186e8626285f20f670a11196",
+          "size_bytes": 4916543,
+          "symbol": "DCE.p"
+        },
+        {
+          "bars_single_side": 76311,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_INE_sc.npz",
+          "sha256": "e54d1ef5c561442ad342c9932579330db7bd41e198b2a4aa9714bdbe1b71215b",
+          "size_bytes": 5278489,
+          "symbol": "INE.sc"
+        },
+        {
+          "bars_single_side": 105960,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_SHFE_ni.npz",
+          "sha256": "c44d38fb6c7c2c16999ed8d115c037e2c8420a08b521a70d6da7a3b67a13a05d",
+          "size_bytes": 7227774,
+          "symbol": "SHFE.ni"
+        },
+        {
+          "bars_single_side": 62322,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_SHFE_ru.npz",
+          "sha256": "835b694cebb18b5156c73c0b46d0ea6842ec68e48a446f2edfb76a6aaf12b204",
+          "size_bytes": 4296752,
+          "symbol": "SHFE.ru"
+        },
+        {
+          "bars_single_side": 86082,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_SHFE_sn.npz",
+          "sha256": "0d27bd474e42c14cd895a66098be192cedf4ad954a90bfe4376a66d5552f9d65",
+          "size_bytes": 6008781,
+          "symbol": "SHFE.sn"
+        },
+        {
+          "bars_single_side": 16638,
+          "rel_path": "private_local/mt1_v3_tables/tf=10m/pair55_clocks_SHFE_sp.npz",
+          "sha256": "79c3ef27e179cee864ab00cc293c575c269f9b062726f39333f403b7e16db8a2",
+          "size_bytes": 1112959,
+          "symbol": "SHFE.sp"
+        }
+      ],
+      "timeframe": "10m"
+    },
+    "120m": {
+      "contracts_or_streams_built": 103,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=120m/ext_v3_features.parquet",
+        "rows": 98382,
+        "sha256": "0e358f915d1fb5ebd11fe83cd3ae947653983b9a9b5dfbac65f7abfdc936541c",
+        "size_bytes": 42538438
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 49191,
+        "contracts_count": 103,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=120m/htf_anchor_cache.npz",
+        "sha256": "580f409842c514564537386498aeebe620c2dace691170a2791d98d4fdd276a4",
+        "size_bytes": 2001287
+      },
+      "market_group": "CN_FUTURES_D10",
+      "origin": "canonical_session_elapsed_from_same_contract_5m",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 5639,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_CZCE_OI.npz",
+          "sha256": "4ccc1115c788a0c5e63461215091798aba554ea560d530d5f744181492988380",
+          "size_bytes": 167389,
+          "symbol": "CZCE.OI"
+        },
+        {
+          "bars_single_side": 56,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_CZCE_SA.npz",
+          "sha256": "d2b5e9fd9a20c13074574e090aa0e0feeac8e69fbaa7a82a9ba56b472d2ca50e",
+          "size_bytes": 1163,
+          "symbol": "CZCE.SA"
+        },
+        {
+          "bars_single_side": 6794,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_DCE_jm.npz",
+          "sha256": "7ac12df87f7bf6277a371c4470a407870cefd5aec7dc9ca99289a9d2a5454682",
+          "size_bytes": 201592,
+          "symbol": "DCE.jm"
+        },
+        {
+          "bars_single_side": 6731,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_DCE_p.npz",
+          "sha256": "6351733044f22b049a1a4990c89a64a1b7f659cf224b4c10fd30c21e00f867d1",
+          "size_bytes": 197981,
+          "symbol": "DCE.p"
+        },
+        {
+          "bars_single_side": 6820,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_INE_sc.npz",
+          "sha256": "2ca4a95fd1af049fe7e02499be745c5b2c9a3c127cd4038860302fc5a820e140",
+          "size_bytes": 180599,
+          "symbol": "INE.sc"
+        },
+        {
+          "bars_single_side": 9039,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_SHFE_ni.npz",
+          "sha256": "28d93afc12ee4db598b19e4c0bc00581645f5793aaf178d8f48016dccc705e8e",
+          "size_bytes": 236438,
+          "symbol": "SHFE.ni"
+        },
+        {
+          "bars_single_side": 5344,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_SHFE_ru.npz",
+          "sha256": "10a1a5c705292637496b5ce2412bb10780e7dbedb8034fb83348b6ebb919739a",
+          "size_bytes": 144933,
+          "symbol": "SHFE.ru"
+        },
+        {
+          "bars_single_side": 7340,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_SHFE_sn.npz",
+          "sha256": "ccd0c8bc883d601ffd91c098ed1b86bc271adcf4a08fd2930174b64a1624face",
+          "size_bytes": 220783,
+          "symbol": "SHFE.sn"
+        },
+        {
+          "bars_single_side": 1428,
+          "rel_path": "private_local/mt1_v3_tables/tf=120m/pair55_clocks_SHFE_sp.npz",
+          "sha256": "144952f1b6abbebb7d998bb4b2d010b674067e38003d9db9e719951ff5e12623",
+          "size_bytes": 39547,
+          "symbol": "SHFE.sp"
+        }
+      ],
+      "timeframe": "120m"
+    },
+    "15m": {
+      "contracts_or_streams_built": 103,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=15m/ext_v3_features.parquet",
+        "rows": 704754,
+        "sha256": "3f5d04f96113e87bf49b98b793510f07450c627238db8d710a7e54f0f0c9a5d1",
+        "size_bytes": 371016065
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 352377,
+        "contracts_count": 103,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=15m/htf_anchor_cache.npz",
+        "sha256": "ee840d3a8205c06bbc71c5880e47f08081da57d980f12efe86de6a5c8c0cce65",
+        "size_bytes": 15659035
+      },
+      "market_group": "CN_FUTURES_D10",
+      "origin": "canonical_session_elapsed_from_same_contract_5m",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 35433,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_CZCE_OI.npz",
+          "sha256": "59aae00dcd586037b46af0a43ec1b6035239468bbd9ca4040b69f2ca546e00e7",
+          "size_bytes": 2005129,
+          "symbol": "CZCE.OI"
+        },
+        {
+          "bars_single_side": 406,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_CZCE_SA.npz",
+          "sha256": "26ae8579de602e243011cc08a886e0ea958753310aa49a867c7c33604c508384",
+          "size_bytes": 15750,
+          "symbol": "CZCE.SA"
+        },
+        {
+          "bars_single_side": 43985,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_DCE_jm.npz",
+          "sha256": "9971df4b623af91abf4f70c78ffae46d6377c5eca687617407995692b42dee84",
+          "size_bytes": 2366041,
+          "symbol": "DCE.jm"
+        },
+        {
+          "bars_single_side": 43604,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_DCE_p.npz",
+          "sha256": "cb7d216c381409dc26c8cff8b6c0b12ac4cd44c1d676232099f6602aba2ea535",
+          "size_bytes": 2523487,
+          "symbol": "DCE.p"
+        },
+        {
+          "bars_single_side": 50411,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_INE_sc.npz",
+          "sha256": "01bccf51e0ba45080590ae07b011c6869ec3fef55d94356ae2dbf6296a76c6e2",
+          "size_bytes": 2696290,
+          "symbol": "INE.sc"
+        },
+        {
+          "bars_single_side": 69884,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_SHFE_ni.npz",
+          "sha256": "49b564df7a84c198a426fb0f1a41725fc3834222ca4b2f0005d6ae1eec6b0914",
+          "size_bytes": 4083313,
+          "symbol": "SHFE.ni"
+        },
+        {
+          "bars_single_side": 40949,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_SHFE_ru.npz",
+          "sha256": "48a929a704c04f241fcbfb00d1cbdf9d5606940265717441f68df82eb8a54b29",
+          "size_bytes": 2172515,
+          "symbol": "SHFE.ru"
+        },
+        {
+          "bars_single_side": 56773,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_SHFE_sn.npz",
+          "sha256": "8a56da62426a9072e79f6d1dd164c55f39654f0595746265b06df71ae71c0037",
+          "size_bytes": 3842669,
+          "symbol": "SHFE.sn"
+        },
+        {
+          "bars_single_side": 10932,
+          "rel_path": "private_local/mt1_v3_tables/tf=15m/pair55_clocks_SHFE_sp.npz",
+          "sha256": "7078473a6feb2c4e8ca19b3f5e27014baf6fd6176b31a5ce4b116f42cd1d9d78",
+          "size_bytes": 621669,
+          "symbol": "SHFE.sp"
+        }
+      ],
+      "timeframe": "15m"
+    },
+    "1d": {
+      "contracts_or_streams_built": 104,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=1d/ext_v3_features.parquet",
+        "rows": 26322,
+        "sha256": "9c7ab9d5a5dd00c67495f18dbfa329ce810e5ed5496121f087350d9420eaedac",
+        "size_bytes": 9106192
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 13161,
+        "contracts_count": 104,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=1d/htf_anchor_cache.npz",
+        "sha256": "24086bc31203c34efc7a1be2a497359355976220fd21f8ec4fb16855ddcfd762",
+        "size_bytes": 393060
+      },
+      "market_group": "CN_FUTURES_D10",
+      "origin": "native_same_contract_official_1d",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 1686,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_CZCE_OI.npz",
+          "sha256": "758d0c9d3c72f60c7dd2e36735ce52c7a6a0bd82fff66c4c547689a0c3556a29",
+          "size_bytes": 33804,
+          "symbol": "CZCE.OI"
+        },
+        {
+          "bars_single_side": 18,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_CZCE_SA.npz",
+          "sha256": "fb686f57acd6fde78d0b1a286d125b488d54237fe268c44d67d2ba2b50d252c7",
+          "size_bytes": 984,
+          "symbol": "CZCE.SA"
+        },
+        {
+          "bars_single_side": 1815,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_DCE_jm.npz",
+          "sha256": "e6c9461fe2a1f782152312d8e14015849bfab228e3d08254d177c656d9a99b0f",
+          "size_bytes": 33676,
+          "symbol": "DCE.jm"
+        },
+        {
+          "bars_single_side": 1799,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_DCE_p.npz",
+          "sha256": "f2ba64de4629ddfcc38d9135c290ba5b47aebb59cf7e30b08adef65923bfe946",
+          "size_bytes": 33562,
+          "symbol": "DCE.p"
+        },
+        {
+          "bars_single_side": 1391,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_INE_sc.npz",
+          "sha256": "df8f1793a1fa3df075bdfe297d8173132cbe96464bed0f86b75864ad12aed1a8",
+          "size_bytes": 17480,
+          "symbol": "INE.sc"
+        },
+        {
+          "bars_single_side": 2301,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_SHFE_ni.npz",
+          "sha256": "aaf9100f5fc26b505ad2bef7c943dadba68419cb6071624085efbdbd55159b86",
+          "size_bytes": 37905,
+          "symbol": "SHFE.ni"
+        },
+        {
+          "bars_single_side": 1804,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_SHFE_ru.npz",
+          "sha256": "465125500dbba00f55a1c039fada6c915272bec9f13dffc4ab9bcc7d9de513ab",
+          "size_bytes": 33005,
+          "symbol": "SHFE.ru"
+        },
+        {
+          "bars_single_side": 1864,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_SHFE_sn.npz",
+          "sha256": "dd6498baff04f2c37b6e70f985d61489d4ca78c9e41b9f20f1d8e3d40a6f4132",
+          "size_bytes": 34702,
+          "symbol": "SHFE.sn"
+        },
+        {
+          "bars_single_side": 483,
+          "rel_path": "private_local/mt1_v3_tables/tf=1d/pair55_clocks_SHFE_sp.npz",
+          "sha256": "fc9c5d99b71b13caa267a0f556416cb1f5dfd9e5dd08ca641957545cd289c724",
+          "size_bytes": 9016,
+          "symbol": "SHFE.sp"
+        }
+      ],
+      "timeframe": "1d"
+    },
+    "240m": {
+      "contracts_or_streams_built": 103,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=240m/ext_v3_features.parquet",
+        "rows": 53480,
+        "sha256": "9f826a7332398c2628d6eafd38fb3453c7b2ecb99db1f5c61f64420a057e0e6b",
+        "size_bytes": 20644260
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 26740,
+        "contracts_count": 103,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=240m/htf_anchor_cache.npz",
+        "sha256": "be17b149a0b5d5923605d1a149806abddc96eaa6706be916ca6b9f9f1ad878a1",
+        "size_bytes": 975557
+      },
+      "market_group": "CN_FUTURES_D10",
+      "origin": "canonical_session_elapsed_from_same_contract_5m",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 2831,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_CZCE_OI.npz",
+          "sha256": "2cc31dcbc7fd41f14304c475c0a36b35b81196b2f097f015be7998aa07f12a66",
+          "size_bytes": 72092,
+          "symbol": "CZCE.OI"
+        },
+        {
+          "bars_single_side": 35,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_CZCE_SA.npz",
+          "sha256": "8d4c1ef995a6699b66353fce2e83cfc93296e14d32c0ed75d07e39840d66655f",
+          "size_bytes": 1072,
+          "symbol": "CZCE.SA"
+        },
+        {
+          "bars_single_side": 3564,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_DCE_jm.npz",
+          "sha256": "f0d66722985a2daaf17129a444bed9a1a11e9159e38779ae4bcdb8a2de754b2f",
+          "size_bytes": 91165,
+          "symbol": "DCE.jm"
+        },
+        {
+          "bars_single_side": 3533,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_DCE_p.npz",
+          "sha256": "a16ef867d2a81802c5bec5e9f955cb598ed1d23e9dc93bee1eafbfcca1308679",
+          "size_bytes": 87509,
+          "symbol": "DCE.p"
+        },
+        {
+          "bars_single_side": 4078,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_INE_sc.npz",
+          "sha256": "a4922f947bde6486a8a416f4574eab791e6c9b6aecd0f15b546de45e456367da",
+          "size_bytes": 96302,
+          "symbol": "INE.sc"
+        },
+        {
+          "bars_single_side": 4529,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_SHFE_ni.npz",
+          "sha256": "3aac5888ca35f5fa573d800cb11fef7c29ba471777fd78f6464db2026edc8a66",
+          "size_bytes": 97570,
+          "symbol": "SHFE.ni"
+        },
+        {
+          "bars_single_side": 3547,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_SHFE_ru.npz",
+          "sha256": "158c47771bd11a0ed7914546a8ea911a52bfa8122843f277d1ecc7d561732317",
+          "size_bytes": 86921,
+          "symbol": "SHFE.ru"
+        },
+        {
+          "bars_single_side": 3675,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_SHFE_sn.npz",
+          "sha256": "9e316a26fcf59100a2117fc0c4e4036a60e6daab4844ab18bbc68acd011db2dd",
+          "size_bytes": 94655,
+          "symbol": "SHFE.sn"
+        },
+        {
+          "bars_single_side": 948,
+          "rel_path": "private_local/mt1_v3_tables/tf=240m/pair55_clocks_SHFE_sp.npz",
+          "sha256": "8a1b5844087bb2ce0362eab191801cd5542e40dbe32761af55c72c853b850319",
+          "size_bytes": 23634,
+          "symbol": "SHFE.sp"
+        }
+      ],
+      "timeframe": "240m"
+    },
+    "2d": {
+      "contracts_or_streams_built": 1,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577577600,
+        "rel_path": "private_local/mt1_v3_tables/tf=2d/ext_v3_features.parquet",
+        "rows": 1432,
+        "sha256": "02add8a11bfd21fe95674ce2c6b065d3b0de2f35dc0511c1be4d6c2a26589baf",
+        "size_bytes": 577660
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 716,
+        "contracts_count": 1,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577577600,
+        "rel_path": "private_local/mt1_v3_tables/tf=2d/htf_anchor_cache.npz",
+        "sha256": "9a77fc61f168e19d6efbd32deedd856c776be0b5ff6ab26406ea31be0d4890a5",
+        "size_bytes": 30972
+      },
+      "market_group": "EXTERNAL_OILUSD",
+      "origin": "native_mt4_oilusd_pre20",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 716,
+          "rel_path": "private_local/mt1_v3_tables/tf=2d/pair55_clocks_OILUSD.npz",
+          "sha256": "6e127a0064af92f98643ee0b64d1be53832b5a0e615b943697f4dc9a4b6575c4",
+          "size_bytes": 24034,
+          "symbol": "OILUSD"
+        }
+      ],
+      "timeframe": "2d"
+    },
+    "30m": {
+      "contracts_or_streams_built": 103,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=30m/ext_v3_features.parquet",
+        "rows": 365264,
+        "sha256": "27e5832eeeae7ed1eb20e59dcfbc71e07142659b68b234a81fe31b9c262248eb",
+        "size_bytes": 187483371
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 182632,
+        "contracts_count": 103,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=30m/htf_anchor_cache.npz",
+        "sha256": "946e4ade1b5ddcb4330ed330427dbb5071e69a38fa8c40087306a076cbe11cd8",
+        "size_bytes": 8175484
+      },
+      "market_group": "CN_FUTURES_D10",
+      "origin": "canonical_session_elapsed_from_same_contract_5m",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 18434,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_CZCE_OI.npz",
+          "sha256": "b6cd1b7e6df0ef7eb4bf73880df860985849fe40c45197c820e8c4ffa8941953",
+          "size_bytes": 743628,
+          "symbol": "CZCE.OI"
+        },
+        {
+          "bars_single_side": 212,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_CZCE_SA.npz",
+          "sha256": "aadab66a193b6cbaf2aab27a220cbed29c59cefcbc2e7eab4204eaedbb658e42",
+          "size_bytes": 7497,
+          "symbol": "CZCE.SA"
+        },
+        {
+          "bars_single_side": 22895,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_DCE_jm.npz",
+          "sha256": "8ac0e96d48facb0d9bff93cc011a6fa50fde3e270a93dc67c606fc4e312914ac",
+          "size_bytes": 931861,
+          "symbol": "DCE.jm"
+        },
+        {
+          "bars_single_side": 22697,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_DCE_p.npz",
+          "sha256": "ec4bb48b64b688ba4f4e9a035b9719a9a338b3d0a9c187ea3f929c5d52741d39",
+          "size_bytes": 982107,
+          "symbol": "DCE.p"
+        },
+        {
+          "bars_single_side": 25901,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_INE_sc.npz",
+          "sha256": "b587f536d36d08ff6d349e8287e2821f5660fdee9f10e16cdab5da8d02966b8d",
+          "size_bytes": 1026525,
+          "symbol": "INE.sc"
+        },
+        {
+          "bars_single_side": 36094,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_SHFE_ni.npz",
+          "sha256": "fb115ab290afae401b9f5d6efcabc2ebb8a42bf9e0939d70c4e853d953ca64e8",
+          "size_bytes": 1416549,
+          "symbol": "SHFE.ni"
+        },
+        {
+          "bars_single_side": 21373,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_SHFE_ru.npz",
+          "sha256": "8b985a5f3dc8038b4c95038a983de625c174046abb6a10b98673934eb6be4631",
+          "size_bytes": 843397,
+          "symbol": "SHFE.ru"
+        },
+        {
+          "bars_single_side": 29320,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_SHFE_sn.npz",
+          "sha256": "c973d6188b2b5dec79983b1e9ca10421d433a28b9d610590f9ab9f9d6368e658",
+          "size_bytes": 1326668,
+          "symbol": "SHFE.sn"
+        },
+        {
+          "bars_single_side": 5706,
+          "rel_path": "private_local/mt1_v3_tables/tf=30m/pair55_clocks_SHFE_sp.npz",
+          "sha256": "da3dd310cd86ed4a5cdd60dc3aab62bf1413477ae74b1de6579455e8b2c40183",
+          "size_bytes": 208381,
+          "symbol": "SHFE.sp"
+        }
+      ],
+      "timeframe": "30m"
+    },
+    "5m": {
+      "contracts_or_streams_built": 103,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=5m/ext_v3_features.parquet",
+        "rows": 2114142,
+        "sha256": "f78215232ff66b283442693d438b17ea354ae703c8c9d0b9f3761a05369ab04d",
+        "size_bytes": 1067432013
+      },
+      "htf_anchor_cache": null,
+      "market_group": "CN_FUTURES_D10",
+      "origin": "native_same_contract_5m",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 106299,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_CZCE_OI.npz",
+          "sha256": "ac880f856aaff4a7297a6e879f8c6aecb04be93a79f3db90f5eea149a41e1ccb",
+          "size_bytes": 10830316,
+          "symbol": "CZCE.OI"
+        },
+        {
+          "bars_single_side": 1218,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_CZCE_SA.npz",
+          "sha256": "4c32c42f78e1f67131e00177df22ca225577b9dfef2e4bb30221369a5e38ce8c",
+          "size_bytes": 51717,
+          "symbol": "CZCE.SA"
+        },
+        {
+          "bars_single_side": 131955,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_DCE_jm.npz",
+          "sha256": "6e862d1661099a1e1879be110df6fc5d27e1030d6a6c61a82104812c36d074c0",
+          "size_bytes": 13311594,
+          "symbol": "DCE.jm"
+        },
+        {
+          "bars_single_side": 130812,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_DCE_p.npz",
+          "sha256": "52f7737fedf42f04e7ca295127d7d9c146adb23bddbc6f96ae8811674eb68101",
+          "size_bytes": 12938991,
+          "symbol": "DCE.p"
+        },
+        {
+          "bars_single_side": 151231,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_INE_sc.npz",
+          "sha256": "fc379fe069335a1ba133c459c3807dbf57286987362b1388c18559adc172858e",
+          "size_bytes": 15227304,
+          "symbol": "INE.sc"
+        },
+        {
+          "bars_single_side": 209616,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_SHFE_ni.npz",
+          "sha256": "628016b63c2009907aafe049b76c15858c7a44184037d4a8f18b1270c4b43507",
+          "size_bytes": 21059667,
+          "symbol": "SHFE.ni"
+        },
+        {
+          "bars_single_side": 122847,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_SHFE_ru.npz",
+          "sha256": "67eab74490d67572a5ae246229f78b3a58ae7140e9ef107cdd50001b8a9659e9",
+          "size_bytes": 12295087,
+          "symbol": "SHFE.ru"
+        },
+        {
+          "bars_single_side": 170297,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_SHFE_sn.npz",
+          "sha256": "5c4d6f05003a1d40b6c6f34eb823afb58e03d5963ebbac927a316d1236f53a1d",
+          "size_bytes": 16985246,
+          "symbol": "SHFE.sn"
+        },
+        {
+          "bars_single_side": 32796,
+          "rel_path": "private_local/mt1_v3_tables/tf=5m/pair55_clocks_SHFE_sp.npz",
+          "sha256": "cdd518a1daa3a8b9b74d351dec3e4922b1ab4e214b9824b0a6c8d6fa09e45a97",
+          "size_bytes": 2993968,
+          "symbol": "SHFE.sp"
+        }
+      ],
+      "timeframe": "5m"
+    },
+    "60m": {
+      "contracts_or_streams_built": 103,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=60m/ext_v3_features.parquet",
+        "rows": 188234,
+        "sha256": "0fb6c2fc677fa5c75190e8efd7f0ac2ea422ed22f8efe11d32ff5f74b1b2db5d",
+        "size_bytes": 90185822
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 94117,
+        "contracts_count": 103,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577804400,
+        "rel_path": "private_local/mt1_v3_tables/tf=60m/htf_anchor_cache.npz",
+        "sha256": "d942c873c3beaf5420b94d8f1020f341d437e21b6f35288eb8953269a936a2c5",
+        "size_bytes": 4111071
+      },
+      "market_group": "CN_FUTURES_D10",
+      "origin": "canonical_session_elapsed_from_same_contract_5m",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 9904,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_CZCE_OI.npz",
+          "sha256": "5936936d7faf217030ef9ec46df6fbdb2375d746cd3881a1196b59a8efa094f6",
+          "size_bytes": 330633,
+          "symbol": "CZCE.OI"
+        },
+        {
+          "bars_single_side": 108,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_CZCE_SA.npz",
+          "sha256": "67c8ff55ea379d7096dbb366621a693595777f985c383f36ce0a577b333191bb",
+          "size_bytes": 3191,
+          "symbol": "CZCE.SA"
+        },
+        {
+          "bars_single_side": 12161,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_DCE_jm.npz",
+          "sha256": "25def34d123b6910f355311ee3cde74fc085a01b1a6381bd5ea6f5bea8684ac7",
+          "size_bytes": 409694,
+          "symbol": "DCE.jm"
+        },
+        {
+          "bars_single_side": 12053,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_DCE_p.npz",
+          "sha256": "dd8da95c88a36bf6d87b18c6a482e0e461fbead0ac0d57728e5280cc65b29d54",
+          "size_bytes": 437044,
+          "symbol": "DCE.p"
+        },
+        {
+          "bars_single_side": 13626,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_INE_sc.npz",
+          "sha256": "3e0ec88249670c284e462fd121b1ba05b7f06318c4dc3401201c5d0e93e097be",
+          "size_bytes": 442586,
+          "symbol": "INE.sc"
+        },
+        {
+          "bars_single_side": 18057,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_SHFE_ni.npz",
+          "sha256": "20e20c2ab13aac54b05c12fde899b9cd0285a44b5c4d66b567c8887df985f2fa",
+          "size_bytes": 562683,
+          "symbol": "SHFE.ni"
+        },
+        {
+          "bars_single_side": 10687,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_SHFE_ru.npz",
+          "sha256": "9882fcfcb4fa5a46dac3441b4fe1f423aaca664e7159460dee6f50de6ffbcadd",
+          "size_bytes": 330309,
+          "symbol": "SHFE.ru"
+        },
+        {
+          "bars_single_side": 14667,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_SHFE_sn.npz",
+          "sha256": "8dff4d393144d95f5b4c673700b0d042838a25d5c2605b0a9943e1c316013031",
+          "size_bytes": 498966,
+          "symbol": "SHFE.sn"
+        },
+        {
+          "bars_single_side": 2854,
+          "rel_path": "private_local/mt1_v3_tables/tf=60m/pair55_clocks_SHFE_sp.npz",
+          "sha256": "64effbd199d49e62d5b90d49e640cd2cfbc8c3c2e3dc79293615baf7e617469c",
+          "size_bytes": 92862,
+          "symbol": "SHFE.sp"
+        }
+      ],
+      "timeframe": "60m"
+    },
+    "D1": {
+      "contracts_or_streams_built": 1,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577750400,
+        "rel_path": "private_local/mt1_v3_tables/tf=D1/ext_v3_features.parquet",
+        "rows": 2864,
+        "sha256": "6d7ff8ff56a46cdc3b37c886e590cb3c9ca7d203a06e5c9c3c5ecc6b412f3307",
+        "size_bytes": 1327497
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 1432,
+        "contracts_count": 1,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577750400,
+        "rel_path": "private_local/mt1_v3_tables/tf=D1/htf_anchor_cache.npz",
+        "sha256": "501c68de5a6d44566a29c5970d6826c504bc425b6a0950194d0a8da0e1948488",
+        "size_bytes": 65584
+      },
+      "market_group": "EXTERNAL_OILUSD",
+      "origin": "native_mt4_oilusd_pre20",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 1432,
+          "rel_path": "private_local/mt1_v3_tables/tf=D1/pair55_clocks_OILUSD.npz",
+          "sha256": "66a3454a12f4013fa7b5680f0db0c384bf56cb426a8df8e8dda32432decef583",
+          "size_bytes": 54196,
+          "symbol": "OILUSD"
+        }
+      ],
+      "timeframe": "D1"
+    },
+    "H4": {
+      "contracts_or_streams_built": 1,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577822400,
+        "rel_path": "private_local/mt1_v3_tables/tf=H4/ext_v3_features.parquet",
+        "rows": 1288,
+        "sha256": "672d662317092f887167e16168be27a07285d691a2fa01b46943bd2d4992a26f",
+        "size_bytes": 352002
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 644,
+        "contracts_count": 1,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577822400,
+        "rel_path": "private_local/mt1_v3_tables/tf=H4/htf_anchor_cache.npz",
+        "sha256": "a76b9a0853c421bc062d1a710e94532a5ee734f608e3562dc9cd282ee89a8d56",
+        "size_bytes": 21713
+      },
+      "market_group": "EXTERNAL_OILUSD",
+      "origin": "native_mt4_oilusd_pre20",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 644,
+          "rel_path": "private_local/mt1_v3_tables/tf=H4/pair55_clocks_OILUSD.npz",
+          "sha256": "10b7f8cf38f3590978306aaccd6347162e4cc5134d853fb696345acc1d927431",
+          "size_bytes": 15273,
+          "symbol": "OILUSD"
+        }
+      ],
+      "timeframe": "H4"
+    },
+    "W1": {
+      "contracts_or_streams_built": 1,
+      "features_parquet": {
+        "columns_count": 192,
+        "max_close_ts": 1577577600,
+        "rel_path": "private_local/mt1_v3_tables/tf=W1/ext_v3_features.parquet",
+        "rows": 576,
+        "sha256": "1dcf650058dd6b814391475a584979145b7738824052ffad8635eede412ba73d",
+        "size_bytes": 244742
+      },
+      "htf_anchor_cache": {
+        "bars_single_side": 288,
+        "contracts_count": 1,
+        "forbid_c_roll11_matrix": true,
+        "max_close_ts": 1577577600,
+        "rel_path": "private_local/mt1_v3_tables/tf=W1/htf_anchor_cache.npz",
+        "sha256": "901c05682b9651e9f2d0020ac225a82abc369cc81a41bc39f0915798e60fbebc",
+        "size_bytes": 13618
+      },
+      "market_group": "EXTERNAL_OILUSD",
+      "origin": "native_mt4_oilusd_pre20",
+      "pair55_npz_files": [
+        {
+          "bars_single_side": 288,
+          "rel_path": "private_local/mt1_v3_tables/tf=W1/pair55_clocks_OILUSD.npz",
+          "sha256": "ff7a64364a0d98b495e9bcbcb7ebe6c3de0f934e9f71c029d8c418f2c24132a2",
+          "size_bytes": 10574,
+          "symbol": "OILUSD"
+        }
+      ],
+      "timeframe": "W1"
+    }
+  },
+  "pre20_calibrated_rail_10_20_configs": {
+    "10m": {
+      "beta": 0.1,
+      "c_open": 0.184006,
+      "z_hover_max": 0.334031,
+      "z_max": 1.92015
+    },
+    "120m": {
+      "beta": 0.1,
+      "c_open": 0.203345,
+      "z_hover_max": 0.344016,
+      "z_max": 1.631245
+    },
+    "15m": {
+      "beta": 0.1,
+      "c_open": 0.187141,
+      "z_hover_max": 0.34194,
+      "z_max": 1.870467
+    },
+    "1d": {
+      "beta": 0.1,
+      "c_open": 0.214287,
+      "z_hover_max": 0.320733,
+      "z_max": 1.533852
+    },
+    "240m": {
+      "beta": 0.1,
+      "c_open": 0.21576,
+      "z_hover_max": 0.333142,
+      "z_max": 1.586838
+    },
+    "2d": {
+      "beta": 0.1,
+      "c_open": 0.257928,
+      "z_hover_max": 0.363092,
+      "z_max": 1.272629
+    },
+    "30m": {
+      "beta": 0.1,
+      "c_open": 0.19065,
+      "z_hover_max": 0.332767,
+      "z_max": 1.735496
+    },
+    "5m": {
+      "beta": 0.1,
+      "c_open": 0.176537,
+      "z_hover_max": 0.322286,
+      "z_max": 1.934648
+    },
+    "60m": {
+      "beta": 0.1,
+      "c_open": 0.192375,
+      "z_hover_max": 0.336297,
+      "z_max": 1.679701
+    },
+    "D1": {
+      "beta": 0.1,
+      "c_open": 0.223353,
+      "z_hover_max": 0.33663,
+      "z_max": 1.321803
+    },
+    "H4": {
+      "beta": 0.1,
+      "c_open": 0.162924,
+      "z_hover_max": 0.28591,
+      "z_max": 1.166722
+    },
+    "W1": {
+      "beta": 0.1,
+      "c_open": 0.206628,
+      "z_hover_max": 0.355132,
+      "z_max": 1.331037
+    }
+  },
+  "prediction_input_allowed_column_count": 149,
+  "schema_version": "D13_MT1_EXT_V3_ARTIFACTS_SCHEMA_V2_3",
+  "summary": {
+    "all_strictly_pre20": true,
+    "global_max_close_ts": 1577822400,
+    "gpu_hours": 0,
+    "new_real_y": 0,
+    "new_scientific_tickets": 0,
+    "partition_count": 12,
+    "pre20_cutoff_ts": 1577836800,
+    "total_bilateral_rows": 4626696
+  },
+  "version": "V2.3",
+  "work_order_id": "D13-MT1-EXT-V3-02"
+}
