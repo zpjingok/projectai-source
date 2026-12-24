@@ -401,7 +401,12 @@ class AggregationTests(unittest.TestCase):
         self.assertEqual(path.read_text(encoding="utf-8"), "tampered\n")
 
     def test_supplier_extended_hours_fixture(self):
-        fixture = Path(__file__).resolve().parents[2] / "market-data/raw/tianqin/references/20260923T024828_f9596c/symbols.json"
+        root = Path(__file__).resolve().parents[2]
+        candidates = (
+            root / "market-data/tq-pro-archive/legacy_tianqin/references/20260923T024828_f9596c/symbols.json",
+            root / "market-data/raw/tianqin/references/20260923T024828_f9596c/symbols.json",
+        )
+        fixture = next((p for p in candidates if p.exists()), candidates[0])
         if not fixture.exists():
             self.skipTest("checked-in Tianqin supplier reference fixture is unavailable")
         symbols = json.loads(fixture.read_text(encoding="utf-8"))

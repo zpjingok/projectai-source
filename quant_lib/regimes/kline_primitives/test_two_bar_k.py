@@ -120,8 +120,11 @@ class TestTwoBarK(unittest.TestCase):
         self.assertNotIn((38, 1), hit_idxs)
 
     def test_real_sse000852_benchmarks_if_present(self) -> None:
-        data_dir = PROJECT_ROOT / "market-data" / "curated" / "tianqin" / "SSE.000852"
-        if not data_dir.exists():
+        has_data = (
+            (PROJECT_ROOT / "market-data" / "tq-pro-archive" / "raw_tq" / "spot_indices" / "SSE_000852").exists()
+            or (PROJECT_ROOT / "market-data" / "curated" / "tianqin" / "SSE.000852").exists()
+        )
+        if not has_data:
             self.skipTest("SSE.000852 data not present")
         sys.path.insert(0, str(PROJECT_ROOT / "research-ui"))
         import data_adapter  # noqa: E402

@@ -126,8 +126,11 @@ class TestTurtleSoupV2(unittest.TestCase):
         self.assertEqual(classify_turtle_soup_v2_for_side(res, "F2_TwoLeg_NonSTrap", reclaim_idx, -1), "TS_Against")
 
     def test_sse000852_real_benchmarks_if_present(self) -> None:
-        data_dir = PROJECT_ROOT / "market-data" / "curated" / "tianqin" / "SSE.000852"
-        if not data_dir.exists():
+        has_data = (
+            (PROJECT_ROOT / "market-data" / "tq-pro-archive" / "raw_tq" / "spot_indices" / "SSE_000852").exists()
+            or (PROJECT_ROOT / "market-data" / "curated" / "tianqin" / "SSE.000852").exists()
+        )
+        if not has_data:
             self.skipTest("SSE.000852 data not present")
         sys.path.insert(0, str(PROJECT_ROOT / "research-ui"))
         import data_adapter  # noqa: E402

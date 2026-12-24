@@ -668,10 +668,15 @@ DEFAULT_MULTI_DAY_ANCHOR = "2015-01-05"
 _CALENDAR_CACHE: dict[str, tuple[tuple, list[str]]] = {}
 
 def _trading_calendar(project: Path) -> tuple[list[str], list[Path]]:
-    """Trading dates from the newest collector calendar.json (empty if none)."""
-    files = sorted((project / "market-data" / "raw" / "tianqin" / "index").glob("*/calendar.json"), key=lambda p: p.stat().st_mtime_ns)
-    if not files: return [], []
-    path = files[-1]; st = path.stat(); sig = (str(path), st.st_mtime_ns, st.st_size)
+    """Trading dates from the canonical archive calendar (fallback to legacy collector calendar.json)."""
+    canonical = project / "market-data" / "tq-pro-archive" / "manifests" / "trading_calendar.json"
+    if canonical.is_file():
+        path = canonical
+    else:
+        files = sorted((project / "market-data" / "raw" / "tianqin" / "index").glob("*/calendar.json"), key=lambda p: p.stat().st_mtime_ns)
+        if not files: return [], []
+        path = files[-1]
+    st = path.stat(); sig = (str(path), st.st_mtime_ns, st.st_size)
     hit = _CALENDAR_CACHE.get(str(project))
     if hit and hit[0] == sig: return hit[1], [path]
     days = sorted(str(x["date"])[:10] for x in _json(path).get("dates", []) if isinstance(x, dict) and x.get("trading") is True)

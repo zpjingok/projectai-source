@@ -153,8 +153,11 @@ class TestTurtleSoupV3(unittest.TestCase):
             self.assertEqual(classify_ts_v3_for_entry(res, mode, idx_rev, +1), "DZ_CounterKnife")
 
     def test_sse000852_real_benchmarks_6_windows(self) -> None:
-        data_dir = PROJECT_ROOT / "market-data" / "curated" / "tianqin" / "SSE.000852"
-        if not data_dir.exists():
+        has_data = (
+            (PROJECT_ROOT / "market-data" / "tq-pro-archive" / "raw_tq" / "spot_indices" / "SSE_000852").exists()
+            or (PROJECT_ROOT / "market-data" / "curated" / "tianqin" / "SSE.000852").exists()
+        )
+        if not has_data:
             self.skipTest("SSE.000852 data not present")
         sys.path.insert(0, str(PROJECT_ROOT / "research-ui"))
         import data_adapter  # noqa: E402

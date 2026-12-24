@@ -240,6 +240,8 @@ def resolve_pro_archive_source(
             raw_file = raw_dir / f"{tf}.parquet"
             if raw_file.is_file():
                 return {"path": raw_file, "series_kind": "market_index", "mode": "raw_parquet", "canonical_tf": tf}
+            if tf == "3m" and (raw_dir / "1m.parquet").is_file():
+                return {"path": raw_dir / "1m.parquet", "series_kind": "market_index", "mode": "synth_3m_from_1m", "canonical_tf": tf}
     return None
 
 
@@ -625,7 +627,7 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
             if sym in seen_syms or (allowed_scope_syms and sym not in allowed_scope_syms):
                 continue
             has_1m = (d / "1m.parquet").is_file()
-            tfs = [tf for tf in BASE_PRO_TFS if (d / f"{tf}.parquet").is_file() or (tf in SESSION_TFS and has_1m)]
+            tfs = [tf for tf in BASE_PRO_TFS if (d / f"{tf}.parquet").is_file() or ((tf in SESSION_TFS or tf == "3m") and has_1m)]
             if not tfs:
                 continue
             items.append(_build_item(sym, "market_index", tfs, oi_sem="not_applicable"))
