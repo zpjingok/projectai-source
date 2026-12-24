@@ -1,0 +1,137 @@
+{
+  "base_spec_version": "V2.1",
+  "closed_form_variances_max_err": 1.5916157281026244e-12,
+  "finished_utc": "2026-12-23T19:09:56Z",
+  "gate_summary": {
+    "S2-G1_curvature_zero_drift_and_vel_identity": true,
+    "S2-G2_closed_form_variances_and_dual_rw_homogeneity": true,
+    "S2-G3_dropoff_illusion_immune": true,
+    "S2-G4_hysteresis_latch_and_r1_weak_clock": true,
+    "S2-G5_dual_clocks_live_audit_and_conservation": true,
+    "S2-G6_bilateral_mirror_exact_zero": true
+  },
+  "live_shfe_ru2005_multi_tf_audit": {
+    "all_passed": true,
+    "all_strictly_pre20": true,
+    "global_max_bilateral_mirror_err": 0.0,
+    "global_max_vel_decomp_abs_err": 8.881784197001252e-16,
+    "max_close_ts_observed": 1577808000,
+    "streams": {
+      "SHFE.ru2005:15m": {
+        "dual_clock_invariants_ok": true,
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577804400,
+        "max_vel_decomp_abs_err": 4.440892098500626e-16,
+        "n_bars_pre20": 1810,
+        "nan_inf_or_mask_errors": 0,
+        "passed": true,
+        "ready_ma_periods_count": 11
+      },
+      "SHFE.ru2005:240m": {
+        "dual_clock_invariants_ok": true,
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577808000,
+        "max_vel_decomp_abs_err": 2.220446049250313e-16,
+        "n_bars_pre20": 237,
+        "nan_inf_or_mask_errors": 0,
+        "passed": true,
+        "ready_ma_periods_count": 9
+      },
+      "SHFE.ru2005:30m": {
+        "dual_clock_invariants_ok": true,
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577804400,
+        "max_vel_decomp_abs_err": 4.440892098500626e-16,
+        "n_bars_pre20": 945,
+        "nan_inf_or_mask_errors": 0,
+        "passed": true,
+        "ready_ma_periods_count": 11
+      },
+      "SHFE.ru2005:5m": {
+        "dual_clock_invariants_ok": true,
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577804400,
+        "max_vel_decomp_abs_err": 8.881784197001252e-16,
+        "n_bars_pre20": 5430,
+        "nan_inf_or_mask_errors": 0,
+        "passed": true,
+        "ready_ma_periods_count": 11
+      },
+      "SHFE.ru2005:60m": {
+        "dual_clock_invariants_ok": true,
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577804400,
+        "max_vel_decomp_abs_err": 2.220446049250313e-16,
+        "n_bars_pre20": 553,
+        "nan_inf_or_mask_errors": 0,
+        "passed": true,
+        "ready_ma_periods_count": 10
+      }
+    }
+  },
+  "overall_passed": true,
+  "performance": {
+    "peak_rss_mb": 230.22,
+    "rss_budget_mb": 800.0,
+    "wallclock_sec": 1.4332,
+    "within_budget": true
+  },
+  "public_hygiene_scan": {
+    "files_scanned": 16,
+    "passed": true,
+    "violations": []
+  },
+  "s2_g1_linear_trend_curvature": {
+    "max_abs_z_curv": 0.0,
+    "max_vel_decomp_abs_err": 2.7755575615628914e-17,
+    "passed": true
+  },
+  "s2_g2_rw_homogeneity_v2_2_dual_regime": {
+    "atr60_ohlc_cross_period_max_min_ratio": {
+      "close": 1.037774,
+      "curv": 1.03125,
+      "tw_m3": 1.042675
+    },
+    "passed": true,
+    "unit_sigma_std_range_11_mas": {
+      "close": {
+        "max_std": 1.026399,
+        "min_std": 0.99047
+      },
+      "curv": {
+        "max_std": 1.012588,
+        "min_std": 0.978859
+      },
+      "tw_m3": {
+        "max_std": 1.033957,
+        "min_std": 0.992196
+      }
+    }
+  },
+  "s2_g3_dropoff_illusion_blocked": {
+    "passed": true
+  },
+  "s2_g4_latch_and_r1_weak_clock": {
+    "passed": true,
+    "single_red_pause_recovery_passed": true,
+    "v2_2_r1_passive_flicker_immunity_passed": true
+  },
+  "schema_version": "D13_MT1_EXT_V3_S2_MA11_AUDIT_V2_2",
+  "stage": "S2",
+  "stage0_stage1_frozen_conservation": {
+    "file_count": 12,
+    "mismatches": [],
+    "post_all_matched": true,
+    "pre_all_matched": true
+  },
+  "started_utc": "2026-12-23T19:09:55Z",
+  "upstream_sha256_dual_check": {
+    "all_passed": true,
+    "file_count": 13,
+    "post_all_matched": true,
+    "pre_all_matched": true,
+    "pre_post_identical": true
+  },
+  "version": "V2.2",
+  "work_order_id": "D13-MT1-EXT-V3-01"
+}

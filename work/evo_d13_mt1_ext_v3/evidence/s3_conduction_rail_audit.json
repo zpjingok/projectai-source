@@ -1,0 +1,184 @@
+{
+  "base_spec_version": "V2.1",
+  "finished_utc": "2026-12-23T19:21:50Z",
+  "forbid_55_pair_parquet_materialization": true,
+  "gate_summary": {
+    "S3-G1_long_trend_cruise_all_topologies": true,
+    "S3-G2_w_coil_tilde_homogeneity_and_192_tuples": true,
+    "S3-G3_rail_rho_adv_r3_hover_and_island_guard": true,
+    "S3-G4_zero_latency_rail_break": true,
+    "S3-G5_benchmarks_live_states_and_mirror_zero": true,
+    "S3-G6_governance_conservation_and_hygiene": true
+  },
+  "live_shfe_ru2005_multi_tf_audit": {
+    "all_passed": true,
+    "all_strictly_pre20": true,
+    "max_close_ts_observed": 1577808000,
+    "streams": {
+      "SHFE.ru2005:15m": {
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577804400,
+        "n_bars_pre20": 1810,
+        "passed": true,
+        "rail_10_20_break_bars_long": 1035,
+        "rail_10_20_open_bars_long": 551,
+        "rail_10_20_touch_valid_bars_long": 110,
+        "state_counts_55pairs_bilateral": {
+          "BROKEN_OR_OPPOSITE": 87466,
+          "ORDERED_AB": 6454,
+          "PULLBACK_IN_CRUISE_AB": 12916,
+          "RIGHT_CENSORED_B": 22012,
+          "SIMULTANEOUS_AB": 4271,
+          "STEADY_CRUISE_AB": 3923,
+          "S_RELAY_AB": 10663,
+          "TRUE_REVERSED_BA": 27107
+        }
+      },
+      "SHFE.ru2005:240m": {
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577808000,
+        "n_bars_pre20": 237,
+        "passed": true,
+        "rail_10_20_break_bars_long": 86,
+        "rail_10_20_open_bars_long": 87,
+        "rail_10_20_touch_valid_bars_long": 14,
+        "state_counts_55pairs_bilateral": {
+          "BROKEN_OR_OPPOSITE": 5096,
+          "ORDERED_AB": 376,
+          "PULLBACK_IN_CRUISE_AB": 721,
+          "RIGHT_CENSORED_B": 938,
+          "SIMULTANEOUS_AB": 274,
+          "STEADY_CRUISE_AB": 344,
+          "S_RELAY_AB": 696,
+          "TRUE_REVERSED_BA": 1731
+        }
+      },
+      "SHFE.ru2005:30m": {
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577804400,
+        "n_bars_pre20": 945,
+        "passed": true,
+        "rail_10_20_break_bars_long": 516,
+        "rail_10_20_open_bars_long": 344,
+        "rail_10_20_touch_valid_bars_long": 54,
+        "state_counts_55pairs_bilateral": {
+          "BROKEN_OR_OPPOSITE": 39860,
+          "ORDERED_AB": 3823,
+          "PULLBACK_IN_CRUISE_AB": 6141,
+          "RIGHT_CENSORED_B": 9175,
+          "SIMULTANEOUS_AB": 1888,
+          "STEADY_CRUISE_AB": 2025,
+          "S_RELAY_AB": 5135,
+          "TRUE_REVERSED_BA": 11615
+        }
+      },
+      "SHFE.ru2005:5m": {
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577804400,
+        "n_bars_pre20": 5430,
+        "passed": true,
+        "rail_10_20_break_bars_long": 3213,
+        "rail_10_20_open_bars_long": 905,
+        "rail_10_20_touch_valid_bars_long": 150,
+        "state_counts_55pairs_bilateral": {
+          "BROKEN_OR_OPPOSITE": 286907,
+          "ORDERED_AB": 24303,
+          "PULLBACK_IN_CRUISE_AB": 39269,
+          "RIGHT_CENSORED_B": 72922,
+          "SIMULTANEOUS_AB": 13105,
+          "STEADY_CRUISE_AB": 12153,
+          "S_RELAY_AB": 31645,
+          "TRUE_REVERSED_BA": 92708
+        }
+      },
+      "SHFE.ru2005:60m": {
+        "max_bilateral_mirror_err": 0.0,
+        "max_close_ts": 1577804400,
+        "n_bars_pre20": 553,
+        "passed": true,
+        "rail_10_20_break_bars_long": 272,
+        "rail_10_20_open_bars_long": 220,
+        "rail_10_20_touch_valid_bars_long": 41,
+        "state_counts_55pairs_bilateral": {
+          "BROKEN_OR_OPPOSITE": 18752,
+          "ORDERED_AB": 1533,
+          "PULLBACK_IN_CRUISE_AB": 3056,
+          "RIGHT_CENSORED_B": 4428,
+          "SIMULTANEOUS_AB": 918,
+          "STEADY_CRUISE_AB": 1016,
+          "S_RELAY_AB": 2629,
+          "TRUE_REVERSED_BA": 5150
+        }
+      }
+    }
+  },
+  "overall_passed": true,
+  "performance": {
+    "peak_rss_mb": 223.88,
+    "rss_budget_mb": 800.0,
+    "wallclock_sec": 1.2874,
+    "within_budget": true
+  },
+  "pre20_calibrated_rail_10_20_config": {
+    "beta": 0.1,
+    "c_open": 0.172404,
+    "z_hover_max": 0.284599,
+    "z_max": 1.594715
+  },
+  "public_hygiene_scan": {
+    "files_scanned": 19,
+    "passed": true,
+    "violations": []
+  },
+  "s3_g1_long_trend_topologies": {
+    "passed": true,
+    "rounded_bottom_tau_act_b_gt_tau_break_passed": true,
+    "steep_v_tau_act_b_le_tau_break_passed": true,
+    "v2_2_r1_pre_anchor_pullback_s_relay_continuity_passed": true
+  },
+  "s3_g2_coil_tightness_homogeneity": {
+    "coherent_tuples_count": 192,
+    "contains_50_60": true,
+    "passed": true,
+    "rw_mean_ratio_5_10_20_vs_20_35_50_60_120_168": 0.97643
+  },
+  "s3_g3_rail_geometry_and_r3_hover": {
+    "narrow_rail_inside_pierce_valid": true,
+    "narrow_rail_r3_outside_hover_valid": true,
+    "passed": true,
+    "plus_6_atr_island_blocked": true,
+    "rho_adv_identity_max_abs_err": 4.440892098500626e-16
+  },
+  "s3_g4_zero_latency_rail_break": {
+    "passed": true
+  },
+  "s3_g5_benchmarks_and_live_mirror": {
+    "all_8_states_0_to_7_observed_on_live_data": true,
+    "global_max_bilateral_mirror_err": 0.0,
+    "passed": true,
+    "step_jump_simultaneous_to_cruise_passed": true,
+    "v_bottom_ordered_ab_lag_ratios": {
+      "10_20": 1.0,
+      "20_35": 0.933333333333,
+      "5_10": 1.2
+    }
+  },
+  "schema_version": "D13_MT1_EXT_V3_S3_CONDUCTION_RAIL_AUDIT_V2_2",
+  "stage": "S3",
+  "stage0_to_stage2_frozen_conservation": {
+    "file_count": 15,
+    "mismatches": [],
+    "post_all_matched": true,
+    "pre_all_matched": true
+  },
+  "started_utc": "2026-12-23T19:21:49Z",
+  "upstream_sha256_dual_check": {
+    "all_passed": true,
+    "file_count": 13,
+    "post_all_matched": true,
+    "pre_all_matched": true,
+    "pre_post_identical": true
+  },
+  "version": "V2.2",
+  "work_order_id": "D13-MT1-EXT-V3-01"
+}
