@@ -1,0 +1,49 @@
+{
+  "indexed_utc": "2026-12-24T03:10:06.345127+00:00",
+  "record": {
+    "commit": "722c856747fe53b97c83f1e96c9849c0a70c9872",
+    "components": [
+      "d13_mt1_ext_v3@71a55bc5a17363e38660298e9e676755163425b4e6e280e7638804c24f12f18c",
+      "d13_fsm_ext_v2@3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde",
+      "d13_fsm_core_s_blind@09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d",
+      "d13_fsm_ext_blind@829b2b7df54608ac7b6863c826964b4da92671638e1db41e25b0f95cd48b9c47"
+    ],
+    "dependencies": {
+      "D13-FSM-EXT-V2-01-REVIEW": "Read-only upstream 30m ATR60 reconciliation baseline and protocol lineage"
+    },
+    "evidence": {
+      "work/evo_d13_mt1_ext_v3/ARTIFACT_MANIFEST.json": "61a18939f7b69afce9ae7fb21f3513016a24fa697f5a90b0580cdb04d66f8f31",
+      "work/evo_d13_mt1_ext_v3/DELIVERY.json": "8f57b51ecaf2f97528594cae165935a31d7e7e6af973818f7fe356a1292da91a",
+      "work/evo_d13_mt1_ext_v3/REPORT.md": "a9655da1e517b065b92f6559a5af331c61d90f8ece66b39ed4e89e2b020c86bb",
+      "work/evo_d13_mt1_ext_v3/SCOPE.json": "bccbbf3f2fb02c5a24f1b371a95c44d98f27af3d2a4e1d6a5fd746f3d103f8cb",
+      "work/evo_d13_mt1_ext_v3/commands.txt": "bb7531aae001faac7c9804051a714cd48c0cd7f0bd956c8d88ddd08eeae8a4b7",
+      "work/evo_d13_mt1_ext_v3/evidence/s0_mt1_stream_receipt.json": "594d3cc44c46454516eff877994a4fd084d7ce266e9b8cbd0fc2938fc117b85a",
+      "work/evo_d13_mt1_ext_v3/evidence/s1_htf_bridge_audit.json": "05376226c6483670c65c6e7c4b8f82f2ade4ab3b4d57bedbb0e976f5735d0189",
+      "work/evo_d13_mt1_ext_v3/evidence/s2_ext_v3_ma11_audit.json": "b0ab6d54f9aa560f8f5b2b601403bcc608c88dfeb07aca6c0dd1352ad4a1ea09",
+      "work/evo_d13_mt1_ext_v3/evidence/s3_conduction_rail_audit.json": "8d0ce4385d72116cadafe7d48f05d2fba5faa443087b5c2bbcab8a2df3f5bca0",
+      "work/evo_d13_mt1_ext_v3/evidence/s4_closeout_summary.json": "0622ba66faf88dd3e65fcbf4ba5605ee43a77417dae86759e86c6ec85a7b1f76"
+    },
+    "id": "D13-MT1-EXT-V3-01-DELIVERY",
+    "rationale": "Delivered Stage 0-4 blind PRE20 multi-timeframe foundation (V2.2 sealed over V2.1 with R1..R4 revisions) covering 10 timeframes (CN D10 5m/15m/30m/60m/240m/1d plus OILUSD H4/D1/2d/W1), 3525012 bilateral rows (+1/-1), max_close_ts=1577822400 < 1577836800, peak RSS 404.73MB <= 1200MB. Built 10 partitioned ext_v3_features.parquet tables (205 columns: 161 dimensionless prediction_input_allowed features + 44 V8_AUDIT_ONLY columns blocking direction, keys, and all *_obs_idx/u_last_htf_idx) and 58 per-symbol compact pair55_clocks_*.npz files (68 private artifacts total; forbid_55_pair_parquet_materialization=true). Verified: Stage 0 sys.addaudithook firewall 18/18 blocks, EXT_V2 30m ATR60 parity 105/106 segments at 0.0 error (1 segment cleanly split on 2 true intraday drops), synthetic 3-week OILUSD_15m MA600 ready at bar 601 across 14 closures, 2019-12-25 CN exchange delayed night open classified as SCHEDULED_CLOSURE; Stage 1 close_ts-only HTF bridge 0.0 SMA rollout error, 1768 live same-timestamp idempotence checks, 0.0 future tamper diff; Stage 2 exact closed-form RW variance max error 1.59e-12, linear z_curv 0.0, ATR60 cross-period std ratio 1.037774 <= 1.15, R1 falling-edge-only tau_weak_obs_idx, 0.0 mirror diff; Stage 3 B_cruise-first 8-state conduction machine (0 deadlock, all 8 states on live SHFE.ru2005), 192 coherent tuples with w_coil_tilde RW ratio 0.97643, R3 z_adv_a hover bound + rho_adv identity 4.44e-16 + zero-latency rail_break; Stage 4 code budget 8888 lines (contracts_mt1_v3.py 10.1442% <= 20% of src), dotfile exclusion removing macOS .DS_Store from manifest/verify (30 public files), pytest 24/24 PASS, verify.py --local --tamper-test 6/6 PASS, pre-commit whitelist 30/30 PASS, 13 upstream files + main ledger (347 lines, 247712 bytes, 705bd062...) untouched.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Sealed V2.2 revisions R1..R4 over V2.1 (falling-edge-only tau_weak_obs_idx and B_cruise 3-state partition; dual RW homogeneity gate; Brownian z_adv_a outside-rail tolerance replacing narrow-rail 1/G distortion; same-ts idempotence guard); rejected 55-pair Parquet wide materialization via forbid_55_pair_parquet_materialization=true in favor of 58 compact per-symbol pair55_clocks_*.npz files; excluded dotfiles from manifest/verifier so macOS .DS_Store cannot break clean-clone parity.",
+      "authorization": "ZPJ approval of V2.2 Option 1, delayed night open SCHEDULED_CLOSURE refinement, Stages 0..4 sequential dispatch, and GitHub commit/push; new_real_y=0, new_scientific_tickets=0, gpu_hours=0, mt4_look_consumed=0.",
+      "code_version": "722c856747fe53b97c83f1e96c9849c0a70c9872 (parent 94307c5cfcd6ac80a5231e2acb866a8e628f63aa on codex/stop-r2p1-closure-archive)",
+      "commands": ".venv/bin/python -m pytest -v work/evo_d13_mt1_ext_v3/tests/ && .venv/bin/python work/evo_d13_mt1_ext_v3/src/run_stage.py --stage S4 && .venv/bin/python work/evo_d13_mt1_ext_v3/verify.py --local --tamper-test",
+      "data_cutoff": "PRE20 strict cutoff close_ts < 1577836800 (global_max_close_ts=1577822400); >=2020, H20, Vault_2026, triage_*, opportunity_index, T5/AU/AG, and Y-label paths blocked by sys.addaudithook RuntimeInputFirewall (18/18 probes).",
+      "data_version": "13 read-only upstream files (CORE_V1, EXT_V1, EXT_V2, runs/evolution_ledger.jsonl) pre/post SHA-256 13/13 intact plus PRE20 sqlite/mt4 streams bound in contract/MT1_SOURCE_BINDING.json; 10 timeframe partitions totaling 3525012 bilateral rows.",
+      "dependencies_lock": "Local .venv Python 3.12.10 with numpy==2.5.4, pyarrow==25.0.1, pandas==2.3.3, pytest==9.2.0; AST-verified zero ML or network library imports.",
+      "environment": "macOS-27.2.1-arm64-arm-64bit; offline local execution in repo .venv Python 3.12.10.",
+      "model_versions": "NA (blind deterministic PRE20 feature and geometry foundation; model training forbidden by SCOPE.json hard_quotas).",
+      "parameters": "card_protocol_hash=71a55bc5a17363e38660298e9e676755163425b4e6e280e7638804c24f12f18c; artifact_manifest_sha256=61a18939f7b69afce9ae7fb21f3513016a24fa697f5a90b0580cdb04d66f8f31; MA_PERIODS_11=(3,5,10,20,35,50,60,120,168,300,600); PRICE_SCALE=10000; MAX_SCHEDULED_CLOSURE_SEC=1382400; ETA_MAX_DEFAULT=0.5; coherent_tuples=192.",
+      "seeds": "Deterministic integer/float computation; synthetic RW, mirror, and tamper test seeds fixed inside tests/test_s0..s4*.py, tests/verify_v2_2_math_identities.py, and verify.py."
+    },
+    "review": "Local pytest 24/24 PASS, verify.py --local PASS (0 failures, 28 manifest public files + 68 private artifacts matched), verify.py --tamper-test 6/6 in-memory tamper rejections PASS, scripts/check_d121_public_whitelist.py 30/30 PASS; submitted for Cloud L3 independent cleanroom audit.",
+    "science": "NA_BLIND_PRE20_FOUNDATION_NO_REAL_Y",
+    "scope": "D13-MT1-EXT-V3-01 (V2.2) Stages 0-4 multi-timeframe blind PRE20 homogeneous 11-MA kernel, close_ts causal HTF bridge, 8-state B_cruise conduction machine, and rail geometry foundation delivery",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "f305b435b486a0600195175d7b21c684cde73172db1ef5846f94a4319d4cff7d",
+  "version": 1
+}
