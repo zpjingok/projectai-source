@@ -354,7 +354,6 @@ def splice_preloaded_and_live_session_bars(
     live_1m_bars: Sequence[dict[str, Any]],
     n_min: int,
     *,
-    tail_day_closed_hint: bool = False,
     rollback_trading_days: int = 2,
     max_bars: int = MAX_SESSION_BARS_OUTPUT,
 ) -> list[dict[str, Any]]:
@@ -362,12 +361,13 @@ def splice_preloaded_and_live_session_bars(
 
     Rolls back at least `rollback_trading_days` complete trading days (landing on exact 21:00 / 09:00
     trading-day open present in `live_1m_bars`) so cross-night 120m/240m bars never split across the seam.
+    Tail `is_complete` is strictly governed by full bucket completion (`count == n_min`) or true EOD
+    (`15:00` / `15:15` CST) with completed `1m` members — never by `1m` bar close during night/breaks.
     """
     live_sb = aggregate_live_1m_bars_to_session_bars(
         live_1m_bars,
         n_min,
         drop_leading_partial_day=True,
-        tail_day_closed_hint=tail_day_closed_hint,
     )
     pre_list = list(preloaded_bars or [])
     if not pre_list:
@@ -985,7 +985,6 @@ def run_live_collector(
                         # backfill preloaded session_bars prefix once and re-emit session_bars if 1m is already cached.
                         if tf == "5m" and synth_session_tfs:
                             live_1m_cached = cached_norm_bars.get((sym, "1m"))
-                            live_1m_closed = last_persisted_tail_closed.get((sym, "1m"), False)
                             for stf in synth_session_tfs:
                                 n_min = SESSION_BAR_TF_TO_MIN[stf]
                                 prev_pre = preloaded_session_bars.get((sym, stf), [])
@@ -1000,7 +999,6 @@ def run_live_collector(
                                                 enriched_pre,
                                                 live_1m_cached,
                                                 n_min,
-                                                tail_day_closed_hint=live_1m_closed,
                                                 rollback_trading_days=2,
                                                 max_bars=max_session_bars,
                                             )
@@ -1033,7 +1031,6 @@ def run_live_collector(
                                         preloaded_session_bars.get((sym, stf), ()),
                                         final_bars,
                                         n_min,
-                                        tail_day_closed_hint=is_closed,
                                         rollback_trading_days=2,
                                         max_bars=max_session_bars,
                                     )

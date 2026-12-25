@@ -728,9 +728,11 @@ def aggregate_live_1m_bars_to_session_bars(
                 # Any historical bucket before the very last live bucket is closed once its members are closed.
                 bucket_complete = members_complete
             else:
-                bucket_complete = members_complete and (
-                    count == m or is_day_close_bar or bool(tail_day_closed_hint)
-                )
+                # Under-filled tail buckets (count < m) close ONLY at true trading-day end (15:00 / 15:15 CST)
+                # once their final 1m bar is complete. `tail_day_closed_hint` is kept solely for signature
+                # compatibility and never allowed to bypass day-end completion on night/cross-night/break tails.
+                _ = tail_day_closed_hint
+                bucket_complete = members_complete and (count == m or is_day_close_bar)
 
             out.append({
                 "time": int(wall_time),
