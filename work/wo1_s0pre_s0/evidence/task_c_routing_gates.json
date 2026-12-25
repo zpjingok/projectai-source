@@ -1,143 +1,140 @@
 {
-  "executed_utc": "2026-12-25T03:10:06Z",
-  "global_total_valid_trades_ge4": 29341,
-  "global_wave_clusters_union": 22,
+  "executed_utc": "2026-12-25T05:10:51Z",
+  "global_total_valid_trades_ge4": 624882,
+  "global_wave_clusters_union": 34,
   "pools": {
     "Run48_D3_All": {
       "pool_name": "Run48_D3_All",
-      "n_raw_ge4": 601,
-      "n_eff_ge4": 89,
-      "n_raw_ge8": 516,
-      "n_eff_ge8": 86,
-      "gate1_route_b_power_pass": false,
+      "n_raw_ge4": 12885,
+      "n_eff_ge4": 480,
+      "n_raw_ge8": 9598,
+      "n_eff_ge8": 507,
+      "gate1_route_b_power_pass": true,
       "gate2_neff_by_tf": {
         "5m": 0,
-        "10m": 62,
-        "15m": 89,
-        "30m": 59,
-        "60m": 61
+        "10m": 524,
+        "15m": 653,
+        "30m": 560,
+        "60m": 538
       },
       "gate2_tfs_lt_80": [
-        "5m",
-        "10m",
-        "30m",
-        "60m"
+        "5m"
       ],
       "gate2_bucket_merge_triggered": true,
-      "gate3_starvation_hold_lt_280": true,
+      "gate3_starvation_hold_lt_280": false,
       "gate4_healthy_15_60m_ge8_means": {
         "15m": {
-          "n_raw": 186,
-          "mean_net_r_2t": -0.160444
+          "n_raw": 2956,
+          "mean_net_r_2t": -0.130189
         },
         "30m": {
-          "n_raw": 90,
-          "mean_net_r_2t": -0.333099
+          "n_raw": 1959,
+          "mean_net_r_2t": -0.112043
         },
         "60m": {
-          "n_raw": 100,
-          "mean_net_r_2t": -0.223406
+          "n_raw": 2122,
+          "mean_net_r_2t": 0.01976
         }
       },
       "gate4_generator_collapse_alarm": false,
-      "gate5_right_censored_48_rate": 0.006656,
+      "gate5_right_censored_48_rate": 0.009934,
       "gate5_right_censored_le_8pct": true,
-      "gate5_y_garbage_rate": 0.489185,
+      "gate5_y_garbage_rate": 0.501125,
       "gate5_y_garbage_in_25_70pct": true,
-      "gate5_n_fat_barrier_waves": 42,
-      "gate5_n_fat_realized_waves": 8,
+      "gate5_n_fat_barrier_waves": 283,
+      "gate5_n_fat_realized_waves": 147,
       "gate5_fat_barrier_tier": "GE_30_FULL",
-      "gate5_fat_realized_tier": "LT_15_INSUFFICIENT",
-      "mean_net_r_2t_ge4": -0.196554,
-      "mean_net_r_2t_ge8": -0.155586
+      "gate5_fat_realized_tier": "GE_30_FULL",
+      "mean_net_r_2t_ge4": -0.137686,
+      "mean_net_r_2t_ge8": -0.077732
     },
     "Shadow_Core_Trend_5Tags": {
       "pool_name": "Shadow_Core_Trend_5Tags",
-      "n_raw_ge4": 6861,
-      "n_eff_ge4": 87,
-      "n_raw_ge8": 6489,
-      "n_eff_ge8": 90,
+      "n_raw_ge4": 141142,
+      "n_eff_ge4": 106,
+      "n_raw_ge8": 126460,
+      "n_eff_ge8": 122,
       "gate1_route_b_power_pass": false,
       "gate2_neff_by_tf": {
-        "5m": 123,
-        "10m": 125,
-        "15m": 130,
-        "30m": 133,
-        "60m": 96
+        "5m": 481,
+        "10m": 159,
+        "15m": 504,
+        "30m": 390,
+        "60m": 361
       },
       "gate2_tfs_lt_80": [],
       "gate2_bucket_merge_triggered": false,
       "gate3_starvation_hold_lt_280": true,
       "gate4_healthy_15_60m_ge8_means": {
         "15m": {
-          "n_raw": 559,
-          "mean_net_r_2t": -0.105756
+          "n_raw": 9085,
+          "mean_net_r_2t": -0.055211
         },
         "30m": {
-          "n_raw": 1133,
-          "mean_net_r_2t": -0.222784
+          "n_raw": 24332,
+          "mean_net_r_2t": -0.007633
         },
         "60m": {
-          "n_raw": 665,
-          "mean_net_r_2t": -0.035617
+          "n_raw": 16438,
+          "mean_net_r_2t": -0.019673
         }
       },
       "gate4_generator_collapse_alarm": false,
-      "gate5_right_censored_48_rate": 0.008454,
+      "gate5_right_censored_48_rate": 0.016175,
       "gate5_right_censored_le_8pct": true,
-      "gate5_y_garbage_rate": 0.48885,
+      "gate5_y_garbage_rate": 0.477101,
       "gate5_y_garbage_in_25_70pct": true,
-      "gate5_n_fat_barrier_waves": 54,
-      "gate5_n_fat_realized_waves": 34,
+      "gate5_n_fat_barrier_waves": 96,
+      "gate5_n_fat_realized_waves": 79,
       "gate5_fat_barrier_tier": "GE_30_FULL",
       "gate5_fat_realized_tier": "GE_30_FULL",
-      "mean_net_r_2t_ge4": -0.192597,
-      "mean_net_r_2t_ge8": -0.171049
+      "mean_net_r_2t_ge4": -0.084068,
+      "mean_net_r_2t_ge8": -0.053918
     },
     "All_Trend_Candidates_Union_ExDS4": {
       "pool_name": "All_Trend_Candidates_Union_ExDS4",
-      "n_raw_ge4": 27721,
-      "n_eff_ge4": 22,
-      "n_raw_ge8": 27275,
-      "n_eff_ge8": 26,
+      "n_raw_ge4": 589978,
+      "n_eff_ge4": 34,
+      "n_raw_ge8": 571374,
+      "n_eff_ge8": 45,
       "gate1_route_b_power_pass": false,
       "gate2_neff_by_tf": {
-        "5m": 78,
-        "10m": 84,
-        "15m": 131,
-        "30m": 132,
-        "60m": 110
+        "5m": 108,
+        "10m": 68,
+        "15m": 159,
+        "30m": 244,
+        "60m": 318
       },
       "gate2_tfs_lt_80": [
-        "5m"
+        "10m"
       ],
       "gate2_bucket_merge_triggered": true,
       "gate3_starvation_hold_lt_280": true,
       "gate4_healthy_15_60m_ge8_means": {
         "15m": {
-          "n_raw": 5220,
-          "mean_net_r_2t": -0.179292
+          "n_raw": 106319,
+          "mean_net_r_2t": -0.05828
         },
         "30m": {
-          "n_raw": 4572,
-          "mean_net_r_2t": -0.208403
+          "n_raw": 105207,
+          "mean_net_r_2t": -0.023834
         },
         "60m": {
-          "n_raw": 2447,
-          "mean_net_r_2t": -0.060157
+          "n_raw": 57384,
+          "mean_net_r_2t": -0.011366
         }
       },
       "gate4_generator_collapse_alarm": false,
-      "gate5_right_censored_48_rate": 0.008008,
+      "gate5_right_censored_48_rate": 0.015031,
       "gate5_right_censored_le_8pct": true,
-      "gate5_y_garbage_rate": 0.486166,
+      "gate5_y_garbage_rate": 0.470928,
       "gate5_y_garbage_in_25_70pct": true,
-      "gate5_n_fat_barrier_waves": 21,
-      "gate5_n_fat_realized_waves": 15,
-      "gate5_fat_barrier_tier": "15_TO_29_DISCRETE_75PCT",
-      "gate5_fat_realized_tier": "15_TO_29_DISCRETE_75PCT",
-      "mean_net_r_2t_ge4": -0.187884,
-      "mean_net_r_2t_ge8": -0.181056
+      "gate5_n_fat_barrier_waves": 33,
+      "gate5_n_fat_realized_waves": 30,
+      "gate5_fat_barrier_tier": "GE_30_FULL",
+      "gate5_fat_realized_tier": "GE_30_FULL",
+      "mean_net_r_2t_ge4": -0.065136,
+      "mean_net_r_2t_ge8": -0.056272
     }
   }
 }

@@ -1,18 +1,2559 @@
 {
   "work_order": "WO-1-S0PRE-S0-20261224",
-  "executed_utc": "2026-12-25T03:10:06Z",
-  "symbols_count": 1,
+  "executed_utc": "2026-12-25T05:10:51Z",
+  "symbols_count": 25,
   "symbols": [
-    "DCE.jm"
+    "CZCE.AP",
+    "CZCE.CF",
+    "CZCE.FG",
+    "CZCE.MA",
+    "CZCE.OI",
+    "CZCE.RM",
+    "CZCE.SM",
+    "CZCE.SR",
+    "CZCE.TA",
+    "DCE.c",
+    "DCE.i",
+    "DCE.jd",
+    "DCE.jm",
+    "DCE.m",
+    "DCE.p",
+    "DCE.v",
+    "SHFE.ag",
+    "SHFE.al",
+    "SHFE.au",
+    "SHFE.cu",
+    "SHFE.hc",
+    "SHFE.ni",
+    "SHFE.rb",
+    "SHFE.ru",
+    "SHFE.sn"
   ],
-  "elapsed_sec": 522.44,
-  "peak_main_rss_mb": 211.75,
-  "peak_worker_rss_mb": 211.75,
+  "elapsed_sec": 4548.89,
+  "peak_main_rss_mb": 495.83,
+  "peak_worker_rss_mb": 216.62,
   "global_max_close_ts": 1577804400,
   "strictly_pre20": true,
-  "total_valid_trades_ge4": 29341,
-  "total_nearmiss_ge4": 276,
+  "total_valid_trades_ge4": 624882,
+  "total_nearmiss_ge4": 5938,
   "per_symbol": [
+    {
+      "symbol": "CZCE.AP",
+      "contracts_processed": 7,
+      "n_trades_ge4": 12822,
+      "n_nearmiss_ge4": 77,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 4,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_10_20_35",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t2_10_20_35",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_5_10_20_e3",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_evo3_ds4_3m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.AP",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 265.43,
+      "peak_rss_mb": 194.92
+    },
+    {
+      "symbol": "CZCE.CF",
+      "contracts_processed": 13,
+      "n_trades_ge4": 20797,
+      "n_nearmiss_ge4": 224,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 51,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 9,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 9,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 9,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 22,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 13,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 13,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 13,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.CF",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1029.36,
+      "peak_rss_mb": 178.72
+    },
+    {
+      "symbol": "CZCE.FG",
+      "contracts_processed": 12,
+      "n_trades_ge4": 11000,
+      "n_nearmiss_ge4": 226,
+      "max_close_ts": 1575644400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 34,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 6,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 34,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 25,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 22,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 25,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 230,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 67,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 27,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Fan_Onset",
+          "tf": "60m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-H05",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 12,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.FG",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 981.71,
+      "peak_rss_mb": 173.78
+    },
+    {
+      "symbol": "CZCE.MA",
+      "contracts_processed": 13,
+      "n_trades_ge4": 27912,
+      "n_nearmiss_ge4": 271,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 13,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 10,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 6,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 6,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 5,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.MA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1046.48,
+      "peak_rss_mb": 183.08
+    },
+    {
+      "symbol": "CZCE.OI",
+      "contracts_processed": 13,
+      "n_trades_ge4": 33679,
+      "n_nearmiss_ge4": 279,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.OI",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1031.9,
+      "peak_rss_mb": 202.92
+    },
+    {
+      "symbol": "CZCE.RM",
+      "contracts_processed": 13,
+      "n_trades_ge4": 19821,
+      "n_nearmiss_ge4": 244,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 9,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 9,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 9,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 55,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 29,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Fan_Onset",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.RM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1202.07,
+      "peak_rss_mb": 165.48
+    },
+    {
+      "symbol": "CZCE.SM",
+      "contracts_processed": 13,
+      "n_trades_ge4": 20941,
+      "n_nearmiss_ge4": 169,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 5,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-H05",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SM",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 917.32,
+      "peak_rss_mb": 178.48
+    },
+    {
+      "symbol": "CZCE.SR",
+      "contracts_processed": 12,
+      "n_trades_ge4": 26369,
+      "n_nearmiss_ge4": 251,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 5,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t2_10_20_35",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d_v2",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.SR",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 8,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1047.74,
+      "peak_rss_mb": 182.72
+    },
+    {
+      "symbol": "CZCE.TA",
+      "contracts_processed": 13,
+      "n_trades_ge4": 22957,
+      "n_nearmiss_ge4": 260,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 12,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 11,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 12,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 32,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_p3_fs3_swing_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v3_p3_fs3_swing_60m_1d_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 20,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t2_5_10_20",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "CZCE.TA",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_5_10_20_e3",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1352.65,
+      "peak_rss_mb": 194.92
+    },
+    {
+      "symbol": "DCE.c",
+      "contracts_processed": 15,
+      "n_trades_ge4": 6348,
+      "n_nearmiss_ge4": 128,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 230,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 41,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 37,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 41,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 30,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 27,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 30,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 74,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "30m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 20,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "30m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.c",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 728.57,
+      "peak_rss_mb": 166.28
+    },
+    {
+      "symbol": "DCE.i",
+      "contracts_processed": 13,
+      "n_trades_ge4": 18212,
+      "n_nearmiss_ge4": 284,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 26,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 23,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 26,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 11,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 9,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 11,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 101,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 38,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-E2_2L3L",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_evo3_ds4_3m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.i",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1328.96,
+      "peak_rss_mb": 208.42
+    },
+    {
+      "symbol": "DCE.jd",
+      "contracts_processed": 13,
+      "n_trades_ge4": 19786,
+      "n_nearmiss_ge4": 184,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.jd",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 984.02,
+      "peak_rss_mb": 216.62
+    },
     {
       "symbol": "DCE.jm",
       "contracts_processed": 13,
@@ -266,148 +2807,3499 @@
       ],
       "elapsed_sec": 520.41,
       "peak_rss_mb": 211.75
+    },
+    {
+      "symbol": "DCE.m",
+      "contracts_processed": 13,
+      "n_trades_ge4": 20089,
+      "n_nearmiss_ge4": 198,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 8,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 8,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 69,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma2035_wedge_pullback_v1",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma2035_wedge_pullback_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 33,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_10_20_35",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_5_10_20_e3",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d_v2",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d_v2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_evo3_ds4_3m_1d",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma2035_wedge_pullback_v1",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.m",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1372.32,
+      "peak_rss_mb": 202.09
+    },
+    {
+      "symbol": "DCE.p",
+      "contracts_processed": 13,
+      "n_trades_ge4": 19854,
+      "n_nearmiss_ge4": 253,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 70,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 30,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t2_10_20_35",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 11,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 11,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 11,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 15,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 13,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 15,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "60m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "60m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "60m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Fan_Onset",
+          "tf": "60m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_evo3_ds4_3m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_p3_fs3_swing_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v3_p3_fs3_swing_60m_1d_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.p",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma2035_wedge_pullback_v1",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1249.72,
+      "peak_rss_mb": 208.42
+    },
+    {
+      "symbol": "DCE.v",
+      "contracts_processed": 13,
+      "n_trades_ge4": 9218,
+      "n_nearmiss_ge4": 153,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 24,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 19,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 24,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 16,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 11,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 16,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 158,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 34,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 5,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_p3_fs3_swing_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v3_p3_fs3_swing_60m_1d_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 6,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "15m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "DCE.v",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 612.89,
+      "peak_rss_mb": 161.81
+    },
+    {
+      "symbol": "SHFE.ag",
+      "contracts_processed": 9,
+      "n_trades_ge4": 22724,
+      "n_nearmiss_ge4": 293,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 29,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 23,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 29,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 17,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 16,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 17,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 200,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 61,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "10m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 6,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "60m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "60m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "60m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ag",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1083.72,
+      "peak_rss_mb": 211.45
+    },
+    {
+      "symbol": "SHFE.al",
+      "contracts_processed": 47,
+      "n_trades_ge4": 18408,
+      "n_nearmiss_ge4": 245,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 42,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 39,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 42,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 225,
+          "n_unfilled_dropped": 6,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 60,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "10m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 14,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 12,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 14,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 5,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 4,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma2035_wedge_pullback_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 4,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 4,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 5,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_p3_fs3_swing_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v3_p3_fs3_swing_60m_1d_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Fan_Onset",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma2035_wedge_pullback_v1",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 5,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "30m",
+          "n_lt4_dropped": 2,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.al",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 2529.12,
+      "peak_rss_mb": 160.16
+    },
+    {
+      "symbol": "SHFE.au",
+      "contracts_processed": 10,
+      "n_trades_ge4": 23361,
+      "n_nearmiss_ge4": 278,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 24,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 16,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 24,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 208,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 85,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 12,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 8,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "15m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 12,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "30m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "15m",
+          "n_lt4_dropped": 6,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.au",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1454.75,
+      "peak_rss_mb": 216.62
+    },
+    {
+      "symbol": "SHFE.cu",
+      "contracts_processed": 48,
+      "n_trades_ge4": 28555,
+      "n_nearmiss_ge4": 293,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 25,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 5,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 21,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 4,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_5_10_20_e3",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 8,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 8,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 8,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma2035_wedge_pullback_v1",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 4,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 4,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 5,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_p3_fs3_swing_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v3_p3_fs3_swing_60m_1d_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_5_10_20_e3",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d_v2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma2035_wedge_pullback_v1",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-DRL",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.cu",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 2539.21,
+      "peak_rss_mb": 159.59
+    },
+    {
+      "symbol": "SHFE.hc",
+      "contracts_processed": 13,
+      "n_trades_ge4": 34109,
+      "n_nearmiss_ge4": 253,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "10m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_Min3_5MA",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_M35_Unlock",
+          "tf": "10m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "10m",
+          "n_lt4_dropped": 3,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 6,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 4,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_Char1v2_R2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_Char1v1_R2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.hc",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1233.46,
+      "peak_rss_mb": 194.92
+    },
+    {
+      "symbol": "SHFE.ni",
+      "contracts_processed": 20,
+      "n_trades_ge4": 60739,
+      "n_nearmiss_ge4": 313,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_5_10_20_e3",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 5,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t2_5_10_20",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZP-5m10m_LC6",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZP-5m10m_Skip510",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZP-5m10m_LC6",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t2_10_20_35",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t2_5_10_20",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d_v2",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "NR-P1_B3B_LC6",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "NR-P1_B3B_X1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_evo3_ds4_3m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ni",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 2115.76,
+      "peak_rss_mb": 201.89
+    },
+    {
+      "symbol": "SHFE.rb",
+      "contracts_processed": 13,
+      "n_trades_ge4": 35323,
+      "n_nearmiss_ge4": 236,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D3_All",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_L0_Base",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "Run48_D6_ContFail",
+          "tf": "15m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 4,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_orbit2035_lead_reentry_x0_60m_1d",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.rb",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1202.23,
+      "peak_rss_mb": 202.31
+    },
+    {
+      "symbol": "SHFE.ru",
+      "contracts_processed": 13,
+      "n_trades_ge4": 25655,
+      "n_nearmiss_ge4": 233,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 13,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_Char1v2_R2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_Char1v1_R2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t1_10_20_35",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_v2_t2_10_20_35",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 7,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "M-Chan_Turn",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.ru",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1148.17,
+      "peak_rss_mb": 159.59
+    },
+    {
+      "symbol": "SHFE.sn",
+      "contracts_processed": 14,
+      "n_trades_ge4": 56862,
+      "n_nearmiss_ge4": 317,
+      "max_close_ts": 1577804400,
+      "drop_rows": [
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 5,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "NR-P1_B3B_LC6",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "NR-P1_B3B_X1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "15m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_Intra",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "60m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "U3-Wave_Tiered",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 3,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_Char1v1_R2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 2,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "strat_ma_lego_arc60_line35_s20_v1",
+          "tf": "5m",
+          "n_lt4_dropped": 1,
+          "n_unfilled_dropped": 0,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "F-SB1_StepBE",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "P-G10m_Char1v2_R2",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "S-B1_StepBE_W25",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-E0_ZC3T_Slope",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "WTA-Onset_ZC3T_Slope",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_Wait3R",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZP-5m10m_LC6",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZP-5m10m_Skip510",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "NR-P1_B3B_LC6",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "NR-P1_B3B_X1d",
+          "tf": "10m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "SHADOW",
+          "strategy_tag": "ZP-5m10m_LC6",
+          "tf": "5m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        },
+        {
+          "symbol": "SHFE.sn",
+          "strategy_family": "RESERVE",
+          "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+          "tf": "30m",
+          "n_lt4_dropped": 0,
+          "n_unfilled_dropped": 1,
+          "n_invalid_stop_dropped": 0
+        }
+      ],
+      "elapsed_sec": 1836.35,
+      "peak_rss_mb": 194.62
     }
   ],
   "routing_summary": {
-    "executed_utc": "2026-12-25T03:10:06Z",
-    "global_total_valid_trades_ge4": 29341,
-    "global_wave_clusters_union": 22,
+    "executed_utc": "2026-12-25T05:10:51Z",
+    "global_total_valid_trades_ge4": 624882,
+    "global_wave_clusters_union": 34,
     "pools": {
       "Run48_D3_All": {
         "pool_name": "Run48_D3_All",
-        "n_raw_ge4": 601,
-        "n_eff_ge4": 89,
-        "n_raw_ge8": 516,
-        "n_eff_ge8": 86,
-        "gate1_route_b_power_pass": false,
+        "n_raw_ge4": 12885,
+        "n_eff_ge4": 480,
+        "n_raw_ge8": 9598,
+        "n_eff_ge8": 507,
+        "gate1_route_b_power_pass": true,
         "gate2_neff_by_tf": {
           "5m": 0,
-          "10m": 62,
-          "15m": 89,
-          "30m": 59,
-          "60m": 61
+          "10m": 524,
+          "15m": 653,
+          "30m": 560,
+          "60m": 538
         },
         "gate2_tfs_lt_80": [
-          "5m",
-          "10m",
-          "30m",
-          "60m"
+          "5m"
         ],
         "gate2_bucket_merge_triggered": true,
-        "gate3_starvation_hold_lt_280": true,
+        "gate3_starvation_hold_lt_280": false,
         "gate4_healthy_15_60m_ge8_means": {
           "15m": {
-            "n_raw": 186,
-            "mean_net_r_2t": -0.160444
+            "n_raw": 2956,
+            "mean_net_r_2t": -0.130189
           },
           "30m": {
-            "n_raw": 90,
-            "mean_net_r_2t": -0.333099
+            "n_raw": 1959,
+            "mean_net_r_2t": -0.112043
           },
           "60m": {
-            "n_raw": 100,
-            "mean_net_r_2t": -0.223406
+            "n_raw": 2122,
+            "mean_net_r_2t": 0.01976
           }
         },
         "gate4_generator_collapse_alarm": false,
-        "gate5_right_censored_48_rate": 0.006656,
+        "gate5_right_censored_48_rate": 0.009934,
         "gate5_right_censored_le_8pct": true,
-        "gate5_y_garbage_rate": 0.489185,
+        "gate5_y_garbage_rate": 0.501125,
         "gate5_y_garbage_in_25_70pct": true,
-        "gate5_n_fat_barrier_waves": 42,
-        "gate5_n_fat_realized_waves": 8,
+        "gate5_n_fat_barrier_waves": 283,
+        "gate5_n_fat_realized_waves": 147,
         "gate5_fat_barrier_tier": "GE_30_FULL",
-        "gate5_fat_realized_tier": "LT_15_INSUFFICIENT",
-        "mean_net_r_2t_ge4": -0.196554,
-        "mean_net_r_2t_ge8": -0.155586
+        "gate5_fat_realized_tier": "GE_30_FULL",
+        "mean_net_r_2t_ge4": -0.137686,
+        "mean_net_r_2t_ge8": -0.077732
       },
       "Shadow_Core_Trend_5Tags": {
         "pool_name": "Shadow_Core_Trend_5Tags",
-        "n_raw_ge4": 6861,
-        "n_eff_ge4": 87,
-        "n_raw_ge8": 6489,
-        "n_eff_ge8": 90,
+        "n_raw_ge4": 141142,
+        "n_eff_ge4": 106,
+        "n_raw_ge8": 126460,
+        "n_eff_ge8": 122,
         "gate1_route_b_power_pass": false,
         "gate2_neff_by_tf": {
-          "5m": 123,
-          "10m": 125,
-          "15m": 130,
-          "30m": 133,
-          "60m": 96
+          "5m": 481,
+          "10m": 159,
+          "15m": 504,
+          "30m": 390,
+          "60m": 361
         },
         "gate2_tfs_lt_80": [],
         "gate2_bucket_merge_triggered": false,
         "gate3_starvation_hold_lt_280": true,
         "gate4_healthy_15_60m_ge8_means": {
           "15m": {
-            "n_raw": 559,
-            "mean_net_r_2t": -0.105756
+            "n_raw": 9085,
+            "mean_net_r_2t": -0.055211
           },
           "30m": {
-            "n_raw": 1133,
-            "mean_net_r_2t": -0.222784
+            "n_raw": 24332,
+            "mean_net_r_2t": -0.007633
           },
           "60m": {
-            "n_raw": 665,
-            "mean_net_r_2t": -0.035617
+            "n_raw": 16438,
+            "mean_net_r_2t": -0.019673
           }
         },
         "gate4_generator_collapse_alarm": false,
-        "gate5_right_censored_48_rate": 0.008454,
+        "gate5_right_censored_48_rate": 0.016175,
         "gate5_right_censored_le_8pct": true,
-        "gate5_y_garbage_rate": 0.48885,
+        "gate5_y_garbage_rate": 0.477101,
         "gate5_y_garbage_in_25_70pct": true,
-        "gate5_n_fat_barrier_waves": 54,
-        "gate5_n_fat_realized_waves": 34,
+        "gate5_n_fat_barrier_waves": 96,
+        "gate5_n_fat_realized_waves": 79,
         "gate5_fat_barrier_tier": "GE_30_FULL",
         "gate5_fat_realized_tier": "GE_30_FULL",
-        "mean_net_r_2t_ge4": -0.192597,
-        "mean_net_r_2t_ge8": -0.171049
+        "mean_net_r_2t_ge4": -0.084068,
+        "mean_net_r_2t_ge8": -0.053918
       },
       "All_Trend_Candidates_Union_ExDS4": {
         "pool_name": "All_Trend_Candidates_Union_ExDS4",
-        "n_raw_ge4": 27721,
-        "n_eff_ge4": 22,
-        "n_raw_ge8": 27275,
-        "n_eff_ge8": 26,
+        "n_raw_ge4": 589978,
+        "n_eff_ge4": 34,
+        "n_raw_ge8": 571374,
+        "n_eff_ge8": 45,
         "gate1_route_b_power_pass": false,
         "gate2_neff_by_tf": {
-          "5m": 78,
-          "10m": 84,
-          "15m": 131,
-          "30m": 132,
-          "60m": 110
+          "5m": 108,
+          "10m": 68,
+          "15m": 159,
+          "30m": 244,
+          "60m": 318
         },
         "gate2_tfs_lt_80": [
-          "5m"
+          "10m"
         ],
         "gate2_bucket_merge_triggered": true,
         "gate3_starvation_hold_lt_280": true,
         "gate4_healthy_15_60m_ge8_means": {
           "15m": {
-            "n_raw": 5220,
-            "mean_net_r_2t": -0.179292
+            "n_raw": 106319,
+            "mean_net_r_2t": -0.05828
           },
           "30m": {
-            "n_raw": 4572,
-            "mean_net_r_2t": -0.208403
+            "n_raw": 105207,
+            "mean_net_r_2t": -0.023834
           },
           "60m": {
-            "n_raw": 2447,
-            "mean_net_r_2t": -0.060157
+            "n_raw": 57384,
+            "mean_net_r_2t": -0.011366
           }
         },
         "gate4_generator_collapse_alarm": false,
-        "gate5_right_censored_48_rate": 0.008008,
+        "gate5_right_censored_48_rate": 0.015031,
         "gate5_right_censored_le_8pct": true,
-        "gate5_y_garbage_rate": 0.486166,
+        "gate5_y_garbage_rate": 0.470928,
         "gate5_y_garbage_in_25_70pct": true,
-        "gate5_n_fat_barrier_waves": 21,
-        "gate5_n_fat_realized_waves": 15,
-        "gate5_fat_barrier_tier": "15_TO_29_DISCRETE_75PCT",
-        "gate5_fat_realized_tier": "15_TO_29_DISCRETE_75PCT",
-        "mean_net_r_2t_ge4": -0.187884,
-        "mean_net_r_2t_ge8": -0.181056
+        "gate5_n_fat_barrier_waves": 33,
+        "gate5_n_fat_realized_waves": 30,
+        "gate5_fat_barrier_tier": "GE_30_FULL",
+        "gate5_fat_realized_tier": "GE_30_FULL",
+        "mean_net_r_2t_ge4": -0.065136,
+        "mean_net_r_2t_ge8": -0.056272
       }
     }
   }

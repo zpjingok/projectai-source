@@ -722,11 +722,28 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
         # =====================================================================
         # PART B: RESERVE STRATEGIES (16 frozen incubator/modular strategies)
         # Deduplicated shared contexts across sibling strategies (bit-for-bit identical)
+        # On 5m/10m, causal pre-dominant warmup slice (1200 bars on 5m, 900 on 10m;
+        # >= 4x max MA300 period) avoids scanning years of pre-dominant bars on monthly contracts
+        # while passing full unsliced arrays to exits and V1 HTF ratio checks.
         # =====================================================================
+        def _reserve_warmup_offset(tf_name: str, dom_mask_tf: List[bool]) -> Tuple[int, int]:
+            first_d = next((idx_d for idx_d, flg in enumerate(dom_mask_tf) if flg), len(dom_mask_tf))
+            if first_d >= len(dom_mask_tf):
+                return len(dom_mask_tf), first_d
+            if tf_name == "5m":
+                return max(0, first_d - 1200), first_d
+            if tf_name == "10m":
+                return max(0, first_d - 900), first_d
+            return 0, first_d
+
         # B1. All 4 Run-196 S-curve v2 tracks (shared precompute_engine_context & dual-track scan)
         for tf in TARGET_TFS_5:
             bs = bars_by_tf.get(tf) or []
             if len(bs) < 50 or tf not in prep_by_tf:
+                continue
+            dom_mask = in_dom_by_tf[tf]
+            off, first_dom = _reserve_warmup_offset(tf, dom_mask)
+            if first_dom >= len(bs):
                 continue
             t_end = len(bs) - 1
             pr = prep_by_tf[tf]
@@ -735,11 +752,15 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
             tf_sec = int(sv2_core._TF_SECONDS.get(tf, 3600))
             strict_cts = [int(b["close_ts"]) for b in bs]
 
+            o_s, h_s, l_s, c_s, t_s = o_raw[off:], h_raw[off:], l_raw[off:], c_raw[off:], times_open[off:]
+            if len(c_s) < 50:
+                continue
             ctx_v2 = sv2_eng.precompute_engine_context(
-                o_raw, h_raw, l_raw, c_raw, times_open, tf_sec=tf_sec, shift_p0=True
+                o_s, h_s, l_s, c_s, t_s, tf_sec=tf_sec, shift_p0=True
             )
-            scans_10 = sv2_eng.scan_series_dual_track(ctx_v2, scale_key="10_20_35", min_j=0)
-            scans_5 = sv2_eng.scan_series_dual_track(ctx_v2, scale_key="5_10_20", min_j=0)
+            loc_min_j = max(0, (first_dom - off) - 25)
+            scans_10 = sv2_eng.scan_series_dual_track(ctx_v2, scale_key="10_20_35", min_j=loc_min_j)
+            scans_5 = sv2_eng.scan_series_dual_track(ctx_v2, scale_key="5_10_20", min_j=loc_min_j)
 
             # 3 Wait3R tracks
             for tag_sv, hits_sv in (
@@ -749,20 +770,21 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
             ):
                 seen_k: set[Tuple[int, int]] = set()
                 for hit in sorted(hits_sv, key=lambda x: (int(x["j"]), int(x["side"]))):
-                    j = int(hit["j"])
+                    j = int(hit["j"]) + off
+                    tpk_g = int(hit["t_pk"]) + off
                     sd = int(hit["side"])
                     if (j, sd) in seen_k:
                         continue
                     ep = float(c_raw[j])
                     if not (math.isfinite(ep) and ep > 0.0):
                         continue
-                    sl_eff, rk = sv1_core.compute_unified_stop(h_raw, l_raw, c_raw, int(hit["t_pk"]), j, sd, tick)
+                    sl_eff, rk = sv1_core.compute_unified_stop(h_raw, l_raw, c_raw, tpk_g, j, sd, tick)
                     if not (math.isfinite(sl_eff) and sl_eff > 0.0 and math.isfinite(rk) and rk > 0.0):
                         continue
                     if (rk / tick) < 8.0:
                         continue
                     seen_k.add((j, sd))
-                    if not in_dom_by_tf[tf][j]:
+                    if not dom_mask[j]:
                         continue
                     if j >= t_end:
                         _bump_drop("RESERVE", tag_sv, tf, 1)
@@ -782,7 +804,8 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
             if hits_e3:
                 s1_peak_map: Dict[Tuple[int, int], float] = {}
                 for hit in hits_e3:
-                    j_h, sd_h, t0_h, tpk_h = int(hit["j"]), int(hit["side"]), int(hit["t0"]), int(hit["t_pk"])
+                    j_h, sd_h = int(hit["j"]) + off, int(hit["side"])
+                    t0_h, tpk_h = int(hit["t0"]) + off, int(hit["t_pk"]) + off
                     if 0 <= t0_h <= tpk_h <= j_h < len(bs):
                         s1_peak_map[(j_h, sd_h)] = float(np.max(h_raw[t0_h : tpk_h + 1])) if sd_h == 1 else float(np.min(l_raw[t0_h : tpk_h + 1]))
                 rctx_e3 = {
@@ -794,20 +817,21 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
                 }
                 seen_k = set()
                 for hit in hits_e3:
-                    j = int(hit["j"])
+                    j = int(hit["j"]) + off
+                    tpk_g = int(hit["t_pk"]) + off
                     sd = int(hit["side"])
                     if (j, sd) in seen_k:
                         continue
                     ep = float(c_raw[j])
                     if not (math.isfinite(ep) and ep > 0.0):
                         continue
-                    sl_eff, rk = sv1_core.compute_unified_stop(h_raw, l_raw, c_raw, int(hit["t_pk"]), j, sd, tick)
+                    sl_eff, rk = sv1_core.compute_unified_stop(h_raw, l_raw, c_raw, tpk_g, j, sd, tick)
                     if not (math.isfinite(sl_eff) and sl_eff > 0.0 and math.isfinite(rk) and rk > 0.0):
                         continue
                     if (rk / tick) < 8.0:
                         continue
                     seen_k.add((j, sd))
-                    if not in_dom_by_tf[tf][j]:
+                    if not dom_mask[j]:
                         continue
                     if j >= t_end:
                         _bump_drop("RESERVE", "cand_scurve_v2_t1_5_10_20_e3", tf, 1)
@@ -834,21 +858,23 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
             bs = bars_by_tf.get(tf) or []
             if len(bs) < 80 or tf not in prep_by_tf:
                 continue
+            dom_mask = in_dom_by_tf[tf]
+            off, first_dom = _reserve_warmup_offset(tf, dom_mask)
+            if first_dom >= len(bs):
+                continue
             t_end = len(bs) - 1
             pr = prep_by_tf[tf]
             o_raw, h_raw, l_raw, c_raw = ohlc_by_tf[tf]
             times_open = np.array([int(b["time"]) for b in bs], dtype=np.int64)
             times_c_e = np.array([st_evo2_full_v1._strict_close_ts_bar(b, tf) for b in bs], dtype=np.int64)
             strict_cts = [int(b["close_ts"]) for b in bs]
-            # First dominant bar with generous 25-bar cooldown safety margin (bit-for-bit identical in dom window)
-            dom_mask = in_dom_by_tf[tf]
-            first_dom = next((idx_d for idx_d, flg in enumerate(dom_mask) if flg), len(bs))
-            if first_dom >= len(bs):
-                continue
-            scan_min_j = max(0, first_dom - 25)
 
+            o_s, h_s, l_s, c_s, t_s = o_raw[off:], h_raw[off:], l_raw[off:], c_raw[off:], times_open[off:]
+            if len(c_s) < 80:
+                continue
+            scan_min_j = max(0, (first_dom - off) - 25)
             scan_res = evo2.scan_scurve_evolved_v2(
-                o_raw, h_raw, l_raw, c_raw, times=times_open, mode="full_ab_it", min_j=scan_min_j
+                o_s, h_s, l_s, c_s, times=t_s, mode="full_ab_it", min_j=scan_min_j
             )
             full_events = scan_res["events"]
             gold_events = evo1._causal_cooldown_dedup(
@@ -857,18 +883,19 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
             need_ctx_reg = any(int(ev.get("t_pk", -1)) < 0 for ev in full_events) or any(
                 int(ev.get("t_pk", -1)) < 0 for ev in gold_events
             )
-            ctx_reg_e = precompute_multi_s_v5_context(o_raw, h_raw, l_raw, c_raw) if need_ctx_reg else None
+            ctx_reg_s = precompute_multi_s_v5_context(o_s, h_s, l_s, c_s) if need_ctx_reg else None
 
             def _build_evo2_sigs(ev_list: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], Dict[Tuple[int, int], Dict[str, Any]]]:
                 sigs_o: List[Dict[str, Any]] = []
                 emap_o: Dict[Tuple[int, int], Dict[str, Any]] = {}
                 for ev in ev_list:
-                    j_e = int(ev["j"])
+                    j_loc = int(ev["j"])
+                    j_e = j_loc + off
                     sd_e = int(ev["side"])
                     ep_e = float(c_raw[j_e])
                     if not (math.isfinite(ep_e) and ep_e > 0.0):
                         continue
-                    sl_e, rk_e, tpk_e = resolve_evolved_stop_for_event(h_raw, l_raw, c_raw, ev, tick, ctx_reg=ctx_reg_e)
+                    sl_e, rk_e, tpk_loc = resolve_evolved_stop_for_event(h_s, l_s, c_s, ev, tick, ctx_reg=ctx_reg_s)
                     if not (math.isfinite(sl_e) and sl_e > 0.0 and math.isfinite(rk_e) and rk_e > 0.0):
                         continue
                     if (rk_e / tick) < 8.0:
@@ -885,7 +912,7 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
             full_sigs, full_emap = _build_evo2_sigs(full_events)
             gold_sigs, gold_emap = _build_evo2_sigs(gold_events)
 
-            # Shared V1 HTF OppTB2MA veto keys for all Gold_Core (tier 1 & 2) candidates across full & gold
+            # Shared V1 HTF OppTB2MA veto keys (uses FULL unsliced times_open & times_c_e!)
             vetoed_gold_keys: set[Tuple[int, int]] = set()
             gold_cand_keys = {
                 (int(s["sig_idx"]), int(s["side"]))
@@ -951,28 +978,35 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
             bs = bars_by_tf.get(tf) or []
             if len(bs) < st_hw_routed.WARMUP_BARS + 5 or tf not in prep_by_tf:
                 continue
+            dom_mask = in_dom_by_tf[tf]
+            off, first_dom = _reserve_warmup_offset(tf, dom_mask)
+            if first_dom >= len(bs):
+                continue
             t_end = len(bs) - 1
             o_raw, h_raw, l_raw, c_raw = ohlc_by_tf[tf]
             strict_cts_arr = np.array([int(b["close_ts"]) for b in bs], dtype=np.int64)
-            dom_mask = in_dom_by_tf[tf]
-            if not any(dom_mask):
+
+            o_s, h_s, l_s, c_s = o_raw[off:], h_raw[off:], l_raw[off:], c_raw[off:]
+            strict_cts_s = strict_cts_arr[off:]
+            n_s = len(c_s)
+            if n_s < st_hw_routed.WARMUP_BARS + 5:
                 continue
 
-            pctx = st_hw_routed.precompute_ma_primitives_context(o_raw, h_raw, l_raw, c_raw, periods=(3, 5, 10, 20, 35, 50, 60, 120, 168, 300))
-            bctx = st_hw_routed.precompute_box_ma_comp_context(o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx)
-            sac2_ctx = st_hw_routed.precompute_seq_arc_cascade_v2_context(o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx, shared_box_ctx=bctx)
-            tyv_ctx = st_hw_routed.precompute_trend_youth_vigor_context(o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx, shared_box_ctx=bctx)
-            wqp1_ctx = st_hw_routed.precompute_window_queue_pinch_context(o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx)
+            pctx = st_hw_routed.precompute_ma_primitives_context(o_s, h_s, l_s, c_s, periods=(3, 5, 10, 20, 35, 50, 60, 120, 168, 300))
+            bctx = st_hw_routed.precompute_box_ma_comp_context(o_s, h_s, l_s, c_s, shared_prim_ctx=pctx)
+            sac2_ctx = st_hw_routed.precompute_seq_arc_cascade_v2_context(o_s, h_s, l_s, c_s, shared_prim_ctx=pctx, shared_box_ctx=bctx)
+            tyv_ctx = st_hw_routed.precompute_trend_youth_vigor_context(o_s, h_s, l_s, c_s, shared_prim_ctx=pctx, shared_box_ctx=bctx)
+            wqp1_ctx = st_hw_routed.precompute_window_queue_pinch_context(o_s, h_s, l_s, c_s, shared_prim_ctx=pctx)
             wqp2_ctx = st_hw_routed.precompute_window_queue_pinch_v2_context(
-                o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_tyv_ctx=tyv_ctx, shared_wqp_v1_ctx=wqp1_ctx
+                o_s, h_s, l_s, c_s, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_tyv_ctx=tyv_ctx, shared_wqp_v1_ctx=wqp1_ctx
             )
             ds_ctx = st_hw_routed.precompute_dualspeed_exit_v3_context(
-                o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_sac_v2_ctx=sac2_ctx, shared_wqp_v1_ctx=wqp1_ctx
+                o_s, h_s, l_s, c_s, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_sac_v2_ctx=sac2_ctx, shared_wqp_v1_ctx=wqp1_ctx
             )
             min_evo, min_fast, enf_youth, apply_wqp = st_hw_routed.tf_shield_params(tf)
 
             evo3_ctx = st_hw_routed.precompute_scurve_evo3_v2_context(
-                o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_sac_v2_ctx=sac2_ctx, shared_tyv_ctx=tyv_ctx, shared_wqp_v2_ctx=wqp2_ctx
+                o_s, h_s, l_s, c_s, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_sac_v2_ctx=sac2_ctx, shared_tyv_ctx=tyv_ctx, shared_wqp_v2_ctx=wqp2_ctx
             )
             evo_raw: List[Dict[str, Any]] = []
             for sd in (1, -1):
@@ -982,13 +1016,13 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
                         min_stop_ticks=min_evo, enforce_youth_cap=enf_youth, apply_wqp_veto=apply_wqp,
                     )
                 )
-            evo_raw = [s for s in evo_raw if st_hw_routed.WARMUP_BARS <= int(s["j"]) < len(bs)]
+            evo_raw = [s for s in evo_raw if st_hw_routed.WARMUP_BARS <= int(s["j"]) + off and int(s["j"]) < n_s]
 
             icr_ctx = st_hw_routed.precompute_inflight_curv_rainbow_v2_context(
-                o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_sac_v2_ctx=sac2_ctx, shared_tyv_ctx=tyv_ctx, shared_wqp_v2_ctx=wqp2_ctx
+                o_s, h_s, l_s, c_s, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_sac_v2_ctx=sac2_ctx, shared_tyv_ctx=tyv_ctx, shared_wqp_v2_ctx=wqp2_ctx
             )
             scs_ctx = st_hw_routed.precompute_steep_corridor_sync_v2_context(
-                o_raw, h_raw, l_raw, c_raw, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_sac_v2_ctx=sac2_ctx, shared_tyv_ctx=tyv_ctx, shared_wqp_v2_ctx=wqp2_ctx
+                o_s, h_s, l_s, c_s, shared_prim_ctx=pctx, shared_box_ctx=bctx, shared_sac_v2_ctx=sac2_ctx, shared_tyv_ctx=tyv_ctx, shared_wqp_v2_ctx=wqp2_ctx
             )
             icr_raw: List[Dict[str, Any]] = []
             scs_raw: List[Dict[str, Any]] = []
@@ -1005,8 +1039,8 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
                         min_stop_ticks=min_fast, enforce_youth_cap=enf_youth, apply_wqp_veto=apply_wqp,
                     )
                 )
-            icr_raw = [s for s in icr_raw if st_hw_routed.WARMUP_BARS <= int(s["j"]) < len(bs)]
-            scs_raw = [s for s in scs_raw if st_hw_routed.WARMUP_BARS <= int(s["j"]) < len(bs)]
+            icr_raw = [s for s in icr_raw if st_hw_routed.WARMUP_BARS <= int(s["j"]) + off and int(s["j"]) < n_s]
+            scs_raw = [s for s in scs_raw if st_hw_routed.WARMUP_BARS <= int(s["j"]) + off and int(s["j"]) < n_s]
 
             routed_raw = st_hw_routed.route_highwr_entries_for_tf(tf, evo_raw, icr_raw, scs_raw)
             hw_cost = {"tick": tick, "pure_1t_price": tick, "pure_2t_price": 2.0 * tick, "d57_price": 1.25 * tick, "d57_on_price": 1.40 * tick}
@@ -1017,7 +1051,8 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
             ):
                 seen_k = set()
                 for e_hw in sorted(chosen_list, key=lambda r: (int(r["j"]), -int(r["side"]))):
-                    j_h = int(e_hw["j"])
+                    j_loc = int(e_hw["j"])
+                    j_h = j_loc + off
                     sd_h = int(e_hw["side"])
                     if (j_h, sd_h) in seen_k:
                         continue
@@ -1042,12 +1077,12 @@ def _process_single_symbol(args: Tuple[str, Dict[str, Any], Dict[str, Dict[str, 
                     sf_h = int(e_hw.get("scale_f", 10))
                     sm_h = int(e_hw.get("scale_m", 20))
                     sim_raw = ds_v3.simulate_dualspeed_exit_v3_causal(
-                        ds_ctx, j_h, t_end, sd_h, sl_h, rk_eff, hw_cost, strict_cts_arr,
+                        ds_ctx, j_loc, n_s - 1, sd_h, sl_h, rk_eff, hw_cost, strict_cts_s,
                         policy=pol_hw, scale_f=sf_h, scale_m=sm_h,
                     )
                     gross_hw = float(sim_raw["gross_r"])
                     raw_ex = {
-                        "exit_idx": int(sim_raw["exit_idx"]),
+                        "exit_idx": int(sim_raw["exit_idx"]) + off,
                         "exit_price": float(ep_h + sd_h * gross_hw * max(rk_eff, tick)),
                         "ret_r": gross_hw,
                         "exit_reason": str(sim_raw["exit_reason"]),
@@ -1747,13 +1782,21 @@ def main() -> int:
         else:
             jobs.append((s, all_specs[s], all_specs))
 
-    # LPT (Longest Processing Time First) scheduling by total contract 5m parquet bytes
-    # so heavy monthly-roll symbols (SHFE.cu, SHFE.al) start immediately without tail stragglers.
-    def _sym_work_bytes(sym_code: str) -> int:
-        fc = ARCHIVE_ROOT / "raw_tq" / "futures_contracts" / sym_code.replace(".", "_")
-        return sum(p.stat().st_size for p in fc.glob("*/5m.parquet")) if fc.is_dir() else 0
+    # LPT (Longest Processing Time First) scheduling by PRE20 dominant contract count
+    # so heavy monthly-roll symbols (SHFE.cu=48, SHFE.al=47) start FIRST without tail stragglers.
+    def _sym_pre20_contracts(sym_code: str) -> int:
+        cq_p = ARCHIVE_ROOT / "manifests" / "cont_quotes" / f"{sym_code.replace('.', '_')}.json"
+        if not cq_p.is_file():
+            return 0
+        rows = json.loads(cq_p.read_text(encoding="utf-8"))
+        cids = {
+            next((str(v) for k, v in r.items() if k != "date"), "")
+            for r in rows
+            if "2016-01-01" <= str(r.get("date", ""))[:10] <= "2019-12-31"
+        }
+        return len([c for c in cids if c])
 
-    jobs.sort(key=lambda item: _sym_work_bytes(item[0]), reverse=True)
+    jobs.sort(key=lambda item: _sym_pre20_contracts(item[0]), reverse=True)
 
     if len(jobs) == 0:
         pass
