@@ -1,0 +1,49 @@
+{
+  "indexed_utc": "2026-12-25T09:11:39.499696+00:00",
+  "record": {
+    "commit": "62f38b71a84b923383ae3490d700ceeaf7048885",
+    "components": [
+      "d13_g0_base30@dd290189243c416eddf2f3124f62e72f4f865390aae66d53dd5ff41038bda5a0",
+      "d13_l2_pool30@def7e6bddeb864c1e99018c063afad7f4214a562326034477cf892018a9f1f9b"
+    ],
+    "dependencies": {
+      "D13-G0-BASE30-01": "Upstream D10x30m G0 blind shared foundation tables (793570ca)"
+    },
+    "evidence": {
+      "work/evo_d13_l2_pool30_v1/ARTIFACT_MANIFEST.json": "a93ac24cc6577fe244f83b42843d37cc47ebd067c564c426f2a49baa0d8e08a5",
+      "work/evo_d13_l2_pool30_v1/DELIVERY.json": "5caadd6bfcca453e296c7ea22f363085fa757b300904573d0c5644ecdd4b43f3",
+      "work/evo_d13_l2_pool30_v1/INDEPENDENT_REVIEW_LOCAL.md": "54b994518fbc2d3da2549fc58d7b889fa700793102b334d1c5307cb5e238a795",
+      "work/evo_d13_l2_pool30_v1/REDTEAM_PRIOR_SEAL.json": "2b4b7cb339bb4fae4cacaa05929ce155db550c5ffbe7a502d951832077654720",
+      "work/evo_d13_l2_pool30_v1/REPORT.md": "f88216324ffcb85b0c85dcd65a86aeccf54221d0832ed0acf88dd4d1de28c44a",
+      "work/evo_d13_l2_pool30_v1/SCOPE.json": "41a1dadff52d173b3813bb32fc0c5003a43907fa6089dd600e8ef1a718d295b7",
+      "work/evo_d13_l2_pool30_v1/commands.txt": "1c1d129bf5013f57148d0a73d9830aad14be09aa7fefa95eb87a69797d69d2db",
+      "work/evo_d13_l2_pool30_v1/evidence/audit.json": "f439fa66c49c973238f66fe870fef5214527c75e580f9e65908ea8b2a9ea9ad0",
+      "work/evo_d13_l2_pool30_v1/evidence/capacity_summary.json": "f55a5b63d8876c94215728b0eda796cc056ab0cec16b9516bec33bb1292e72ff",
+      "work/evo_d13_l2_pool30_v1/evidence/checks.json": "07e6bec1cddf9455e85242b1f910c65e9daa3e1b1ec6f984cd1cd6ce395c9cea",
+      "work/evo_d13_l2_pool30_v1/evidence/cluster_summary.json": "9fee9907126cd4a440b6615ee58e637af88d288e2b07d66a8a9346a73b159385",
+      "work/evo_d13_l2_pool30_v1/evidence/conservation.json": "d7542e3f0bc443e177c4ebcc8be9b77fe64ee3de34c99b7193c99145da4d8e78"
+    },
+    "id": "D13-L2-POOL30-01",
+    "rationale": "Historical backfill for work/evo_d13_l2_pool30_v1 (committed 2026-12-20 20:17 -0800 at 62f38b71). Built D10x30m H8 blind L-Stage2 pool with 4-layer dedup and passed blind capacity/identifiability checks (real_y=0, tickets=0).",
+    "reasons": [],
+    "replay": {
+      "alternatives": "4-layer dedup retained over unpurged raw event stream.",
+      "authorization": "LC5-EVO-D1.3 Step 1B work_order D13-L2-POOL30-01.",
+      "code_version": "62f38b71a84b923383ae3490d700ceeaf7048885",
+      "commands": "See work/evo_d13_l2_pool30_v1/commands.txt and verify.py.",
+      "data_cutoff": "Blind <=2023 pool construction; real_y=0.",
+      "data_version": "Upstream D13-G0-BASE30-01 10 private 30m partitions; ledger 345 lines 00ce1ee7 untouched.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-20 execution).",
+      "environment": "macOS arm64; local repo .venv Python 3.",
+      "model_versions": "NA (blind pool census).",
+      "parameters": "protocol_hash=def7e6bddeb864c1e99018c063afad7f4214a562326034477cf892018a9f1f9b; primary_horizon=8; purge_buffer=4; alarm_budget_q=0.2.",
+      "seeds": "Deterministic blind pool dedup and capacity census."
+    },
+    "review": "Local independent review in work/evo_d13_l2_pool30_v1/INDEPENDENT_REVIEW_LOCAL.md.",
+    "science": "PASS_CAPACITY_GREEN_BLIND_NO_REAL_Y",
+    "scope": "LC5-EVO-D1.3 Step 1B: D10x30m H8 blind L-Stage2 event pool, 4-layer dedup, and capacity/identifiability gate",
+    "verdict": "ENGINEERING_PASS_PENDING_L3"
+  },
+  "sha256": "a26211e909add04ac62f394b143b5aa5a4e15f6c0efda2bd77358dc6cb0f6125",
+  "version": 1
+}

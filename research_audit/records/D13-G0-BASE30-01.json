@@ -1,0 +1,48 @@
+{
+  "indexed_utc": "2026-12-25T09:11:39.414140+00:00",
+  "record": {
+    "commit": "793570cac9fa92edc8080dc7888913a70034a4e0",
+    "components": [
+      "core_v2@2.0.0",
+      "d13_g0_base30@dd290189243c416eddf2f3124f62e72f4f865390aae66d53dd5ff41038bda5a0"
+    ],
+    "dependencies": {
+      "EV01.01c": "D10 universe blind capacity baseline",
+      "EV02": "core_v2@2.0.0 isolated causal feature and ATR60 denominator foundation"
+    },
+    "evidence": {
+      "work/evo_d13_g0_base30_v1/ARTIFACT_MANIFEST.json": "2840640713d2c422a12ebd491a8c4e38e15adf5da25c55e968a3464bae94b527",
+      "work/evo_d13_g0_base30_v1/DELIVERY.json": "75bddac2a191a7da8b4797de00dad4993883afd6f1a7df735bc37ac24a70ab87",
+      "work/evo_d13_g0_base30_v1/INDEPENDENT_REVIEW_LOCAL.md": "9a8f533626d3a17bd1762cab6f69156d56a86d080a6f4a74dcfbcfce7972554e",
+      "work/evo_d13_g0_base30_v1/REDTEAM_PRIOR_SEAL.json": "9f2c98a1c3512626024bd448c90892e01f1642bbfbce6c8d3ce38bdb405107c4",
+      "work/evo_d13_g0_base30_v1/REPORT.md": "f666ba20ce311cd538709e6b90c798c32c9fe6deffb90a9249fb94b673112cf6",
+      "work/evo_d13_g0_base30_v1/SCOPE.json": "b9e156b8bb419f3ece5efaefa460c680f72e64b5dc1628bc81eebbdc983330df",
+      "work/evo_d13_g0_base30_v1/commands.txt": "9406d9ca257fb8e9049e1021d34cb627fe1735698c774d6468bbfbf34c12f6f6",
+      "work/evo_d13_g0_base30_v1/evidence/audit.json": "ee9dadcc3ac408656622756b7328957445f17335b515e2d84dc6fbf0fb4e08e7",
+      "work/evo_d13_g0_base30_v1/evidence/checks.json": "bdcef1db2f342026ea21ae449adfa406acda2db5c0dcd10de02450eb4b73c423",
+      "work/evo_d13_g0_base30_v1/evidence/summary.json": "f099d87da851b3b94eadea915ef4b11bd2acb5710ebb810719344bdd5f487c97"
+    },
+    "id": "D13-G0-BASE30-01",
+    "rationale": "Historical backfill for post-BASELINE_V2 sealed directory work/evo_d13_g0_base30_v1 (committed 2026-12-20 16:50 -0800 at 793570ca). Delivered D10x30m G0 blind shared foundation under protocol dd290189243c416eddf2f3124f62e72f4f865390aae66d53dd5ff41038bda5a0 with 0 real Y read and 0 scientific tickets consumed.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Single shared G0 30m base table replacing ad-hoc per-card rebuilds.",
+      "authorization": "LC5-EVO-D1.3 Step 1A work_order D13-G0-BASE30-01 (parent 33cc5e06).",
+      "code_version": "793570cac9fa92edc8080dc7888913a70034a4e0",
+      "commands": "See work/evo_d13_g0_base30_v1/commands.txt and verify.py.",
+      "data_cutoff": "Strict development <=2023 fold boundary; real_y=0 (G0 blind shared foundation).",
+      "data_version": "D10 30m canonical source streams bound via input_manifest_sha256=4a0e95f707d1d52105ac8857ef38988bf5da81988a0c3ce27d2fcbf7cc3faaf2.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-20 execution did not archive separate pip freeze lockfile).",
+      "environment": "macOS arm64; local repo .venv Python 3 (exact lock UNKNOWN: historical backfill).",
+      "model_versions": "NA (blind data foundation, 0 model training).",
+      "parameters": "protocol_hash=dd290189243c416eddf2f3124f62e72f4f865390aae66d53dd5ff41038bda5a0; timeframe=30m; domain=D10.",
+      "seeds": "Deterministic G0 blind table construction; see SCOPE.json."
+    },
+    "review": "Local independent review recorded in work/evo_d13_g0_base30_v1/INDEPENDENT_REVIEW_LOCAL.md; downstream consumed and verified in D13-STEP3A-01.",
+    "science": "NA_G0_BLIND_SHARED_FOUNDATION_NO_REAL_Y",
+    "scope": "LC5-EVO-D1.3 Step 1A: D10x30m G0 blind shared foundation (10 partitioned tables, real_y=0)",
+    "verdict": "ENGINEERING_PASS_PENDING_L3"
+  },
+  "sha256": "dafc96d35352e036123b7db061538152d1046a478bc59f826107894700ccabb4",
+  "version": 1
+}

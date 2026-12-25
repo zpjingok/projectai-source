@@ -1,0 +1,14 @@
+[U25] Verifying pre-run upstream & r2 read-only SHA-256 baselines...
+[U25] Probed 25 symbols | 5m_contracts=389 | 1d_contracts=393 | gen_routed=24
+  [U25 REUSED tf=5m  ] rows=7,325,886 contracts=389 anc=NONE(5m)  time=  4.8s rss=745.0MB
+  [U25 REUSED tf=10m ] rows=3,711,500 contracts=389 anc=74.58MB   time=  3.6s rss=745.0MB
+  [U25 REUSED tf=15m ] rows=2,442,144 contracts=389 anc=49.63MB   time=  2.8s rss=745.0MB
+  [U25 REUSED tf=30m ] rows=1,269,630 contracts=389 anc=25.96MB   time=  1.9s rss=745.0MB
+  [U25 REUSED tf=60m ] rows=  655,510 contracts=389 anc=13.04MB   time=  1.0s rss=745.0MB
+  [U25 REUSED tf=120m] rows=  345,430 contracts=389 anc=6.39MB    time=  0.6s rss=745.0MB
+  [U25 REUSED tf=240m] rows=  182,978 contracts=389 anc=3.00MB    time=  0.5s rss=745.0MB
+  [U25 REUSED tf=1d  ] rows=   98,248 contracts=393 anc=1.32MB    time=  0.2s rss=745.0MB
+[U25] Running Mandatory Gates A1, A2, A3, A4...
+  [Gate A2] passed=True | rows_compared=3,811,598 | max_float_diff=0.0 | int_bool_diffs=0 | OI_30m_recovered=4557
+  [Gate A3] passed=True | probes=36 | max_tamper_diff=0.0 | night_1d_checked=49,650 | night_1d_viol=0
+[U25 COMPLETE] ALL GATES A1-A4 PASSED in 261.746s | rows=16,031,326 | anc_mb=173.9326MB | peak_rss=899.14MB

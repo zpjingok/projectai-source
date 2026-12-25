@@ -1,0 +1,48 @@
+{
+  "indexed_utc": "2026-12-25T09:11:39.814809+00:00",
+  "record": {
+    "commit": "47ca702526c544ab4f2bb36a32afcf687ad6def9",
+    "components": [
+      "d13_l2_cal30_scope_v3@a32b9e7c2c1478083d4f7a549ca3e1c0a0293ac27f6108d6513b3432f83f6b07"
+    ],
+    "dependencies": {
+      "D13-L2-CAL30-02-CLOSEOUT": "Conditional safety bounds and G1 scope restriction baseline"
+    },
+    "evidence": {
+      "work/evo_d13_l2_cal30_scope_v3/ARTIFACT_MANIFEST.json": "a1f1bdf4718652c7314ddcd8f28fce381187605789e8ac0288542397b6820d1c",
+      "work/evo_d13_l2_cal30_scope_v3/DELIVERY.json": "d944ceef529b5d4409580adbccb307d88e07a962214575df8333f314f8f56811",
+      "work/evo_d13_l2_cal30_scope_v3/INDEPENDENT_REVIEW_LOCAL.md": "55091d6b4b77b23e8bd5f43174ea96e53fba0b008b4dc3e85b1f564cf276dbcc",
+      "work/evo_d13_l2_cal30_scope_v3/REDTEAM_PRIOR_SEAL.json": "df02e77105c5d0569e82ed24efd43429fdac1c6a095d56cc914bbbf0cf185811",
+      "work/evo_d13_l2_cal30_scope_v3/REPORT.md": "2d9fd5888918ac20638b2181244168d8f8a19d6431b46ba50a0af21b9808498d",
+      "work/evo_d13_l2_cal30_scope_v3/SCOPE.json": "3c8de4f65ee3a21af7a38df8f6682943c72a4c732054f57aa04d75bf3850d30b",
+      "work/evo_d13_l2_cal30_scope_v3/commands.txt": "a75968777cff023b5d69d3c367f9ada74cf4ad71c75c2da32d5eb7b054846c87",
+      "work/evo_d13_l2_cal30_scope_v3/evidence/audit.json": "47f42814420d733d903eb119bfd6fabb4583abb3b235c500136d14faf45e846c",
+      "work/evo_d13_l2_cal30_scope_v3/evidence/checks.json": "69cdb5150b83e6660d47b6a0d4dd2b85de6d1cadf7d39f20f788ee95780264e0",
+      "work/evo_d13_l2_cal30_scope_v3/evidence/conditional_coverage.json": "74149c54228a61ae8769bc82d551b1c8628aff0f2ce926838a35e92261195832",
+      "work/evo_d13_l2_cal30_scope_v3/evidence/conditional_effect_drift.json": "c6a4d957e8c14290dabcb24a15a0d306e62167f64961889109f429d868aa6134",
+      "work/evo_d13_l2_cal30_scope_v3/evidence/conditional_false_promotion.json": "135375f628b6037a8626d84c65c77024fe8c18c2925fac558c426d562455e20c"
+    },
+    "id": "D13-L2-CAL30-03-SCOPE",
+    "rationale": "Historical backfill for work/evo_d13_l2_cal30_scope_v3 (committed 2026-12-21 21:31 -0800 at 47ca7025). Passed 5 new formal synthetic confirmation cells (14000 replicates, real_y=0) strictly scoped to STEP_3A_G1_ENTRY_RANKING, unlocking single-ticket Step 3A execution (bd0db1f7).",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Kept G2 formal promotion locked NOT_AUTHORIZED.",
+      "authorization": "work_order D13-L2-CAL30-03-SCOPE.",
+      "code_version": "47ca702526c544ab4f2bb36a32afcf687ad6def9",
+      "commands": "See work/evo_d13_l2_cal30_scope_v3/commands.txt and verify.py.",
+      "data_cutoff": "Synthetic confirmation only (real_y=0).",
+      "data_version": "Synthetic confirmation over blind D10x30m outer_clean_events=3776 / outer_unique_waves=2086 structure; real_y=0.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-21 execution).",
+      "environment": "macOS arm64; local repo .venv Python 3.",
+      "model_versions": "Synthetic confirmation arms for AGE4 G1 entry ranking.",
+      "parameters": "protocol_hash=a32b9e7c2c1478083d4f7a549ca3e1c0a0293ac27f6108d6513b3432f83f6b07; new_formal_cells=5; new_formal_replicates=14000; bootstrap_B=20000.",
+      "seeds": "seed_namespace=LC5-D13-L2-CAL30-V3-SCOPE."
+    },
+    "review": "Local independent review in work/evo_d13_l2_cal30_scope_v3/INDEPENDENT_REVIEW_LOCAL.md; upstream gate verified in D13-STEP3A-01.",
+    "science": "CALIBRATION_PASS_G1_SCOPE_ONLY",
+    "scope": "LC5-EVO-D1.3 Step 2 Scope Confirmation: STEP_3A_G1_ENTRY_RANKING synthetic confirmation (14000 replicates, CALIBRATION_PASS)",
+    "verdict": "ENGINEERING_PASS_PENDING_L3"
+  },
+  "sha256": "da61a3c0b41fcb65bc894631559b95f82d2f0e67b4fe5e9e2522e1f445732315",
+  "version": 1
+}

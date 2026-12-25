@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-25T09:11:39.663758+00:00",
+  "record": {
+    "commit": "dc19c278fe41f8d9b4de9c7c15e788ff904e8710",
+    "components": [
+      "cal_v2_tool@af9fe598",
+      "d13_l2_cal30_v2@0b651312f94c6a2dba56da1618b43b7cc9a2787b347c30a3adfec2ecbc5b79a4"
+    ],
+    "dependencies": {
+      "D13-L2-CAL30-01": "Prior Step 2 calibration failure diagnostics and blind pool lineage"
+    },
+    "evidence": {
+      "work/evo_d13_l2_cal30_v2/ARTIFACT_MANIFEST.json": "e0888ec4588ab5c49b78948fd57c9ac1a385a5e9ae0e6cca8907fa7e213d3c5e",
+      "work/evo_d13_l2_cal30_v2/DELIVERY.json": "8d8af538068155e7e9ce33a33270fb92066cd17f86eaced9667c2c7eb415add7",
+      "work/evo_d13_l2_cal30_v2/INDEPENDENT_REVIEW_LOCAL.md": "9b7a8a2c969190f8c1cc3223e931cec517c7e1abb367bd5ff1d6cabdd6df2901",
+      "work/evo_d13_l2_cal30_v2/REDTEAM_PRIOR_SEAL.json": "894981b7d6995ae157f322b2bf5c0bebb61be2fe2ec5fdbdb63c01d98892b4e9",
+      "work/evo_d13_l2_cal30_v2/REPORT.md": "bcf0b6e3299c8501722f51dd53164e7b7504fc73c2b112d38883f41c9ca1382e",
+      "work/evo_d13_l2_cal30_v2/SCOPE.json": "db2acae00d5cc80be8e5c5bf7505667816ba32118409fa1dea257e67c444d17a",
+      "work/evo_d13_l2_cal30_v2/commands.txt": "8e448c691a01b1c270e1fc539b19594fa6faf846310f85d13996b3c51a216727",
+      "work/evo_d13_l2_cal30_v2/evidence/arm_variance_decomposition.json": "66a468b810834946b0a4443115e3d011acf7eb32629ff8380c9cff26f7edb59f",
+      "work/evo_d13_l2_cal30_v2/evidence/audit.json": "e5952949189b4a687a717b0df0f1d9d74ca0a0a71cb2532e1db73ec6f9e1daab",
+      "work/evo_d13_l2_cal30_v2/evidence/bootstrap_parity_stress.json": "b9d8a1c199d7146c1c36323ca24cc630f85439d6728149fcf30114871ccafaee",
+      "work/evo_d13_l2_cal30_v2/evidence/checks.json": "1db4bbf38b660aef71da3c29f9d402829e16b846c6614a841ac65488b4d2f6fd",
+      "work/evo_d13_l2_cal30_v2/evidence/cluster_attribution.json": "d6bc45839d766f383687db5cbb6ec0d33f14667be37ae77d16826a4a2fc11209"
+    },
+    "id": "D13-L2-CAL30-02",
+    "rationale": "Historical backfill for work/evo_d13_l2_cal30_v2 (committed 2026-12-21 18:44 -0800 at dc19c278). Completed 76-slot synthetic calibration; full unconditional scope still resulted in CALIBRATION_FAIL at low base-rate stress cells, holding unconditional G2 while motivating G1 entry-ranking scope restriction.",
+    "reasons": [
+      "UNDERPOWERED",
+      "DESIGN_ERROR"
+    ],
+    "replay": {
+      "alternatives": "Sealed waterfall forensics in D13-L2-CAL30-02-CLOSEOUT rather than retuning.",
+      "authorization": "LC5-EVO-D1.3 Step 2 Rev1 work_order D13-L2-CAL30-02.",
+      "code_version": "dc19c278fe41f8d9b4de9c7c15e788ff904e8710",
+      "commands": "See work/evo_d13_l2_cal30_v2/commands.txt and verify.py.",
+      "data_cutoff": "Synthetic calibration only (real_y=0).",
+      "data_version": "Synthetic calibration over D13-L2-POOL30-01; real_y=0; ledger 345 lines untouched.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-21 execution).",
+      "environment": "macOS arm64; local repo .venv Python 3.",
+      "model_versions": "Synthetic calibration arms only.",
+      "parameters": "protocol_hash=0b651312f94c6a2dba56da1618b43b7cc9a2787b347c30a3adfec2ecbc5b79a4; formal_total_slots=76; formal_total_replicates=152000.",
+      "seeds": "seed_namespace=LC5-D13-L2-CAL30-V2."
+    },
+    "review": "Local independent review in work/evo_d13_l2_cal30_v2/INDEPENDENT_REVIEW_LOCAL.md.",
+    "science": "CALIBRATION_FAIL",
+    "scope": "LC5-EVO-D1.3 Step 2 Rev1: 76-slot synthetic calibration v2 (152000 formal replicates, real_y=0)",
+    "verdict": "ENGINEERING_PASS_PENDING_L3"
+  },
+  "sha256": "5a65d385e1cff119be772d2c0035fef1b984d2e675d4dbedbf54f84ba5104f58",
+  "version": 1
+}

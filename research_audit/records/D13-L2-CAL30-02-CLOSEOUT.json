@@ -1,0 +1,51 @@
+{
+  "indexed_utc": "2026-12-25T09:11:39.738429+00:00",
+  "record": {
+    "commit": "cfaf055de8765e09481fe5cf651ba0bee134f782",
+    "components": [
+      "d13_l2_cal30_v2@0b651312f94c6a2dba56da1618b43b7cc9a2787b347c30a3adfec2ecbc5b79a4",
+      "d13_l2_cal30_closeout@4babd97dddbd609065f30bfec6b38ccf3d812012aceb1380f99600f51fcd86a2"
+    ],
+    "dependencies": {
+      "D13-L2-CAL30-02": "76-slot synthetic calibration lock head and replicate waterfall"
+    },
+    "evidence": {
+      "work/evo_d13_l2_cal30_closeout_v1/ARTIFACT_MANIFEST.json": "7f84967d8bf749d1e192cd1ae3340fe834ef3ae3588593729167e4b2d78e50fb",
+      "work/evo_d13_l2_cal30_closeout_v1/DELIVERY.json": "08d886e1b2c9279b564adbccc2765538c860ab90f3408736c9889198e17d49fc",
+      "work/evo_d13_l2_cal30_closeout_v1/REPORT.md": "6d02382cebfe65e5705c8f00d29f8a1c31826358ccc1e6ced0bef82ccf80485d",
+      "work/evo_d13_l2_cal30_closeout_v1/SCOPE.json": "4babd97dddbd609065f30bfec6b38ccf3d812012aceb1380f99600f51fcd86a2",
+      "work/evo_d13_l2_cal30_closeout_v1/commands.txt": "e3d06f5706a23acf4973530e98cd7f64e3efdbc343602e10e43ac516817127ff",
+      "work/evo_d13_l2_cal30_closeout_v1/evidence/base_rate_power_profile.json": "7c3559bfbb02c6ada2762cd400640802f9db099567d4458ed4edfc12259a1338",
+      "work/evo_d13_l2_cal30_closeout_v1/evidence/conditional_safety_bounds.json": "dc053b7b6b5c82dce4fa5c51db2480240ababb3ba0ac48d54a62e87f0cc1ded1",
+      "work/evo_d13_l2_cal30_closeout_v1/evidence/formal_waterfall_reconciliation.json": "bdb39f73bf3ceb951208906304e34abbfd6df099ab956178c99d39f7b6a4cd42",
+      "work/evo_d13_l2_cal30_closeout_v1/evidence/long_block_sensitivity.json": "e052ec3def1567cb8cc86927534779987fc5704aae9530c5420ee12ccb7c5741",
+      "work/evo_d13_l2_cal30_closeout_v1/evidence/mde_evidence_grading.json": "db02849c1fd77b47a1f838b3650695ae240fdd775c24ae34afbbdd3d0b35bb64",
+      "work/evo_d13_l2_cal30_closeout_v1/evidence/original_hash_coverage.json": "83acee72507e1e77ee3f01c540b52e4604184b37be7666d85423977e8fc7bb44",
+      "work/evo_d13_l2_cal30_closeout_v1/evidence/parent_contract_gap_matrix.json": "130d64c94aa0e08276e58573645942ec2586beff23cf1b60cf2993e159bc86d1"
+    },
+    "id": "D13-L2-CAL30-02-CLOSEOUT",
+    "rationale": "Historical backfill for work/evo_d13_l2_cal30_closeout_v1 (committed 2026-12-21 19:49 -0800 at cfaf055d). Reconciled existing 76-slot synthetic evidence without new replicates, isolating valid G1 entry-ranking domain vs underpowered low-base-rate G2 cells.",
+    "reasons": [
+      "UNDERPOWERED"
+    ],
+    "replay": {
+      "alternatives": "Restricted downstream authorization strictly to STEP_3A_G1_ENTRY_RANKING.",
+      "authorization": "work_order D13-L2-CAL30-02-CLOSEOUT.",
+      "code_version": "cfaf055de8765e09481fe5cf651ba0bee134f782",
+      "commands": "See work/evo_d13_l2_cal30_closeout_v1/commands.txt, reconcile.py, and verify.py.",
+      "data_cutoff": "Synthetic reconciliation only (real_y=0).",
+      "data_version": "Existing synthetic evidence from D13-L2-CAL30-02 only (0 new draws, real_y=0).",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-21 execution).",
+      "environment": "macOS arm64; local repo .venv Python 3.",
+      "model_versions": "NA (reconciliation only).",
+      "parameters": "scope_sha256=4babd97dddbd609065f30bfec6b38ccf3d812012aceb1380f99600f51fcd86a2; formal_total_slots=76.",
+      "seeds": "NA (0 new random draws)."
+    },
+    "review": "Verified against upstream lock head a15e3a1cf9d53e80ca18ceb1c5998f6b29b3ff5d0b02c009449e9cb1fff8567e; consumed by D13-L2-CAL30-03-SCOPE.",
+    "science": "HOLD_UNCONDITIONAL_PENDING_SCOPE_RESTRICTION",
+    "scope": "LC5-EVO-D1.3 Step 2 Rev1 Closeout: 76-slot waterfall reconciliation, conditional safety bounds, and MDE grading",
+    "verdict": "CLOSEOUT_EVIDENCE_COMPLETE"
+  },
+  "sha256": "a49b0a0c3f7acdc7b945c8c8a60035b82d67fc715d5b00d7927588749e9d85ac",
+  "version": 1
+}

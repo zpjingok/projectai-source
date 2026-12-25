@@ -1,0 +1,44 @@
+{
+  "indexed_utc": "2026-12-25T09:11:40.666336+00:00",
+  "record": {
+    "commit": "2286385e2389a017454c04559ec157eb1544d679",
+    "components": [
+      "tq_session_bars_core@2286385e2389a017454c04559ec157eb1544d679",
+      "tq_archive_append@2286385e2389a017454c04559ec157eb1544d679"
+    ],
+    "dependencies": {},
+    "evidence": {
+      "data-collection-route/tianqin/REPORT_LIVE_COLLECTOR_ARCHIVE_APPEND_20261225.md": "9c5da73c4356dd8a7d62941205787717bf396a3bbbc1ac202c93ce001fd69dab",
+      "data-collection-route/tianqin/archive_append.py": "2165d7c44c94cf19c5aa808cab204d058db28a5b4a7d23494441a3692fc89543",
+      "data-collection-route/tianqin/index_scope.json": "b2426716e04839b7a197712ee7737d1cb2e9ee949d514a267554763b135dfe62",
+      "data-collection-route/tianqin/live_collector.py": "36c819cd7c1edddb5f8f3039417d62518022bba5890ca0ef3a2b21586bcf1762",
+      "data-collection-route/tianqin/pro_build_session_bars.py": "a827ee40e41059edd0b25214b06b70ad255ee09bc1fd0896b0c9b737de0e79ec",
+      "data-collection-route/tianqin/pro_daily_sync.py": "b4b8176caf138ea1eb6ebea201cfb30c24b3ee3b91ab6b7a43b1b956dec5aa18",
+      "data-collection-route/tianqin/session_bars_core.py": "d3b48a56dab9cfee9522ff49c7c36d05554fc5c8cd5e79f8cf45bcae57911d18",
+      "data-collection-route/tianqin/test_c1_collector_and_session_bars.py": "e3552bdf5d9c62704ccebeeffb5cbbf5124927a5288fd62c7ea4b78f31935227",
+      "data-collection-route/tianqin/test_d2_live_preload_and_archive_append.py": "caea09c89844bfcb290739e609589c82ca22d541d8f66e7d36aebebf452ef4dd"
+    },
+    "id": "TQ-SESSION-CONV-20261224",
+    "rationale": "Converged live_collector direct subscriptions from 95 (19x5) to 76 (19x4: 1m/3m/5m/1d), synthesizing all 6 intraday session_bars TFs (10m/15m/30m/60m/120m/240m) one-step from 1m with 43-symbol session_bars archive preloading and daily 15:30 atomic archive_append + CZCE __2016 generation-isolated routing support. Verified 0 diff across 134493 overlapped 15m archive bars and 178 live night-session 15m bars (vs both 15x1m and 3x5m), plus 25/25 tq_pro_archive_adapter regression tests.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Removed direct 15m subscription to eliminate live vs offline session-boundary drift and save 19 subscribed series.",
+      "authorization": "ZPJ approved Tianqin collector convergence and daily archive_append deployment (2026-12-24).",
+      "code_version": "2286385e2389a017454c04559ec157eb1544d679 (merged to main at a291ceaa6746ab163bfd26ba077931ca54b9dafd)",
+      "commands": ".venv/bin/python -m pytest -v data-collection-route/tianqin/test_c1_collector_and_session_bars.py data-collection-route/tianqin/test_d2_live_preload_and_archive_append.py research-ui/tests/test_tq_pro_archive_cutover.py",
+      "data_cutoff": "Infrastructure & archive pipeline; downstream research stages strictly enforce their own PRE20 (<1577836800) / <=2024-12-31 cutoffs.",
+      "data_version": "market-data/tq-pro-archive/v1 (43 symbols x 6 canonical session_bars TFs; existing 215 5-TF parquets 0 SHA drift + 43 new 15m.parquet files totaling 2132189 bars).",
+      "dependencies_lock": "Local .venv Python 3.12.10 (pandas, pyarrow, tqsdk for live collector; stdlib/pandas/pyarrow for offline session_bars_core tests).",
+      "environment": "macOS arm64; local repo .venv Python 3.12.10.",
+      "model_versions": "NA (data collection and canonical session_bars aggregation).",
+      "parameters": "atomic_direct_tfs=(1m,3m,5m,1d); synthesized_session_tfs=(10m,15m,30m,60m,120m,240m); preload_max_bars=8000; schedule_cst=15:30.",
+      "seeds": "NA (deterministic bar aggregation and atomic parquet append)."
+    },
+    "review": "Stage C1+D1-D3 unit tests, 25/25 research-ui cutover tests, and full night-session live reconciliation (2026-12-24 21:00 to 2026-12-25 02:30 CST) documented in REPORT_LIVE_COLLECTOR_ARCHIVE_APPEND_20261225.md.",
+    "science": "NA_DATA_INFRASTRUCTURE_AND_SESSION_BAR_CONVERGENCE",
+    "scope": "Tianqin live collector convergence to 4 atomic TFs (1m/3m/5m/1d), 43-symbol 6-TF canonical session_bars (10m..240m incl. 15m), and daily 15:30 archive_append (Stage C1+D1-D3)",
+    "verdict": "VERIFIED_PASS"
+  },
+  "sha256": "366955c5cf6292b6e3790c2e576041b093dc5936a43dd6137c601061d87d4e3f",
+  "version": 1
+}

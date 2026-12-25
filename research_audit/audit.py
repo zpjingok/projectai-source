@@ -46,12 +46,30 @@ def local(path):
 FORBIDDEN_PARTS = {"private_local", "d_only_local", "d_only_cache", "tmp", "_verify_tamper_tmp", "__pycache__", ".git"}
 FORBIDDEN_SUFFIXES = {".parquet", ".npz", ".npy", ".pkl", ".pt", ".bin", ".zip", ".gz", ".csv", ".db", ".sqlite", ".pyc"}
 WORK_DOC_RE = re.compile(
-    r"(?:PROTOCOL|INPUT_MANIFEST|ARTIFACT_MANIFEST|EXPOSURE|FOLD_PROOF|BUDGET|DELIVERY|SCOPE|REDTEAM_PRIOR_SEAL|PROTECTED_BEFORE|PROTECTED_AFTER|PROTECTED_RECONCILE)(?:_STEP[123])?(?:_REV2)?\.json"
+    r"(?:PROTOCOL|INPUT_MANIFEST|ARTIFACT_MANIFEST|SHA256_MANIFEST|EXPOSURE|FOLD_PROOF|BUDGET|DELIVERY|SCOPE|REDTEAM_PRIOR_SEAL|PROTECTED_BEFORE|PROTECTED_AFTER|PROTECTED_RECONCILE)(?:_STEP[123])?(?:_REV2)?\.json"
     r"|ATTEMPT_LEDGER\.jsonl"
     r"|commands(?:_step[123])?(?:_rev2)?\.txt"
-    r"|(?:INDEPENDENT_REVIEW(?:_LOCAL)?|CLOSE|EV00_CLOSE|INCIDENT|AUTHORIZATION|REPORT(?:_STEP[123])?|CHANGELOG|NOT_APPLICABLE|D1_2_1_CLOSE|D1_2_1_ANTIGRAVITY|D1_2_1_GEMINI|BLUEPRINT_RC2_1|EVOLUTION_ADDENDUM_D1_2|LC5_EVO_CHECKPOINT_GATE|[A-Z0-9_]+_SUMMARY)\.md",
+    r"|(?:INDEPENDENT_REVIEW(?:_LOCAL)?|CLOSE|EV00_CLOSE|INCIDENT|AUTHORIZATION|REPORT(?:_STEP[123])?|CHANGELOG|NOT_APPLICABLE|D1_2_1_CLOSE|D1_2_1_ANTIGRAVITY|D1_2_1_GEMINI|BLUEPRINT_RC2_1|EVOLUTION_ADDENDUM_D1_2|LC5_EVO_CHECKPOINT_GATE|[A-Z0-9_]+_REPORT|[A-Z0-9_]+_SUMMARY)\.md",
     re.I,
 )
+SEALED_WORK_DELIVERABLE_RE = re.compile(
+    r"(?:DELIVERY|SHA256_MANIFEST|ARTIFACT_MANIFEST|SCOPE|PROTOCOL(?:_STEP[123])?(?:_REV2)?)\.json"
+    r"|(?:REPORT(?:_STEP[123])?|[A-Z0-9_]+_REPORT|[A-Z0-9_]+_SUMMARY|INDEPENDENT_REVIEW(?:_LOCAL)?|CLOSE)\.md",
+    re.I,
+)
+PRE_20261220_WORK_WHITELIST = frozenset({
+    "dual_route_review",
+    "hsl_synthetic_demo",
+    "evo_cal_rev1_v1",
+    "evo_v43_rev1_v1",
+    "evo_w20_first_pinch_v1",
+    "evo_w20_first_pinch_v2",
+    "evo_w23_census_v1",
+    "evo_w23_p0_pregate_v1",
+    "evo_w23_p1_calibration_v1",
+})
+WORK_ORDER_KEYS = ("work_order_id", "work_order", "workorder_id", "workorder_path")
+INVALID_WO_TOKENS = frozenset({"", "NONE", "UNKNOWN", "NA", "N/A", "TBD", "NULL"})
 
 def document(path):
     p = local(path)
@@ -74,6 +92,9 @@ def document(path):
         size_cap = 2_000_000
     elif path.startswith("e08_backtest/core_v1/"):
         require(p.name == "FROZEN.sha256" or p.suffix.lower() in {".py", ".md"}, "not an approved document: "+path)
+        size_cap = 2_000_000
+    elif path.startswith("data-collection-route/tianqin/"):
+        require(p.suffix.lower() in {".py", ".md", ".json"}, "not an approved document: "+path)
         size_cap = 2_000_000
     else:
         raise ValueError("scope refused")
@@ -155,6 +176,55 @@ def save(rows,r):
         f.write(encode(obj))
     rows[key]=r
 
+def check_work_dirs(rows):
+    work_root = ROOT / "work"
+    if not work_root.is_dir():
+        return {}
+    require(not work_root.is_symlink(), "link refused")
+    referenced_dirs = {}
+    for rid, r in rows.items():
+        for ep in r["evidence"]:
+            parts = Path(ep).parts
+            if len(parts) >= 3 and parts[0] == "work":
+                referenced_dirs.setdefault(parts[1], []).append(rid)
+    violations = {}
+    for d in sorted(work_root.iterdir()):
+        if not d.is_dir() or d.name.startswith("."):
+            continue
+        require(not d.is_symlink(), "link refused")
+        if d.name in PRE_20261220_WORK_WHITELIST:
+            continue
+        sealed_files = sorted(
+            f.name for f in d.iterdir()
+            if f.is_file() and not f.is_symlink() and SEALED_WORK_DELIVERABLE_RE.fullmatch(f.name)
+        )
+        if not sealed_files:
+            continue
+        reasons = []
+        if d.name not in referenced_dirs:
+            reasons.append("UNREGISTERED_WORK_DIR_NO_AUDIT_NODE")
+        deliv_path = d / "DELIVERY.json"
+        if deliv_path.is_file():
+            try:
+                require(not deliv_path.is_symlink(), "link refused")
+                dobj = read(deliv_path)
+                require(isinstance(dobj, dict), "DELIVERY.json must be object")
+                linked_vals = [
+                    dobj.get(k) for k in WORK_ORDER_KEYS
+                    if isinstance(dobj.get(k), str) and dobj.get(k).strip().upper() not in INVALID_WO_TOKENS
+                ]
+                if not linked_vals:
+                    reasons.append("DELIVERY_MISSING_WORK_ORDER_LINK")
+                wo_rel = dobj.get("workorder_path")
+                if wo_rel is not None:
+                    if not (isinstance(wo_rel, str) and wo_rel.startswith("handoff/workorders/") and local(wo_rel).is_file()):
+                        reasons.append("DELIVERY_WORKORDER_PATH_INVALID_OR_MISSING")
+            except (ValueError, OSError, json.JSONDecodeError) as exc:
+                reasons.append("DELIVERY_INVALID_JSON: " + str(exc))
+        if reasons:
+            violations["work/" + d.name] = {"reasons": reasons, "sealed_files": sealed_files}
+    return violations
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("command", choices=["check","graph","impact","negative","register","inventory"])
@@ -188,9 +258,10 @@ def main():
                     ok=False
                 if not ok:
                     failed[path]=impact(rows,"sha256:"+h)
-        out={"records":len(rows),"drift_or_missing":failed,"replay":"NOT_RUN"}
+        work_violations=check_work_dirs(rows)
+        out={"records":len(rows),"drift_or_missing":failed,"unregistered_or_unlinked_work":work_violations,"replay":"NOT_RUN"}
         print(encode(out).decode())
-        if failed:
+        if failed or work_violations:
             raise SystemExit(2)
         return
     print(encode(out).decode())

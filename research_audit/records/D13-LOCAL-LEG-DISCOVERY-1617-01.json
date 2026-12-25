@@ -1,0 +1,51 @@
+{
+  "indexed_utc": "2026-12-25T09:11:40.590554+00:00",
+  "record": {
+    "commit": "e51b862c6a35ce5c00615cbc3b729b7eae14fd10",
+    "components": [
+      "d13_local_leg_discovery_1617@d26b955199535591192ad25ca69b08c80ff634c0225610742cb90a7d87827261"
+    ],
+    "dependencies": {
+      "D13-L-GPU-FLARE-MOVIE-1617-01": "Parent 2016-2017 sandbox commit baseline (b1463328)",
+      "D13-NATURAL-WAVE-ATLAS-1617-01": "Upstream natural wave atlas segmentation (f7a87896)"
+    },
+    "evidence": {
+      "work/evo_d13_local_leg_discovery_1617_v1/ARTIFACT_MANIFEST.json": "d26b955199535591192ad25ca69b08c80ff634c0225610742cb90a7d87827261",
+      "work/evo_d13_local_leg_discovery_1617_v1/DELIVERY.json": "371fc5f5b28415316baeada7a9bbb0f6f4672d03e2cdbb1fb01fce7038cf0c21",
+      "work/evo_d13_local_leg_discovery_1617_v1/INDEPENDENT_REVIEW_LOCAL.md": "162622c9f7f9048d9f3ba7c605b4497f16bb763e842768351de48d0a46c5b240",
+      "work/evo_d13_local_leg_discovery_1617_v1/REPORT.md": "c84d90048aba7a3f1d4af2d9ae45a599ae5c360f6c24baf66df5a7a9c373b268",
+      "work/evo_d13_local_leg_discovery_1617_v1/SCOPE.json": "b58a6ac92c153082731e792dce56ce7cd1ca6d7cf2afa5be345c6b38258c24c0",
+      "work/evo_d13_local_leg_discovery_1617_v1/commands.txt": "2e57e0f9b6261b41d631fc382e192e8c38599e0d66e2b1d9409785abb6042657",
+      "work/evo_d13_local_leg_discovery_1617_v1/evidence/active_rolloff_analysis.json": "31b95c2d51573e7c7a66c7949f36c42be9368fb0a73720282f14aa652f43ac0d",
+      "work/evo_d13_local_leg_discovery_1617_v1/evidence/causal_clock_audit.json": "86d5230d175669c324aa4b99dcbcd592e449f8bca9ea76a47291a0f53d746415",
+      "work/evo_d13_local_leg_discovery_1617_v1/evidence/confirmation_loss.json": "b16fc0c0e3f9af76e002bc8173e77622814f2de804114a68926eaadffd19a36c",
+      "work/evo_d13_local_leg_discovery_1617_v1/evidence/counterexample_balance.json": "c36edede737ff63ce75df0052c49f8f4ca9d8eed29c6dc7d2bbfd2fc9655d394",
+      "work/evo_d13_local_leg_discovery_1617_v1/evidence/cross_symbol_stability.json": "40a504dcf5f1406747a42416f9ebf4351b0495988b4ed8b42e2b5b2c2bffe285",
+      "work/evo_d13_local_leg_discovery_1617_v1/evidence/discovery_budget.json": "025aba572c78c5ee8b35f28c2d4686d5d603ad292f1db71814a2e967f9d7ba3f"
+    },
+    "id": "D13-LOCAL-LEG-DISCOVERY-1617-01",
+    "rationale": "Historical backfill for work/evo_d13_local_leg_discovery_1617_v1 (committed 2026-12-22 19:25 -0800 at e51b862c). Stage A-G local leg discovery and 2-round local independent audit strictly inside 2016-2017 (<1514764800 UTC), motivating V2.2/V2.3 B_cruise conduction-rail formalization.",
+    "reasons": [
+      "INCONCLUSIVE"
+    ],
+    "replay": {
+      "alternatives": "Transitioned formal blind feature construction to D13-FSM-EXT-V2-01 and D13-MT1-EXT-V3-01/02.",
+      "authorization": "GOV-D13-EXPLORATION-SANDBOX-01 / work_order D13-LOCAL-LEG-DISCOVERY-1617-01.",
+      "code_version": "e51b862c6a35ce5c00615cbc3b729b7eae14fd10",
+      "commands": "See work/evo_d13_local_leg_discovery_1617_v1/commands.txt and verify.py.",
+      "data_cutoff": "cutoff_ts_utc_exclusive=1514764800.",
+      "data_version": "STRICT_2016_2017_ONLY (<1514764800 UTC) OHLC streams.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-22 execution).",
+      "environment": "macOS arm64; local repo .venv Python 3.",
+      "model_versions": "Sandbox P0-P7 whitebox ablation models.",
+      "parameters": "artifact_manifest_sha256=d26b955199535591192ad25ca69b08c80ff634c0225610742cb90a7d87827261; governance_id=GOV-D13-EXPLORATION-SANDBOX-01.",
+      "seeds": "Deterministic P0-P7 ablation seeds in work/evo_d13_local_leg_discovery_1617_v1/."
+    },
+    "review": "2-round local independent review in work/evo_d13_local_leg_discovery_1617_v1/INDEPENDENT_REVIEW_LOCAL.md.",
+    "science": "DESCRIPTIVE_1617_SANDBOX_NO_PROMOTION",
+    "scope": "D13-LOCAL-LEG-DISCOVERY-1617-01 (V1.1-RESUME): GOV-D13-EXPLORATION-SANDBOX-01 2016-2017 local leg discovery & P0-P7 ablation",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "e68c20313502e6e0b09fdd4f069eaec846a8f2bb870f3395728dcabed463b300",
+  "version": 1
+}

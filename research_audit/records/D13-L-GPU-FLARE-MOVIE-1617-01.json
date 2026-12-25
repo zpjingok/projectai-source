@@ -1,0 +1,51 @@
+{
+  "indexed_utc": "2026-12-25T09:11:40.477988+00:00",
+  "record": {
+    "commit": "b146332868d492f271ca39134f8e15c8a37b44a7",
+    "components": [
+      "d13_l_gpu_flare_movie_1617@5bdb621b041ad28bcb8e9a54d82c0f8c4827d06008e8759507f4241dc4dd28af"
+    ],
+    "dependencies": {
+      "D13-L-FLARE-FUNNEL-1617-01": "64-frame movie tensor specification (faf5b52e)",
+      "D13-NATURAL-WAVE-ATLAS-1617-01": "2016-2017 sandbox sequence lineage (f7a87896)"
+    },
+    "evidence": {
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/ARTIFACT_MANIFEST.json": "5bdb621b041ad28bcb8e9a54d82c0f8c4827d06008e8759507f4241dc4dd28af",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/DELIVERY.json": "03ad9bc63ca19c5c4ffef431ec4882732a2440284d3ed1f5f19c1b39ee94eb34",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/INDEPENDENT_REVIEW_LOCAL.md": "82bfa147ec9f894e5a6c13ec0455edd07dfacf9418bc7b32cfe1956a620a0360",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/REPORT.md": "adc465810a5c96d77279ab96b9efae01b11ab5f90a014ace07678a95c681ca45",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/SCOPE.json": "98a3ad41dab9a8126f14264a678676b1ae5c6dae4752c34015cbf2a59a310b9c",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/commands.txt": "c8ddd79273494e2dd91c51c7ec0f44f44131a4d4c8ab3168bd4cf74c1f34ac85",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/evidence/arm_d_shuffle_meta.json": "32522bcaf57c0d19477a38606aca11a91ac2c43d3d303b4ae3e1ccb0086b2331",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/evidence/bundle_meta.json": "a1579e8fe7612f715e02aa8234de22cf340806a11c1d6889517a51e2d621a5c8",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/evidence/ch1_stage0_synthetic_gates.json": "1b32e5b6b1fd2a377b6a82ccf1adb2cba690bf3668e590abe7c4aa60bd4b32c7",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/evidence/ch2_six_arms_pooled_1617.json": "e3cea8591a9e168cbb4248e013d1723f22424bea16c7fd74c776181f06d003f5",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/evidence/ch3_pooled_vs_pertf_1617.json": "a9e3665d363452f5c93fd403b519e06736a6a09fe8db9361b6050cad1de9a589",
+      "work/evo_d13_l_gpu_flare_movie_1617_v1/evidence/ch4_quintile_loso_1617.json": "aacf369bcdb718de002151f12ed9c7a55eeacc5fd0ebb1e35f292b75e6510643"
+    },
+    "id": "D13-L-GPU-FLARE-MOVIE-1617-01",
+    "rationale": "Historical backfill for work/evo_d13_l_gpu_flare_movie_1617_v1 (committed 2026-12-22 13:55 -0800 at b1463328). Strict 2016-2017 (<1514764800 UTC) 6-arm 64-frame movie representation benchmark on local MPS (new_oos_budget_used=0).",
+    "reasons": [
+      "INCONCLUSIVE"
+    ],
+    "replay": {
+      "alternatives": "Sandbox diagnostic only; no outer-fold promotion.",
+      "authorization": "work_order D13-L-GPU-FLARE-MOVIE-1617-01.",
+      "code_version": "b146332868d492f271ca39134f8e15c8a37b44a7",
+      "commands": "See work/evo_d13_l_gpu_flare_movie_1617_v1/commands.txt and verify.py.",
+      "data_cutoff": "STRICT_2016_2017_ONLY (<1514764800 UTC).",
+      "data_version": "Strict 2016-2017 (<1514764800 UTC) 64-frame movie tensors.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-22 execution).",
+      "environment": "macOS arm64 (LOCAL_MPS); local repo .venv Python 3.",
+      "model_versions": "6-arm sequence/shuffle benchmark models (2016-2017 sandbox only).",
+      "parameters": "artifact_manifest_sha256=5bdb621b041ad28bcb8e9a54d82c0f8c4827d06008e8759507f4241dc4dd28af.",
+      "seeds": "Fixed synthetic and 6-arm shuffle seeds in evidence/."
+    },
+    "review": "Local independent review in work/evo_d13_l_gpu_flare_movie_1617_v1/INDEPENDENT_REVIEW_LOCAL.md.",
+    "science": "DESCRIPTIVE_1617_SANDBOX_NO_PROMOTION",
+    "scope": "D13-L-GPU-FLARE-MOVIE-1617-01 (V1.0+V1.1): strict 2016-2017 64-frame movie 6-arm local MPS benchmark",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "126315ab58154a6c7fa8f4c78307ed5a6f8426f40b2ddbf4ec3b8c07bd1ccd9d",
+  "version": 1
+}

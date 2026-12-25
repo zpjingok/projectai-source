@@ -1,0 +1,49 @@
+{
+  "indexed_utc": "2026-12-25T09:11:39.977554+00:00",
+  "record": {
+    "commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+    "components": [
+      "d13_fsm_inventory@7a30d0dc11d5160cb1dc7043aba07f850263918ff48fd7e265a7cdd2c5cf9842",
+      "d13_fsm_core_s_blind@09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d"
+    ],
+    "dependencies": {
+      "D13-FSM-INVENTORY-01": "176-asset conservation contract and PRE20 isolation spec"
+    },
+    "evidence": {
+      "work/evo_d13_fsm_core_s_blind_v1/ARTIFACT_MANIFEST.json": "4d7b557408fb04ee17ff00d787ab64be50e99ef372d3671133ec7570ce78fffe",
+      "work/evo_d13_fsm_core_s_blind_v1/DELIVERY.json": "ee0c448d32f9b1fcbd08f5ea6af04f9f1e1ab2c363b3d67a63b1f18c41820d55",
+      "work/evo_d13_fsm_core_s_blind_v1/INDEPENDENT_REVIEW_LOCAL.md": "9577ca640395b77ce38f5a29341fff6bacb69082c2f5ee39305550a796791d89",
+      "work/evo_d13_fsm_core_s_blind_v1/REPORT.md": "8906fb869498fcc70d09c66d7291e9067125298604a4667adf2b04f82241bab6",
+      "work/evo_d13_fsm_core_s_blind_v1/SCOPE.json": "5b6a52f7b948686d5343dad213c11cf99ec542d4bb1e494a152e24b5fc199647",
+      "work/evo_d13_fsm_core_s_blind_v1/commands.txt": "5c7f6a1616d7693e6c5f8258e612a7ea8e483477fd1abebf529304cc9f607407",
+      "work/evo_d13_fsm_core_s_blind_v1/evidence/age4_information_loss.json": "f5f3917dec22aac155d5cb48013eb1c4020f6c52c31777f4537275fa7bbd1ca2",
+      "work/evo_d13_fsm_core_s_blind_v1/evidence/anti_collapse.json": "0c6ab861903bf795fd8427605fddce3a3c0bc41f342544e884a20234c063566e",
+      "work/evo_d13_fsm_core_s_blind_v1/evidence/cascade_paths.json": "e16de0776f7e998adc1390261f5fc7d59e8f459555186fac78e6bebe4c8bf05d",
+      "work/evo_d13_fsm_core_s_blind_v1/evidence/causal_stopping_capacity.json": "494c54833a26f2aab06e4e84cf2798ebe2972c412e9b7a0fc0c74cd0d89b0751",
+      "work/evo_d13_fsm_core_s_blind_v1/evidence/discovery_interface_audit.json": "904195cf185b25c08c23f954e92842759c538ec24c3764b3ad8dcbb47022a92d",
+      "work/evo_d13_fsm_core_s_blind_v1/evidence/e01_e09_acceptance.json": "bf52df97e99b6d94516a348a1fc4767a297d76795463df4808b2d7331be26a5a"
+    },
+    "id": "D13-FSM-CORE-S-BLIND-01",
+    "rationale": "Historical backfill for work/evo_d13_fsm_core_s_blind_v1 (committed 2026-12-22 03:37 -0800 at fe436f6d). Sealed component d13_fsm_core_s_blind@09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d consumed downstream by D13-FSM-EXT-V2-01 and D13-MT1-EXT-V3-01/02.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Frozen 11-MA S blind interface.",
+      "authorization": "work_order D13-FSM-CORE-S-BLIND-01.",
+      "code_version": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "commands": "See work/evo_d13_fsm_core_s_blind_v1/commands.txt and verify.py.",
+      "data_cutoff": "Strict PRE20 (<2020-01-01 UTC); real_y=0.",
+      "data_version": "PRE20 D10 30m snapshot; real_y=0.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-22 execution).",
+      "environment": "macOS arm64; local repo .venv Python 3.",
+      "model_versions": "NA (blind deterministic state foundation).",
+      "parameters": "card_protocol_hash=09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d.",
+      "seeds": "Deterministic blind FSM state census."
+    },
+    "review": "Local independent review in work/evo_d13_fsm_core_s_blind_v1/INDEPENDENT_REVIEW_LOCAL.md.",
+    "science": "NA_BLIND_PRE20_CORE_FOUNDATION_NO_REAL_Y",
+    "scope": "D13-FSM-CORE-S-BLIND-01 (V1.0): PRE20 snapshot, CORE.* 7 modules E01-E09, 11-MA S blind census & discovery interface freeze",
+    "verdict": "CORE_S_BLIND_VERIFIED_PASS"
+  },
+  "sha256": "4b6ce40ce5aa7fdcbfb4406d5ce9b2208e28fff8ac133f0252cf598491a6893d",
+  "version": 1
+}

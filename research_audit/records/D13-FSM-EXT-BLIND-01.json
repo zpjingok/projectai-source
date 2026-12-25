@@ -1,0 +1,49 @@
+{
+  "indexed_utc": "2026-12-25T09:11:40.076054+00:00",
+  "record": {
+    "commit": "8832f56d8e8d04b091e568875c3ef9396a7ed4b3",
+    "components": [
+      "d13_fsm_core_s_blind@09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d",
+      "d13_fsm_ext_blind@829b2b7df54608ac7b6863c826964b4da92671638e1db41e25b0f95cd48b9c47"
+    ],
+    "dependencies": {
+      "D13-FSM-CORE-S-BLIND-01": "Upstream CORE.* 7 modules and 11-MA S blind interface (09ca3a54)"
+    },
+    "evidence": {
+      "work/evo_d13_fsm_ext_blind_v1/ARTIFACT_MANIFEST.json": "1fd2ada74ef063465805f9f6e4b7f72c4339e3360f2155937669eee348f55f32",
+      "work/evo_d13_fsm_ext_blind_v1/DELIVERY.json": "b7036caf1f36e568925419a22eb9880537a9afcb95d60e71ba0b4e05e4e660cb",
+      "work/evo_d13_fsm_ext_blind_v1/INDEPENDENT_REVIEW_LOCAL.md": "f0b9b8d9a5005916615bb644975e86354e21adbbbff0174c3266f9dc48de64f0",
+      "work/evo_d13_fsm_ext_blind_v1/REPORT.md": "43610325099e1e1929c722d1e2267ec304a43b8e453574cae3607ed7625188ff",
+      "work/evo_d13_fsm_ext_blind_v1/SCOPE.json": "f9ee7b04414ddaee4947c1b62737500605f8e67f07319e1ad8843a9e8f046e2d",
+      "work/evo_d13_fsm_ext_blind_v1/commands.txt": "0f6506b60fc20a76d0651b04d724d9235424b2ff1a0d092d0c8c16c03227c0bd",
+      "work/evo_d13_fsm_ext_blind_v1/evidence/anti_collapse.json": "9789542f9e711c078846113de9caef573b655cf3f59b03ac31d474f273f69b29",
+      "work/evo_d13_fsm_ext_blind_v1/evidence/atomic_event_clock_audit.json": "1e0d62b4a445f14cae8c109481f27cad61a5662a1ea4d02acef23066538085ef",
+      "work/evo_d13_fsm_ext_blind_v1/evidence/code_budget.json": "7b7be8eda23f1846b066c65e6f228dec4eb79ec9ed9cb793dd25034b4866b95e",
+      "work/evo_d13_fsm_ext_blind_v1/evidence/daily_alignment_audit.json": "0c179d40bb6c43957392579edffa26554ac422f01944e4e0a5b379c35fe510f4",
+      "work/evo_d13_fsm_ext_blind_v1/evidence/daily_rollover_isolation.json": "c61c6ee235052878af53a465d6e6c6452ff1d8daf95c94847d401921af54ea76",
+      "work/evo_d13_fsm_ext_blind_v1/evidence/deduction_projection_audit.json": "97e6949a938fd411d2469a927d150f4467e6cac66a32c887bafc8d34018ed175"
+    },
+    "id": "D13-FSM-EXT-BLIND-01",
+    "rationale": "Historical backfill for work/evo_d13_fsm_ext_blind_v1 (committed 2026-12-22 06:02 -0800 at 8832f56d). Sealed component d13_fsm_ext_blind@829b2b7df54608ac7b6863c826964b4da92671638e1db41e25b0f95cd48b9c47 consumed by D13-FSM-EXT-V2-01 and D13-MT1-EXT-V3-01/02.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Later superseded in multi-TF homogeneous form by D13-FSM-EXT-V2-01 and D13-MT1-EXT-V3-01/02.",
+      "authorization": "work_order D13-FSM-EXT-BLIND-01.",
+      "code_version": "8832f56d8e8d04b091e568875c3ef9396a7ed4b3",
+      "commands": "See work/evo_d13_fsm_ext_blind_v1/commands.txt and verify.py.",
+      "data_cutoff": "Strict PRE20 (<2020-01-01 UTC); real_y=0.",
+      "data_version": "PRE20 D10 30m snapshot; real_y=0.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-22 execution).",
+      "environment": "macOS arm64; local repo .venv Python 3.",
+      "model_versions": "NA (blind PRE20 extensions).",
+      "parameters": "card_protocol_hash=829b2b7df54608ac7b6863c826964b4da92671638e1db41e25b0f95cd48b9c47.",
+      "seeds": "Deterministic extension computation."
+    },
+    "review": "Local independent review PASS in work/evo_d13_fsm_ext_blind_v1/INDEPENDENT_REVIEW_LOCAL.md.",
+    "science": "NA_BLIND_PRE20_EXTENSION_NO_REAL_Y",
+    "scope": "D13-FSM-EXT-BLIND-01 (V1.1): five PRE20 blind extensions and discovery interface V2",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "897cec4951d55d53ca62bb6ea25a3d8c34cf7cfc1ac58e80f79aa4c213544e0b",
+  "version": 1
+}

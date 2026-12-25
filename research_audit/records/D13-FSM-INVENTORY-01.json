@@ -1,0 +1,48 @@
+{
+  "indexed_utc": "2026-12-25T09:11:39.894297+00:00",
+  "record": {
+    "commit": "ed665c2bdbdbec55dc1145a2018eefcbf9a14971",
+    "components": [
+      "d13_fsm_inventory@7a30d0dc11d5160cb1dc7043aba07f850263918ff48fd7e265a7cdd2c5cf9842"
+    ],
+    "dependencies": {
+      "EV02": "Core v1/v2 causal denominator and indicator asset inventory baseline"
+    },
+    "evidence": {
+      "work/evo_d13_fsm_inventory_v1/ARTIFACT_MANIFEST.json": "9b8c97c11cb5b9e376d78e04c54ab38143c72a621a5ecf293151500224d18b10",
+      "work/evo_d13_fsm_inventory_v1/DELIVERY.json": "99040976e41a816ff2d2bd88450caaf0e6cc9c9350345588ea1bd2cc501a4116",
+      "work/evo_d13_fsm_inventory_v1/INDEPENDENT_REVIEW_LOCAL.md": "6638d9f1d25c5f9be0cd0ef61c4635edf02d2c2706687b06f0a32b0b5f3f4bb9",
+      "work/evo_d13_fsm_inventory_v1/REPORT.md": "6ded48ebfbeccc7251e5bbc15a734c5e498485970e9159de0c50e973953cbeb1",
+      "work/evo_d13_fsm_inventory_v1/SCOPE.json": "aa9997ce9c1b25f20f9a9677de298d502ecedc73e21f873f0813efc538cfbef1",
+      "work/evo_d13_fsm_inventory_v1/commands.txt": "e4b778af238d44b39f79b71d3e16fef570a76fe766a0d5a485a9efe7bb932c47",
+      "work/evo_d13_fsm_inventory_v1/evidence/asset_dependency_graph.json": "7aa228d1cbb6f724f042a5c458dd7276c07e811f7dd999469fba55c19a3c9e95",
+      "work/evo_d13_fsm_inventory_v1/evidence/causal_risk_register.json": "7ee3fb12087063fc3935fe0608e1b299f80fd7793cbd7ba96bea670f54bbc0aa",
+      "work/evo_d13_fsm_inventory_v1/evidence/checks.json": "cfed6f689a1c17958262c8dae9bcb535b89900992be4b08e71a2ee4087e10f35",
+      "work/evo_d13_fsm_inventory_v1/evidence/core_card_feasibility.json": "8d6b73ce8b926c53beceaf96000d300c1aa8ea791509b4d4a9039043561c5443",
+      "work/evo_d13_fsm_inventory_v1/evidence/counterexamples.json": "c956220d5c259237731fc198493800321f58f174f10e89287182dc94e38e3be6",
+      "work/evo_d13_fsm_inventory_v1/evidence/duplicate_semantics.json": "09475e9d9c25add1ac30b2ab64d952c828cc35b575aeef6e9774ea9730698b42"
+    },
+    "id": "D13-FSM-INVENTORY-01",
+    "rationale": "Historical backfill for work/evo_d13_fsm_inventory_v1 (committed 2026-12-22 02:06 -0800 at ed665c2b). Audited 176 core-domain assets and sealed protocol 7a30d0dc11d5160cb1dc7043aba07f850263918ff48fd7e265a7cdd2c5cf9842 for PRE20 blind FSM foundation.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Enforced PRE20_SNAPSHOT_REQUIRED and H20_ADAPTER_REQUIRED before core build.",
+      "authorization": "work_order D13-FSM-INVENTORY-01.",
+      "code_version": "ed665c2bdbdbec55dc1145a2018eefcbf9a14971",
+      "commands": "See work/evo_d13_fsm_inventory_v1/commands.txt and verify.py.",
+      "data_cutoff": "NA (0 data bytes read).",
+      "data_version": "0 market data bytes read (pure source/spec asset inventory).",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-22 execution).",
+      "environment": "macOS arm64; local repo .venv Python 3.",
+      "model_versions": "NA.",
+      "parameters": "protocol_hash=7a30d0dc11d5160cb1dc7043aba07f850263918ff48fd7e265a7cdd2c5cf9842; contract_file_count=16.",
+      "seeds": "NA (deterministic static inventory)."
+    },
+    "review": "Local independent review in work/evo_d13_fsm_inventory_v1/INDEPENDENT_REVIEW_LOCAL.md.",
+    "science": "NA_READONLY_ASSET_INVENTORY_NO_REAL_Y",
+    "scope": "D13-FSM-INVENTORY-01 (V1.1): 100% core-domain asset audit (176 assets, 151/151 implemented) and asset-conservation gate",
+    "verdict": "INVENTORY_VERIFIED_PASS"
+  },
+  "sha256": "3330f289b5249c71c7bf244f4690d281fe1c131d0f325da9efc179b3768982c7",
+  "version": 1
+}

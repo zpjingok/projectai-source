@@ -1,0 +1,49 @@
+{
+  "indexed_utc": "2026-12-25T09:11:40.819439+00:00",
+  "record": {
+    "commit": "81e45cfa8e2bbb3db29153074eabeb70e43ffa4e",
+    "components": [
+      "tq_session_bars_core@2286385e2389a017454c04559ec157eb1544d679",
+      "d13_mt1_ext_v3_v23@83dba00d13b93775ba50d31c5c023210234274209a21f8048738fb59f78cb0ba",
+      "core_v1@FROZEN",
+      "wo1_s0_exec_engine@81e45cfa8e2bbb3db29153074eabeb70e43ffa4e"
+    ],
+    "dependencies": {
+      "D13-MT1-EXT-V3-02": "V2.3 12-TF decoupled foundation audited in Gate S0-Pre (8480e49d)",
+      "D13-STEP3A-01-REVIEW": "Prior component-only G1 negative termination superseded by 2026-12-24 Gemini S0-S4 assembly verdict",
+      "TQ-SESSION-CONV-20261224": "Canonical tq-pro-archive raw_tq/session_bars and CZCE __2016 contract routing foundation (2286385e)"
+    },
+    "evidence": {
+      "handoff/decisions/2026-12-24_GEMINI_FINAL_VERDICT_V3_AND_POT_ISOLATION.md": "2a5cc181bd1f4fc486066eadfdabfaee0e2edd722daf44d6aa67556b430b5940",
+      "handoff/workorders/WO-1-S0PRE-S0-20261224.md": "d67a2e536e4ccd67555db45e55a6e799b5e92c373a5f54dd3293d7c56cc72971",
+      "work/wo1_s0pre_s0/S0_AUDIT_REPORT.md": "4dc6e4639759b5aebd679644926a323979ed743e504fbcc71e091b147ad67081",
+      "work/wo1_s0pre_s0/SHA256_MANIFEST.json": "d4be9e291ee3c11d42c61ce6777d0deadafc871f484ee40c7259e97cd9c13f9f",
+      "work/wo1_s0pre_s0/evidence/task_a_v23_verification.json": "b6c3d264a97a59570c8a67da65a888f42faa8e1294c996b7051a7689695923db",
+      "work/wo1_s0pre_s0/evidence/task_b_summary.json": "d4f6d38951e4121a1646bdea6c8bd98a33611264c623fa361c2a0764d4bf6297",
+      "work/wo1_s0pre_s0/evidence/task_c_routing_gates.json": "cdcfb7f5007b42a5435e247158d8704dabe5dec38f38f530a3ca2cd68abc7664",
+      "work/wo1_s0pre_s0/evidence/task_c_run_meta.json": "aa8882970a5ccf89dc0716e543db34beac5faa9e5d8b39b679821a2412d63210"
+    },
+    "id": "WO1-S0PRE-S0",
+    "rationale": "Executed WO-1 under Gemini 2026-12-24 Final Verdict v3 and Pot Isolation Addendum (M=0, GPU=0h). Task A independently verified D13-MT1-EXT-V3-02 (V2.3) across all 4 gates (0.0 future-tamper diff, 0.0 mirror diff, 0 dynamic HTF bridge violations, Core v1 vs V2.3 30m diff isolated solely to unrouted CZCE.OI701). Task B established 25 eligible CN symbols (17 tradable under 35k RMB account cap; 18 excluded incl. T5). Task C replayed 42 frozen strategies (1 shadow x 5 tags + 41 reserve; 22 unfrozen/missing honestly excluded) across 25 symbols on PRE20 real dominant contracts with Adverse-Stop-First and Gap-Open realistic fills (149544 raw trades, max_close_ts=1577804400 < 1577836800), confirming Pot-1 trend-continuation core 5 seats vs Pot-2 counter-trend exhaustion (CT-Exhaust-60m 5541 trades isolated & deferred).",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Diagnosed unbounded cross-sector wave_cluster_id percolation (collapsing 8-year N_eff to 46) for W_max=10d fix in WO-2; isolated Pot-2 counter-trend exhaustion from Pot-1.",
+      "authorization": "WO-1-S0PRE-S0-20261224 (ZPJ & Muse approved, M=0, GPU=0h).",
+      "code_version": "81e45cfa8e2bbb3db29153074eabeb70e43ffa4e on codex/wo1-s0pre-s0",
+      "commands": ".venv/bin/python work/wo1_s0pre_s0/scripts/run_task_a_v23_audit.py && .venv/bin/python work/wo1_s0pre_s0/scripts/run_task_b_universe.py && .venv/bin/python work/wo1_s0pre_s0/scripts/run_task_c_census.py && .venv/bin/python work/wo1_s0pre_s0/scripts/build_report_and_manifest.py",
+      "data_cutoff": "Strict PRE20 close_ts < 1577836800 (max_trade_close_ts=1577804400); 2020+, T5, OOT_2025, Vault_2026, strategy-research-v2 untouched.",
+      "data_version": "25 eligible CN symbols PRE20 dominant single-contract streams in market-data/tq-pro-archive/ + V2.3 r2 local partitions; runs/evolution_ledger.jsonl untouched at 347 lines (705bd062...).",
+      "dependencies_lock": "Local .venv Python 3.12.10 (numpy==2.5.4, pyarrow==25.0.1, pandas==2.3.3).",
+      "environment": "macOS-27.2.1-arm64; local repo .venv Python 3.12.10.",
+      "model_versions": "NA (read-only audit and frozen rule-strategy PRE20 replay census; M=0).",
+      "parameters": "raw_prompt_sha256=4198568b46b4687bfd752ec450d56812695f7f1ae726719f47a446ba65bb5be5; account_cap_rmb=35000; risk_pct=0.015; friction_primary=2t; H_horizon=48; budget_M=0.",
+      "seeds": "Deterministic replay and stratified future-tamper/mirror audit seeds fixed in run_task_a_v23_audit.py."
+    },
+    "review": "Self-verified via SHA256_MANIFEST.json (d4be9e29...) and Muse review receipt; consumed by WO2-S05-S1.",
+    "science": "S0_PRE20_CENSUS_AND_POT_ROUTING_ESTABLISHED_M0",
+    "scope": "WO-1-S0PRE-S0-20261224: Gate S0-Pre (V2.3 4-gate independent read-only audit) + S0 25-symbol x 42-frozen-strategy PRE20 realistic bar-by-bar replay census & pot isolation profiling (M=0)",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "ee02aa16089c9b8f63ace14aca906428446f600b4cb542fb4022d83c4a6430e2",
+  "version": 1
+}

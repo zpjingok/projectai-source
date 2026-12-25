@@ -1,0 +1,96 @@
+{
+  "work_order_id": "WO-2-S05-S1-20261225",
+  "verified_utc": "2026-12-25T08:24:51Z",
+  "verdict": "ALL_GATES_PASSED_HARD_STOP_M0",
+  "elapsed_sec": 184.46,
+  "peak_rss_mb": 470.25,
+  "readonly_integrity": {
+    "wo1_sealed_commit_sha": "81e45cfa8e2bbb3db29153074eabeb70e43ffa4e",
+    "wo1_staged_paths_all_in_wo1_dir": true,
+    "strategy_research_v2_touched": false,
+    "wo1_manifest_sha256": "d4be9e291ee3c11d42c61ce6777d0deadafc871f484ee40c7259e97cd9c13f9f",
+    "evolution_ledger_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "evolution_ledger_bytes": 247712,
+    "evolution_ledger_lines": 347,
+    "r2_delivery_sha256": "7c272246fa9f1c33854bfeab99b1ab79bc93fb8e30459aff8d6554e125316383",
+    "m_scientific_budget_consumed": 0,
+    "gpu_hours_consumed": 0
+  },
+  "gates": {
+    "gate1_future_tamper": {
+      "gate": "Gate1_Future_Tamper_Zero_Diff",
+      "samples_tested": 272,
+      "tested_by_tf": {
+        "10m": 64,
+        "15m": 48,
+        "30m": 64,
+        "5m": 16,
+        "60m": 80
+      },
+      "tested_by_strategy_tag": {
+        "F-SB1_StepBE": 64,
+        "WTA-Onset_ZC3T_Slope": 80,
+        "U3-Wave_Tiered": 48,
+        "Run48_D3_All": 64,
+        "cand_cascade_v2_p3_fs3_swing_60m_1d": 16
+      },
+      "night_samples": 136,
+      "day_samples": 136,
+      "max_abs_future_tamper_diff": 0.0,
+      "max_abs_seq64_tamper_diff": 0.0,
+      "int_bool_tamper_diffs": 0,
+      "nan_mask_tamper_diffs": 0,
+      "max_abs_persisted_vs_inmem_diff": 0.0,
+      "elapsed_sec": 129.18,
+      "passed": true
+    },
+    "gate2_mirror_symmetry": {
+      "gate": "Gate2_Bilateral_Mirror_Symmetry",
+      "sequences_tested": 100,
+      "max_abs_mirror_diff": 0.0,
+      "max_abs_seq64_mirror_diff": 0.0,
+      "worst_feature_name": "",
+      "int_bool_mirror_diffs": 0,
+      "nan_mask_mirror_diffs": 0,
+      "tolerance": 1e-11,
+      "elapsed_sec": 48.06,
+      "passed": true
+    },
+    "gate3_whitelist_completeness": {
+      "gate": "Gate3_Feature_Whitelist_and_Completeness",
+      "x_tables_audited": [
+        "X_pot1_core5_eval_pass_only",
+        "X_pot1_d3_nearmiss_train_only",
+        "X_pot1_high_purity_benchmark"
+      ],
+      "feature_column_count": 197,
+      "schema_violations": [],
+      "total_inf_count_across_all_x_and_seq64": 0,
+      "seq64_nan_count": 0,
+      "core_columns_count": 138,
+      "min_core_column_valid_pct": 100.0,
+      "mean_core_column_valid_pct": 100.0,
+      "engineered_48_min_valid_pct": 100.0,
+      "passed": true
+    },
+    "gate4_anti_percolation_isolation": {
+      "gate": "Gate4_Anti_Percolation_and_Denominator_Isolation",
+      "core5_is_near_miss_zero_pct": 100.0,
+      "nearmiss_is_near_miss_one_pct": 100.0,
+      "sample_hash_id_overlap_core5_vs_nearmiss": 0,
+      "sample_hash_id_overlap_core5_vs_benchmark": 0,
+      "nearmiss_test_fold_leak_count": 0,
+      "max_cluster_span_trading_days_core5_all": 10,
+      "max_cluster_span_trading_days_core5_primary": 10,
+      "max_cluster_span_trading_days_joint": 10,
+      "max_cluster_span_trading_days_benchmark": 10,
+      "core5_neff_all": 903,
+      "max_single_seat_neff_all": 900,
+      "core5_neff_primary": 903,
+      "max_single_seat_neff_primary": 902,
+      "monotonicity_all_passed": true,
+      "monotonicity_primary_passed": true,
+      "passed": true
+    }
+  }
+}

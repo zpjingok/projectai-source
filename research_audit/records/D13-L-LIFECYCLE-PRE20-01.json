@@ -1,0 +1,51 @@
+{
+  "indexed_utc": "2026-12-25T09:11:40.152907+00:00",
+  "record": {
+    "commit": "caa05e50ddc0c03c1c3841a99981d55cc20073e1",
+    "components": [
+      "d13_fsm_ext_blind@829b2b7df54608ac7b6863c826964b4da92671638e1db41e25b0f95cd48b9c47",
+      "d13_l_lifecycle_pre20@c720dccb9cbcd5e9530abc34dedb277272c98b158105755a0bcbbcc42a9b9439"
+    ],
+    "dependencies": {
+      "D13-FSM-EXT-BLIND-01": "PRE20 FSM core and 5 blind extensions discovery interface"
+    },
+    "evidence": {
+      "work/evo_d13_l_lifecycle_pre20_v1/ARTIFACT_MANIFEST.json": "f99cd5302b560c6488fbd8dd17072aca0135d010391f1d6b8de5cd8af117f2c3",
+      "work/evo_d13_l_lifecycle_pre20_v1/DELIVERY.json": "84d52333f7c9800fde2fff836790dd3ae7e51f50ac037c4ecb013a2683f0df95",
+      "work/evo_d13_l_lifecycle_pre20_v1/INDEPENDENT_REVIEW_LOCAL.md": "8c9256a6325c3e0ce120bff74a059728ca696deca5c05d5a355267cc7ab144d1",
+      "work/evo_d13_l_lifecycle_pre20_v1/REPORT.md": "24313c37a577ddacc824b46413e1febeb4c572f123c6acc3b04412f4791aa4f1",
+      "work/evo_d13_l_lifecycle_pre20_v1/SCOPE.json": "fbe29bf8a3a35712e4bf78416714cf25a24c5bbb718a140f0b9331dddf52d08c",
+      "work/evo_d13_l_lifecycle_pre20_v1/commands.txt": "35a3bd0c464da4537770be83423c971bba25d50851b7eb8993388d610a9a7803",
+      "work/evo_d13_l_lifecycle_pre20_v1/evidence/background_interaction.json": "5ebea79c0ca886c1da877455e8ee64711e225c30753e9831bdb0bfacc11c15f0",
+      "work/evo_d13_l_lifecycle_pre20_v1/evidence/censoring_audit.json": "78f6964aa54f66355e3ec065e178a6c5cac7e75b25524502edb48f76ddd03cb1",
+      "work/evo_d13_l_lifecycle_pre20_v1/evidence/code_budget.json": "e1fb3d8aa7cb302305d03971741f3a51a7b2cb4aa1035cab2a5785dc30ad8e59",
+      "work/evo_d13_l_lifecycle_pre20_v1/evidence/discovery_budget_receipt.json": "1265c7dabdb370ff05edc5c0f34ea327e61433875af56393e751945f7b26113b",
+      "work/evo_d13_l_lifecycle_pre20_v1/evidence/f07_entry_timing_audit.json": "787cccef83e87520212cf0b93e3b28ea8d8a7955cec2d0e9fdcd6345ca522080",
+      "work/evo_d13_l_lifecycle_pre20_v1/evidence/lifecycle_distribution.json": "04e5734f6c519cd04efdae6b14faee9f5801fa16d65924740561772b012cf050"
+    },
+    "id": "D13-L-LIFECYCLE-PRE20-01",
+    "rationale": "Historical backfill for work/evo_d13_l_lifecycle_pre20_v1 (committed 2026-12-22 07:23 -0800 at caa05e50). Exploratory PRE20 lifecycle discovery (240 Stage-C sandbox trials within PRE20, 0 >=2020 OOS exposure, 0 promotion).",
+    "reasons": [
+      "INCONCLUSIVE"
+    ],
+    "replay": {
+      "alternatives": "Descriptive PRE20 findings only; no promotion to >=2020 outer folds.",
+      "authorization": "work_order_id D13-L-LIFECYCLE-PRE20-01.",
+      "code_version": "caa05e50ddc0c03c1c3841a99981d55cc20073e1",
+      "commands": "See work/evo_d13_l_lifecycle_pre20_v1/commands.txt and verify.py.",
+      "data_cutoff": "Strict PRE20 (<1577836800 UTC); 0 >=2020 OOS exposure.",
+      "data_version": "PRE20 (<2020-01-01) sandbox tables from D13-FSM-CORE-S-BLIND-01 / EXT-BLIND-01.",
+      "dependencies_lock": "UNKNOWN (historical 2026-12-22 execution).",
+      "environment": "macOS arm64; CPU_ONLY local .venv Python 3.",
+      "model_versions": "CPU descriptive lifecycle ablation models.",
+      "parameters": "card_protocol_hash=c720dccb9cbcd5e9530abc34dedb277272c98b158105755a0bcbbcc42a9b9439; stage_c_trials_consumed=240.",
+      "seeds": "Deterministic sandbox ablation seeds in work/evo_d13_l_lifecycle_pre20_v1/."
+    },
+    "review": "Local independent review in work/evo_d13_l_lifecycle_pre20_v1/INDEPENDENT_REVIEW_LOCAL.md.",
+    "science": "DESCRIPTIVE_PRE20_SANDBOX_NO_PROMOTION",
+    "scope": "D13-L-LIFECYCLE-PRE20-01 (V1.0): PRE20 Phase 2 lifecycle discovery, P0..P5 ablation, F07 entry timing & L11 plateau",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "87ec690b5512c7aeb4669bbe259e5ff22fc01f1be71e5962bc9d6a3dab8ced55",
+  "version": 1
+}

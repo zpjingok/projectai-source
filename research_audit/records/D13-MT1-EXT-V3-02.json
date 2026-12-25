@@ -1,0 +1,48 @@
+{
+  "indexed_utc": "2026-12-25T09:11:40.742977+00:00",
+  "record": {
+    "commit": "8480e49d7ef4bf6ab7722ee765a42937e322eba7",
+    "components": [
+      "tq_session_bars_core@2286385e2389a017454c04559ec157eb1544d679",
+      "d13_mt1_ext_v3_v23@83dba00d13b93775ba50d31c5c023210234274209a21f8048738fb59f78cb0ba",
+      "d13_mt1_ext_v3@71a55bc5a17363e38660298e9e676755163425b4e6e280e7638804c24f12f18c",
+      "d13_fsm_ext_v2@3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde",
+      "d13_fsm_core_s_blind@09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d"
+    ],
+    "dependencies": {
+      "D13-MT1-EXT-V3-01-REVIEW": "V2.2 Cloud L3 sealed 11-MA kernel, 8-state B_cruise conduction machine, and rail geometry spec",
+      "TQ-SESSION-CONV-20261224": "Canonical 1m/5m/1d trading-session aggregation clock and tq-pro-archive session_bars alignment"
+    },
+    "evidence": {
+      "work/evo_d13_mt1_ext_v3_r2/ARTIFACT_MANIFEST.json": "9158f38b65b1aab9711723c490b61db5d28a38ddaa7b8dc951eae411fb967190",
+      "work/evo_d13_mt1_ext_v3_r2/DELIVERY.json": "7c272246fa9f1c33854bfeab99b1ab79bc93fb8e30459aff8d6554e125316383",
+      "work/evo_d13_mt1_ext_v3_r2/REPORT.md": "3811c06b77879400bed5e9be33dba0044de9f7a09e03e4c1b210d922844a47cf",
+      "work/evo_d13_mt1_ext_v3_r2/SCOPE.json": "61244b1bd6ae5f95cb64b20c0f504a1f6bd60443f0a39e942f5b08d414a500c3",
+      "work/evo_d13_mt1_ext_v3_r2/commands.txt": "e2d7af19e5e60b671184d612cd279a319f0c97535554f7eb754f968c5f160933",
+      "work/evo_d13_mt1_ext_v3_r2/evidence/v2_3_closeout_summary.json": "0329e726d8968664123421ea903ef18967b791946c9ac08108bcb9a52e128aad",
+      "work/evo_d13_mt1_ext_v3_r2/evidence/v2_3_step_a_aggregator_receipt.json": "3975a52d2e1446fc6588029ee740adadb7417c031413965907a139ba22b2ba3a"
+    },
+    "id": "D13-MT1-EXT-V3-02",
+    "rationale": "Upgraded V2.2 (722c8567) to V2.3 (8480e49d) in work/evo_d13_mt1_ext_v3_r2/: decoupled Stage A canonical trading-session bar aggregation (5m/10m/15m/30m/60m/120m/240m/1d CN D10 + OILUSD H4/D1/2d/W1 = 12 TFs, 4626696 bilateral rows, max_close_ts=1577822400 < 1577836800) from Stage B single-TF 192-column feature tables (149 MODEL_149 dimensionless + 43 V8_AUDIT_ONLY), replacing materialized fixed-pair HTF columns with zero-redundancy htf_anchor_cache.npz (<120MB) and on-demand causal eval_dynamic_htf_bridge.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Eliminated 12 static HTF columns from Parquet via forbid_fixed_tf_pair_materialization=true in favor of dynamic eval_dynamic_htf_bridge.",
+      "authorization": "ZPJ authorization of D13-MT1-EXT-V3-02 (V2.3); new_real_y=0, new_scientific_tickets=0, gpu_hours=0.",
+      "code_version": "8480e49d7ef4bf6ab7722ee765a42937e322eba7",
+      "commands": ".venv/bin/python -m pytest -v work/evo_d13_mt1_ext_v3_r2/tests/ && .venv/bin/python work/evo_d13_mt1_ext_v3_r2/verify.py --local --tamper-test",
+      "data_cutoff": "Strict PRE20 close_ts < 1577836800 (global_max_close_ts=1577822400); RuntimeInputFirewall active.",
+      "data_version": "12 PRE20 timeframe partitions (4626696 bilateral rows) + 99 private artifacts hashed in ARTIFACT_MANIFEST.json (9158f38b...); main ledger 347 lines 705bd062 untouched.",
+      "dependencies_lock": "Local .venv Python 3.12.10 (numpy==2.5.4, pyarrow==25.0.1, pandas==2.3.3, pytest==9.2.0; zero ML/network imports).",
+      "environment": "macOS-27.2.1-arm64; offline local execution in repo .venv Python 3.12.10.",
+      "model_versions": "NA (blind deterministic PRE20 foundation; model_training=FORBIDDEN).",
+      "parameters": "card_protocol_hash=83dba00d13b93775ba50d31c5c023210234274209a21f8048738fb59f78cb0ba; artifact_manifest_sha256=9158f38b65b1aab9711723c490b61db5d28a38ddaa7b8dc951eae411fb967190; cols=192 (149 MODEL + 43 AUDIT).",
+      "seeds": "Deterministic integer/float computation and fixed synthetic tamper seeds in tests/ and verify.py."
+    },
+    "review": "Local verify.py --local --tamper-test PASS and independent Gate S0-Pre read-only audit VERIFIED_PASS in WO1-S0PRE-S0 (work/wo1_s0pre_s0/S0_AUDIT_REPORT.md).",
+    "science": "NA_BLIND_PRE20_FOUNDATION_NO_REAL_Y",
+    "scope": "D13-MT1-EXT-V3-02 (V2.3): Stage A canonical session aggregator + Stage B decoupled 12-TF PRE20 bilateral foundation (4626696 rows, 192 cols) and zero-fixed-pair dynamic HTF causal bridge",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "efc536e4bbad98ca240c3b55a96befd7f8e34a59309d23d5379549beb18648d2",
+  "version": 1
+}
