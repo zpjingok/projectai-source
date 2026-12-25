@@ -9,6 +9,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -19,7 +20,7 @@ TIANQIN_DIR = PROJECT_ROOT / "data-collection-route" / "tianqin"
 sys.path.insert(0, str(TIANQIN_DIR))
 
 from credentials import resolve_credentials
-from tqsdk import TqApi, TqAuth
+from session_bars_core import write_parquet_guarded
 
 ARCHIVE_DIR = PROJECT_ROOT / "market-data" / "tq-pro-archive"
 MANIFEST_PATH = ARCHIVE_DIR / "manifests" / "p0_earliest_manifest.json"
@@ -34,10 +35,6 @@ COLS = ["datetime", "open", "high", "low", "close", "volume"]
 TIMEFRAMES_MID_HIGH = [
     ("1d", 86400),
     ("week", 604800),
-    ("120m", 7200),
-    ("60m", 3600),
-    ("30m", 1800),
-    ("15m", 900),
     ("5m", 300),
 ]
 
@@ -50,10 +47,7 @@ def _check_disk_guard() -> int:
 
 
 def _write_parquet_atomic(df: pd.DataFrame, target: Path) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_suffix(".tmp.parquet")
-    df.to_parquet(tmp, index=False, compression="zstd")
-    os.replace(tmp, target)
+    write_parquet_guarded(df, target, enforce_pre20_prefix=True, is_contract_dir=False)
 
 
 def _resolve_start_dt(rec: dict) -> datetime:
@@ -70,7 +64,7 @@ def _resolve_start_dt(rec: dict) -> datetime:
     return (earliest - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def _fetch_series(api: TqApi, symbol: str, dur_sec: int, start_dt: datetime, end_dt: datetime, adj_type=None, retries: int = 3) -> pd.DataFrame:
+def _fetch_series(api: Any, symbol: str, dur_sec: int, start_dt: datetime, end_dt: datetime, adj_type=None, retries: int = 3) -> pd.DataFrame:
     last_err = None
     for attempt in range(1, retries + 1):
         try:
@@ -94,7 +88,7 @@ def _fetch_series(api: TqApi, symbol: str, dur_sec: int, start_dt: datetime, end
     raise RuntimeError(f"下载失败 {symbol} dur={dur_sec}: {last_err}")
 
 
-def _fetch_1m_by_year(api: TqApi, symbol: str, start_dt: datetime, out_file: Path, adj_type=None) -> pd.DataFrame:
+def _fetch_1m_by_year(api: Any, symbol: str, start_dt: datetime, out_file: Path, adj_type=None) -> pd.DataFrame:
     if out_file.is_file() and out_file.stat().st_size > 0:
         return pd.read_parquet(out_file)
     parts_dir = out_file.parent / f"_parts_1m_{adj_type or 'None'}"
@@ -169,6 +163,8 @@ def _repair_1d_zeros_from_1m(df_1d: pd.DataFrame, df_1m: pd.DataFrame) -> tuple[
 
 
 def main() -> int:
+    from tqsdk import TqApi, TqAuth
+
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     OUT_SPOT.mkdir(parents=True, exist_ok=True)
     OUT_ETF.mkdir(parents=True, exist_ok=True)

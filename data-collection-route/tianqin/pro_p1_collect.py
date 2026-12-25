@@ -9,6 +9,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -19,7 +20,7 @@ TIANQIN_DIR = PROJECT_ROOT / "data-collection-route" / "tianqin"
 sys.path.insert(0, str(TIANQIN_DIR))
 
 from credentials import resolve_credentials
-from tqsdk import TqApi, TqAuth
+from session_bars_core import write_parquet_guarded
 
 ARCHIVE_DIR = PROJECT_ROOT / "market-data" / "tq-pro-archive"
 MANIFEST_PATH = ARCHIVE_DIR / "manifests" / "p0_earliest_manifest.json"
@@ -33,12 +34,6 @@ COLS = ["datetime", "open", "high", "low", "close", "volume", "open_oi", "close_
 TIMEFRAMES = [
     ("1d", 86400),
     ("week", 604800),
-    ("240m", 14400),
-    ("120m", 7200),
-    ("60m", 3600),
-    ("30m", 1800),
-    ("15m", 900),
-    ("10m", 600),
     ("5m", 300),
     ("3m", 180),
 ]
@@ -64,7 +59,7 @@ def _resolve_start_dt(rec: dict) -> datetime:
     return (earliest - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def _fetch_with_retry(api: TqApi, symbol: str, dur_sec: int, start_dt: datetime, end_dt: datetime, retries: int = 3) -> pd.DataFrame | None:
+def _fetch_with_retry(api: Any, symbol: str, dur_sec: int, start_dt: datetime, end_dt: datetime, retries: int = 3) -> pd.DataFrame | None:
     last_err = None
     for attempt in range(1, retries + 1):
         try:
@@ -88,10 +83,7 @@ def _fetch_with_retry(api: TqApi, symbol: str, dur_sec: int, start_dt: datetime,
 
 
 def _write_parquet_atomic(df: pd.DataFrame, target: Path) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_suffix(".tmp.parquet")
-    df.to_parquet(tmp, index=False, compression="zstd")
-    os.replace(tmp, target)
+    write_parquet_guarded(df, target, enforce_pre20_prefix=True, is_contract_dir=False)
 
 
 def _check_disk_guard() -> int:
@@ -102,6 +94,8 @@ def _check_disk_guard() -> int:
 
 
 def main() -> int:
+    from tqsdk import TqApi, TqAuth
+
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     futures = manifest["futures"]
     OUT_ROOT.mkdir(parents=True, exist_ok=True)

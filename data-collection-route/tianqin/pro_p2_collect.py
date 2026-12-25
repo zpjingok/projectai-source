@@ -9,6 +9,7 @@ import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -19,7 +20,13 @@ TIANQIN_DIR = PROJECT_ROOT / "data-collection-route" / "tianqin"
 sys.path.insert(0, str(TIANQIN_DIR))
 
 from credentials import resolve_credentials
-from tqsdk import TqApi, TqAuth
+from session_bars_core import (
+    ATOMIC_FUTURES_NATIVE_TFS,
+    DEFAULT_MAX_GENERATION_GAP_DAYS,
+    is_frozen_pre20_contract_dir,
+    strip_cross_decade_backfill,
+    write_parquet_guarded,
+)
 
 ARCHIVE_DIR = PROJECT_ROOT / "market-data" / "tq-pro-archive"
 MANIFEST_PATH = ARCHIVE_DIR / "manifests" / "p0_earliest_manifest.json"
@@ -34,22 +41,10 @@ COLS = ["datetime", "open", "high", "low", "close", "volume", "open_oi", "close_
 
 CONT_M_TFS = [
     ("1d", 86400),
-    ("240m", 14400),
-    ("60m", 3600),
-    ("30m", 1800),
-    ("15m", 900),
     ("5m", 300),
 ]
 
-CONTRACT_TFS = [
-    ("1d", 86400),
-    ("240m", 14400),
-    ("60m", 3600),
-    ("30m", 1800),
-    ("15m", 900),
-    ("5m", 300),
-    ("1m", 60),
-]
+CONTRACT_TFS = list(ATOMIC_FUTURES_NATIVE_TFS)
 
 
 def _safe_sym(symbol: str) -> str:
@@ -77,14 +72,11 @@ def _check_disk_guard() -> int:
     return free
 
 
-def _write_parquet_atomic(df: pd.DataFrame, target: Path) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_suffix(".tmp.parquet")
-    df.to_parquet(tmp, index=False, compression="zstd")
-    os.replace(tmp, target)
+def _write_parquet_atomic(df: pd.DataFrame, target: Path, *, is_contract_dir: bool = False) -> None:
+    write_parquet_guarded(df, target, enforce_pre20_prefix=True, is_contract_dir=is_contract_dir)
 
 
-def _fetch_safe(api: TqApi, symbol: str, dur_sec: int, start_dt: datetime, end_dt: datetime, retries: int = 2) -> tuple[pd.DataFrame | None, str | None]:
+def _fetch_safe(api: Any, symbol: str, dur_sec: int, start_dt: datetime, end_dt: datetime, retries: int = 2) -> tuple[pd.DataFrame | None, str | None]:
     last_err = None
     for attempt in range(1, retries + 1):
         try:
@@ -150,6 +142,8 @@ def _extract_contract_windows(cq_file: Path) -> list[dict]:
 
 
 def main() -> int:
+    from tqsdk import TqApi, TqAuth
+
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     futures = manifest["futures"]
     OUT_CONT_M.mkdir(parents=True, exist_ok=True)
@@ -220,6 +214,11 @@ def main() -> int:
                 c_sym = w["contract"]
                 c_dir = sym_c_dir / tag.replace(".", "_")
                 marker = c_dir / "_done.json"
+                frozen, frozen_reason = is_frozen_pre20_contract_dir(c_dir)
+                if frozen:
+                    print(f"    [SKIP_FROZEN P2] {c_dir.name}: {frozen_reason}", flush=True)
+                    ok_cnt += 1
+                    continue
                 if marker.is_file():
                     ok_cnt += 1
                     continue
@@ -246,7 +245,8 @@ def main() -> int:
                             had_fatal_nonexist = True
                             break
                     elif df is not None and len(df) > 0:
-                        _write_parquet_atomic(df, out_f)
+                        df = strip_cross_decade_backfill(df, max_gap_days=DEFAULT_MAX_GENERATION_GAP_DAYS)
+                        _write_parquet_atomic(df, out_f, is_contract_dir=True)
                         c_stats["tfs"][tf] = {"rows": int(len(df)), "bytes": out_f.stat().st_size}
                     else:
                         c_stats["tfs"][tf] = {"rows": 0}

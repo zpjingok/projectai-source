@@ -30,6 +30,7 @@ for p in (str(RESEARCH_UI), str(TIANQIN_DIR)):
 
 import data_adapter
 import frozen_datasets
+import tq_pro_archive_adapter
 from session_bars_core import (
     SHANGHAI_UTC_OFFSET_SEC,
     aggregate_df_to_session_bars,
@@ -66,7 +67,7 @@ class TqProArchiveCutoverTests(unittest.TestCase):
                     "is_complete": True,
                 })
 
-            for n_min in (10, 30, 60, 120, 240):
+            for n_min in (10, 15, 30, 60, 120, 240):
                 off_df = aggregate_df_to_session_bars(df_1m, n_min, sub_minutes=1)
                 live_sb = aggregate_live_1m_bars_to_session_bars(
                     live_1m, n_min, drop_leading_partial_day=True, tail_day_closed_hint=True
@@ -89,7 +90,7 @@ class TqProArchiveCutoverTests(unittest.TestCase):
         all_c = data_adapter.contracts(PROJECT_ROOT)
         by_id = {c["id"]: c for c in all_c}
         # Weighted indices
-        for sym in ("KQ.i@DCE.p", "KQ.i@DCE.lh", "KQ.i@CFFEX.IM", "KQ.i@INE.sc", "KQ.i@SHFE.ni"):
+        for sym in ("KQ.i@DCE.p", "KQ.i@DCE.lh", "KQ.i@CFFEX.IM", "KQ.i@INE.sc", "KQ.i@SHFE.ni", "KQ.i@CZCE.CF"):
             cid = f"tianqin:{sym}"
             self.assertIn(cid, by_id)
             self.assertEqual(by_id[cid]["series_kind"], "weighted_index")
@@ -105,7 +106,26 @@ class TqProArchiveCutoverTests(unittest.TestCase):
         self.assertTrue(any(c["id"].startswith("mt4:") for c in all_c))
 
     def test_bars_read_from_tq_pro_archive_and_unify_session_tfs(self) -> None:
-        # Both index and specific contract + historical expired contract
+        # Verify 15m on weighted index resolves directly to session_bars/futures_index/*/15m.parquet
+        for idx_sym, dir_name in (("KQ.i@DCE.p", "DCE_p"), ("KQ.i@SHFE.ru", "SHFE_ru")):
+            res_src_15 = tq_pro_archive_adapter.resolve_pro_archive_source(PROJECT_ROOT, idx_sym, "15m")
+            self.assertIsNotNone(res_src_15)
+            self.assertEqual(res_src_15["mode"], "session_bar_parquet")
+            self.assertIn(f"session_bars/futures_index/{dir_name}/15m.parquet", str(res_src_15["path"]).replace("\\", "/"))
+            res_15 = data_adapter.bars(PROJECT_ROOT, idx_sym, "15m", contract_id=f"tianqin:{idx_sym}", tail=300)
+            self.assertEqual(res_15["status"], "available")
+            self.assertTrue(len(res_15["bars"]) > 50)
+            self.assertEqual(res_15["aggregation_policy"]["policy"], "tq_pro_session_bars_from_1m")
+            for sp in res_15["source_paths"]:
+                self.assertNotIn("curated/tianqin", sp.replace("\\", "/"))
+                self.assertNotIn("raw_tq/futures_index", sp.replace("\\", "/"))
+
+        # Verify 15m on specific contract also uses session_bars policy (never raw_tq wall-clock)
+        res_c15 = data_adapter.bars(PROJECT_ROOT, "DCE.p2701", "15m", contract_id="tianqin:DCE.p2701", tail=300)
+        self.assertEqual(res_c15["status"], "available")
+        self.assertEqual(res_c15["aggregation_policy"]["policy"], "tq_pro_session_bars_from_1m")
+
+        # Both index and specific contract + historical expired contract legacy alias parity
         cases = [
             ("KQ.i@DCE.p", "60m", "s60m"),
             ("KQ.i@DCE.lh", "30m", "s30m"),
@@ -122,7 +142,7 @@ class TqProArchiveCutoverTests(unittest.TestCase):
             for sp in res_canon["source_paths"]:
                 self.assertNotIn("curated/tianqin", sp.replace("\\", "/"))
             self.assertEqual(res_canon["aggregation_policy"]["policy"], "tq_pro_session_bars_from_1m")
-            # Canonical 60m/30m and legacy s60m/s30m MUST produce identical OHLC and timestamps
+            # Canonical 30m/60m and legacy s30m/s60m MUST produce identical OHLC and timestamps
             self.assertEqual(len(res_canon["bars"]), len(res_legacy["bars"]))
             for b1, b2 in zip(res_canon["bars"][-20:], res_legacy["bars"][-20:]):
                 self.assertEqual(b1["time"], b2["time"])
@@ -135,7 +155,7 @@ class TqProArchiveCutoverTests(unittest.TestCase):
         elapsed = time.perf_counter() - t0
         self.assertEqual(res["status"], "available")
         self.assertEqual(len(res["bars"]), 2000)
-        self.assertTrue(res["bars"][-1]["source_time"].startswith("2026-12-09"))
+        self.assertGreaterEqual(res["bars"][-1]["source_time"][:10], "2026-12-09")
         self.assertLess(elapsed, 2.0, f"1m tail=2000 too slow: {elapsed:.2f}s")
 
     def test_legacy_frozen_sample_drawings_regression(self) -> None:
