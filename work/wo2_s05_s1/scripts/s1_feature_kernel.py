@@ -37,11 +37,12 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+SCRIPTS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = Path(__file__).resolve().parents[3]
 R2_ROOT = REPO_ROOT / "work" / "evo_d13_mt1_ext_v3_r2"
 ARCHIVE_ROOT = REPO_ROOT / "market-data" / "tq-pro-archive"
 
-for _p in (str(REPO_ROOT), str(R2_ROOT)):
+for _p in (str(SCRIPTS_DIR), str(REPO_ROOT), str(R2_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -109,6 +110,15 @@ from quant_lib.regimes.ma_primitives import (  # noqa: E402
     evaluate_bar_arc,
     evaluate_bar_line,
     precompute_ma_primitives_context,
+)
+from nested_f2_f3_operators import (  # noqa: E402
+    HTF2_60M_WEEKLY_DILATED_TUPLE_5,
+    HTF_STANDARD_TUPLE_5,
+    KernelMode,
+    SideBarConductionSnapshot,
+    causal_effective_fan_spread_atr,
+    extract_f2_pair55_features_at_bar,
+    extract_htf_level_8_from_primitives,
 )
 
 
@@ -339,7 +349,7 @@ F2_PAIR55_COLS: Tuple[str, ...] = (
 
 F3_HTF_COLS: Tuple[str, ...] = (
     "htf1_c_minus_ma20_atr",
-    "htf1_c_minus_ma60_atr",
+    "htf1_gap_fast_mid_z",
     "htf1_vel_ma10_atr",
     "htf1_vel_ma20_atr",
     "htf1_vel_ma60_atr",
@@ -347,7 +357,7 @@ F3_HTF_COLS: Tuple[str, ...] = (
     "htf1_gap_20_60_atr",
     "htf1_pro_aligned_score",
     "htf2_c_minus_ma20_atr",
-    "htf2_c_minus_ma60_atr",
+    "htf2_gap_fast_mid_z",
     "htf2_vel_ma10_atr",
     "htf2_vel_ma20_atr",
     "htf2_vel_ma60_atr",
@@ -652,25 +662,32 @@ def _extract_htf_level_8_at_bar(
     cid_anchor_pos: Optional[np.ndarray],
     j: int,
     direction: int,
+    *,
+    p_tuple: Tuple[int, int, int, int, int] = HTF_STANDARD_TUPLE_5,
+    kernel_mode: KernelMode = "v2_nested_exact",
 ) -> Tuple[float, float, float, float, float, float, float, float]:
     """Extract 8 dimensionless directional metrics for one HTF level at LTF bar `j`."""
+    if kernel_mode not in ("v2_nested_exact", "v1_wo2_initial"):
+        raise ValueError(f"UNSUPPORTED_KERNEL_MODE:{kernel_mode!r}")
     s = float(direction)
 
-    def _get_dc_and_vel(p: int) -> Tuple[float, float, bool]:
+    def _get_dc_vel_iact(p: int) -> Tuple[float, float, float, bool]:
         if bool(br.running_ready[p][j]):
             dc = _clean_z(s * float(br.dist_c_run[p][j]))
             vl = _clean_z(s * float(br.vel_run[p][j])) if bool(br.running_vel_ready[p][j]) else 0.0
-            return dc, vl, bool(br.running_vel_ready[p][j])
+            ia_raw = float(br.i_act_run[p][j])
+            i_act_dir = _clean_z(s * ia_raw) if math.isfinite(ia_raw) else 0.0
+            return dc, vl, i_act_dir, bool(br.running_vel_ready[p][j])
 
         # Causal early-contract warmup fallback when u_last >= 0 has 1 <= streak_valid < max(p, 61)
         u = int(br.u_last[j])
         if u < 0 or not bool(br.htf_ready[j]):
-            return 0.0, 0.0, False
+            return 0.0, 0.0, 0.0, False
 
         sv = int(anchor.streak_valid[u])
         a_prev = float(anchor.safe_atr60_int[u])
         if sv < 1 or not (math.isfinite(a_prev) and a_prev > 0.0):
-            return 0.0, 0.0, False
+            return 0.0, 0.0, 0.0, False
 
         has_run = bool(br.has_running_htf[j]) and bool(br.ltf_window_clean[j])
         c_tau = int(br.run_close_int[j]) if has_run else int(anchor.close_int[u])
@@ -687,8 +704,9 @@ def _extract_htf_level_8_at_bar(
                 dc = _clean_z(s * float(p_eff * c_tau - sum_eff) / (float(p_eff) * a_prev))
                 c_roll = int(anchor.close_int[u_start])
                 vl = _clean_z(s * float(c_tau - c_roll) / (float(p_eff) * a_prev))
-                return dc, vl, True
-            return 0.0, 0.0, False
+                i_act_dir = dc
+                return dc, vl, i_act_dir, True
+            return 0.0, 0.0, 0.0, False
         else:
             p_eff = min(p, sv)
             u_start = u - p_eff + 1
@@ -697,36 +715,29 @@ def _extract_htf_level_8_at_bar(
                 dc = _clean_z(s * float(p_eff * c_tau - sum_eff) / (float(p_eff) * a_prev))
                 c_roll = int(anchor.close_int[u_start])
                 vl = _clean_z(s * float(c_tau - c_roll) / (float(p_eff) * a_prev))
-                return dc, vl, True
-            return 0.0, 0.0, False
+                i_act_dir = dc
+                return dc, vl, i_act_dir, True
+            return 0.0, 0.0, 0.0, False
 
     _ = cid_anchor_pos
-    dc5, v5, r5 = _get_dc_and_vel(5)
-    dc10, v10, r10 = _get_dc_and_vel(10)
-    dc20, v20, r20 = _get_dc_and_vel(20)
-    dc35, v35, r35 = _get_dc_and_vel(35)
-    dc60, v60, r60 = _get_dc_and_vel(60)
-    _ = (dc5, dc35)
+    dist_c_dir_map: Dict[int, float] = {}
+    vel_dir_map: Dict[int, float] = {}
+    i_act_dir_map: Dict[int, float] = {}
+    vel_ready_map: Dict[int, bool] = {}
+    for p in p_tuple:
+        dc_v, vl_v, ia_v, rdy_v = _get_dc_vel_iact(p)
+        dist_c_dir_map[p] = dc_v
+        vel_dir_map[p] = vl_v
+        i_act_dir_map[p] = ia_v
+        vel_ready_map[p] = rdy_v
 
-    # Exact int64-derived gap identity: s*(SMA_a - SMA_b)/ATR == s*(C - SMA_b)/ATR - s*(C - SMA_a)/ATR
-    gap_10_20 = _clean_z(dc20 - dc10)
-    gap_20_60 = _clean_z(dc60 - dc20)
-
-    rdy_vels = [v for v, r in ((v5, r5), (v10, r10), (v20, r20), (v35, r35), (v60, r60)) if r]
-    if rdy_vels:
-        pro_score = float(sum(1 for v in rdy_vels if v > 0.0)) / float(len(rdy_vels))
-    else:
-        pro_score = 0.5
-
-    return (
-        dc20,
-        dc60,
-        v10,
-        v20,
-        v60,
-        gap_10_20,
-        gap_20_60,
-        pro_score,
+    return extract_htf_level_8_from_primitives(
+        p_tuple=p_tuple,
+        dist_c_dir=dist_c_dir_map,
+        vel_dir=vel_dir_map,
+        i_act_dir=i_act_dir_map,
+        vel_ready=vel_ready_map,
+        mode=kernel_mode,
     )
 
 
@@ -743,6 +754,7 @@ def extract_all_features_for_contract_requests(
     htf2_anchor: HTFAnchorCache,
     rail_cfg_10_20: Optional[RailQuantileConfig] = None,
     prejoined_model149_rows: Optional[Mapping[Tuple[int, int], Mapping[str, Any]]] = None,
+    kernel_mode: str = "v2_nested_exact",
 ) -> Tuple[List[Dict[str, Any]], np.ndarray, np.ndarray]:
     """Extract all 197 dimensionless features + `[M, 64, 6]` `seq64` for `M` signal requests on one `(contract, tf)`.
 
@@ -756,6 +768,10 @@ def extract_all_features_for_contract_requests(
     If `prejoined_model149_rows` is None (e.g. during Gate 1 Future-Tamper or Gate 2 Mirror-Symmetry),
     `MODEL_149` is computed directly in-memory from `(st, ma, cond55, w_coil_5_10_20, rail_cfg_10_20)`.
     """
+    if kernel_mode not in ("v2_nested_exact", "v1_wo2_initial"):
+        raise ValueError(f"UNSUPPORTED_KERNEL_MODE:{kernel_mode!r}")
+    mode_lit: KernelMode = "v2_nested_exact" if kernel_mode == "v2_nested_exact" else "v1_wo2_initial"
+
     m_req = len(requests)
     if m_req == 0:
         return [], np.empty((0, 64, 6), dtype=np.float32), np.empty(0, dtype=np.int16)
@@ -804,12 +820,15 @@ def extract_all_features_for_contract_requests(
                 col: col_arrays[col][row_pos].as_py() for col in MODEL_149_COLS
             }
 
-    # Dynamic Two-Level HTF Pyramid Bridge
-    pyr: DynamicHTFPyramidResult = eval_dynamic_htf_bridge(
-        st, [htf1_anchor, htf2_anchor], periods=HTF_BRIDGE_PERIODS_5
+    # Dynamic Two-Level HTF Pyramid Bridge (evaluated per single anchor level so 60m htf2 dilation never raises KeyError)
+    p_tuple_h1: Tuple[int, int, int, int, int] = (5, 10, 20, 35, 60)
+    p_tuple_h2: Tuple[int, int, int, int, int] = (
+        (20, 35, 60, 120, 168)
+        if (st.timeframe == "60m" and mode_lit == "v2_nested_exact")
+        else (5, 10, 20, 35, 60)
     )
-    br1 = pyr.level(htf1_anchor.timeframe)
-    br2 = pyr.level(htf2_anchor.timeframe)
+    br1 = eval_dynamic_htf_bridge(st, [htf1_anchor], periods=p_tuple_h1).level(htf1_anchor.timeframe)
+    br2 = eval_dynamic_htf_bridge(st, [htf2_anchor], periods=p_tuple_h2).level(htf2_anchor.timeframe)
 
     # Block prefix integer sums & causal F4 events up to max(req_js) per block
     blk_starts, pref_by_blk = _build_block_lookup(st)
@@ -897,12 +916,14 @@ def extract_all_features_for_contract_requests(
             if obs_j >= 23
             else 0.0
         )
-        row_dict["univ_fan_spread_20_35_atr"] = np.float32(
-            _clean_z(s * float(35 * S(20, j) - 20 * S(35, j)) / (700.0 * a60)) if obs_j >= 34 else 0.0
-        )
-        row_dict["univ_fan_spread_20_60_atr"] = np.float32(
-            _clean_z(s * float(3 * S(20, j) - S(60, j)) / (60.0 * a60)) if obs_j >= 59 else 0.0
-        )
+        if mode_lit == "v1_wo2_initial":
+            fan_20_35 = _clean_z(s * float(35 * S(20, j) - 20 * S(35, j)) / (700.0 * a60)) if obs_j >= 34 else 0.0
+            fan_20_60 = _clean_z(s * float(3 * S(20, j) - S(60, j)) / (60.0 * a60)) if obs_j >= 59 else 0.0
+        else:
+            fan_20_35 = causal_effective_fan_spread_atr(pref, obs_j, 20, 35, sd, a60)
+            fan_20_60 = causal_effective_fan_spread_atr(pref, obs_j, 20, 60, sd, a60)
+        row_dict["univ_fan_spread_20_35_atr"] = np.float32(fan_20_35)
+        row_dict["univ_fan_spread_20_60_atr"] = np.float32(fan_20_60)
         if obs_j >= 9:
             m3_30 = 10 * S(3, j)
             m5_30 = 6 * S(5, j)
@@ -948,133 +969,41 @@ def extract_all_features_for_contract_requests(
         # ------------------------------------------------------------------
         ma_sd = ma.side(sd)
         cd_sd = cond55.side(sd)
-
-        def _reclaim_ab(pa_i: int, pb_i: int, p_idx: int) -> float:
-            if int(ma_sd.l_act[pa_i][j]) != 1 or int(ma_sd.l_act[pb_i][j]) != 1:
-                return 0.0
-            g_v = float(cd_sd.gap_g[p_idx, j])
-            if not (math.isfinite(g_v) and g_v > 0.0):
-                return 0.0
-            tab = int(ma_sd.tau_act_obs_idx[pb_i][j])
-            tbk = int(cd_sd.tau_break_obs_idx[p_idx, j])
-            taa = int(ma_sd.tau_act_obs_idx[pa_i][j])
-            if 0 <= tab < tbk < taa <= obs_j:
-                return math.exp(-float(obs_j - taa) / (0.5 * float(pa_i)))
-            return 0.0
-
-        rec_vals: List[float] = []
-        n_band_ready = 0
-        n_rec_pos = 0
-        n_true_rev_unrec = 0
-        n_s_relay_band = 0
-        for pa_i, pb_i, p_idx in P55_BAND_PAIRS:
-            st_c = int(cd_sd.state_code[p_idx, j])
-            if st_c < 0:
-                continue
-            n_band_ready += 1
-            rv = _reclaim_ab(pa_i, pb_i, p_idx)
-            rec_vals.append(rv)
-            if rv > 0.0:
-                n_rec_pos += 1
-            if st_c == STATE_TRUE_REVERSED_BA and rv == 0.0:
-                n_true_rev_unrec += 1
-            if st_c == STATE_S_RELAY_AB:
-                n_s_relay_band += 1
-
-        if n_band_ready > 0:
-            row_dict["p55_reclaim_max"] = np.float32(max(rec_vals))
-            row_dict["p55_reclaim_mean"] = np.float32(sum(rec_vals) / float(n_band_ready))
-            row_dict["p55_reclaim_frac"] = np.float32(float(n_rec_pos) / float(n_band_ready))
-            row_dict["p55_true_rev_unreclaimed_frac"] = np.float32(float(n_true_rev_unrec) / float(n_band_ready))
-            row_dict["p55_s_relay_band_frac"] = np.float32(float(n_s_relay_band) / float(n_band_ready))
-        else:
-            row_dict["p55_reclaim_max"] = np.float32(0.0)
-            row_dict["p55_reclaim_mean"] = np.float32(0.0)
-            row_dict["p55_reclaim_frac"] = np.float32(0.0)
-            row_dict["p55_true_rev_unreclaimed_frac"] = np.float32(0.0)
-            row_dict["p55_s_relay_band_frac"] = np.float32(0.0)
-
-        best_hinge_coup = 0.0
-        best_hinge_pk = 20
-        hinge_active_cnt = 0
-        for pk in HINGE_CANDIDATES_5:
-            # I_inner(p_k; j)
-            i_in = 0.0
-            for pa_i, p_idx in HINGE_INNER_PAIRS[pk]:
-                st_ak = int(cd_sd.state_code[p_idx, j])
-                if st_ak < 0:
-                    continue
-                rv_ak = _reclaim_ab(pa_i, pk, p_idx)
-                if st_ak == STATE_S_RELAY_AB:
-                    sc_in = 1.0
-                elif rv_ak > 0.0:
-                    sc_in = 0.85 * rv_ak
-                elif st_ak in (STATE_ORDERED_AB, STATE_STEADY_CRUISE_AB):
-                    zc_a = float(ma_sd.z_curv[pa_i][j])
-                    zv_a = float(ma_sd.z_vel[pa_i][j])
-                    if int(ma_sd.l_act[pa_i][j]) == 1 and math.isfinite(zc_a) and zc_a > 0.0 and math.isfinite(zv_a) and zv_a > 0.0:
-                        sc_in = 0.6
-                    else:
-                        sc_in = 0.0
-                else:
-                    sc_in = 0.0
-                if sc_in > i_in:
-                    i_in = sc_in
-
-            # I_outer(p_k; j) across all cross-interlayer ceiling MAs p_c
-            i_out = 0.0
-            if i_in > 0.0:
-                for pc_i, p_idx in HINGE_OUTER_PAIRS[pk]:
-                    if int(ma_sd.l_act[pc_i][j]) != 1:
-                        continue
-                    g_kc = float(cd_sd.gap_g[p_idx, j])
-                    if not (math.isfinite(g_kc) and g_kc > 0.0):
-                        continue
-                    st_kc = int(cd_sd.state_code[p_idx, j])
-                    if st_kc in (STATE_STEADY_CRUISE_AB, STATE_S_RELAY_AB, STATE_ORDERED_AB) or _reclaim_ab(pk, pc_i, p_idx) > 0.0:
-                        th = math.tanh(g_kc)
-                        if th > i_out:
-                            i_out = th
-
-            coup = i_in * i_out
-            if coup > 0.0:
-                hinge_active_cnt += 1
-                if coup > best_hinge_coup:
-                    best_hinge_coup = coup
-                    best_hinge_pk = pk
-
-        row_dict["p55_hinge_nested_max"] = np.float32(best_hinge_coup)
-        row_dict["p55_hinge_best_log_scale"] = np.float32(
-            _clean_z(math.log(float(best_hinge_pk) / 20.0)) if best_hinge_coup > 0.0 else 0.0
-        )
-        row_dict["p55_hinge_active_count"] = np.float32(float(hinge_active_cnt))
-
         w_lo = max(blk_s, j - 12)
         wi_seg = w_inner_5_10_20[w_lo : j + 1]
         wi_fin = wi_seg[np.isfinite(wi_seg)]
-        if wi_fin.size > 0 and math.isfinite(float(w_inner_5_10_20[j])):
-            wi_min = float(np.min(wi_fin))
-            wi_exp = max(0.0, float(w_inner_5_10_20[j]) - wi_min)
-        else:
-            wi_min, wi_exp = 0.0, 0.0
-        row_dict["coil_inner_5_10_20_min12"] = np.float32(wi_min)
-        row_dict["coil_inner_5_10_20_expand12"] = np.float32(wi_exp)
-
         wo_seg = w_outer_10_20_35_60[w_lo : j + 1]
         wo_fin = wo_seg[np.isfinite(wo_seg)]
-        if wo_fin.size > 0 and math.isfinite(float(w_outer_10_20_35_60[j])):
-            wo_min = float(np.min(wo_fin))
-            wo_exp = max(0.0, float(w_outer_10_20_35_60[j]) - wo_min)
-        else:
-            wo_min, wo_exp = 0.0, 0.0
-        row_dict["coil_outer_10_20_35_60_min12"] = np.float32(wo_min)
-        row_dict["coil_outer_10_20_35_60_expand12"] = np.float32(wo_exp)
+
+        snap_f2 = SideBarConductionSnapshot(
+            obs_j=obs_j,
+            l_act={p: int(ma_sd.l_act[p][j]) for p in MA_PERIODS_11},
+            i_act={p: float(ma_sd.i_act[p][j]) for p in MA_PERIODS_11},
+            z_vel={p: float(ma_sd.z_vel[p][j]) for p in MA_PERIODS_11},
+            z_curv={p: float(ma_sd.z_curv[p][j]) for p in MA_PERIODS_11},
+            laminar_from_ready={p: bool(ma_sd.laminar_from_ready[p][j]) for p in MA_PERIODS_11},
+            tau_act={p: int(ma_sd.tau_act_obs_idx[p][j]) for p in MA_PERIODS_11},
+            state_code_55=cd_sd.state_code[:, j],
+            gap_g_55=cd_sd.gap_g[:, j],
+            tau_break_55=cd_sd.tau_break_obs_idx[:, j],
+            coil_inner_cur=float(w_inner_5_10_20[j]),
+            coil_inner_min12=float(np.min(wi_fin)) if wi_fin.size > 0 else float("nan"),
+            coil_outer_cur=float(w_outer_10_20_35_60[j]),
+            coil_outer_min12=float(np.min(wo_fin)) if wo_fin.size > 0 else float("nan"),
+        )
+        f2_vals = extract_f2_pair55_features_at_bar(snap_f2, mode=mode_lit)
+        for c_name in F2_PAIR55_COLS:
+            row_dict[c_name] = np.float32(f2_vals[c_name])
 
         # ------------------------------------------------------------------
         # 3. Module F3: Two-Level Dynamic HTF Pyramid Bridge (16 cols)
         # ------------------------------------------------------------------
-        h1_vals = _extract_htf_level_8_at_bar(br1, htf1_anchor, None, j, sd)
-        h2_vals = _extract_htf_level_8_at_bar(br2, htf2_anchor, None, j, sd)
+        h1_vals = _extract_htf_level_8_at_bar(
+            br1, htf1_anchor, None, j, sd, p_tuple=p_tuple_h1, kernel_mode=mode_lit
+        )
+        h2_vals = _extract_htf_level_8_at_bar(
+            br2, htf2_anchor, None, j, sd, p_tuple=p_tuple_h2, kernel_mode=mode_lit
+        )
         for c_name, val in zip(F3_HTF_COLS[:8], h1_vals):
             row_dict[c_name] = np.float32(val)
         for c_name, val in zip(F3_HTF_COLS[8:], h2_vals):

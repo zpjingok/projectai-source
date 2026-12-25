@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import datetime as dt
 import gc
+import hashlib
 import json
 import math
 import os
@@ -143,6 +144,7 @@ def _extract_symbol_tf_worker(payload: Dict[str, Any]) -> Dict[str, Any]:
     htf1_name, htf2_name = str(payload["htf1_name"]), str(payload["htf2_name"])
     u25_tables_str = str(payload["u25_tables_root"])
     cdir_map: Dict[str, str] = payload["cdir_map"]
+    kernel_mode: str = str(payload.get("kernel_mode", "v2_nested_exact"))
     contracts_list: List[Tuple[str, List[int], List[Dict[str, Any]], Dict[Tuple[int, int], Dict[str, Any]]]] = payload["contracts"]
 
     anc1 = _get_worker_anchor(htf1_name, u25_tables_str)
@@ -163,6 +165,7 @@ def _extract_symbol_tf_worker(payload: Dict[str, Any]) -> Dict[str, Any]:
             htf1_anchor=anc1,
             htf2_anchor=anc2,
             prejoined_model149_rows=m149_map,
+            kernel_mode=kernel_mode,
         )
         out_gidxs.extend(gidxs)
         out_rows.extend(f_rows)
@@ -174,6 +177,7 @@ def _extract_symbol_tf_worker(payload: Dict[str, Any]) -> Dict[str, Any]:
     vl64_cat = np.concatenate(vl64_chunks, axis=0) if vl64_chunks else np.empty(0, dtype=np.int16)
     f_blk, i_blk, b_blk = _rows_to_typed_blocks(out_rows)
     del out_rows
+    pa.default_memory_pool().release_unused()
     gc.collect()
     return {
         "symbol": sym,
@@ -380,13 +384,131 @@ def _build_s3_exit_paths_sidecar(df_core5: pd.DataFrame) -> Dict[str, Any]:
     }
 
 
+def _sha256_file_stream(fp: Path) -> str:
+    h = hashlib.sha256()
+    with fp.open("rb") as f:
+        while True:
+            chunk = f.read(4 * 1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _verify_or_build_s3_exit_paths_sidecar(df_core5: pd.DataFrame) -> Dict[str, Any]:
+    """Verify & reuse existing `s1_s3_exit_paths.parquet` if 100% aligned & strictly PRE20; else rebuild."""
+    out_fp = WO2_ROOT / "features" / "s1_s3_exit_paths.parquet"
+    n_c5 = len(df_core5)
+    if out_fp.is_file():
+        t_chk = time.perf_counter()
+        meta = pq.read_metadata(out_fp)
+        if int(meta.num_rows) == n_c5 and int(meta.num_columns) == 15:
+            t_min = pq.read_table(out_fp, columns=["sample_hash_id", "h_avail"])
+            s3_hids = t_min["sample_hash_id"].to_pylist()
+            h_avail_arr = t_min["h_avail"].to_numpy(zero_copy_only=False).astype(np.int16)
+            del t_min
+            pa.default_memory_pool().release_unused()
+
+            expected_hids = df_core5["sample_hash_id"].astype(str).tolist()
+            if (
+                n_c5 == 133052
+                and s3_hids == expected_hids
+                and int(np.min(h_avail_arr)) >= 0
+                and int(np.max(h_avail_arr)) <= 48
+            ):
+                # Independently compute exact max_forward_close_ts across late-2019 contracts (>= 2019-11-01)
+                entry_cts_all = df_core5["entry_close_ts"].to_numpy(dtype=np.int64)
+                if int(np.max(entry_cts_all)) >= PRE20_CUTOFF_TS:
+                    raise RuntimeError(f"S3_ENTRY_PRE20_BREACH:{int(np.max(entry_cts_all))}")
+
+                cal = Pre20TradingCalendar()
+                late_mask = entry_cts_all >= 1572566400  # 2019-11-01 00:00:00 UTC
+                late_positions = np.where(late_mask)[0].tolist()
+                by_sc_late: Dict[Tuple[str, str], List[int]] = {}
+                for pos in late_positions:
+                    by_sc_late.setdefault(
+                        (str(df_core5.at[pos, "symbol"]), str(df_core5.at[pos, "contract_id"])), []
+                    ).append(pos)
+
+                max_path_cts = int(np.max(entry_cts_all))
+                for sym in sorted({sc[0] for sc in by_sc_late}):
+                    if sym in FORBIDDEN_SYMBOLS_T5:
+                        raise RuntimeError(f"FORBIDDEN_T5_IN_S3_PATHS:{sym}")
+                    sym_dir = sym.replace(".", "_")
+                    cq_fp = ARCHIVE_ROOT / "manifests" / "cont_quotes" / f"{sym_dir}.json"
+                    fc_dir = ARCHIVE_ROOT / "raw_tq" / "futures_contracts" / sym_dir
+                    cq = json.loads(cq_fp.read_text(encoding="utf-8"))
+                    dom_dates_by_cid: Dict[str, List[str]] = {}
+                    for row in cq:
+                        ds = str(row["date"])[:10]
+                        if "2016-01-01" <= ds <= "2019-12-31":
+                            cid = next((str(v) for k, v in row.items() if k != "date"), "")
+                            if cid:
+                                dom_dates_by_cid.setdefault(cid, []).append(ds)
+                    for cid in sorted({sc[1] for sc in by_sc_late if sc[0] == sym}):
+                        dlist = dom_dates_by_cid[cid]
+                        cdir = resolve_pre20_contract_dir(fc_dir, cid, min(dlist))
+                        if cdir is None:
+                            raise RuntimeError(f"S3_PATH_CONTRACT_DIR_MISSING:{sym}:{cid}")
+                        bars_by_tf, mx_c = load_contract_pre20_bars_by_tf_5_60m(
+                            sym, cid, cdir, set(dlist), max(dlist), cal
+                        )
+                        if mx_c >= PRE20_CUTOFF_TS:
+                            raise RuntimeError(f"S3_PATH_PRE20_BREACH:{sym}:{cid}:{mx_c}")
+                        for pos in by_sc_late[(sym, cid)]:
+                            tf = str(df_core5.at[pos, "tf"])
+                            e_idx = int(df_core5.at[pos, "entry_idx"])
+                            h_av = int(h_avail_arr[pos])
+                            if h_av > 0:
+                                bs = bars_by_tf[tf]
+                                hi_idx = min(len(bs) - 1, e_idx + h_av)
+                                mx_p = max(int(bs[k_i]["close_ts"]) for k_i in range(e_idx + 1, hi_idx + 1))
+                                if mx_p > max_path_cts:
+                                    max_path_cts = mx_p
+                pa.default_memory_pool().release_unused()
+                gc.collect()
+
+                if max_path_cts < PRE20_CUTOFF_TS:
+                    s3_sha = _sha256_file_stream(out_fp)
+                    sz_b = int(out_fp.stat().st_size)
+                    el_s = round(time.perf_counter() - t_chk, 2)
+                    print(
+                        f"[Task C] Verified & reused existing `s1_s3_exit_paths.parquet` "
+                        f"(rows={n_c5:,}, max_forward_close_ts={max_path_cts} < {PRE20_CUTOFF_TS}, "
+                        f"sha256={s3_sha}, time={el_s}s)",
+                        flush=True,
+                    )
+                    return {
+                        "rows": int(n_c5),
+                        "max_forward_close_ts": int(max_path_cts),
+                        "strictly_pre20": True,
+                        "mean_h_avail": round(float(np.mean(h_avail_arr)), 4),
+                        "pct_full_48": round(100.0 * float(np.mean(h_avail_arr == 48)), 4),
+                        "size_bytes": sz_b,
+                        "sha256": s3_sha,
+                        "reused_verified_existing": True,
+                        "elapsed_sec": el_s,
+                    }
+
+    print("[Task C] Building S3 48-bar exit paths sidecar (`s1_s3_exit_paths.parquet`) from scratch...", flush=True)
+    res = _build_s3_exit_paths_sidecar(df_core5)
+    res["sha256"] = _sha256_file_stream(out_fp)
+    res["reused_verified_existing"] = False
+    return res
+
+
 def main() -> int:
     t0 = time.perf_counter()
     print("[Task C] Loading S1 META pools & U25 binding...", flush=True)
 
-    df_core5 = pd.read_parquet(WO2_ROOT / "pools" / "pot1_core5_eval_pass_only.parquet")
-    df_nm = pd.read_parquet(WO2_ROOT / "pools" / "pot1_d3_nearmiss_train_only.parquet")
-    df_bench = pd.read_parquet(WO2_ROOT / "pools" / "pot1_high_purity_benchmark.parquet")
+    req_pool_cols = [
+        "sample_hash_id", "symbol", "contract_id", "tf", "entry_idx",
+        "entry_close_ts", "side", "tick_size", "risk_points", "p_entry_raw", "p_stop_init",
+    ]
+    df_core5 = pd.read_parquet(WO2_ROOT / "pools" / "pot1_core5_eval_pass_only.parquet", columns=req_pool_cols)
+    df_nm = pd.read_parquet(WO2_ROOT / "pools" / "pot1_d3_nearmiss_train_only.parquet", columns=req_pool_cols[:9])
+    df_bench = pd.read_parquet(WO2_ROOT / "pools" / "pot1_high_purity_benchmark.parquet", columns=req_pool_cols[:9])
+    pa.default_memory_pool().release_unused()
 
     u25_binding = json.loads((U25_ROOT / "contract" / "MT1_SOURCE_BINDING_U25.json").read_text(encoding="utf-8"))
     u25_tables_root = U25_ROOT / "private_local" / "mt1_v3_tables"
@@ -426,36 +548,44 @@ def main() -> int:
 
             htf1_name, htf2_name = HTF_PYRAMID_MAP[tf]
             u25_pq_path = u25_tables_root / f"tf={tf}" / "ext_v3_features.parquet"
-            read_u25_cols = ["symbol", "contract_id", "close_ts", "direction"] + list(MODEL_149_COLS)
+            key_cols_4 = ["symbol", "contract_id", "close_ts", "direction"]
 
             wanted_keys_tf = {
                 (str(r.symbol), str(r.contract_id), int(r.entry_close_ts), int(r.side))
                 for r in sub_tf.itertuples(index=False)
             }
-            t_u25_tf = pq.read_table(u25_pq_path, columns=read_u25_cols)
-            syms_col = t_u25_tf["symbol"].to_pylist()
-            cids_col = t_u25_tf["contract_id"].to_pylist()
-            cts_col = t_u25_tf["close_ts"].to_pylist()
-            dir_col = t_u25_tf["direction"].to_pylist()
-
-            hit_indices: List[int] = []
-            hit_keys: List[Tuple[str, str, int, int]] = []
-            for r_idx, (s_v, c_v, t_v, d_v) in enumerate(zip(syms_col, cids_col, cts_col, dir_col)):
-                k4 = (str(s_v), str(c_v), int(t_v), int(d_v))
-                if k4 in wanted_keys_tf:
-                    hit_indices.append(r_idx)
-                    hit_keys.append(k4)
-
-            t_hits = t_u25_tf.take(pa.array(hit_indices, type=pa.int64()))
-            del t_u25_tf, syms_col, cids_col, cts_col, dir_col
-
             m149_by_sym_cid: Dict[Tuple[str, str], Dict[Tuple[int, int], Dict[str, Any]]] = {}
-            py_cols = {col: t_hits[col].to_pylist() for col in MODEL_149_COLS}
-            for k_pos, (sym_k, cid_k, ts_k, sd_k) in enumerate(hit_keys):
-                m149_by_sym_cid.setdefault((sym_k, cid_k), {})[(ts_k, sd_k)] = {
-                    col: py_cols[col][k_pos] for col in MODEL_149_COLS
-                }
-            del py_cols, t_hits
+            pf_u25 = pq.ParquetFile(u25_pq_path)
+            for rg_i in range(pf_u25.num_row_groups):
+                t_keys = pf_u25.read_row_group(rg_i, columns=key_cols_4)
+                syms_col = t_keys["symbol"].to_pylist()
+                cids_col = t_keys["contract_id"].to_pylist()
+                cts_col = t_keys["close_ts"].to_pylist()
+                dir_col = t_keys["direction"].to_pylist()
+                del t_keys
+
+                hit_indices: List[int] = []
+                hit_keys: List[Tuple[str, str, int, int]] = []
+                for r_idx, (s_v, c_v, t_v, d_v) in enumerate(zip(syms_col, cids_col, cts_col, dir_col)):
+                    k4 = (str(s_v), str(c_v), int(t_v), int(d_v))
+                    if k4 in wanted_keys_tf:
+                        hit_indices.append(r_idx)
+                        hit_keys.append(k4)
+                del syms_col, cids_col, cts_col, dir_col
+
+                if hit_indices:
+                    t_rg_m149 = pf_u25.read_row_group(rg_i, columns=list(MODEL_149_COLS))
+                    t_hits = t_rg_m149.take(pa.array(hit_indices, type=pa.int64()))
+                    del t_rg_m149
+                    py_cols = {col: t_hits[col].to_pylist() for col in MODEL_149_COLS}
+                    del t_hits
+                    for k_pos, (sym_k, cid_k, ts_k, sd_k) in enumerate(hit_keys):
+                        m149_by_sym_cid.setdefault((sym_k, cid_k), {})[(ts_k, sd_k)] = {
+                            col: py_cols[col][k_pos] for col in MODEL_149_COLS
+                        }
+                    del py_cols
+                pa.default_memory_pool().release_unused()
+            del pf_u25
             gc.collect()
 
             payloads: List[Dict[str, Any]] = []
@@ -489,6 +619,7 @@ def main() -> int:
                         "htf2_name": htf2_name,
                         "u25_tables_root": str(u25_tables_root),
                         "cdir_map": cdir_map,
+                        "kernel_mode": "v2_nested_exact",
                         "contracts": contracts_list,
                     }
                 )
@@ -524,30 +655,43 @@ def main() -> int:
     assert u25_join_matched == n_tot, f"U25_JOIN_INCOMPLETE:{u25_join_matched}!={n_tot}"
     assert bool(np.all(filled_global)), "UNFILLED_FEATURE_ROWS_DETECTED"
 
-    # Split back into the 3 physically isolated X_*.parquet tables preserving exact META row order!
+    # Split back into the 3 physically isolated X_*.parquet tables sequentially to minimize peak RSS!
     print("[Task C] Writing pure dimensionless X_*.parquet tables & seq64 NPZ sidecar...", flush=True)
     hids_all = df_all["sample_hash_id"].astype(str).tolist()
-    x_core5 = _typed_blocks_to_x_dataframe(hids_all[:n0], f32_global[:n0], i8_global[:n0], bool_global[:n0])
-    x_nm = _typed_blocks_to_x_dataframe(hids_all[n0 : n0 + n1], f32_global[n0 : n0 + n1], i8_global[n0 : n0 + n1], bool_global[n0 : n0 + n1])
-    x_bench = _typed_blocks_to_x_dataframe(hids_all[n0 + n1 :], f32_global[n0 + n1 :], i8_global[n0 + n1 :], bool_global[n0 + n1 :])
-
-    assert x_core5["sample_hash_id"].tolist() == df_core5["sample_hash_id"].tolist()
-    assert x_nm["sample_hash_id"].tolist() == df_nm["sample_hash_id"].tolist()
-    assert x_bench["sample_hash_id"].tolist() == df_bench["sample_hash_id"].tolist()
+    pool_codes = df_all["pool_code"].to_numpy(dtype=np.int8)
+    sample_hids_u24 = df_all["sample_hash_id"].astype(str).to_numpy(dtype="U24")
+    del df_all
+    gc.collect()
 
     x_c5_fp = WO2_ROOT / "features" / "X_pot1_core5_eval_pass_only.parquet"
     x_nm_fp = WO2_ROOT / "features" / "X_pot1_d3_nearmiss_train_only.parquet"
     x_bn_fp = WO2_ROOT / "features" / "X_pot1_high_purity_benchmark.parquet"
 
+    x_core5 = _typed_blocks_to_x_dataframe(hids_all[:n0], f32_global[:n0], i8_global[:n0], bool_global[:n0])
+    assert x_core5["sample_hash_id"].tolist() == df_core5["sample_hash_id"].tolist()
     x_core5.to_parquet(x_c5_fp, index=False, compression="zstd")
+    del x_core5
+    pa.default_memory_pool().release_unused()
+    gc.collect()
+
+    x_nm = _typed_blocks_to_x_dataframe(hids_all[n0 : n0 + n1], f32_global[n0 : n0 + n1], i8_global[n0 : n0 + n1], bool_global[n0 : n0 + n1])
+    assert x_nm["sample_hash_id"].tolist() == df_nm["sample_hash_id"].tolist()
     x_nm.to_parquet(x_nm_fp, index=False, compression="zstd")
+    del x_nm, df_nm
+    pa.default_memory_pool().release_unused()
+    gc.collect()
+
+    x_bench = _typed_blocks_to_x_dataframe(hids_all[n0 + n1 :], f32_global[n0 + n1 :], i8_global[n0 + n1 :], bool_global[n0 + n1 :])
+    assert x_bench["sample_hash_id"].tolist() == df_bench["sample_hash_id"].tolist()
     x_bench.to_parquet(x_bn_fp, index=False, compression="zstd")
+    del x_bench, df_bench, hids_all, f32_global, i8_global, bool_global
+    pa.default_memory_pool().release_unused()
+    gc.collect()
 
     seq_fp = WO2_ROOT / "features" / "s1_seq64_trajectories.npz"
-    pool_codes = df_all["pool_code"].to_numpy(dtype=np.int8)
     np.savez_compressed(
         seq_fp,
-        sample_hash_id=df_all["sample_hash_id"].astype(str).to_numpy(dtype="U24"),
+        sample_hash_id=sample_hids_u24,
         pool_code=pool_codes,
         valid_len_64=vlen64_global,
         seq64=seq64_global,
@@ -564,17 +708,18 @@ def main() -> int:
         ),
     )
     seq_bytes = int(seq_fp.stat().st_size)
-    del f32_global, i8_global, bool_global, seq64_global, vlen64_global, x_core5, x_nm, x_bench
+    del sample_hids_u24, pool_codes, seq64_global, vlen64_global
     gc.collect()
 
-    print("[Task C] Building S3 48-bar exit paths sidecar (`s1_s3_exit_paths.parquet`)...", flush=True)
-    s3_meta = _build_s3_exit_paths_sidecar(df_core5)
+    print("[Task C] Checking/reusing S3 48-bar exit paths sidecar (`s1_s3_exit_paths.parquet`)...", flush=True)
+    s3_meta = _verify_or_build_s3_exit_paths_sidecar(df_core5)
 
     elapsed = round(time.perf_counter() - t0, 2)
     peak_rss = max(_peak_rss_mb(), max_worker_rss_mb)
     task_c_summary = {
         "work_order_id": "WO-2-S05-S1-20261225",
         "task": "Task_C_S1_Features_and_Sidecars",
+        "kernel_mode": "v2_nested_exact",
         "executed_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "elapsed_sec": elapsed,
         "peak_rss_mb": peak_rss,

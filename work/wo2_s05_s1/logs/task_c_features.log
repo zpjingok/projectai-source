@@ -1,10 +1,11 @@
 [Task C] Loading S1 META pools & U25 binding...
-[Task C] Streaming 5 TFs across 5 persistent CPU workers (M=0, GPU=0h) | main_rss=379.6MB
-  [Task C tf=5m ] extracted=  7,799 (5m -> 30m,240m) time=626.9s main_rss=593.8MB worker_rss=253.6MB
-  [Task C tf=10m] extracted= 57,841 (10m -> 60m,240m) time=646.1s main_rss=593.8MB worker_rss=253.6MB
-  [Task C tf=15m] extracted= 19,096 (15m -> 60m,240m) time=244.8s main_rss=930.1MB worker_rss=253.6MB
-  [Task C tf=30m] extracted= 30,594 (30m -> 120m,1d) time=125.2s main_rss=1532.8MB worker_rss=253.6MB
-  [Task C tf=60m] extracted= 24,247 (60m -> 240m,1d) time= 75.1s main_rss=1532.8MB worker_rss=253.6MB
+[Task C] Streaming 5 TFs across 5 persistent CPU workers (M=0, GPU=0h) | main_rss=266.4MB
+  [Task C tf=5m ] extracted=  7,799 (5m -> 30m,240m) time=400.1s main_rss=266.4MB worker_rss=267.7MB
+  [Task C tf=10m] extracted= 57,841 (10m -> 60m,240m) time=349.0s main_rss=266.4MB worker_rss=267.7MB
+  [Task C tf=15m] extracted= 19,096 (15m -> 60m,240m) time=211.2s main_rss=275.2MB worker_rss=267.7MB
+  [Task C tf=30m] extracted= 30,594 (30m -> 120m,1d) time=124.7s main_rss=275.2MB worker_rss=267.7MB
+  [Task C tf=60m] extracted= 24,247 (60m -> 240m,1d) time= 69.0s main_rss=275.2MB worker_rss=267.7MB
 [Task C] Writing pure dimensionless X_*.parquet tables & seq64 NPZ sidecar...
-[Task C] Building S3 48-bar exit paths sidecar (`s1_s3_exit_paths.parquet`)...
-[Task C] COMPLETE in 1846.58s | samples=139,577 | features=197 | match=100.0% | rss=1532.8MB
+[Task C] Checking/reusing S3 48-bar exit paths sidecar (`s1_s3_exit_paths.parquet`)...
+[Task C] Verified & reused existing `s1_s3_exit_paths.parquet` (rows=133,052, max_forward_close_ts=1577804400 < 1577836800, sha256=11c273ff1911bb1cc5a762f1225c0963fc8d09ff7b3bf1619784e1c6ee517b1b, time=8.36s)
+[Task C] COMPLETE in 1174.82s | samples=139,577 | features=197 | match=100.0% | rss=489.2MB

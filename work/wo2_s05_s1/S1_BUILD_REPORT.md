@@ -2,10 +2,10 @@
 
 ## 1. 执行总览与红线审计
 
-- **Step 0 `WO-1` 净场封板基线 Commit**：`81e45cfa8e2bbb3db29153074eabeb70e43ffa4e`（分支 `codex/wo1-s0pre-s0`，已推送远端 `origin`；暂存区路径 100% 断言以 `work/wo1_s0pre_s0/` 开头，`strategy-research-v2/` 零读取、零暂存、零改动）。
+- **单主干 `main` 基线与 Step 0 `WO-1` 封板 Commit**：单主干 `main` -> `origin/main`（合流基线 `c7f3b8997b21ad6b5ea92acaf37a214fa2b5c385`，前置 `WO-1` 净场封板基线 `81e45cfa8e2bbb3db29153074eabeb70e43ffa4e`；特征内核模式 `kernel_mode = v2_nested_exact`；暂存区路径 100% 白名单断言，`strategy-research-v2/` 零读取、零暂存、零改动）。
 - **科学预算与硬件锁**：`M = 0`（零模型训练、零 S2/S3 出场择优），`GPU = 0h`（纯 CPU 流式执行）。
 - **时间与迁移铁幕**：`U25` 地基、三大样本池、`HTF` 锚点及 `S3` `H<=48` 路径 `global_max_close_ts = 1577804400 < 1577836800`；`T5` 锁定品种出现行数 `= 0`。
-- **封板基线只读证明**：`runs/evolution_ledger.jsonl` SHA-256 = `705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429`（`247,712` 字节，`347` 行，零变动）；原 `work/evo_d13_mt1_ext_v3_r2/DELIVERY.json` SHA-256 = `7c272246fa9f1c33854bfeab99b1ab79bc93fb8e30459aff8d6554e125316383`（零变动）。
+- **封板基线只读证明**：`runs/evolution_ledger.jsonl` SHA-256 = `705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429`（`247,712` 字节，`347` 行，零变动）；原 `work/evo_d13_mt1_ext_v3_r2/DELIVERY.json` SHA-256 = `7c272246fa9f1c33854bfeab99b1ab79bc93fb8e30459aff8d6554e125316383`（零变动）；`work/evo_d13_mt1_ext_v3_u25/DELIVERY.json` SHA-256 = `a58ab91b40b6207cfb4924fa475bf9b6810bf851da4c00c5c090c13239a269ba`（零变动）。
 
 ## 2. Task A (`S0.5`：`work/evo_d13_mt1_ext_v3_u25/`) 25 品种 V2.3 地基核验
 

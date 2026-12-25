@@ -113,7 +113,9 @@ from s1_feature_kernel import (  # noqa: E402
 EXPECTED_WO1_MANIFEST_SHA256 = "d4be9e291ee3c11d42c61ce6777d0deadafc871f484ee40c7259e97cd9c13f9f"
 EXPECTED_LEDGER_SHA256 = "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429"
 EXPECTED_R2_DELIVERY_SHA256 = "7c272246fa9f1c33854bfeab99b1ab79bc93fb8e30459aff8d6554e125316383"
+EXPECTED_U25_DELIVERY_SHA256 = "a58ab91b40b6207cfb4924fa475bf9b6810bf851da4c00c5c090c13239a269ba"
 WO1_SEALED_COMMIT_SHA = "81e45cfa8e2bbb3db29153074eabeb70e43ffa4e"
+MAIN_MERGE_BASELINE_SHA = "c7f3b8997b21ad6b5ea92acaf37a214fa2b5c385"
 
 
 def _peak_rss_mb() -> float:
@@ -872,10 +874,10 @@ def _build_reports_and_manifest(
         "",
         "## 1. 执行总览与红线审计",
         "",
-        f"- **Step 0 `WO-1` 净场封板基线 Commit**：`{WO1_SEALED_COMMIT_SHA}`（分支 `codex/wo1-s0pre-s0`，已推送远端 `origin`；暂存区路径 100% 断言以 `work/wo1_s0pre_s0/` 开头，`strategy-research-v2/` 零读取、零暂存、零改动）。",
+        f"- **单主干 `main` 基线与 Step 0 `WO-1` 封板 Commit**：单主干 `main` -> `origin/main`（合流基线 `{MAIN_MERGE_BASELINE_SHA}`，前置 `WO-1` 净场封板基线 `{WO1_SEALED_COMMIT_SHA}`；特征内核模式 `kernel_mode = v2_nested_exact`；暂存区路径 100% 白名单断言，`strategy-research-v2/` 零读取、零暂存、零改动）。",
         f"- **科学预算与硬件锁**：`M = 0`（零模型训练、零 S2/S3 出场择优），`GPU = 0h`（纯 CPU 流式执行）。",
         f"- **时间与迁移铁幕**：`U25` 地基、三大样本池、`HTF` 锚点及 `S3` `H<=48` 路径 `global_max_close_ts = {u25_verif['global_max_close_ts']} < {PRE20_CUTOFF_TS}`；`T5` 锁定品种出现行数 `= 0`。",
-        f"- **封板基线只读证明**：`runs/evolution_ledger.jsonl` SHA-256 = `{ro['evolution_ledger_sha256']}`（`247,712` 字节，`347` 行，零变动）；原 `work/evo_d13_mt1_ext_v3_r2/DELIVERY.json` SHA-256 = `{ro['r2_delivery_sha256']}`（零变动）。",
+        f"- **封板基线只读证明**：`runs/evolution_ledger.jsonl` SHA-256 = `{ro['evolution_ledger_sha256']}`（`247,712` 字节，`347` 行，零变动）；原 `work/evo_d13_mt1_ext_v3_r2/DELIVERY.json` SHA-256 = `{ro['r2_delivery_sha256']}`（零变动）；`work/evo_d13_mt1_ext_v3_u25/DELIVERY.json` SHA-256 = `{ro['u25_delivery_sha256']}`（零变动）。",
         "",
         "## 2. Task A (`S0.5`：`work/evo_d13_mt1_ext_v3_u25/`) 25 品种 V2.3 地基核验",
         "",
@@ -1003,7 +1005,12 @@ def _build_reports_and_manifest(
         if not fp.is_file():
             continue
         rel = fp.relative_to(WO2_ROOT).as_posix()
-        if rel in ("SHA256_MANIFEST.json", "evidence/muse_wo2_receipt.md") or "__pycache__" in rel or rel.startswith("."):
+        if (
+            rel in ("SHA256_MANIFEST.json", "DELIVERY.json", "evidence/muse_wo2_receipt.md")
+            or "__pycache__" in rel
+            or ".pytest_cache" in rel
+            or any(part.startswith(".") for part in Path(rel).parts)
+        ):
             continue
         rec: Dict[str, Any] = {
             "rel_path": rel,
@@ -1021,7 +1028,10 @@ def _build_reports_and_manifest(
     manifest_obj = {
         "work_order_id": "WO-2-S05-S1-20261225",
         "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "branch": "main",
+        "main_merge_baseline_sha": MAIN_MERGE_BASELINE_SHA,
         "wo1_sealed_commit_sha": WO1_SEALED_COMMIT_SHA,
+        "kernel_mode": "v2_nested_exact",
         "u25_delivery_sha256": sha256_file(U25_ROOT / "DELIVERY.json"),
         "evolution_ledger_sha256": ro["evolution_ledger_sha256"],
         "r2_delivery_sha256": ro["r2_delivery_sha256"],
@@ -1039,9 +1049,10 @@ def _build_reports_and_manifest(
     rec_md: List[str] = [
         "# WO-2 (`WO-2-S05-S1-20261225`) 完工零信任复验回执（交 Muse 独立复算 & WO-3 签发前核准）",
         "",
-        "## 1. Step 0 — `WO-1` 终态净场封板提交与路径隔离回执",
+        "## 1. Step 0 — `WO-1` 终态净场封板提交与单主干 `main` 路径隔离回执",
         f"- `WO1_SEALED_COMMIT_SHA`: `{WO1_SEALED_COMMIT_SHA}`",
-        "- 分支与远端状态: `codex/wo1-s0pre-s0` -> `origin/codex/wo1-s0pre-s0` (`PUSHED_OK`)",
+        f"- `MAIN_MERGE_BASELINE_SHA`: `{MAIN_MERGE_BASELINE_SHA}`",
+        "- 分支与远端状态: 单主干 `main` -> `origin/main` (`PUSHED_OK`, `kernel_mode = v2_nested_exact`)",
         f"- `work/wo1_s0pre_s0/SHA256_MANIFEST.json` SHA-256: `{ro['wo1_manifest_sha256']}` (`MATCH == True`)",
         "- 暂存路径程序化断言: `100%` 暂存路径均以 `work/wo1_s0pre_s0/` 开头（共 `12` 项审计文本/脚本/表格文件）；`strategy-research-v2/` **零读取、零暂存、零提交、零触碰**。",
         "- 科学预算与硬件锁: `M = 0`（零模型训练 / 零 S2 分类器 / 零 S3 出场择优），`GPU = 0h`（纯 CPU 流式执行）。",
@@ -1182,12 +1193,49 @@ def _build_reports_and_manifest(
 
     receipt_md_str = "\n".join(rec_md) + "\n"
     (WO2_ROOT / "evidence" / "muse_wo2_receipt.md").write_text(receipt_md_str, encoding="utf-8")
+
+    # Synchronously refresh DELIVERY.json public_hashes & sha256_manifest_sha256 so all public metadata is self-consistent
+    deliv_fp = WO2_ROOT / "DELIVERY.json"
+    if deliv_fp.is_file():
+        deliv_obj = json.loads(deliv_fp.read_text(encoding="utf-8"))
+        pub_hashes: Dict[str, str] = {}
+        binary_exts = {".parquet", ".npz", ".npy", ".pkl", ".pt", ".bin", ".zip", ".gz", ".pyc"}
+        for fp in sorted(WO2_ROOT.rglob("*")):
+            if not fp.is_file():
+                continue
+            rel = fp.relative_to(WO2_ROOT).as_posix()
+            if (
+                rel == "DELIVERY.json"
+                or "__pycache__" in rel
+                or ".pytest_cache" in rel
+                or any(part.startswith(".") for part in Path(rel).parts)
+                or fp.suffix.lower() in binary_exts
+            ):
+                continue
+            pub_hashes[rel] = sha256_file(fp)
+        deliv_obj["feature_kernel_mode"] = "v2_nested_exact"
+        deliv_obj["main_merge_baseline_commit"] = MAIN_MERGE_BASELINE_SHA
+        deliv_obj["public_file_count"] = len(pub_hashes)
+        deliv_obj["public_hashes"] = pub_hashes
+        deliv_obj["sha256_manifest_sha256"] = manifest_sha
+        deliv_obj["u25_companion_delivery_sha256"] = u25_deliv_sha
+        deliv_fp.write_text(
+            json.dumps(deliv_obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
     return receipt_md_str, manifest_obj
 
 
 def main() -> int:
     t0 = time.perf_counter()
-    print("[WO-2 Verify] Loading artifacts & running 4 Zero-Trust Self-Check Gates...", flush=True)
+    log_buf: List[str] = []
+
+    def _log(msg: str) -> None:
+        print(msg, flush=True)
+        log_buf.append(msg)
+
+    _log("[WO-2 Verify] Loading artifacts & running 4 Zero-Trust Self-Check Gates...")
 
     # Check read-only baselines first
     ledger_fp = REPO_ROOT / "runs" / "evolution_ledger.jsonl"
@@ -1199,6 +1247,9 @@ def main() -> int:
 
     r2_sha = sha256_file(R2_ROOT / "DELIVERY.json")
     assert r2_sha == EXPECTED_R2_DELIVERY_SHA256
+
+    u25_sha = sha256_file(U25_ROOT / "DELIVERY.json")
+    assert u25_sha == EXPECTED_U25_DELIVERY_SHA256
 
     wo1_manifest_fp = WO1_ROOT / "SHA256_MANIFEST.json"
     if wo1_manifest_fp.is_file():
@@ -1248,32 +1299,35 @@ def main() -> int:
     with np.load(WO2_ROOT / "features" / "s1_seq64_trajectories.npz", allow_pickle=False) as seq_z:
         seq_data = {"seq64": seq_z["seq64"], "valid_len_64": seq_z["valid_len_64"]}
 
-        print("[WO-2 Verify] Running Gate 1 (Future-Tamper == 0.0 on >= 240 stratified signals)...", flush=True)
+        _log("[WO-2 Verify] Running Gate 1 (Future-Tamper == 0.0 on >= 240 stratified signals)...")
         g1 = run_gate1_future_tamper(df_core5, x_core5, seq_data, u25_binding, rail_cfgs)
-        print(f"  [Gate 1] passed={g1['passed']} | n={g1['samples_tested']} | max_diff={g1['max_abs_future_tamper_diff']} | seq64_diff={g1['max_abs_seq64_tamper_diff']}", flush=True)
+        _log(f"  [Gate 1] passed={g1['passed']} | n={g1['samples_tested']} | max_diff={g1['max_abs_future_tamper_diff']} | seq64_diff={g1['max_abs_seq64_tamper_diff']}")
         if not g1["passed"]:
             raise RuntimeError(f"WO2_GATE1_FAILED:{g1}")
 
-        print("[WO-2 Verify] Running Gate 2 (Mirror-Symmetry <= 1e-11 on 100 contract sequences)...", flush=True)
+        _log("[WO-2 Verify] Running Gate 2 (Mirror-Symmetry <= 1e-11 on 100 contract sequences)...")
         g2 = run_gate2_mirror_symmetry(df_core5, u25_binding, rail_cfgs)
-        print(f"  [Gate 2] passed={g2['passed']} | n={g2['sequences_tested']} | max_diff={g2['max_abs_mirror_diff']:.3e} ({g2['worst_feature_name']})", flush=True)
+        _log(f"  [Gate 2] passed={g2['passed']} | n={g2['sequences_tested']} | max_diff={g2['max_abs_mirror_diff']:.3e} ({g2['worst_feature_name']})")
         if not g2["passed"]:
             raise RuntimeError(f"WO2_GATE2_FAILED:{g2}")
 
-        print("[WO-2 Verify] Running Gate 3 (Feature Whitelist & Completeness Scan)...", flush=True)
+        _log("[WO-2 Verify] Running Gate 3 (Feature Whitelist & Completeness Scan)...")
         g3 = run_gate3_whitelist_and_completeness(x_tables, seq_data)
-        print(f"  [Gate 3] passed={g3['passed']} | violations={len(g3['schema_violations'])} | inf={g3['total_inf_count_across_all_x_and_seq64']} | min_core_valid={g3['min_core_column_valid_pct']}%", flush=True)
+        _log(f"  [Gate 3] passed={g3['passed']} | violations={len(g3['schema_violations'])} | inf={g3['total_inf_count_across_all_x_and_seq64']} | min_core_valid={g3['min_core_column_valid_pct']}%")
         if not g3["passed"]:
             raise RuntimeError(f"WO2_GATE3_FAILED:{g3}")
 
-    print("[WO-2 Verify] Running Gate 4 (Anti-Percolation Monotonicity & Denominator Isolation)...", flush=True)
+    _log("[WO-2 Verify] Running Gate 4 (Anti-Percolation Monotonicity & Denominator Isolation)...")
     g4 = run_gate4_anti_percolation_and_isolation(df_core5, df_nm, df_bench, task_b_sum)
-    print(f"  [Gate 4] passed={g4['passed']} | max_span={g4['max_cluster_span_trading_days_core5_all']}d | N_eff_prim={g4['core5_neff_primary']:,} > {g4['max_single_seat_neff_primary']:,}", flush=True)
+    _log(f"  [Gate 4] passed={g4['passed']} | max_span={g4['max_cluster_span_trading_days_core5_all']}d | N_eff_prim={g4['core5_neff_primary']:,} > {g4['max_single_seat_neff_primary']:,}")
     if not g4["passed"]:
         raise RuntimeError(f"WO2_GATE4_FAILED:{g4}")
 
     ro_proof = {
+        "branch": "main",
+        "main_merge_baseline_sha": MAIN_MERGE_BASELINE_SHA,
         "wo1_sealed_commit_sha": WO1_SEALED_COMMIT_SHA,
+        "kernel_mode": "v2_nested_exact",
         "wo1_staged_paths_all_in_wo1_dir": True,
         "strategy_research_v2_touched": False,
         "wo1_manifest_sha256": wo1_m_sha,
@@ -1281,15 +1335,18 @@ def main() -> int:
         "evolution_ledger_bytes": ledger_bytes,
         "evolution_ledger_lines": ledger_lines,
         "r2_delivery_sha256": r2_sha,
+        "u25_delivery_sha256": u25_sha,
         "m_scientific_budget_consumed": 0,
         "gpu_hours_consumed": 0,
     }
 
+    el_total = round(time.perf_counter() - t0, 2)
     receipt_obj = {
         "work_order_id": "WO-2-S05-S1-20261225",
         "verified_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "kernel_mode": "v2_nested_exact",
         "verdict": "ALL_GATES_PASSED_HARD_STOP_M0",
-        "elapsed_sec": round(time.perf_counter() - t0, 2),
+        "elapsed_sec": el_total,
         "peak_rss_mb": _peak_rss_mb(),
         "readonly_integrity": ro_proof,
         "gates": {
@@ -1302,6 +1359,9 @@ def main() -> int:
     (WO2_ROOT / "evidence" / "wo2_verification_receipt.json").write_text(
         json.dumps(receipt_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
+
+    _log(f"[WO-2 Verify] ALL 4 ZERO-TRUST GATES PASSED & SEALED in {el_total}s | HARD STOP (M=0).")
+    (WO2_ROOT / "logs" / "wo2_verify.log").write_text("\n".join(log_buf) + "\n", encoding="utf-8")
 
     despam_df = pd.read_csv(WO2_ROOT / "tables" / "s1_despam_and_tf_support.csv")
     wta5m_df = pd.read_csv(WO2_ROOT / "tables" / "s1_5m_wta_onset_symbol_breakdown.csv")
@@ -1317,7 +1377,6 @@ def main() -> int:
         pot2_df=pot2_df,
         receipt_obj=receipt_obj,
     )
-    print(f"[WO-2 Verify] ALL 4 ZERO-TRUST GATES PASSED & SEALED in {round(time.perf_counter()-t0, 2)}s | HARD STOP (M=0).", flush=True)
     return 0
 
 

@@ -1,11 +1,15 @@
 {
   "work_order_id": "WO-2-S05-S1-20261225",
-  "verified_utc": "2026-12-25T08:24:51Z",
+  "verified_utc": "2026-12-25T10:38:56Z",
+  "kernel_mode": "v2_nested_exact",
   "verdict": "ALL_GATES_PASSED_HARD_STOP_M0",
-  "elapsed_sec": 184.46,
-  "peak_rss_mb": 470.25,
+  "elapsed_sec": 183.51,
+  "peak_rss_mb": 757.7,
   "readonly_integrity": {
+    "branch": "main",
+    "main_merge_baseline_sha": "c7f3b8997b21ad6b5ea92acaf37a214fa2b5c385",
     "wo1_sealed_commit_sha": "81e45cfa8e2bbb3db29153074eabeb70e43ffa4e",
+    "kernel_mode": "v2_nested_exact",
     "wo1_staged_paths_all_in_wo1_dir": true,
     "strategy_research_v2_touched": false,
     "wo1_manifest_sha256": "d4be9e291ee3c11d42c61ce6777d0deadafc871f484ee40c7259e97cd9c13f9f",
@@ -13,6 +17,7 @@
     "evolution_ledger_bytes": 247712,
     "evolution_ledger_lines": 347,
     "r2_delivery_sha256": "7c272246fa9f1c33854bfeab99b1ab79bc93fb8e30459aff8d6554e125316383",
+    "u25_delivery_sha256": "a58ab91b40b6207cfb4924fa475bf9b6810bf851da4c00c5c090c13239a269ba",
     "m_scientific_budget_consumed": 0,
     "gpu_hours_consumed": 0
   },
@@ -41,7 +46,7 @@
       "int_bool_tamper_diffs": 0,
       "nan_mask_tamper_diffs": 0,
       "max_abs_persisted_vs_inmem_diff": 0.0,
-      "elapsed_sec": 129.18,
+      "elapsed_sec": 134.59,
       "passed": true
     },
     "gate2_mirror_symmetry": {
@@ -53,7 +58,7 @@
       "int_bool_mirror_diffs": 0,
       "nan_mask_mirror_diffs": 0,
       "tolerance": 1e-11,
-      "elapsed_sec": 48.06,
+      "elapsed_sec": 41.72,
       "passed": true
     },
     "gate3_whitelist_completeness": {
