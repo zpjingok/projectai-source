@@ -1,0 +1,43 @@
+{
+  "indexed_utc": "2026-12-25T11:42:27.918090+00:00",
+  "record": {
+    "commit": "69d997485eda525e77e73e70959a682fb7f2f2a6",
+    "components": [
+      "tq_session_bars_core@69d997485eda525e77e73e70959a682fb7f2f2a6",
+      "tq_live_collector@69d997485eda525e77e73e70959a682fb7f2f2a6"
+    ],
+    "dependencies": {
+      "TQ-SESSION-CONV-20261224": "Fixes cross-night session_bars tail is_complete marking in live_collector.py and session_bars_core.py while preserving 4-atomic-TF subscription scope (1m/3m/5m/1d) and archive_append guards from 2286385e."
+    },
+    "evidence": {
+      "data-collection-route/tianqin/DELIVERY_IS_COMPLETE_20261225.json": "d5675c1b2c10b83d6536fe1c38369c4ba57608aeae7551a42d28c0c5ed7d0c76",
+      "data-collection-route/tianqin/REPORT_IS_COMPLETE_NIGHT_TAIL_FIX_20261225.md": "38112981bac38931471cffc1a7216fe3316417f88b3ed333b340bc8f515f3e46",
+      "data-collection-route/tianqin/live_collector.py": "81a8e9630efc76cf58132826b8a5d131f53c27116f3d1062dccdb54f0e218b13",
+      "data-collection-route/tianqin/session_bars_core.py": "1c1fc5b9c2bdb7f2c0c1817877b944c9043ade261afab212e00f77b33ba7c24a",
+      "data-collection-route/tianqin/test_is_complete_night_tail.py": "b1806a7948ade057074c54821eac3a3e291060fa8724f8ad35fc8fd32f0babf9",
+      "handoff/workorders/WO-LIGHT-IS-COMPLETE-20261225.md": "d354c5dc498940a25fefa3cdeee423aac2de147bad96512c2e67c7fa1b4241f1"
+    },
+    "id": "TQ-IS-COMPLETE-20261225",
+    "rationale": "Eliminated premature is_complete=True marking on cross-night under-filled session_bars tail buckets (17 bars across 23:00 240m and 02:30 60m/120m/240m schedules observed during D3-B review) and midday break partial buckets by removing 1m is_closed propagation via tail_day_closed_hint in live_collector.py (both 1m synthesis and 5m prefix-backfill paths) and removing the tail_day_closed_hint bypass in session_bars_core.aggregate_live_1m_bars_to_session_bars so under-filled tail buckets close strictly at true trading-day end (15:00/15:15 CST) with completed 1m members. Verified 136/136 active collector & cutover tests passing, 0 signal/position diff on 2026-12-24 night replay, and 114/114 post-restart EOD files complete under live_collector PID 56336.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Rejected fixing only live_collector.py call sites because external callers (e.g. tq_pro_archive_adapter.py 1m fallback) also pass tail_day_closed_hint; tightened session_bars_core.py at the root while keeping kwarg signature compatibility.",
+      "authorization": "ZPJ approved light workorder WO-LIGHT-IS-COMPLETE-20261225 (2026-12-25 15:29 CST, execution confirmed 2026-12-25 19:19 CST).",
+      "code_version": "69d997485eda525e77e73e70959a682fb7f2f2a6 (base f61a242fe31cbd1e3bab7505fa9481f77318c335 on main)",
+      "commands": ".venv/bin/python -m pytest -v data-collection-route/tianqin/test_is_complete_night_tail.py data-collection-route/tianqin/test_live_collector_completion.py data-collection-route/tianqin/test_live_collector_session_close.py data-collection-route/tianqin/test_c1_collector_and_session_bars.py research-ui/tests/test_tq_pro_archive_cutover.py",
+      "data_cutoff": "Collection infrastructure fix only; zero research/model training consumption; PRE20 (<1577836800) and <=2024-12-31 research locks untouched.",
+      "data_version": "market-data/tq-pro-archive/v1 (read-only preload) and runtime/state/tianqin-live-market/bars (2026-12-24 night replay & 2026-12-25 15:00 EOD verification).",
+      "dependencies_lock": "Local .venv Python 3.12.10 (pandas, pyarrow, pytest 9.2.0); runtime/venvs/collectors (tqsdk).",
+      "environment": "macOS arm64; local repo .venv Python 3.12.10 for tests; runtime/venvs/collectors Python for live_collector daemon.",
+      "model_versions": "NA (market data collection infrastructure).",
+      "parameters": "atomic_direct_tfs=(1m,3m,5m,1d); synthesized_session_tfs=(10m,15m,30m,60m,120m,240m); eod_close_hm_cst=(15:00,15:15); tail_day_closed_hint_bypass=DISABLED.",
+      "seeds": "NA (deterministic bar completion and session bucketing)."
+    },
+    "review": "Pending live Friday night-session check (2026-12-25 21:00 to 2026-12-26 02:30 CST), Monday EOD flip check (2026-12-28 15:15 CST), and cloud agent Muse independent verification.",
+    "science": "NA_DATA_INFRASTRUCTURE_BUGFIX",
+    "scope": "WO-LIGHT-IS-COMPLETE-20261225 Stage-1: fix premature is_complete=True on cross-night and mid-break session_bars tail bars in live_collector.py and session_bars_core.py, add 5-scenario regression suite, and hot-reload collector daemon before 2026-12-25 21:00 CST night session",
+    "verdict": "STAGE1_DEPLOYED_PENDING_LIVE_NIGHT_AND_EOD"
+  },
+  "sha256": "ebb3f61863c8844ecab3177e6a2b59d194fa91c28140bbe994e7b7c31c5ba000",
+  "version": 1
+}

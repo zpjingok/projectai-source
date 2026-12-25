@@ -1,0 +1,58 @@
+{
+  "active_collector_daemon": {
+    "mode": "daemon",
+    "pid": 56336,
+    "preload_session_bars_ready": "114/114",
+    "restarted_at_cst": "2026-12-25T19:37:43+08:00",
+    "subscribed_atomic_serials_ready": "76/76",
+    "subscribed_atomic_tfs": [
+      "1m",
+      "3m",
+      "5m",
+      "1d"
+    ]
+  },
+  "baseline_commit": "f61a242fe31cbd1e3bab7505fa9481f77318c335",
+  "code_fix_commit": "69d997485eda525e77e73e70959a682fb7f2f2a6",
+  "files_changed": {
+    "data-collection-route/tianqin/live_collector.py": {
+      "diff_lines": "+2 / -5",
+      "sha256": "81a8e9630efc76cf58132826b8a5d131f53c27116f3d1062dccdb54f0e218b13"
+    },
+    "data-collection-route/tianqin/session_bars_core.py": {
+      "diff_lines": "+5 / -3",
+      "sha256": "1c1fc5b9c2bdb7f2c0c1817877b944c9043ade261afab212e00f77b33ba7c24a"
+    },
+    "data-collection-route/tianqin/test_is_complete_night_tail.py": {
+      "diff_lines": "+535 / -0",
+      "sha256": "b1806a7948ade057074c54821eac3a3e291060fa8724f8ad35fc8fd32f0babf9"
+    },
+    "handoff/workorders/WO-LIGHT-IS-COMPLETE-20261225.md": {
+      "diff_lines": "+54 / -0",
+      "sha256": "d354c5dc498940a25fefa3cdeee423aac2de147bad96512c2e67c7fa1b4241f1"
+    }
+  },
+  "live_verification_schedule": {
+    "checkpoint_a_night_inflight_cst": "2026-12-25 21:35 / 22:35 CST (expected: tail is_complete=False)",
+    "checkpoint_b_cross_night_weekend_cst": "2026-12-26 >=02:35 CST (expected: 17 cross-night partial tails is_complete=False; signal replay 0 diff)",
+    "checkpoint_c_monday_eod_close_cst": "2026-12-28 >=15:20 CST (expected: all tails flip to is_complete=True after 15:00/15:15 EOD)",
+    "offline_20261224_night_replay_verified": "17/17 cross-night partial tails False; 15 symbols x 5 pairs signal & position diff = 0",
+    "post_restart_20261225_eod_check": "114/114 enabled session_bars files end at 2026-12-25T15:00:00+08:00 with is_complete=True"
+  },
+  "protected_invariants": {
+    "core_v1_frozen_11_of_11": true,
+    "evolution_ledger_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "strategy_research_v2_untouched": true
+  },
+  "schema_version": "TQ_COLLECTOR_LIGHT_DELIVERY_V1",
+  "status": "STAGE1_CODE_AND_DAEMON_DEPLOYED_PENDING_LIVE_NIGHT_AND_MONDAY_EOD",
+  "tests_summary": {
+    "active_collector_and_cutover_files": 17,
+    "active_tests_failed": 0,
+    "active_tests_passed": 136,
+    "new_night_tail_regression_tests": "5/5"
+  },
+  "upstream_audit_node": "TQ-SESSION-CONV-20261224",
+  "work_order_id": "WO-LIGHT-IS-COMPLETE-20261225",
+  "workorder_path": "handoff/workorders/WO-LIGHT-IS-COMPLETE-20261225.md"
+}
