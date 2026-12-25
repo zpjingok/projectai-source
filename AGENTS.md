@@ -38,6 +38,6 @@
 - 正式闭卷、进影子 / 实盘前，开全新上下文 subagent 独立复验。研究细则与工程约定见 `knowledge/RESEARCH_GUIDE.md`（建议，不强制）。
 
 ## 地图
-- 行情 `market-data/tq-pro-archive/`（15 标准品种，不含沪金沪银）与 `market-data/curated/mt4/live-bars/`；样本 `strategy-research-v2/`（仅 `main` 可改）
+- 行情 `market-data/tq-pro-archive/`（15 标准品种，不含沪金沪银）与 `market-data/curated/mt4/live-bars/`；样本 `strategy-research-v2/` 与开发统一在 `main`（日常不开分支，靠工单目录隔离+白名单暂存）；施工严禁暂存/提交样本文件，样本编辑由 ZPJ 单独提交（2026-12-25 ZPJ 定）
 - 工单 `handoff/workorders/`；裁决 `handoff/decisions/`；审计索引 `research_audit/`；模块 `quant_lib/`；前向账本 `live_monitor/`
 - 现役名册 `knowledge/STRATEGY_ROSTER.md`；有效决定 `knowledge/DECISIONS_ACTIVE.md`；历史归档 `knowledge/archive/`
