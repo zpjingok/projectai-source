@@ -1,0 +1,54 @@
+{
+  "indexed_utc": "2026-12-20T12:35:39.829331+00:00",
+  "record": {
+    "commit": "034b6f195b1d41a5cdc85e9255fe2e88d54bc0ad",
+    "components": [
+      "w23_five_axis_pregate@034b6f19",
+      "cal_v2_tool@af9fe598",
+      "d10_clock_bridge@df29943b",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "CAL-REV1.v3": "绑定 CAL-REV1-R2 (af9fe598) 校准接线契约 (src/cal_wiring.py)",
+      "W23-G0": "承接 W23-G0 (ae22e69d) 私有事件/时钟/折映射与两存活池容量裁决"
+    },
+    "evidence": {
+      "work/evo_w23_p0_pregate_v1/ARTIFACT_MANIFEST.json": "c2c55ed7ef80e6557656562835e73ed4fcac1f62d7eaf9edd6525e5673006dff",
+      "work/evo_w23_p0_pregate_v1/DELIVERY.json": "d0a4c0863ee3fa2b32eb68b2aa0ddf57a84ae138f4606ed7814a1ec8219a74f4",
+      "work/evo_w23_p0_pregate_v1/INDEPENDENT_REVIEW_LOCAL.md": "3f4a4115d9bb50f56e40b556ea63c513d42a8ac9f60c89805df7a54f7ad0c0ac",
+      "work/evo_w23_p0_pregate_v1/REDTEAM_PRIOR_SEAL.json": "6449d7e17e4501638c800e77383fdabec562d6a995ec27a052a358b51a9b857c",
+      "work/evo_w23_p0_pregate_v1/REPORT.md": "1b5d4eb02c180bc08bc29adced977738e0ebf3b5b697394a62c233d85198dd2e",
+      "work/evo_w23_p0_pregate_v1/SCOPE.json": "12bb6cce2ad3b56624c6d65fa60d355f4486473022aa324256a5bd932115b57f",
+      "work/evo_w23_p0_pregate_v1/commands.txt": "7d31160530e656269dba3ec16ba0a4cc0bfaf8d16205eb392f7330bec939523a",
+      "work/evo_w23_p0_pregate_v1/contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+      "work/evo_w23_p0_pregate_v1/contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_w23_p0_pregate_v1/evidence/audit.json": "1ccf9333edeaf6b06872d45c37519cc13d447b952a49f393195bc8c188033da9",
+      "work/evo_w23_p0_pregate_v1/evidence/checks.json": "8f99de5080ee8122a8936f819c56fd04552ce60179ad27a68d8d849a70857d4f",
+      "work/evo_w23_p0_pregate_v1/evidence/summary.json": "1cd1b8d6344baca389b573128c98c96e8ce8780d5174a94d7c47b6c4dfe45031"
+    },
+    "id": "W23-P0",
+    "rationale": "对 W23-G0 两存活池 (arc_observe/sprint_observe) 完成 <=t0 因果切片五维盲态前置检查（圆弧拒识率 4.49%–7.76%、冲刺 4.07%–8.85%、合成原型 24/24、诱饵 24/24），锁定 0 盲调几何槽位、M0=13/M1_unord=44/M1=71 与 m=15 预注册分母，仅获按序单申 P1 合成校准前置资格；0 读取真实 Y、0 读取手绘库。",
+    "reasons": [
+      "DATA_LIMITED"
+    ],
+    "replay": {
+      "alternatives": "按 Rev1.1 §1.2(3) 使用纯代数合成原型免读手绘库；4 个容量不足池留在 m=15 分母不剔除；附 ADVISORY-W23P0-01 提示 g_norm/h_norm 跨均线对尺度供 W24 注意",
+      "authorization": "LC5-EVO-D1.2.1 双合同 + ZPJ 单次 W23-P0 授权 (见 DELIVERY.json & 本地 AUTHORIZATION.md); NEXT_NONE 未授权 P1 或揭盲",
+      "code_version": "034b6f195b1d41a5cdc85e9255fe2e88d54bc0ad (父提交 cfc4f61c; 签收记录提交 b35dcf2d)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test ; python3 -I -B -m unittest discover -s tests -v (构建命令见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200 (UTC < 1704038400); future_bars_gt_t0_read_by_extractor = 0; future_outcomes_y_read = 0; science_tickets_consumed = 0",
+      "data_version": "承接 W23-G0 本地 D10 60m 事件与私有特征明文 (arc_observe/sprint_observe_features_p0.jsonl.gz 仅本地留存, 云端 UNVERIFIED); 0 读取 strategy-research-v2/ 手绘库",
+      "dependencies_lock": "离线 verify.py 为纯标准库 (0 第三方依赖); 构建阶段 .venv Python 3.12.10 未另存独立 pip-freeze 锁文件",
+      "environment": "macOS Darwin arm64; 构建使用 .venv/bin/python3 3.12.10 (见本机 INPUT_MANIFEST.json), 离线公开验真使用 python3 -I -B (Python 3.9.6 纯标准库)",
+      "model_versions": "rule_spec=w23_p0_pregate_v1; cloud_verifier=Gemini (精确 LLM build UNKNOWN)",
+      "parameters": "m_preregistered=15, alpha_per_slot=0.003333, SE_max=0.002813, G1 delta=0.010, M0=13/M1_unord=44/M1=71, blind_tunable_geometry_slots=0 (见 DELIVERY.json & SCOPE.json)",
+      "seeds": "316800 种子空间 0 碰撞校验 (详见 src/cal_wiring.py 与 evidence/summary.json)"
+    },
+    "review": "本地零上下文红队 Round-2 REDTEAM_PASS (3 阻断+1 建议 ADVISORY-W23P0-01 闭环; 34/34 篡改测试 + 28/28 外部重签攻击全拦; 私有对公开最大绝对误差 3e-12) + 云端 Gemini 双空白重放/纯 Fraction 5440 格 0 误差/316800 种子 0 碰撞/15/15 攻击全拦 (见 NOW.md 提交 b35dcf2d)。",
+    "science": "NOT_MEASURED_BLIND_PREGATE_ONLY (arc_observe N=4939 & sprint_observe N=5391 独立分池; m_preregistered=15; SE_max=0.002813; 4 冻结池维持 HOLD_CAPACITY_FROZEN)",
+    "scope": "LC5-EVO-D1.2.1 / W23-P0 Rev1.1 五维盲态前置门禁与 m=15 预注册锁定 (P0; 0 科学票)",
+    "verdict": "ACCEPTED(W23-P0_REV1_1_FIVE_AXIS_BLIND_PREGATE_AND_PREREGISTRATION_V1)"
+  },
+  "sha256": "bdd7a46cf48041e40524a095b7cb7eaf1ccddc5d8eb69665d2d09a6304a5509d",
+  "version": 1
+}

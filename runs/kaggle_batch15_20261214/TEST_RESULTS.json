@@ -1,0 +1,114 @@
+{
+  "module": "TEST_RESULTS",
+  "status": "PASS",
+  "executed_at_utc": "2026-12-15T05:15:35.682312+00:00",
+  "batch15_suite": {
+    "label": "Batch 1.5 full 18-test suite",
+    "target": "quant_lib/self_learner/kaggle_seq/batch15/test_batch15.py",
+    "returncode": 0,
+    "status": "PASS",
+    "tests_run": 18,
+    "n_failed_or_error": 0,
+    "failed_tests": [],
+    "seconds": 5.402
+  },
+  "direct_dependency_regressions": {
+    "block_f_context_extension_f": {
+      "label": "Block F context_extension_f",
+      "target": "quant_lib/self_learner/phase3_atlas/tests/test_context_extension_f.py",
+      "returncode": 0,
+      "status": "PASS",
+      "tests_run": 7,
+      "n_failed_or_error": 0,
+      "failed_tests": [],
+      "seconds": 1.677
+    },
+    "block_f_context_extensions": {
+      "label": "Block F context_extensions",
+      "target": "quant_lib/self_learner/phase3_atlas/tests/test_context_extensions.py",
+      "returncode": 0,
+      "status": "PASS",
+      "tests_run": 7,
+      "n_failed_or_error": 0,
+      "failed_tests": [],
+      "seconds": 1.743
+    },
+    "batch1_r4_stable_readonly": {
+      "label": "Batch 1 r4 stable contract (read-only)",
+      "target": "quant_lib.self_learner.kaggle_seq.batch1.test_r4_stable.run()",
+      "returncode": 0,
+      "status": "PASS",
+      "tests_run": 1,
+      "n_failed_or_error": 0,
+      "failed_tests": [],
+      "seconds": 3.047
+    }
+  },
+  "historical_workspace_regressions_disclosed": {
+    "foundation_r3_amendment": {
+      "label": "Foundation r3 amendment",
+      "target": "quant_lib/self_learner/kaggle_seq/foundation_r3/test_amendment.py",
+      "returncode": 1,
+      "status": "FAIL",
+      "tests_run": 20,
+      "n_failed_or_error": 1,
+      "failed_tests": [
+        "FAIL: test_protected_prior_artifacts (quant_lib.self_learner.kaggle_seq.foundation_r3.test_amendment.AmendmentTests.test_protected_prior_artifacts)"
+      ],
+      "seconds": 3.892,
+      "preexisting_local_note": "Local workspace contains 11 pre-existing .pyc files in foundation_v1/foundation_v2/wo04/__pycache__ with mtime 2026-12-13..2026-12-14 00:46 (prior to Batch 1.5 baseline commit 7a5eaaf1 at 2026-12-14 18:34); 0 of 170 PROTECTED_BEFORE.json entries changed; not deleted per AGENTS.md rule 10. Passes 20/20 on clean cloud checkout with PYTHONDONTWRITEBYTECODE=1."
+    },
+    "public_core_v1": {
+      "label": "Public core_v1",
+      "target": "e08_backtest/core_v1/tests/test_core_v1.py",
+      "returncode": 1,
+      "status": "FAIL",
+      "tests_run": 17,
+      "n_failed_or_error": 4,
+      "failed_tests": [
+        "FAIL: test_01_no_lookahead_truncation_invariance (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_01_no_lookahead_truncation_invariance)",
+        "FAIL: test_02_macro_to_micro_causal_alignment_and_240m_inference (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_02_macro_to_micro_causal_alignment_and_240m_inference)",
+        "FAIL: test_10_branch_isolation_strict_min3_5ma_bounds (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_10_branch_isolation_strict_min3_5ma_bounds)",
+        "FAIL: test_14_self_check_b_shuffled_increments_zero_mean (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_14_self_check_b_shuffled_increments_zero_mean)"
+      ],
+      "seconds": 20.4,
+      "preexisting_local_note": "4/17 failures (infer_tf_label 585m vs 240m, signal count/shuffle baseline drift) are pre-existing post-2026-12-09 tq-pro-archive unified cutover baseline drift in unchanged e08_backtest/core_v1/; Batch 1.5 modified 0 files in core_v1."
+    },
+    "phase3_atlas_hinged_role_tube": {
+      "label": "Block F hinged_role_tube",
+      "target": "quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py",
+      "returncode": 1,
+      "status": "FAIL",
+      "tests_run": 20,
+      "n_failed_or_error": 4,
+      "failed_tests": [
+        "ERROR: test_empty_chart_uses_seed_color (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_empty_chart_uses_seed_color)",
+        "ERROR: test_export_source_span_and_review_binding (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_export_source_span_and_review_binding)",
+        "FAIL: test_dislike_all_and_mixed_feedback (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_dislike_all_and_mixed_feedback)",
+        "FAIL: test_old_memory_ignored_and_stale_feedback_rejected (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_old_memory_ignored_and_stale_feedback_rejected)"
+      ],
+      "seconds": 25.551,
+      "preexisting_local_note": "4/20 failures/errors are pre-existing WO-01 8780 chart-render/feedback tests (ValueError: WO-01 rendering/export forbids post-2024 seed anchors/candidates, feedback weight assertion) in unchanged phase3_atlas/hinged_tube_render.py; Batch 1.5 W1 Block F imports only context_extensions.project_single_ma (test_context_extension_f.py 7/7 PASS, test_context_extensions.py 7/7 PASS) and modified 0 files in phase3_atlas/."
+    }
+  },
+  "requirement_coverage_map": {
+    "1_mirror_symmetry_ohlc_and_labels": "test_01_mirror_symmetry_w1_and_s_ref + D1 per-fold mirror check <=1e-5",
+    "2_future_perturbation_invariance": "test_02_future_perturbation_invariance",
+    "3_prefix_truncation_consistency": "test_03_prefix_truncation_consistency",
+    "4_zero_atr_short_history_nan_zero_dir": "test_04_zero_atr_short_history_nan_and_zero_direction",
+    "5_turn_onset_vs_confirm_separation": "test_05_turn_onset_vs_confirm_separation",
+    "6_turn_age_and_bar_order_direction": "test_06_turn_age_and_bar_order_direction",
+    "7_block_f_parity_and_k_ge_p_degenerate": "test_07_block_f_exact_parity_and_k_ge_p_degenerate + test_context_extension_f.py",
+    "8_a2_shared_query_disjoint_and_order": "test_08_a2_shared_query_disjoint_and_order_logic",
+    "9_b_prime_same_endpoint_intersection": "test_09_b_prime_iaaft_ohlc_validity_and_same_endpoint_intersection",
+    "10_d1_oof_identity_label_wave_and_split": "test_10_d1_oof_identity_label_wave_and_training_boundary",
+    "11_2025_2026_and_5_transfer_symbol_blocking": "test_11_2025_2026_and_five_transfer_symbol_blocking",
+    "12_w2_pre_seal_outcome_isolation": "test_12_w2_phase_a_forbids_outcome_imports_and_columns",
+    "13_w2_tamper_detection_fails_unseal": "test_13_w2_tamper_detection_fails_unseal",
+    "14_w2_pure_atr14_2tick_hand_verification": "test_14_w2_pure_atr14_and_2tick_cost_hand_verification",
+    "15_protected_170_files_hash_unchanged": "test_15_protected_170_files_hash_unchanged",
+    "16_concurrent_dual_ledger_integrity": "test_16_concurrent_dual_ledger_no_duplicates_or_conflicts",
+    "17_d3_zero_locked_files_opened": "test_17_d3_zero_locked_files_opened",
+    "18_w2b_chunked_l1_l4_exact_parity": "test_18_chunked_l1_l4_exact_parity_with_legacy"
+  }
+}

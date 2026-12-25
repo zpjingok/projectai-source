@@ -1,0 +1,97 @@
+{
+  "ast_market_data_offenders": [],
+  "code_budget": {
+    "breakdown": {
+      "src/__init__.py": 1,
+      "src/combo_scanner.py": 627,
+      "src/features_and_rulers.py": 525,
+      "src/intake_multitf_1617.py": 462,
+      "src/report_builder.py": 289,
+      "src/run_all.py": 29,
+      "tests/test_combo_movie_1617.py": 126,
+      "verify.py": 296
+    },
+    "total_py_lines": 2355,
+    "val_lines": 422,
+    "val_share": 0.1792
+  },
+  "cutoff_ts_utc_exclusive": 1514764800,
+  "image_files_count": 0,
+  "manifest_and_hygiene": {
+    "chapters_verified": 6,
+    "ledger_intact": true,
+    "manifest_files_verified": 22
+  },
+  "real_prefix_and_mirror": {
+    "len": 2296,
+    "mirror_exact": true,
+    "prefix_exact": true,
+    "t_cut": 1148,
+    "tested_segment": "SHFE.sn1801|2017-08-31|2017-12-27",
+    "tick_size": 10.0
+  },
+  "schema_version": "D13_L_COMBO_MOVIE_VERIFY_V1",
+  "tamper_tests_10": {
+    "TAMPER_01_FUTURE_TS": {
+      "caught": true,
+      "reason": "5m: ge_cut=1, lt_start=0, bad_syms=[]"
+    },
+    "TAMPER_02_FWD_LEAK": {
+      "caught": true,
+      "reason": "traj64_meta_1617 leaked >= CUTOFF_TS"
+    },
+    "TAMPER_03_TRANSFER_SYMBOL": {
+      "caught": true,
+      "reason": "30m: ge_cut=0, lt_start=0, bad_syms=['SHFE.rb']"
+    },
+    "TAMPER_04_PREFIX_BREAK": {
+      "caught": true,
+      "reason": "Prefix invariance violated by 1-bar lookahead"
+    },
+    "TAMPER_05_MIRROR_BREAK": {
+      "caught": true,
+      "reason": "Long/short mirror symmetry violated"
+    },
+    "TAMPER_06_REFRACTORY_DUP": {
+      "caught": true,
+      "reason": "Refractory gap < 12 bars detected vs refractory_dedup"
+    },
+    "TAMPER_07_CODE_BUDGET": {
+      "caught": true,
+      "reason": "Python line budget exceeded: 2501 > 2500"
+    },
+    "TAMPER_08_IMAGE_FILE": {
+      "caught": true,
+      "reason": "Forbidden image files found: ['chart.png']"
+    },
+    "TAMPER_09_AST_LEAK": {
+      "caught": true,
+      "reason": "Non-intake modules reference market-data: ['evil.py']"
+    },
+    "TAMPER_10_MANIFEST_HASH": {
+      "caught": true,
+      "reason": "SHA256 mismatch: a.txt"
+    }
+  },
+  "time_lock_and_symbols": {
+    "15m": {
+      "max_close_ts": 1514530800,
+      "rows": 85531
+    },
+    "30m": {
+      "max_close_ts": 1514530800,
+      "rows": 68437
+    },
+    "5m": {
+      "max_close_ts": 1514530800,
+      "rows": 239523
+    },
+    "60m": {
+      "max_close_ts": 1514530800,
+      "rows": 31810
+    },
+    "traj64_max_fwd_ts": 1514530800,
+    "traj64_rows": 10809
+  },
+  "verdict": "PASS_ALL_GATES_AND_10_TAMPER_TESTS"
+}

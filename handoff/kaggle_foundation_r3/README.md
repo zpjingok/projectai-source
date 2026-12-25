@@ -1,6 +1,20 @@
-# Foundation r3 amendment — 主修复完成，max-T经验验证条件未满足，待独立复验
+# Foundation r3 amendment — 底座正式闭环，Holm主门禁复验PASS
 
 本轮只处理Foundation v2复验P2/P3/P4，不复拟合B0、不训练任何候选。当前冻结协议为本目录PROTOCOL.json/md，FREEZE.json保存实际哈希/时间和r2父哈希，DIFF.json逐字段列出允许变更。旧v1/v2及r1/r2原样保留。
+
+## 当前状态：独立复验闭环
+
+ZPJ确认底座正式闭环。[r3独立复验报告](../../runs/kaggle_foundation_r3_independent_review/REPORT.md)总结论CONDITIONAL PASS，三件事分别成立：
+
+1. 保存OOF唯一主参照+20000共享抽样+Holm主修复：PASS，v2的P2条件满足。
+2. max-T实现：PASS，无实现缺陷证据。
+3. max-T经验FWER<=5%：仍未满足；不阻塞Holm主门禁，只限制未来把max-T升为判定门禁。max-T继续只记录。
+
+200次模拟12次拒绝的6%与真实FWER=5%相容：在5%下出现至少12次的概率约0.30；现有模拟不能证明受控或超标，也不能外推到5457行规模。该判断依据独立复验，不把实现测试通过替代统计结论。下文保留交付时的事实与未满足标记。
+
+候选训练前唯一剩余工程待办：在5457真实OOF行规模补测90比较×20000抽样的门禁耗时；不重拟合B0、不生成或使用真实候选结果，不改变门禁。本次状态同步未执行该benchmark。若执行，另建结果目录并按授权记录。
+
+GPU继续暂停；独立复验不是GPU训练、Kaggle连接或上传批准。r1/r2/r3冻结协议、保存OOF和已有运行结果均不改。当前复验还确认345号记录属于另一授权的WO-04保护快照刷新，不是本r3施工回改；复验范围保护集170文件无变化。
 
 ## 当前结论先说清
 
@@ -38,4 +52,4 @@ max-T定义已先于合成结果冻结：固定bootstrap-SD学生化；观察T�
 
 源码新增于quant_lib/self_learner/kaggle_seq/foundation_r3/。使用.venv/bin/python + PYTHONDONTWRITEBYTECODE=1；不要调用旧verify/report/finalize写入入口。冻结和benchmark入口拒绝覆盖结果。测试仅运行TestCase，新日志只写新目录。当前验收后任何修复新版本，不覆盖。
 
-本轮没有Kaggle连接/上传、GPU/云端训练、B0复拟合、候选训练、Git提交/推送、读2025+、新依赖、交易回测或修改WO04/现役model/core。2024已查看身份不变；未迁移或读五个留出正式品种。完成后停等独立复验，尤其请复核max-T经验6%的未满足条件；不自行扩大/换种子模拟或改门禁。
+本轮没有Kaggle连接/上传、GPU/云端训练、B0复拟合、候选训练、Git提交/推送、读2025+、新依赖、交易回测或修改WO04/现役model/core。2024已查看身份不变；未迁移或读五个留出正式品种。独立复验已完成，Holm主修复闭环；维持max-T诊断定位，不自行扩大/换种子模拟或改门禁。

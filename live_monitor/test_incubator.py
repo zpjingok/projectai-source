@@ -342,8 +342,11 @@ def detect_signals(symbol, tf, bars, bars_by_tf):
         from live_monitor.incubator import runner
         from live_monitor.incubator.strategies import exit_ts_ma5_exhaust_v1 as s_exit
 
-        if not (runner.PROJECT_ROOT / "market-data" / "curated" / "tianqin").is_dir():
-            self.skipTest("curated tianqin bars unavailable")
+        if not (
+            (runner.PROJECT_ROOT / "market-data" / "tq-pro-archive").is_dir()
+            or (runner.PROJECT_ROOT / "market-data" / "curated" / "tianqin").is_dir()
+        ):
+            self.skipTest("tianqin bars unavailable")
 
         bj = dt.timezone(dt.timedelta(hours=8))
 
@@ -422,8 +425,11 @@ def detect_signals(symbol, tf, bars, bars_by_tf):
         for tf_req in ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d", "2d"):
             self.assertIn(tf_req, s_pdk.TIMEFRAMES)
 
-        if not (runner.PROJECT_ROOT / "market-data" / "curated" / "tianqin").is_dir():
-            self.skipTest("curated tianqin bars unavailable")
+        if not (
+            (runner.PROJECT_ROOT / "market-data" / "tq-pro-archive").is_dir()
+            or (runner.PROJECT_ROOT / "market-data" / "curated" / "tianqin").is_dir()
+        ):
+            self.skipTest("tianqin bars unavailable")
 
         def _load(sym: str, tf: str, limit: int) -> list[dict]:
             ds = runner.data_adapter.bars(
@@ -507,8 +513,11 @@ def detect_signals(symbol, tf, bars, bars_by_tf):
 
         self.assertEqual(s_ms3.STRATEGY_ID, "regime_multi_ma_s_v3")
         self.assertEqual(s_ms3.EXIT_SCHEME, "PATTERN_BOX")
-        if not (runner.PROJECT_ROOT / "market-data" / "curated" / "tianqin").is_dir():
-            self.skipTest("curated tianqin bars unavailable")
+        if not (
+            (runner.PROJECT_ROOT / "market-data" / "tq-pro-archive").is_dir()
+            or (runner.PROJECT_ROOT / "market-data" / "curated" / "tianqin").is_dir()
+        ):
+            self.skipTest("tianqin bars unavailable")
 
         ds = runner.data_adapter.bars(
             runner.PROJECT_ROOT, "KQ.i@GFEX.lc", "60m", tail=650, contract_id="tianqin:KQ.i@GFEX.lc", copy_result=False

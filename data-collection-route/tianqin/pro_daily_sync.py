@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """天勤专业版日终增量同步器（唯一底层数据源 market-data/tq-pro-archive/）。
 
-功能：
-1. 增量追平期货加权指数（raw_tq/futures_index/<EXCH_PROD>/: 1m, 3m, 5m, 15m, 1d），
-   并基于最新完整 1m 母本同步刷新 session_bars/futures_index/<EXCH_PROD>/: 10m, 30m, 60m, 120m, 240m。
-2. 自动解析每个品种的当前主力具体单合约（KQ.m@ underlying_symbol）及 index_scope.json 显式启用的具体合约，
-   增量追平 raw_tq/futures_contracts/<EXCH_PROD>/<EXCH_CONTRACT>/: 1m, 5m, 15m, 1d，
-   并同步生成 session_bars/futures_contracts/<EXCH_PROD>/<EXCH_CONTRACT>/: 10m, 30m, 60m, 120m, 240m。
-3. 增量追平主力连续 raw_tq/futures_main_cont/<EXCH_PROD>/: 1d, 5m, 15m 及现货宽基指数（spot_indices）。
-4. 原子写入 Parquet zstd + 50GiB 磁盘熔断 + 生成 manifests/pro_daily_sync_manifest.json 供 Workbench 极速加载目录。
+功能（Stage C1 规范版）：
+1. 原生采集严格收缩为不可约原子周期：futures_index 与 futures_contracts 仅采 ("1d", "5m", "3m", "1m")，
+   主力连续仅采 ("1d", "5m")，现货指数仅采 ("1d", "5m", "1m")；停止对 raw_tq 下 >=10m 墙钟周期的增量更新。
+2. 基于最新 1m（单合约无 1m 时依次回退 5m / 3m）母本，按至少回退 2 个完整交易日夜盘首棒（且硬钳位 >=2020-01-01）
+   一步增量重算 session_bars/{futures_index,futures_contracts}/ 全 6 档日内周期（10m/15m/30m/60m/120m/240m）。
+3. 双防线堵死郑商所 3 位代码 10 年跨代混装：入口剥离 >365 天倒补段 + 拒绝跨代合并 + 路由至 <EXCH_CONTRACT>__<YYYY>。
+4. 硬锁护栏：已完结 <2020 单合约目录强制 SKIP_FROZEN；连续序列 <2020 前缀行数与字节值 100% 守恒校验。
 """
 from __future__ import annotations
 
@@ -33,7 +32,21 @@ if str(TIANQIN_DIR) not in sys.path:
     sys.path.insert(0, str(TIANQIN_DIR))
 
 from credentials import resolve_credentials
-from session_bars_core import SESSION_BAR_MINUTES, aggregate_df_to_session_bars
+from session_bars_core import (
+    ATOMIC_FUTURES_NATIVE_TFS,
+    DEFAULT_MAX_GENERATION_GAP_DAYS,
+    PRE20_CLAMP_BJ_NAIVE_DT,
+    PRE20_CUTOFF_UTC_SEC,
+    SESSION_BAR_MINUTES,
+    assert_no_cross_decade_merge,
+    assert_not_frozen_contract_dir,
+    incremental_update_session_bars,
+    is_frozen_pre20_contract_dir,
+    prod_dir_from_contract,
+    resolve_contract_storage_dir,
+    strip_cross_decade_backfill,
+    write_parquet_guarded,
+)
 
 CREDENTIAL_CANDIDATES = (
     PROJECT_ROOT / "data-collection-route" / "tianqin.txt",
@@ -65,27 +78,14 @@ MIN_FREE_BYTES = 50 * 1024**3
 FUTURES_COLS = ["datetime", "open", "high", "low", "close", "volume", "open_oi", "close_oi"]
 SPOT_COLS = ["datetime", "open", "high", "low", "close", "volume"]
 
-INDEX_NATIVE_TFS: tuple[tuple[str, int], ...] = (
-    ("1d", 86400),
-    ("15m", 900),
-    ("5m", 300),
-    ("3m", 180),
-    ("1m", 60),
-)
-CONTRACT_NATIVE_TFS: tuple[tuple[str, int], ...] = (
-    ("1d", 86400),
-    ("15m", 900),
-    ("5m", 300),
-    ("1m", 60),
-)
+INDEX_NATIVE_TFS: tuple[tuple[str, int], ...] = ATOMIC_FUTURES_NATIVE_TFS
+CONTRACT_NATIVE_TFS: tuple[tuple[str, int], ...] = ATOMIC_FUTURES_NATIVE_TFS
 MAIN_CONT_NATIVE_TFS: tuple[tuple[str, int], ...] = (
     ("1d", 86400),
-    ("15m", 900),
     ("5m", 300),
 )
 SPOT_NATIVE_TFS: tuple[tuple[str, int], ...] = (
     ("1d", 86400),
-    ("15m", 900),
     ("5m", 300),
     ("1m", 60),
 )
@@ -97,10 +97,7 @@ def _safe_sym(symbol: str) -> str:
 
 def _prod_dir_from_contract(contract_symbol: str) -> str:
     """Map e.g. 'DCE.p2701' -> 'DCE_p', 'CZCE.OI701' -> 'CZCE_OI', 'CFFEX.IM2612' -> 'CFFEX_IM'."""
-    exch, code = contract_symbol.split(".", 1)
-    m = re.match(r"^([A-Za-z]+)\d+$", code)
-    prod = m.group(1) if m else code
-    return f"{exch}_{prod}"
+    return prod_dir_from_contract(contract_symbol)
 
 
 def _check_disk_guard() -> int:
@@ -110,11 +107,19 @@ def _check_disk_guard() -> int:
     return free
 
 
-def _write_parquet_atomic(df: pd.DataFrame, target: Path) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_suffix(".tmp.parquet")
-    df.to_parquet(tmp, index=False, compression="zstd")
-    os.replace(tmp, target)
+def _write_parquet_atomic(
+    df: pd.DataFrame,
+    target: Path,
+    *,
+    enforce_pre20_prefix: bool = True,
+    is_contract_dir: bool = False,
+) -> None:
+    write_parquet_guarded(
+        df,
+        target,
+        enforce_pre20_prefix=enforce_pre20_prefix,
+        is_contract_dir=is_contract_dir,
+    )
 
 
 def _read_existing_parquet(path: Path, cols: list[str]) -> pd.DataFrame:
@@ -179,8 +184,15 @@ def _sync_parquet_incremental(
     cols: list[str],
     default_lookback_days: int = 180,
     overlap_days: int = 3,
+    *,
+    is_contract: bool = False,
+    enforce_pre20_prefix: bool = True,
+    max_gap_days: int = DEFAULT_MAX_GENERATION_GAP_DAYS,
 ) -> tuple[pd.DataFrame, int]:
-    """Incrementally fetch missing tail and atomically merge into target_path."""
+    """Incrementally fetch missing tail and atomically merge into target_path with C1 guards."""
+    if is_contract:
+        assert_not_frozen_contract_dir(target_path.parent)
+
     existing = _read_existing_parquet(target_path, cols)
     last_dt = _last_bj_naive_dt(existing)
     if last_dt is not None:
@@ -188,12 +200,22 @@ def _sync_parquet_incremental(
     else:
         start_dt = (end_dt - timedelta(days=default_lookback_days)).replace(hour=0, minute=0, second=0, microsecond=0)
 
+    # Hard clamp incremental overlap >= 2020-01-01 00:00:00 UTC (08:00 Beijing) on existing continuous series
+    if enforce_pre20_prefix and not existing.empty and start_dt < PRE20_CLAMP_BJ_NAIVE_DT:
+        start_dt = PRE20_CLAMP_BJ_NAIVE_DT
+
     if start_dt > end_dt:
         return existing, 0
 
     delta = _fetch_range(api, symbol, dur_sec, start_dt, end_dt, cols=cols)
     if delta is None or delta.empty:
         return existing, 0
+
+    if is_contract:
+        delta = strip_cross_decade_backfill(delta, max_gap_days=max_gap_days)
+        assert_no_cross_decade_merge(
+            existing, delta, max_gap_days=max_gap_days, target_label=str(target_path)
+        )
 
     prev_len = len(existing)
     if existing.empty:
@@ -206,20 +228,50 @@ def _sync_parquet_incremental(
             .reset_index(drop=True)
         )
     merged["datetime"] = merged["datetime"].astype("int64")
-    _write_parquet_atomic(merged, target_path)
+    _write_parquet_atomic(
+        merged,
+        target_path,
+        enforce_pre20_prefix=enforce_pre20_prefix,
+        is_contract_dir=is_contract,
+    )
     return merged, max(0, len(merged) - prev_len)
 
 
-def _rebuild_session_bars_from_df(df_1m: pd.DataFrame, out_dir: Path, sub_minutes: int = 1) -> dict[str, int]:
-    if df_1m.empty:
+def _rebuild_session_bars_from_df(
+    df_sub: pd.DataFrame,
+    out_dir: Path,
+    sub_minutes: int = 1,
+    *,
+    rollback_trading_days: int = 2,
+    enforce_pre20_prefix: bool = True,
+    is_contract_dir: bool = False,
+) -> dict[str, int]:
+    """Incrementally update all 6 session_bars timeframes (10m..240m) via >=2-trading-day rollback."""
+    if is_contract_dir:
+        assert_not_frozen_contract_dir(out_dir)
+    if df_sub.empty:
         return {}
     out_dir.mkdir(parents=True, exist_ok=True)
     counts: dict[str, int] = {}
     for m in SESSION_BAR_MINUTES:
-        if m <= sub_minutes:
+        if m <= sub_minutes or (m % sub_minutes) != 0:
             continue
-        agg = aggregate_df_to_session_bars(df_1m, m, sub_minutes=sub_minutes)
-        _write_parquet_atomic(agg, out_dir / f"{m}m.parquet")
+        target = out_dir / f"{m}m.parquet"
+        existing_sb = pd.read_parquet(target) if (target.is_file() and target.stat().st_size > 0) else None
+        agg = incremental_update_session_bars(
+            existing_sb,
+            df_sub,
+            m,
+            sub_minutes=sub_minutes,
+            rollback_trading_days=rollback_trading_days,
+            min_rollback_utc_sec=PRE20_CUTOFF_UTC_SEC,
+        )
+        _write_parquet_atomic(
+            agg,
+            target,
+            enforce_pre20_prefix=enforce_pre20_prefix,
+            is_contract_dir=is_contract_dir,
+        )
         counts[f"{m}m"] = int(len(agg))
     return counts
 
@@ -285,10 +337,27 @@ def _live_json_to_df(bar_json_path: Path, cols: list[str]) -> pd.DataFrame:
     return df.drop_duplicates(subset=["datetime"], keep="last").sort_values("datetime").reset_index(drop=True)
 
 
-def _merge_df_into_parquet(delta: pd.DataFrame, target_path: Path, cols: list[str]) -> tuple[pd.DataFrame, int]:
+def _merge_df_into_parquet(
+    delta: pd.DataFrame,
+    target_path: Path,
+    cols: list[str],
+    *,
+    is_contract: bool = False,
+    enforce_pre20_prefix: bool = True,
+    max_gap_days: int = DEFAULT_MAX_GENERATION_GAP_DAYS,
+) -> tuple[pd.DataFrame, int]:
+    if is_contract:
+        assert_not_frozen_contract_dir(target_path.parent)
     existing = _read_existing_parquet(target_path, cols)
     if delta.empty:
         return existing, 0
+    if is_contract:
+        delta = strip_cross_decade_backfill(delta, max_gap_days=max_gap_days)
+        if delta.empty:
+            return existing, 0
+        assert_no_cross_decade_merge(
+            existing, delta, max_gap_days=max_gap_days, target_label=str(target_path)
+        )
     prev_len = len(existing)
     if existing.empty:
         merged = delta[cols].copy()
@@ -300,7 +369,12 @@ def _merge_df_into_parquet(delta: pd.DataFrame, target_path: Path, cols: list[st
             .reset_index(drop=True)
         )
     merged["datetime"] = merged["datetime"].astype("int64")
-    _write_parquet_atomic(merged, target_path)
+    _write_parquet_atomic(
+        merged,
+        target_path,
+        enforce_pre20_prefix=enforce_pre20_prefix,
+        is_contract_dir=is_contract,
+    )
     return merged, max(0, len(merged) - prev_len)
 
 
@@ -348,27 +422,72 @@ def _sync_from_live_state(index_symbols: list[str], explicit_contracts: set[str]
                 live_contracts.add(d.name)
     for idx, c_sym in enumerate(sorted(live_contracts), 1):
         _check_disk_guard()
-        prod_dir = _prod_dir_from_contract(c_sym)
-        c_dir_name = _safe_sym(c_sym)
-        raw_c_dir = RAW_CONTRACTS_DIR / prod_dir / c_dir_name
         live_c_dir = LIVE_STATE_BARS_DIR / c_sym
+        deltas_by_tf: dict[str, pd.DataFrame] = {}
+        df_hint: pd.DataFrame | None = None
+        for tf_name, _ in CONTRACT_NATIVE_TFS:
+            raw_delta = _live_json_to_df(live_c_dir / f"{tf_name}.json", FUTURES_COLS)
+            cleaned_delta = strip_cross_decade_backfill(raw_delta, max_gap_days=DEFAULT_MAX_GENERATION_GAP_DAYS)
+            deltas_by_tf[tf_name] = cleaned_delta
+            if df_hint is None and not cleaned_delta.empty:
+                df_hint = cleaned_delta
+
+        prod_dir, c_dir_name, raw_c_dir = resolve_contract_storage_dir(
+            RAW_CONTRACTS_DIR,
+            c_sym,
+            df_hint=df_hint,
+            reference_dt=now_bj,
+        )
+        sb_c_dir = SESSION_CONTRACTS_DIR / prod_dir / c_dir_name
+
+        frozen_raw, reason_raw = is_frozen_pre20_contract_dir(raw_c_dir)
+        frozen_sb, reason_sb = is_frozen_pre20_contract_dir(sb_c_dir)
+        if frozen_raw or frozen_sb:
+            reason = reason_raw or reason_sb
+            print(f"  [SKIP_FROZEN LiveFlush Contract] {c_sym:14s} dir={c_dir_name} reason={reason}", flush=True)
+            summary["futures_contracts"][c_sym] = {
+                "prod_dir": prod_dir,
+                "dir": c_dir_name,
+                "status": "SKIP_FROZEN",
+                "reason": reason,
+            }
+            continue
+
         added_info = {}
         df_1m_c = _read_existing_parquet(raw_c_dir / "1m.parquet", FUTURES_COLS)
         df_5m_c = _read_existing_parquet(raw_c_dir / "5m.parquet", FUTURES_COLS)
+        df_3m_c = _read_existing_parquet(raw_c_dir / "3m.parquet", FUTURES_COLS)
         for tf_name, _ in CONTRACT_NATIVE_TFS:
-            delta = _live_json_to_df(live_c_dir / f"{tf_name}.json", FUTURES_COLS)
-            merged, added = _merge_df_into_parquet(delta, raw_c_dir / f"{tf_name}.parquet", FUTURES_COLS)
+            delta = deltas_by_tf[tf_name]
+            merged, added = _merge_df_into_parquet(
+                delta,
+                raw_c_dir / f"{tf_name}.parquet",
+                FUTURES_COLS,
+                is_contract=True,
+                enforce_pre20_prefix=True,
+            )
             added_info[tf_name] = added
             if tf_name == "1m":
                 df_1m_c = merged
             elif tf_name == "5m":
                 df_5m_c = merged
+            elif tf_name == "3m":
+                df_3m_c = merged
         if not df_1m_c.empty:
-            sb_counts = _rebuild_session_bars_from_df(df_1m_c, SESSION_CONTRACTS_DIR / prod_dir / c_dir_name, sub_minutes=1)
+            sb_counts = _rebuild_session_bars_from_df(
+                df_1m_c, sb_c_dir, sub_minutes=1, enforce_pre20_prefix=True, is_contract_dir=True
+            )
             last_c_dt = _last_bj_naive_dt(df_1m_c)
         elif not df_5m_c.empty:
-            sb_counts = _rebuild_session_bars_from_df(df_5m_c, SESSION_CONTRACTS_DIR / prod_dir / c_dir_name, sub_minutes=5)
+            sb_counts = _rebuild_session_bars_from_df(
+                df_5m_c, sb_c_dir, sub_minutes=5, enforce_pre20_prefix=True, is_contract_dir=True
+            )
             last_c_dt = _last_bj_naive_dt(df_5m_c)
+        elif not df_3m_c.empty:
+            sb_counts = _rebuild_session_bars_from_df(
+                df_3m_c, sb_c_dir, sub_minutes=3, enforce_pre20_prefix=True, is_contract_dir=True
+            )
+            last_c_dt = _last_bj_naive_dt(df_3m_c)
         else:
             sb_counts = {}
             last_c_dt = None
@@ -380,7 +499,7 @@ def _sync_from_live_state(index_symbols: list[str], explicit_contracts: set[str]
             "last_bar": last_c_dt.isoformat(timespec="seconds") if last_c_dt else None,
         }
         print(
-            f"  [LiveFlush Contract {idx:02d}/{len(live_contracts)}] {c_sym:14s} +1m={added_info.get('1m', 0):5d} +1d={added_info.get('1d', 0):2d} last={last_c_dt}",
+            f"  [LiveFlush Contract {idx:02d}/{len(live_contracts)}] {c_sym:14s} ({c_dir_name}) +1m={added_info.get('1m', 0):5d} +1d={added_info.get('1d', 0):2d} last={last_c_dt}",
             flush=True,
         )
 
@@ -405,7 +524,7 @@ def _sync_from_live_state(index_symbols: list[str], explicit_contracts: set[str]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="天勤专业版日终增量同步器 (tq-pro-archive)")
-    parser.add_argument("--scope", choices=("core17", "all37"), default="core17", help="指数同步范围：core17（核心17期货品种）或 all37（全部37品种）")
+    parser.add_argument("--scope", choices=("core17", "all43", "all39", "all37"), default="core17", help="指数同步范围：core17（核心17期货品种）或 all43（全部43品种，含 RM/V/UR/SM/PS/EC；all39/all37 为向后兼容别名）")
     parser.add_argument("--from-live-state", action="store_true", help="离线模式：直接把 runtime/state/tianqin-live-market 已完结 K 线增量落盘进 tq-pro-archive 并重建 session_bars")
     parser.add_argument("--contracts", nargs="*", default=None, help="用户显式指定需要同步的具体合约列表（默认仅同步 index_scope.json 中启用的具体合约；传空表示不同步具体合约）")
     parser.add_argument("--all-main-contracts", action="store_true", help="【需 Pro 账号】自动解析并同步全部品种的当前主力具体单合约（默认关闭）")
@@ -524,29 +643,67 @@ def main(argv: list[str] | None = None) -> int:
             print("[ProDailySync] 已按设置跳过具体单合约同步（仅同步指数合约）", flush=True)
         for idx, c_sym in enumerate(contracts_to_sync, 1):
             _check_disk_guard()
-            prod_dir = _prod_dir_from_contract(c_sym)
-            c_dir_name = _safe_sym(c_sym)
-            raw_c_dir = RAW_CONTRACTS_DIR / prod_dir / c_dir_name
+            prod_dir, c_dir_name, raw_c_dir = resolve_contract_storage_dir(
+                RAW_CONTRACTS_DIR,
+                c_sym,
+                reference_dt=end_dt,
+            )
+            sb_c_dir = SESSION_CONTRACTS_DIR / prod_dir / c_dir_name
+
+            frozen_raw, reason_raw = is_frozen_pre20_contract_dir(raw_c_dir)
+            frozen_sb, reason_sb = is_frozen_pre20_contract_dir(sb_c_dir)
+            if frozen_raw or frozen_sb:
+                reason = reason_raw or reason_sb
+                print(f"  [SKIP_FROZEN Contract] {c_sym:16s} dir={c_dir_name} reason={reason}", flush=True)
+                summary["futures_contracts"][c_sym] = {
+                    "prod_dir": prod_dir,
+                    "dir": c_dir_name,
+                    "status": "SKIP_FROZEN",
+                    "reason": reason,
+                }
+                continue
+
             added_info = {}
             df_1m_c = pd.DataFrame(columns=FUTURES_COLS)
             df_5m_c = pd.DataFrame(columns=FUTURES_COLS)
+            df_3m_c = pd.DataFrame(columns=FUTURES_COLS)
 
             for tf_name, dur_sec in CONTRACT_NATIVE_TFS:
                 df_merged, added = _sync_parquet_incremental(
-                    api, c_sym, tf_name, dur_sec, raw_c_dir / f"{tf_name}.parquet", end_dt, FUTURES_COLS, default_lookback_days=365
+                    api,
+                    c_sym,
+                    tf_name,
+                    dur_sec,
+                    raw_c_dir / f"{tf_name}.parquet",
+                    end_dt,
+                    FUTURES_COLS,
+                    default_lookback_days=365,
+                    is_contract=True,
+                    enforce_pre20_prefix=True,
                 )
                 added_info[tf_name] = added
                 if tf_name == "1m":
                     df_1m_c = df_merged
                 elif tf_name == "5m":
                     df_5m_c = df_merged
+                elif tf_name == "3m":
+                    df_3m_c = df_merged
 
             if not df_1m_c.empty:
-                sb_counts = _rebuild_session_bars_from_df(df_1m_c, SESSION_CONTRACTS_DIR / prod_dir / c_dir_name, sub_minutes=1)
+                sb_counts = _rebuild_session_bars_from_df(
+                    df_1m_c, sb_c_dir, sub_minutes=1, enforce_pre20_prefix=True, is_contract_dir=True
+                )
                 last_c_dt = _last_bj_naive_dt(df_1m_c)
             elif not df_5m_c.empty:
-                sb_counts = _rebuild_session_bars_from_df(df_5m_c, SESSION_CONTRACTS_DIR / prod_dir / c_dir_name, sub_minutes=5)
+                sb_counts = _rebuild_session_bars_from_df(
+                    df_5m_c, sb_c_dir, sub_minutes=5, enforce_pre20_prefix=True, is_contract_dir=True
+                )
                 last_c_dt = _last_bj_naive_dt(df_5m_c)
+            elif not df_3m_c.empty:
+                sb_counts = _rebuild_session_bars_from_df(
+                    df_3m_c, sb_c_dir, sub_minutes=3, enforce_pre20_prefix=True, is_contract_dir=True
+                )
+                last_c_dt = _last_bj_naive_dt(df_3m_c)
             else:
                 sb_counts = {}
                 last_c_dt = None
@@ -559,7 +716,7 @@ def main(argv: list[str] | None = None) -> int:
                 "last_bar": last_c_dt.isoformat(timespec="seconds") if last_c_dt else None,
             }
             print(
-                f"  [Contract {idx:02d}/{len(contracts_to_sync)}] {c_sym:16s} +1m={added_info.get('1m', 0):5d} +1d={added_info.get('1d', 0):2d} last={last_c_dt}",
+                f"  [Contract {idx:02d}/{len(contracts_to_sync)}] {c_sym:16s} ({c_dir_name}) +1m={added_info.get('1m', 0):5d} +1d={added_info.get('1d', 0):2d} last={last_c_dt}",
                 flush=True,
             )
 

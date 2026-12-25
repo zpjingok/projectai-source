@@ -1,0 +1,353 @@
+{
+  "all_synthetic_fixtures_passed": true,
+  "coverage_hash": "fb25e0d11741e8cd3c6945ae1269f36dd38402ff1204975f57b1ad97aac166c3",
+  "coverage_items": [
+    {
+      "dimension": "intraday_close_today_and_overnight_close_yday",
+      "note": "含夜盘->次日早盘平今、周五夜盘->周一午盘平今、周五日盘->周一早盘平昨及RC2.1 L602防跨日夜盘误判；4个第三方费率品种(3RD)标为暂估",
+      "real_breakdown": {
+        "account_layer_close_today": 7652,
+        "account_layer_close_yday": 3788,
+        "intraday_exempt_savings_trades": 5929,
+        "intraday_surcharge_dce_lh_trades": 445,
+        "signal_layer_close_today": 19091,
+        "signal_layer_close_yday": 9760
+      },
+      "real_d10_count": 28851,
+      "status": "REAL_D10_AND_SYNTHETIC_VERIFIED",
+      "synthetic_fixture_ids": [
+        "FIX_01_NIGHT_OPEN_NEXT_MORNING_CLOSE_TODAY",
+        "FIX_02_FRIDAY_NIGHT_TO_MONDAY_AFTERNOON_CLOSE_TODAY",
+        "FIX_03_FRIDAY_DAY_TO_MONDAY_MORNING_CLOSE_YDAY",
+        "FIX_04_SAME_DAY_REENTER_AND_RECLOSE_TODAY",
+        "FIX_13_RC2_1_L602_MULTIDAY_NIGHT_TRAP_AND_12D_HOLIDAY"
+      ]
+    },
+    {
+      "dimension": "per_leg_0t_1t_2t_monotonic_cost",
+      "note": "0t仅去滑点保留完整双边手续费，绝不对半乱拆预置往返档或重复收费",
+      "real_breakdown": {
+        "account_sum_fee_yuan": 553873.6918,
+        "account_sum_slip_1t_yuan": 1735530.0,
+        "account_sum_slip_2t_yuan": 3471060.0,
+        "all_trades_strict_0_lt_0t_lt_1t_lt_2t": true
+      },
+      "real_d10_count": 11440,
+      "status": "REAL_D10_AND_SYNTHETIC_VERIFIED",
+      "synthetic_fixture_ids": [
+        "FIX_14_MIRROR_SYMMETRY_AND_ALL10_0T_1T_2T_MONOTONIC"
+      ]
+    },
+    {
+      "dimension": "gap_stop_penetration_actual_open_fill",
+      "note": "隔夜/跨节跳空越过初始或保本止损一律按实际开盘价成交，已导出3笔最坏穿损含OHLC与5m切片供离线手算",
+      "real_breakdown": {
+        "be_gap": 872,
+        "sl_gap": 805,
+        "top_3_worst_account_penetration_ids": [
+          "T09217",
+          "T03896",
+          "T01320"
+        ]
+      },
+      "real_d10_count": 1677,
+      "status": "REAL_D10_AND_SYNTHETIC_VERIFIED",
+      "synthetic_fixture_ids": [
+        "FIX_07_T12_BE_ARMED_OVERNIGHT_MINUS_3A_GAP_BOTH_LEGS"
+      ]
+    },
+    {
+      "dimension": "same_bar_dual_touch_5m_subbar_and_dual_bounds",
+      "note": "5m子线先验完整性校验再逐棒判序；仍同棒双触或命中CZCE.OI701无5m段主取先损保守口径并单列乐观上界",
+      "real_breakdown": {
+        "account_opt_minus_cons_1t_yuan": 92210.756,
+        "ambiguous_5m_or_no_5m_gap_conservative_primary": 44,
+        "known_no_5m_gap_segments": [
+          "CZCE.OI701|2016-07-13|2016-11-25"
+        ],
+        "resolved_by_5m_subbar": 404,
+        "signal_opt_minus_cons_1t_r_sum": 84.059354
+      },
+      "real_d10_count": 448,
+      "status": "REAL_D10_AND_SYNTHETIC_VERIFIED",
+      "synthetic_fixture_ids": [
+        "FIX_08_DUAL_TOUCH_5M_RESOLVED_VS_AMBIGUOUS_DUAL_BOUNDS"
+      ]
+    },
+    {
+      "dimension": "intrabar_stop_modification_next_bar_effective_only",
+      "note": "盘中达+1R武装保本仅在决策棒收盘后下一棒(k+1)生效，严禁当棒追溯收紧",
+      "real_breakdown": {
+        "be_5m_resolved": 74,
+        "be_dual_touch_conservative": 26,
+        "be_gap": 872,
+        "be_stop": 3263
+      },
+      "real_d10_count": 4235,
+      "status": "REAL_D10_AND_SYNTHETIC_VERIFIED",
+      "synthetic_fixture_ids": [
+        "FIX_09_CAUSAL_BE_NEXT_BAR_ONLY_NO_RETROACTIVE_STOP"
+      ]
+    },
+    {
+      "dimension": "limit_lock_entry_reject_exit_deferral_and_late_fill",
+      "note": "真实D10覆盖同向一字板拒单与逆向一字板延迟平仓；迟发延迟由FIX_10实证并注明离线历史不可外推",
+      "real_breakdown": {
+        "late_publication_extrapolation_note": "实时迟发信号延迟在合成夹具FIX_10验证(离线历史K线无迟发时间戳，不可直接外推盘口网络延迟)",
+        "late_publication_shift_real_d10": 0,
+        "real_entry_limit_lock_rejected": 43,
+        "real_exit_limit_lock_deferred": 0
+      },
+      "real_d10_count": 43,
+      "status": "REAL_ENTRY_LOCK_SYNTHETIC_DEFER_AND_LATE_FILL",
+      "synthetic_fixture_ids": [
+        "FIX_10_LIMIT_LOCK_REJECT_DEFER_AND_LATE_FILL"
+      ]
+    },
+    {
+      "dimension": "rollover_boundary_forced_roll_old_contract_only",
+      "note": "持仓越过主力切换边界一律按旧主力真实<1704067200价格强制平仓，0跨约拼价",
+      "real_breakdown": {
+        "cross_contract_price_stitching_count": 0,
+        "forced_roll": 168,
+        "roll_limit_deferred": 0
+      },
+      "real_d10_count": 168,
+      "status": "REAL_D10_AND_SYNTHETIC_VERIFIED",
+      "synthetic_fixture_ids": [
+        "FIX_11_ROLLOVER_FORCED_ROLL_OLD_CONTRACT_ONLY"
+      ]
+    },
+    {
+      "dimension": "single_lot_limited_and_insufficient_budget_for_1_lot",
+      "note": "整数手下取整，不足1手硬拒单；lots=1尝试减半触发SINGLE_LOT_LIMITED回退",
+      "real_breakdown": {
+        "account_lots_eq_1_single_lot_limited_trades": 1647,
+        "account_rejected_lt_1_lot": 777
+      },
+      "real_d10_count": 2424,
+      "status": "REAL_D10_AND_SYNTHETIC_VERIFIED",
+      "synthetic_fixture_ids": [
+        "FIX_06_SINGLE_LOT_LIMITED_NO_SPLIT",
+        "FIX_12_ADV_EV30_01_INDEPENDENT_RELEASE_AND_1LOT_REJECT"
+      ]
+    },
+    {
+      "dimension": "mixed_yday_today_fifo_partial_close",
+      "note": "单槽A2基线不触发加仓，由FIX_05手算验证FIFO拆2平昨+1平今；多批加仓暂不放行",
+      "real_breakdown": {
+        "extrapolation_caveat": "A2单槽基线(max_positions_per_symbol=1)不产生多批加仓，混合今昨FIFO拆分由FIX_05手算实证；实盘多批加仓仍列为未证阻塞动作"
+      },
+      "real_d10_count": 0,
+      "status": "SYNTHETIC_ONLY_NOT_ACTIVE_IN_SINGLE_SLOT_A2_BASELINE",
+      "synthetic_fixture_ids": [
+        "FIX_05_MIXED_YDAY_TODAY_FIFO_PARTIAL_CLOSE"
+      ]
+    },
+    {
+      "dimension": "legacy_engine_diff_attribution_no_error_copying",
+      "note": "所有与旧core_v1/E01预置档/W2-B旧预热的差异全部单列归因，零错误复制",
+      "real_breakdown": {
+        "attribution_summary": "1) core_v1忽略合约乘数与双边手续费仅扣tick比率；2) E01/data_guard预置往返档按固定2026-11-11参考价取max(平今,平昨)*1.03，与逐笔实价逐腿平今/平昨实算存在系统差；3) W2-B v2采用360棒指数比率预热初始化涨跌停session_ref，与严格自有棒在合约首日存在少量一字板判定差异。本桥严格保留真实口径，绝不复制旧引擎错误求一致。",
+        "core_v1_omitted_commission_1lot_yuan_total": 343773.1496,
+        "entry_limit_lock_diff_vs_w2b_legacy_prewarm": 11,
+        "ev03_minus_e01_preset_1t_1lot_yuan_total": -37918.3897
+      },
+      "real_d10_count": 11,
+      "status": "REAL_D10_ATTRIBUTED_NO_ERROR_COPYING",
+      "synthetic_fixture_ids": [
+        "FIX_14_MIRROR_SYMMETRY_AND_ALL10_0T_1T_2T_MONOTONIC"
+      ]
+    }
+  ],
+  "schema_version": "EV03_02B_REASON_COVERAGE_V1",
+  "synthetic_fixtures_summary": {
+    "fixtures": [
+      {
+        "description": "夜盘开次日早盘平属同一结算日(平今): INE.sc平今0元, DCE.lh平今2bp",
+        "fixture_id": "FIX_01_NIGHT_OPEN_NEXT_MORNING_CLOSE_TODAY",
+        "observed": {
+          "close_settle_day": "2023-06-06",
+          "dce_lh_1lot_open_close_fee_yuan": [
+            24.0,
+            48.32
+          ],
+          "ine_sc_2lot_open_close_fee_yuan": [
+            40.0,
+            0.0
+          ],
+          "open_settle_day": "2023-06-06"
+        },
+        "passed": true
+      },
+      {
+        "description": "周五夜盘(含周六00:30)开周一午盘平属同一结算日(平今): SHFE.ru平今0元",
+        "fixture_id": "FIX_02_FRIDAY_NIGHT_TO_MONDAY_AFTERNOON_CLOSE_TODAY",
+        "observed": {
+          "fri_2200": "2023-06-05",
+          "mon_1400": "2023-06-05",
+          "sat_0030": "2023-06-05",
+          "shfe_ru_close_fee": 0.0
+        },
+        "passed": true
+      },
+      {
+        "description": "周五日盘开周一早盘平跨结算日(平昨): SHFE.ru平昨3元",
+        "fixture_id": "FIX_03_FRIDAY_DAY_TO_MONDAY_MORNING_CLOSE_YDAY",
+        "observed": {
+          "fri_1000": "2023-06-02",
+          "mon_0930": "2023-06-05",
+          "shfe_ru_close_fee": 3.0
+        },
+        "passed": true
+      },
+      {
+        "description": "同日平后再入再平均精确计平今(SHFE.sp平今0bp)",
+        "fixture_id": "FIX_04_SAME_DAY_REENTER_AND_RECLOSE_TODAY",
+        "observed": {
+          "trade1_fees": [
+            2.0,
+            0.0
+          ],
+          "trade2_fees": [
+            2.012,
+            0.0
+          ]
+        },
+        "passed": true
+      },
+      {
+        "description": "混合昨2手+今3手部分平3手按FIFO拆2平昨(40元)+1平今(0元), 净盈亏49600元",
+        "fixture_id": "FIX_05_MIXED_YDAY_TODAY_FIFO_PARTIAL_CLOSE",
+        "observed": {
+          "close_yday_today_fee": [
+            40.0,
+            0.0
+          ],
+          "lots_yday_today_rem": [
+            2,
+            1,
+            2
+          ],
+          "net_pnl_yuan": 49600.0
+        },
+        "passed": true
+      },
+      {
+        "description": "单手(lots=1)减半触发SINGLE_LOT_LIMITED禁止拆出0.5手; lots=3下取整为1手",
+        "fixture_id": "FIX_06_SINGLE_LOT_LIMITED_NO_SPLIT",
+        "observed": {
+          "lots1": [
+            0,
+            "SINGLE_LOT_LIMITED"
+          ],
+          "lots3": [
+            1,
+            null
+          ]
+        },
+        "passed": true
+      },
+      {
+        "description": "首日达+1A移保本后次日跨夜-3A跳空穿损(T12): 2手全按7700实际开盘价成交(实亏-6028元, 穿损3.0R)",
+        "fixture_id": "FIX_07_T12_BE_ARMED_OVERNIGHT_MINUS_3A_GAP_BOTH_LEGS",
+        "observed": {
+          "exit_px": 7700.0,
+          "exit_reason": "be_gap",
+          "gross_pnl_yuan": -6000.0,
+          "net_1t_yuan": -6028.0,
+          "penetration_r": 3.0
+        },
+        "passed": true
+      },
+      {
+        "description": "母棒同棒双触由5m解清先盈 vs 5m仍双触/无5m缺口输出保守先损主口径与乐观先盈上界",
+        "fixture_id": "FIX_08_DUAL_TOUCH_5M_RESOLVED_VS_AMBIGUOUS_DUAL_BOUNDS",
+        "observed": {
+          "no_5m_gap": "NO_5M_SUBBAR_GAP",
+          "resolved_5m": "SUBBAR_5M_TP_FIRST",
+          "still_amb": "SUBBAR_5M_STILL_AMBIGUOUS"
+        },
+        "passed": true
+      },
+      {
+        "description": "盘中改保护/保本仅在决策棒收盘后下一棒生效(棒1冲+1.2R回撤至7950不追溯止损, 棒2触8000止盈平)",
+        "fixture_id": "FIX_09_CAUSAL_BE_NEXT_BAR_ONLY_NO_RETROACTIVE_STOP",
+        "observed": {
+          "be_armed_bar_idx": 1,
+          "exit_idx": 2,
+          "exit_reason": "be_stop"
+        },
+        "passed": true
+      },
+      {
+        "description": "同向一字板拒单 + 逆向一字板延迟至首个打开棒开盘(920) + 迟到信号延迟至下一可成交棒(bar2)",
+        "fixture_id": "FIX_10_LIMIT_LOCK_REJECT_DEFER_AND_LATE_FILL",
+        "observed": {
+          "entry_lock_reject": "REJECT_ENTRY_LIMIT_LOCK",
+          "exit_defer": [
+            "sl_limit_deferred",
+            3,
+            920.0
+          ],
+          "late_shift": [
+            2,
+            1,
+            1012.0
+          ]
+        },
+        "passed": true
+      },
+      {
+        "description": "换月边界于旧主力真实价格强制平仓(forced_roll, 8035.0, 0跨约拼价)",
+        "fixture_id": "FIX_11_ROLLOVER_FORCED_ROLL_OLD_CONTRACT_ONLY",
+        "observed": {
+          "exit_px": 8035.0,
+          "exit_reason": "forced_roll",
+          "roll_forced": true
+        },
+        "passed": true
+      },
+      {
+        "description": "ADV-EV30-01按品种独立释放held_symbols(DCE.p持仓期间CZCE.OI平后可再开) + 不足1手拒单 + 现金守恒<=1e-6",
+        "fixture_id": "FIX_12_ADV_EV30_01_INDEPENDENT_RELEASE_AND_1LOT_REJECT",
+        "observed": {
+          "accepted": 3,
+          "indep_releases_while_other_held": 2,
+          "max_residual": 0.0,
+          "rejects": {
+            "REJECT_INSUFFICIENT_RISK_BUDGET_FOR_1_LOT": 1,
+            "REJECT_SYMBOL_SLOT_OCCUPIED": 1
+          }
+        },
+        "passed": true
+      },
+      {
+        "description": "RC2.1 L602防误判陷阱: 周二夜盘开周四早盘平(平昨)及>=12天长假换日绝不误判平今",
+        "fixture_id": "FIX_13_RC2_1_L602_MULTIDAY_NIGHT_TRAP_AND_12D_HOLIDAY",
+        "observed": {
+          "holiday_same_day": false,
+          "thu_morn": "2023-06-08",
+          "tue_night": "2023-06-07"
+        },
+        "passed": true
+      },
+      {
+        "description": "多空镜像绝对对称(误差0) + D10全部10品种平今/平昨0 < 0t < 1t < 2t严格单调",
+        "fixture_id": "FIX_14_MIRROR_SYMMETRY_AND_ALL10_0T_1T_2T_MONOTONIC",
+        "observed": {
+          "all_10_monotonic": true,
+          "exit_reasons": [
+            "be_gap",
+            "be_gap"
+          ],
+          "mirror_diff": 0.0
+        },
+        "passed": true
+      }
+    ],
+    "n_fixtures": 14,
+    "n_passed": 14
+  },
+  "total_dimensions": 10
+}

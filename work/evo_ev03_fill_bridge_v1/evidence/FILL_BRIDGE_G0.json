@@ -1,0 +1,175 @@
+{
+  "blocked_uncertified_actions": [
+    {
+      "action_id": "REOPEN_SAME_WAVE",
+      "status": "BLOCKED_UNCERTIFIED_REQUIRES_SEPARATE_AUTHORIZATION_AND_BRIDGE_RESIGN"
+    },
+    {
+      "action_id": "ADD_PROTECTED",
+      "status": "BLOCKED_UNCERTIFIED_REQUIRES_SEPARATE_AUTHORIZATION_AND_BRIDGE_RESIGN"
+    },
+    {
+      "action_id": "SPLIT_SLEEVE",
+      "status": "BLOCKED_UNCERTIFIED_REQUIRES_SEPARATE_AUTHORIZATION_AND_BRIDGE_RESIGN"
+    },
+    {
+      "action_id": "PARTIAL_SCALE_OUT_MULTI_LEG",
+      "status": "BLOCKED_UNCERTIFIED_REQUIRES_SEPARATE_AUTHORIZATION_AND_BRIDGE_RESIGN"
+    },
+    {
+      "action_id": "CROSS_CONTRACT_POSITION_CARRY_OR_PRICE_STITCHING",
+      "status": "BLOCKED_PERMANENTLY_FORBIDDEN_IN_G0_BRIDGE"
+    },
+    {
+      "action_id": "LIVE_MONITOR_PRODUCTION_CUTOVER",
+      "status": "BLOCKED_OUT_OF_SCOPE_REQUIRES_SEPARATE_ZPJ_AUTH"
+    },
+    {
+      "action_id": "STRATEGY_PROMOTION_V41_OR_A31_A35_OR_U20_CP3",
+      "status": "BLOCKED_ENGINEERING_G0_ONLY_NO_STRATEGY_EVALUATION"
+    }
+  ],
+  "ceiling_self_report": {
+    "calibration": "CALIBRATION_NOT_RUN",
+    "engineering": "FILL_BRIDGE_G0_PASS_PENDING_REVIEW",
+    "next_authority": "NEXT_NONE",
+    "strategy_evaluation": "NO_STRATEGY_EVALUATION"
+  },
+  "certified_actions": [
+    {
+      "action_id": "SINGLE_SLOT_REAL_CONTRACT_ENTRY_NEXT_OPEN",
+      "scope": "D10 (< 1704067200) 30m/60m/240m A2_SB1_MainTF, max 1 pos/symbol (ADV-EV30-01 independent release), max 8 total.",
+      "status": "CERTIFIED_G0_ENGINEERING_PENDING_REVIEW"
+    },
+    {
+      "action_id": "INTEGER_LOT_CONSERVATIVE_SIZING_FLOOR",
+      "scope": "0.5% equity risk budget, ADV-02B-RT-02 max(fee_intraday, fee_overnight)*1.2 denominator, reject < 1 lot, 15% conservative margin cap.",
+      "status": "CERTIFIED_G0_ENGINEERING_PENDING_REVIEW"
+    },
+    {
+      "action_id": "EXACT_DECIMAL_CASH_EQUITY_LEDGER_WITH_CLOSE_TODAY_OVERNIGHT_FEES",
+      "scope": "Exchange settlement-day close-today vs close-overnight fee recognition, 1.2x buffer, 3RD provisional fee tags, < 1e-9 CNY conservation.",
+      "status": "CERTIFIED_G0_ENGINEERING_PENDING_REVIEW"
+    },
+    {
+      "action_id": "STOP_GAP_OPEN_FILL_AND_5M_DUAL_TOUCH_CONSERVATIVE_OPTIMISTIC_BOUNDS",
+      "scope": "Actual gap-open stop fill (never idealized SL), chronological 5m sub-bar walk, conservative primary + optimistic bound on ambiguous/missing 5m.",
+      "status": "CERTIFIED_G0_ENGINEERING_PENDING_REVIEW"
+    },
+    {
+      "action_id": "NEXT_BAR_PROTECTIVE_BREAKEVEN_STOP_UPDATE",
+      "scope": "End-of-bar-k protective breakeven decision strictly effective bar k+1 onward (zero retroactive bar-k immunity).",
+      "status": "CERTIFIED_G0_ENGINEERING_PENDING_REVIEW"
+    },
+    {
+      "action_id": "HARD_FORCED_ROLLOVER_SETTLEMENT_OLD_CONTRACT",
+      "scope": "Forced close on outgoing main contract last dominant bar stripping rollover basis gap (0 cross-contract price stitching) + limit-lock & tail-bar boundary rejection.",
+      "status": "CERTIFIED_G0_ENGINEERING_PENDING_REVIEW"
+    }
+  ],
+  "fill_bridge_version": "fill_bridge_g0_v1.0.0",
+  "gate": "G0",
+  "legacy_core_v1_status": {
+    "historical_incident_footnote": {
+      "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+      "incident_id": "INC-E01-S2-01",
+      "new_post_2023_exposure": 0
+    },
+    "suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "test_core_v1_py_executed": false
+  },
+  "legacy_engine_bugs_catalog": [
+    {
+      "bug_id": "BUG-LEG-01",
+      "evidence_detected_statically": true,
+      "legacy_file": "e08_backtest/core_v1/sim.py",
+      "new_bridge_disposition": "NOT_COPIED — replaced by chronological 5m sub-bar walk with explicit conservative primary (SL-first) + optimistic upper bound (TP-first) and strict bar k->k+1 protective stop ordering.",
+      "summary": "Intrabar same-bar scale-out & breakeven/trail retrace uses OHLC heuristic (`post_peak_adv`) without chronological `5m` sub-bar walk and without dual-touch conservative/optimistic bounds."
+    },
+    {
+      "bug_id": "BUG-LEG-02",
+      "evidence_detected_statically": true,
+      "legacy_file": "e08_backtest/core_v1/sim.py",
+      "new_bridge_disposition": "NOT_COPIED — replaced by exact Decimal CNY cash/equity ledger with exchange settlement-day close-today/overnight fees, 1.2x buffer, and < 1e-9 CNY conservation.",
+      "summary": "R-unit simulator deducts only flat 1t/2t price ticks, completely omitting exchange fees, `平今/平昨` settlement-day asymmetry (`DCE.lh` 49.536 vs 33.024 CNY; `INE.sc/SHFE.ru/SHFE.sp` close-today exemption), `1.2x` safety buffer, multipliers, and integer-lot cash conservation."
+    },
+    {
+      "bug_id": "BUG-LEG-03",
+      "evidence_detected_statically": true,
+      "legacy_file": "e08_backtest/core_v1/portfolio.py",
+      "new_bridge_disposition": "NOT_COPIED — zero 2026 constants, `core_v2.0.0` `< 1704067200` hard lock, per-symbol independent `held_symbols` release, and conservative integer-lot sizing (`ADV-02B-RT-02`).",
+      "summary": "Hardcoded `CUT_2026_07 = 1782864000` (2026 leakage constant) and flat `active_all` list without per-symbol independent `held_symbols` release tracking (`ADV-EV30-01`) or real cash/margin/integer-lot sizing."
+    },
+    {
+      "bug_id": "BUG-LEG-04",
+      "evidence_detected_statically": true,
+      "legacy_file": "e08_backtest/core_v1/tests/test_core_v1.py",
+      "new_bridge_disposition": "NOT_COPIED — legacy suite never executed; EV03 binds exclusively to certified `core_v2.0.0`.",
+      "summary": "Shared `setUpClass` loads 2026 data fixtures (`BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED`), plus `core_v1/timeline.py` `'585m'` wall-clock p10 inference bug and `data_adapter` auto-import chain."
+    },
+    {
+      "affected_d10_symbols_count": 10,
+      "bug_id": "BUG-LEG-05",
+      "evidence_detected_statically": true,
+      "legacy_file": "work/e01_data_bridge_v1/evidence/fill_bridge_g0_audit.json (legacy data_guard 1t preset)",
+      "new_bridge_disposition": "NOT_COPIED — exact decoupled Decimal fee + slippage legs verified strictly monotonic (`0 < cost(0t) < cost(1t) < cost(2t)`).",
+      "summary": "Legacy `data_guard` 1t cost preset double-counted slippage/fee trap across all 10 D10 symbols, distorting 0t/1t/2t cost calibration."
+    },
+    {
+      "bug_id": "BUG-LEG-06",
+      "evidence_detected_statically": true,
+      "legacy_file": "quant_lib/self_learner/portfolio_sim.py (documented in D1.2 §4/§7, NOT opened at runtime)",
+      "new_bridge_disposition": "NOT_COPIED — strict integer-lot flooring, reject `< 1 lot`, zero fractional lots, and exact Decimal CNY ledger conservation.",
+      "summary": "Fractional continuous risk-unit allocation (`min_allocatable_unit = 0.25`) without integer-lot flooring, `< 1 lot` rejection, or `< 1e-9` CNY cash/equity ledger conservation."
+    }
+  ],
+  "schema_version": "EV03_FILL_BRIDGE_G0_V1",
+  "summary_gates": {
+    "adv_01c_rt_01_zero_violations": true,
+    "adv_02a_rt_03_zero_missing_meta": true,
+    "all_7_invariants_real_and_synthetic": true,
+    "all_g0_gates_passed": true,
+    "ast_zero_violations": true,
+    "audit_trace_zero_locked_zero_repo_other": true,
+    "cash_equity_conservation_lt_1e9": true,
+    "friction_monotonicity_dual_mode": true,
+    "overshoot_top3_verified": true,
+    "reason_coverage_100pct": true,
+    "sentinel_probes_blocked": true
+  },
+  "version_fingerprints": {
+    "authorized_symbols_d10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "baseline_signal_pool": "A2_SB1_MainTF",
+    "core_v2_hashes_verified": "9/9",
+    "core_v2_source_sha256": {
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/__init__.py": "9f3905b4a2c06d9fd5c803bc0f47550f6f5dd93147cb8a1d086245426768b670",
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/baselines.py": "f87122ba55d483089e82ad59686492ccf69638990c337df960798040ab4da01a",
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/data.py": "4af9ad17748fd8dd78c004e3960bd294318d9c22546c509451399d3f62fb4e38",
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/features.py": "05d65d62897030f9bc07bd0d8c343cb885e9169ced40c8c783f027f9799a0713",
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/guards.py": "8e30cd374b2173f37fe32d4df4116e3c2dacbfbf65887e4e8aca6ca7be980d03",
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/portfolio.py": "976754256db91d21352797e6d788221fb616ca0ee3194b297bad6f791c4b9eb5",
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/report.py": "cdbd25a1e8b01680b69b1c67c5e500ac7f03b449e847d9d04fc3b9d4675bd6bd",
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/sim.py": "7c17c4b0060cd81dbc08570c31a9c15833ea40df68b084b2570690d0b9d002bd",
+      "work/evo_ev02_core_v2_isolation_v1/src/core_v2/timeline.py": "a0ad6683be669247b0fe46ddec7b6219b1519480e36a254849ece9ca413c559a"
+    },
+    "core_v2_version": "core_v2.0.0",
+    "cost_table_json_sha256": "5007268568fb6648898d83aa9009142a9c3d8f8fd99810141f93e474ced14af9",
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "e01_signal_index_sha256": "d0dd6723f28593730c1a97cbbd0773ca41ecdb3b28281e9f623626cdabcbc429",
+    "ev01_01c_review_zip_sha256": "23e51bd7222b240d11d9d2bf848079d16471695ca3f00caadba3c4d0633aad90",
+    "ev02_redteam_verdict": "PASS_LOCAL_REDTEAM (17/17, 0 locked-domain opens)",
+    "ev02_review_zip_sha256": "b1e60f2c0db42598e375af87b9dc609cade7f8b3b964c5141c9647ac2f522afd"
+  },
+  "work_order": "LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0"
+}

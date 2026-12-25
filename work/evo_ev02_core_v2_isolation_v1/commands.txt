@@ -1,0 +1,14 @@
+# Pre-registration (before any market data read):
+/usr/bin/python3 -B work/evo_ev02_core_v2_isolation_v1/src/preregister_ev02.py
+# 1% pilot timing extrapolation:
+/usr/bin/python3 -B work/evo_ev02_core_v2_isolation_v1/src/run_ev02.py --mode pilot
+# Dual deterministic full runs:
+/usr/bin/python3 -B work/evo_ev02_core_v2_isolation_v1/src/run_ev02.py --mode full --run-tag seq_final_1
+/usr/bin/python3 -B work/evo_ev02_core_v2_isolation_v1/src/run_ev02.py --mode full --run-tag seq_final_2
+# Render deterministic reports & package:
+/usr/bin/python3 -B work/evo_ev02_core_v2_isolation_v1/src/package_ev02.py
+# Offline pure-stdlib replay (inside clean extracted /tmp dir):
+/usr/bin/python3 -B -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B src/verify_ev02.py verify --bundle-dir .
+/usr/bin/python3 -B src/verify_ev02.py tamper-test --bundle-dir . --tmp-dir /tmp/ev02_tamper_replay
+/usr/bin/python3 -B src/render_report.py --bundle-dir . --check-only

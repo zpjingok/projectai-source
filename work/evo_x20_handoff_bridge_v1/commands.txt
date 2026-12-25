@@ -1,0 +1,17 @@
+# Exact Execution & Clean /tmp Offline Replay Commands (Container 4C / X20)
+# Build (strict serial, OMP_NUM_THREADS=1):
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_x20_handoff_bridge_v1/src/preregister_x20.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_x20_handoff_bridge_v1/src/build_discovery_union.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_x20_handoff_bridge_v1/src/build_x20_episodes.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_x20_handoff_bridge_v1/src/x20_p0_p1_engine.py --stage p0
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_x20_handoff_bridge_v1/src/x20_p0_p1_engine.py --stage p1
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_x20_handoff_bridge_v1/src/finalize_x20_handoff.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_x20_handoff_bridge_v1/src/append_ledger_x20.py --mode pre-register --detail-json evidence/ledger_detail_x20_prereg.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_x20_handoff_bridge_v1/src/append_ledger_x20.py --mode final-result --detail-json evidence/ledger_detail_x20_final.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_x20_handoff_bridge_v1/src/package_x20.py
+
+# Clean /tmp Offline Replay (pure Python 3.9.6 stdlib):
+/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_x20.py verify --bundle-dir .
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_x20.py tamper-test --bundle-dir . --tmp-dir /tmp/x20_tamper_replay
+/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only

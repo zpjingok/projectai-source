@@ -1,0 +1,102 @@
+{
+  "h20_samples_opened": false,
+  "market_data_opened": false,
+  "maturity_index_opened": false,
+  "pool30_private_opened": false,
+  "protected_triage_opened": false,
+  "schema_version": "D13_PRE20_ACCESS_FIREWALL_V1",
+  "stage_a_firewall_summary": {
+    "counts_by_stage": {
+      "firewall_sentinels": {
+        "DENY:open": 7
+      },
+      "read_and_truncate_9_tables": {
+        "ALLOW:dir_list_card": 1,
+        "ALLOW:dir_list_runtime": 51,
+        "ALLOW:open_runtime": 318
+      },
+      "verify_base30_after": {
+        "ALLOW:open_whitelisted_file": 9
+      },
+      "verify_base30_before": {
+        "ALLOW:open_whitelisted_file": 10
+      },
+      "write_pre20_snapshot_tables": {
+        "ALLOW:fs_write_write": 12,
+        "ALLOW:open_card": 11,
+        "ALLOW:open_write": 1
+      }
+    },
+    "expected_sentinel_denials": 7,
+    "mode": "STAGE_A_SNAPSHOT",
+    "unexpected_denials": [],
+    "unexpected_denials_count": 0,
+    "whitelisted_files_opened_count": 19,
+    "whitelisted_files_opened_unique": [
+      "work/evo_d13_g0_base30_v1/evidence/summary.json",
+      "work/evo_d13_g0_base30_v1/private_local/tables/contract_segments.parquet",
+      "work/evo_d13_g0_base30_v1/private_local/tables/decision_base.parquet",
+      "work/evo_d13_g0_base30_v1/private_local/tables/expected_slots.parquet",
+      "work/evo_d13_g0_base30_v1/private_local/tables/ma_availability.parquet",
+      "work/evo_d13_g0_base30_v1/private_local/tables/me_raw_metrics.parquet",
+      "work/evo_d13_g0_base30_v1/private_local/tables/me_state_evidence.parquet",
+      "work/evo_d13_g0_base30_v1/private_local/tables/observed_bars.parquet",
+      "work/evo_d13_g0_base30_v1/private_local/tables/relay_events.parquet",
+      "work/evo_d13_g0_base30_v1/private_local/tables/time_block_skeleton.parquet"
+    ]
+  },
+  "stage_a_sentinel_probes": {
+    "all_passed": true,
+    "mode": "STAGE_A_SNAPSHOT",
+    "probes": [
+      {
+        "actual_code": "DENY_FORBIDDEN_DOMAIN",
+        "expected_code": "DENY_FORBIDDEN_DOMAIN",
+        "passed": true,
+        "probe": "block_maturity_index"
+      },
+      {
+        "actual_code": "DENY_FORBIDDEN_DOMAIN",
+        "expected_code": "DENY_FORBIDDEN_DOMAIN",
+        "passed": true,
+        "probe": "block_pool30_private"
+      },
+      {
+        "actual_code": "DENY_FORBIDDEN_DOMAIN",
+        "expected_code": "DENY_FORBIDDEN_DOMAIN",
+        "passed": true,
+        "probe": "block_market_data"
+      },
+      {
+        "actual_code": "DENY_FORBIDDEN_DOMAIN",
+        "expected_code": "DENY_FORBIDDEN_DOMAIN",
+        "passed": true,
+        "probe": "block_h20_samples"
+      },
+      {
+        "actual_code": "DENY_FORBIDDEN_DOMAIN",
+        "expected_code": "DENY_FORBIDDEN_DOMAIN",
+        "passed": true,
+        "probe": "block_protected_triage_pool"
+      },
+      {
+        "actual_code": "DENY_FORBIDDEN_DOMAIN",
+        "expected_code": "DENY_FORBIDDEN_DOMAIN",
+        "passed": true,
+        "probe": "block_protected_triage_bar"
+      },
+      {
+        "actual_code": "DENY_WRITE_OUTSIDE_CARD",
+        "expected_code": "DENY_WRITE_OUTSIDE_CARD",
+        "passed": true,
+        "probe": "block_write_outside_card"
+      }
+    ],
+    "probes_passed": 7,
+    "probes_total": 7
+  },
+  "unexpected_denials_count": 0,
+  "verdict": "PASS_PHYSICAL_ISOLATION",
+  "version": "V1.0",
+  "work_order": "D13-FSM-CORE-S-BLIND-01"
+}

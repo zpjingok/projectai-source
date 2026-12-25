@@ -1,0 +1,59 @@
+{
+  "local": {
+    "bundle_info": {
+      "npz_keys": [
+        "asset_idx",
+        "c_ctx_14",
+        "embargo_ok",
+        "fold_year",
+        "inner_val_2016",
+        "inner_val_2017",
+        "inner_val_loso",
+        "movies_32",
+        "r_runner_64b",
+        "sample_hash_id",
+        "tf_idx",
+        "valid_mask",
+        "x_tab_66",
+        "y1_win_15r",
+        "y1_win_2r"
+      ],
+      "tf_transitions": 11233,
+      "zip_members": [
+        "desensitized_flare_movies_1617.npz",
+        "run_cloud_gpu.py"
+      ]
+    },
+    "cross_year_and_inner_val_zero_leak": true,
+    "cutoff_ok": true,
+    "oof_recomp_diff": 4.6e-05,
+    "real_prefix_invariance_diff": 0.0,
+    "status": "PASS",
+    "upstream_npz_sha_ok": true
+  },
+  "overall": "PASS_ALL_REQUESTED_GATES",
+  "public": {
+    "manifest_files": 28,
+    "protected_files_ok": 7,
+    "py_line_limit": 2200,
+    "py_lines": 1800,
+    "status": "PASS"
+  },
+  "schema_version": "D13_L_GPU_FLARE_MOVIE_VERIFY_V1",
+  "tamper_test": {
+    "caught_count": 10,
+    "status": "PASS",
+    "tests": {
+      "T01_CUTOFF_BREACH_2018": "CAUGHT",
+      "T02_FORBIDDEN_TICK_COL_IN_WHITELIST": "CAUGHT",
+      "T03_BUNDLE_SYMBOL_PLAINTEXT_LEAK": "CAUGHT",
+      "T04_BUNDLE_TIME_ORDER_RANK_LEAK": "CAUGHT",
+      "T05_CROSS_YEAR_OUTCOME_LEAK": "CAUGHT",
+      "T06_ARM_D_FIXED_PERMUTATION": "CAUGHT",
+      "T07_CAUSAL_PREFIX_LOOKAHEAD": "CAUGHT",
+      "T08_OOF_REAL_SYMBOL_LEAK": "CAUGHT",
+      "T09_PY_LINE_BUDGET_EXCEEDED": "CAUGHT",
+      "T10_IMAGE_FILE_INJECTION": "CAUGHT"
+    }
+  }
+}

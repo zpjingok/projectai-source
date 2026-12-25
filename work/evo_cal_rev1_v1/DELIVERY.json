@@ -1,0 +1,82 @@
+{
+  "schema_version": "cal_rev1_delivery_v1",
+  "card_id": "CAL-REV1",
+  "batch_id": "LC5-EVO-D1.2.1",
+  "work_dir": "work/evo_cal_rev1_v1",
+  "branch": "codex/stop-r2p1-closure-archive",
+  "historical_baseline_commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+  "actual_parent_commit": "59d6080ad8502ceb11b5fd4275b9fb189b57a737",
+  "parent_delta_disclosure": {
+    "from_commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+    "to_commit": "59d6080ad8502ceb11b5fd4275b9fb189b57a737",
+    "changed_file_count": 32,
+    "historical_scientific_packages_touched": 0,
+    "evolution_ledger_touched": 0,
+    "core_v1_touched": 0,
+    "summary": "32-file governance, research_audit, and D1.2.1 contract sync commit directly on top of 8d65cf6a; 0 touches to historical scientific packages, runs/evolution_ledger.jsonl, or e08_backtest/core_v1/."
+  },
+  "cp5_signoff_ref": "handoff/lifecycle_to_batch5_20261216/CP5_GEMINI_REVISION_REVIEW.md \u00a7D (NO_CANDIDATE / RESEARCH_ONLY, CP-5 @ 8d65cf6abfd56ed9935862685aeca8825870b1b9)",
+  "dual_frozen_contracts": {
+    "D1_2_1_CLOSE.md": {
+      "path": "handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md",
+      "bytes": 9135,
+      "sha256": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775"
+    },
+    "D1_2_1_ANTIGRAVITY.md": {
+      "path": "handoff/lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md",
+      "bytes": 29083,
+      "sha256": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7"
+    }
+  },
+  "bound_artifacts": {
+    "CAL-REV1_REVIEW.zip": {
+      "path": "work/evo_cal_rev1_v1/CAL-REV1_REVIEW.zip",
+      "bytes": 84828,
+      "sha256": "bcd8dde518478c5d51bb00c08aa347a6e19d3375f03174206d08185c0eb40ff5"
+    },
+    "ARTIFACT_MANIFEST.json": {
+      "path": "work/evo_cal_rev1_v1/ARTIFACT_MANIFEST.json",
+      "bytes": 2603,
+      "sha256": "923a6e594d58934e17a161b7649fb6ca06c5ab15886df09b7afec3f869a886c2"
+    },
+    "REDTEAM_PRIOR_SEAL.json": {
+      "path": "work/evo_cal_rev1_v1/REDTEAM_PRIOR_SEAL.json",
+      "bytes": 12032,
+      "sha256": "9ea08453785405023caee301ab0ecd444f5a1527053a2646ce7365709e6f16a4"
+    },
+    "INDEPENDENT_REVIEW_LOCAL.md": {
+      "path": "work/evo_cal_rev1_v1/INDEPENDENT_REVIEW_LOCAL.md",
+      "bytes": 16155,
+      "sha256": "5f68cfcea91cd0a55138bc606a30175a01c87e3837af4163467fd59539611e6e"
+    },
+    "SCOPE.json": {
+      "path": "work/evo_cal_rev1_v1/SCOPE.json",
+      "bytes": 4391,
+      "sha256": "493596fc540b9e3672d9c0bb3a5e98e957ad93943fe53e6697970593252b06c8"
+    }
+  },
+  "replay_command": "python3 -I -B verify.py --public",
+  "tamper_self_test_command": "python3 -I -B verify.py --tamper-test",
+  "local_redteam_verdict": "PASS_LOCAL_REDTEAM",
+  "redteam_counterexamples": {
+    "RT-CAL-CE-01": "PASS",
+    "RT-CAL-CE-02": "PASS",
+    "RT-CAL-CE-03": "PASS",
+    "RT-CAL-CE-04": "PASS",
+    "RT-CAL-CE-05": "PASS",
+    "RT-CAL-CE-06": "PASS"
+  },
+  "scientific_votes": 0,
+  "known_gaps": [
+    "private_local/formal_locks/ retains an earlier pre-final MAIN_JOINT_G2 lock directory from builder iteration while formal_locks_run_001 and formal_locks_run_002 pass 3/3 formal lock replay (strictly local-only, excluded from ZIP and Git).",
+    "contract/D1_2_1_CLOSE.md line 11 verbatim upstream text retains the frozen repository slug; all 15 non-CLOSE public files, ARTIFACT_MANIFEST.json, and all 3 RedTeam deliverables have 0 personal identifiers.",
+    "verify.py uses a forbidden-import blocklist rather than a full stdlib whitelist; independent RedTeam AST audit verified 0 non-stdlib imports across all 8 public .py files against Python 3.9.6 stdlib."
+  ],
+  "unverified_scope": [
+    "Downstream real scientific cards (EV10R, W20, H20-A, H20-B, W23-G0, V43-REV1): tool verification does not calibrate or prove downstream scientific passage.",
+    "Real market OHLC/parquet data, real feature matrices, and trading execution streams (0 reads; synthetic Type-S tool card only).",
+    "Uncontrollable host-level OS or Python interpreter caches outside the repository.",
+    "Git staging/commit/push to origin/codex/stop-r2p1-closure-archive, remote commit parity fetch, and independent cloud Gemini verification."
+  ],
+  "stop_point": "NEXT_NONE"
+}

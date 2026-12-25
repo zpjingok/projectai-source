@@ -1,0 +1,683 @@
+{
+  "blocked_domains_and_inputs": [
+    {
+      "detail": "Container 5A is pure archival/DAG/registry governance; real_market_parquet_opens == 0 enforced by runtime hook.",
+      "item_id": "REAL_MARKET_PARQUET_AND_MARKET_DATA",
+      "status": "BLOCKED_CP5_ZERO_PARQUET_POLICY"
+    },
+    {
+      "detail": "A24, T5, OOT_2025, Vault_2026 remain 100% untouched and eligible for future work orders.",
+      "item_id": "A24_T5_OOT_2025_VAULT_2026_LOCKED_DOMAINS",
+      "status": "BLOCKED_HARD_CUTOFF_AND_ZERO_CONTAMINATION_PRESERVATION"
+    },
+    {
+      "detail": "e08_backtest/core_v1/tests/test_core_v1.py is never imported or executed; FROZEN.sha256 11/11 read-only only.",
+      "item_id": "NON_D10_MT4_H20_LEGACY_CORE_V1_TESTS",
+      "status": "BLOCKED_CORE_V2_ISOLATION_AND_TEST_CORE_V1_FORBIDDEN"
+    },
+    {
+      "detail": "work/evo_ev00_sandbox_v1, work/evo_ev02_02a_core_v2_v1, work/evo_ev03_02b_fill_bridge_v1 remain read-only unopened.",
+      "item_id": "SUPERSEDED_PRE_ORDER_DRAFTS_AND_V1",
+      "status": "BLOCKED_SUPERSEDED_DRAFT_UNOPENED_ZERO_REUSE"
+    },
+    {
+      "detail": "Local workspace AGENTS.md carries an external parallel-session unstaged edit; builder-ev37 performs 0 opens, 0 edits, 0 reverts.",
+      "item_id": "EXTERNAL_PARALLEL_AGENTS_MD_EDIT",
+      "status": "BLOCKED_NOT_OPENED_EXTERNAL_PARALLEL_SESSION_UNSTAGED_EDIT"
+    },
+    {
+      "detail": "All m_U=6 (0/6), |D|=8 (0/8), and m_action=12 (0/12) slots failed or stopped; promoted_winner_count == 0.",
+      "item_id": "V40_P50_WINNER_PROMOTION_OR_POLICY_ASSEMBLY",
+      "status": "BLOCKED_ZERO_PROMOTED_WINNERS_IN_LC5_EVO"
+    }
+  ],
+  "generated_at_utc": "2026-12-18T17:35:56Z",
+  "historical_incident_footnote": {
+    "classification": "CONTAINED_HISTORICAL_E01_SUBPROCESS_READ_ZERO_D_CONTAMINATION",
+    "ev37_new_post_2023_exposure": 0,
+    "incident_id": "INC-E01-S2-01",
+    "symbol": "DCE.p"
+  },
+  "protocol_id": "LC5-EVO-D1.2-CP5-5A-PKG13-EV37-MASTER-ARCHIVE-V1",
+  "real_market_parquet_opens_allowed": 0,
+  "reproduction_snapshot": {
+    "build_compute_python": {
+      "executable": "/usr/bin/python3 -B -W error::ResourceWarning",
+      "max_workers": 1,
+      "omp_num_threads": 1,
+      "stdlib_only": true,
+      "third_party_dependencies": [],
+      "version": "3.9.6"
+    },
+    "deterministic_zip_fixed_dt": [
+      2026,
+      12,
+      18,
+      17,
+      30,
+      0
+    ],
+    "exact_offline_replay_commands": [
+      "/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev37.py verify --bundle-dir .",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev37.py tamper-test --bundle-dir . --tmp-dir /tmp/ev37_tamper_replay",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/query_archive.py --bundle-dir . --lineage EV37",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/query_archive.py --bundle-dir . --impact E01"
+    ],
+    "offline_replay_python": {
+      "executable": "/usr/bin/python3 -B -W error::ResourceWarning",
+      "stdlib_only": true,
+      "third_party_dependencies": [],
+      "version": "3.9.6"
+    }
+  },
+  "schema_version": "EV37_INPUT_MANIFEST_V1",
+  "upstream_work_order_dependencies": {
+    "CP1_01A_REV2_EV00": {
+      "artifact_manifest": {
+        "path": "work/evo_ev00_sandbox_v2/pack01/ARTIFACT_MANIFEST.json",
+        "sha256": "4f5278276f3faf4d51b2a30a173228fd69d0311074f654fd7923333965a16afb",
+        "size_bytes": 6936
+      },
+      "card_id": "EV00_01A_REV2",
+      "checkpoint": "CP-1",
+      "review_zip": {
+        "path": "work/evo_ev00_sandbox_v2/EV00_01A_REV2_REVIEW.zip",
+        "sha256": "5f011649bb72d362c7d1ec9c13bc9312bd86e7b414039072ad71d00c4c688f5e",
+        "size_bytes": 90917
+      },
+      "sandbox_dir": "work/evo_ev00_sandbox_v2",
+      "signoff_commit_sha": "161900c5dbdd7d720db636d33b6de5c28fc71814",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_INTERFACE_ONLY"
+    },
+    "CP1_01B_EV01_PILOT": {
+      "artifact_manifest": {
+        "path": "work/evo_ev01_01b_pilot_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "14d8231e138dce337ddc4e881558fbfad7d41de0f416a58371f18bae9bfc0260",
+        "size_bytes": 4858
+      },
+      "card_id": "EV01_01B",
+      "checkpoint": "CP-1",
+      "review_zip": {
+        "path": "work/evo_ev01_01b_pilot_v1/EV01_01B_REVIEW.zip",
+        "sha256": "04b1222a85c1cce7f0e53e6e1734baf07ff2a5dfbe9e3331b3f34d4b76c52f8c",
+        "size_bytes": 91075
+      },
+      "sandbox_dir": "work/evo_ev01_01b_pilot_v1",
+      "signoff_commit_sha": "5fd654fc80e99e40b8a78670613e6efed08e4142",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_BLIND_G0_PILOT"
+    },
+    "CP1_01C_EV01_D10": {
+      "artifact_manifest": {
+        "path": "work/evo_ev01_01c_d10_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "b8139fc0937a2362626ed55485a7351ce84a1c5c2c6576da5842fec12dfdffdb",
+        "size_bytes": 4875
+      },
+      "card_id": "EV01_01C",
+      "checkpoint": "CP-1",
+      "review_zip": {
+        "path": "work/evo_ev01_01c_d10_v1/EV01_01C_REVIEW.zip",
+        "sha256": "23e51bd7222b240d11d9d2bf848079d16471695ca3f00caadba3c4d0633aad90",
+        "size_bytes": 261680
+      },
+      "sandbox_dir": "work/evo_ev01_01c_d10_v1",
+      "signoff_commit_sha": "df29943beeeaf802469b59fcaa1273bd23842a56",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP1"
+    },
+    "CP2_02A_EV02_CORE_V2": {
+      "artifact_manifest": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "86332783584257555ad32827b0a605651b7b7cb60f7303d3352a32b6a4212442",
+        "size_bytes": 7151
+      },
+      "card_id": "EV02",
+      "checkpoint": "CP-2",
+      "review_zip": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/EV02_REVIEW.zip",
+        "sha256": "b1e60f2c0db42598e375af87b9dc609cade7f8b3b964c5141c9647ac2f522afd",
+        "size_bytes": 180435
+      },
+      "sandbox_dir": "work/evo_ev02_core_v2_isolation_v1",
+      "signoff_commit_sha": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP2"
+    },
+    "CP2_02B_EV03_FILL_BRIDGE": {
+      "artifact_manifest": {
+        "path": "work/evo_ev03_fill_bridge_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "6547e3485f1f69822c30759f65154b5c5d50f52d228857fc9c9632ee55ddf5f2",
+        "size_bytes": 6945
+      },
+      "card_id": "EV03",
+      "checkpoint": "CP-2",
+      "review_zip": {
+        "path": "work/evo_ev03_fill_bridge_v1/EV03_REVIEW.zip",
+        "sha256": "fd4bde637cdf182ba842de5820be194abdf83ec50fb691684f7bc42ef1d69e41",
+        "size_bytes": 431023
+      },
+      "sandbox_dir": "work/evo_ev03_fill_bridge_v1",
+      "signoff_commit_sha": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP2"
+    },
+    "CP3_3A_U20_MOTHER_BASELINE": {
+      "artifact_manifest": {
+        "path": "work/evo_u20_mother_baseline_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "eb10d987bca7d953eda80b628295724fac8cb5f44549ee766623c751ac8e69bc",
+        "size_bytes": 8506
+      },
+      "card_id": "U20",
+      "checkpoint": "CP-3",
+      "review_zip": {
+        "path": "work/evo_u20_mother_baseline_v1/U20_REVIEW.zip",
+        "sha256": "fef2afab8df21e75f763ceca06938a93fefaee3af02099ac1cbaef46ea3f75f9",
+        "size_bytes": 287303
+      },
+      "sandbox_dir": "work/evo_u20_mother_baseline_v1",
+      "signoff_commit_sha": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP3"
+    },
+    "CP3_3B_PKG03_EV10_11_12": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg03_ev10_11_12_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "7bfe4d40026d9318cd9d4ddc381a7169daf2151085ec74bd8d3bbeccc4c9a65c",
+        "size_bytes": 11140
+      },
+      "card_id": "EV10_EV11_EV12_SEC10_3",
+      "checkpoint": "CP-3",
+      "review_zip": {
+        "path": "work/evo_pkg03_ev10_11_12_v1/PKG03_REVIEW.zip",
+        "sha256": "8a0f66a7ae421e124097f09907a0961db96461d61694ffe4a8528e0a445609cf",
+        "size_bytes": 402093
+      },
+      "sandbox_dir": "work/evo_pkg03_ev10_11_12_v1",
+      "signoff_commit_sha": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP3"
+    },
+    "CP3_3C_PKG04_EV16": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg04_ev16_shock_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "a1e6edc501d3da02aa5867db0351c98ed836146a3f30a996ce6097f7c52a12c2",
+        "size_bytes": 9209
+      },
+      "card_id": "EV16",
+      "checkpoint": "CP-3",
+      "review_zip": {
+        "path": "work/evo_pkg04_ev16_shock_v1/EV16_REVIEW.zip",
+        "sha256": "9363d582ee61f0fecc59d33728b0e981b2fe28eb046a79789524389877da3ae6",
+        "size_bytes": 354864
+      },
+      "sandbox_dir": "work/evo_pkg04_ev16_shock_v1",
+      "signoff_commit_sha": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP3"
+    },
+    "CP4_4A_PKG05_EV14_EV13": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg05_ev14_ev13_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "b443248b663c296f2d5c94d27e7189af55938beb157e4f567cbda93bbbb93b4d",
+        "size_bytes": 9913
+      },
+      "card_id": "EV14_EV13",
+      "checkpoint": "CP-4",
+      "review_zip": {
+        "path": "work/evo_pkg05_ev14_ev13_v1/PKG05_REVIEW.zip",
+        "sha256": "9a4762d8172fed31a1a1f3d4fb34fca3f9bb28b1c2fd01ab09e9aa7c426b8cb8",
+        "size_bytes": 431240
+      },
+      "sandbox_dir": "work/evo_pkg05_ev14_ev13_v1",
+      "signoff_commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP4"
+    },
+    "CP4_4B_PKG07_EV30": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg07_ev30_capabilities_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "88a61e7cd94c7c9d1a9ba9d793e549d92b636af446d1ac6af9d8a258024461d7",
+        "size_bytes": 7736
+      },
+      "card_id": "EV30",
+      "checkpoint": "CP-4",
+      "review_zip": {
+        "path": "work/evo_pkg07_ev30_capabilities_v1/EV30_REVIEW.zip",
+        "sha256": "e988d5fb17635b8ee4066b7030110e0ccd7a3137f5fa827e6463580cc0212d43",
+        "size_bytes": 402693
+      },
+      "sandbox_dir": "work/evo_pkg07_ev30_capabilities_v1",
+      "signoff_commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP4"
+    },
+    "CP4_4C_X20_HANDOFF_BRIDGE": {
+      "artifact_manifest": {
+        "path": "work/evo_x20_handoff_bridge_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "599ad2c92308e8afda7530c91c0a4ca17a4757c30b6569c3169b905b02c98723",
+        "size_bytes": 9841
+      },
+      "card_id": "X20",
+      "checkpoint": "CP-4",
+      "review_zip": {
+        "path": "work/evo_x20_handoff_bridge_v1/X20_REVIEW.zip",
+        "sha256": "e65d86a253232f08a51cc49eccb8666c658929a39683c03215bd110ed3caf711",
+        "size_bytes": 379265
+      },
+      "sandbox_dir": "work/evo_x20_handoff_bridge_v1",
+      "signoff_commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP4"
+    },
+    "CP4_4D_PKG06_EV21": {
+      "artifact_manifest": {
+        "path": "work/evo_pkg06_ev21_exit_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "12a849d5ec23b5dd236ec98b6554c119ec6d0e3ea4e44023340761a259b13b9e",
+        "size_bytes": 8563
+      },
+      "card_id": "EV21_SEC10_6_3_4",
+      "checkpoint": "CP-4",
+      "review_zip": {
+        "path": "work/evo_pkg06_ev21_exit_v1/EV21_REVIEW.zip",
+        "sha256": "973e83efeeac87250e56d1b6b6e79e428910c727756d86fd8ab013d7caa295ce",
+        "size_bytes": 370317
+      },
+      "sandbox_dir": "work/evo_pkg06_ev21_exit_v1",
+      "signoff_commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI_CP4"
+    },
+    "E01_DATA_BRIDGE": {
+      "artifact_manifest": {
+        "path": "work/e01_data_bridge_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "6fe6d1684c419046fd73e03ffb235e91cf9b6208e6e5f53596c0167975a85950",
+        "size_bytes": 4028
+      },
+      "card_id": "E01",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "review_zip": {
+        "path": "work/e01_data_bridge_v1/E01_REVIEW.zip",
+        "sha256": "30070669e0eadc3c0caf5fd97f67b68877ecbf869fb14dcfd411a808eeed0111",
+        "size_bytes": 202514
+      },
+      "sandbox_dir": "work/e01_data_bridge_v1",
+      "signoff_commit_sha": "786d7f87",
+      "status": "ACCEPTED_READ_ONLY_DATA_BRIDGE"
+    },
+    "E02_ATR60_DENOM": {
+      "artifact_manifest": {
+        "path": "work/e02_atr60_denom_v1/ARTIFACT_MANIFEST_STEP3.json",
+        "sha256": "33c557334caa3cc6fb472775c7fce4d42fc77d8d08cf77f56e018c42bacf5685",
+        "size_bytes": 5400
+      },
+      "card_id": "E02",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "review_zip": {
+        "path": "work/e02_atr60_denom_v1/E02_STEP3_REVIEW.zip",
+        "sha256": "239e465392345be88e7bedacf8ffd331fa8155de9becf6b0163e7f4825206d23",
+        "size_bytes": 207048
+      },
+      "sandbox_dir": "work/e02_atr60_denom_v1",
+      "signoff_commit_sha": "786d7f87",
+      "status": "ACCEPTED_NEGATIVE_G1_HOLD_NO_PROMOTION"
+    },
+    "E03_WORLD_FIRST_PASSAGE": {
+      "artifact_manifest": {
+        "path": "work/e03_world_first_passage_v1/ARTIFACT_MANIFEST_STEP3.json",
+        "sha256": "bf975e6bc2275cdd3d1c7f98f1d072c45258e713383115dae7b6390d76e6fb1b",
+        "size_bytes": 5145
+      },
+      "card_id": "E03",
+      "checkpoint": "PREDECESSOR_E01_E03",
+      "review_zip": {
+        "path": "work/e03_world_first_passage_v1/E03_STEP3_REVIEW.zip",
+        "sha256": "6461fc9e491eec91b90e38775f0054b5a11b8100d529d518d78210de462d6ab2",
+        "size_bytes": 208551
+      },
+      "sandbox_dir": "work/e03_world_first_passage_v1",
+      "signoff_commit_sha": "786d7f87",
+      "status": "ACCEPTED_NEGATIVE_G2_FAIL_NO_PROMOTION"
+    },
+    "baseline_anchor": {
+      "commit_sha": "ac93aefb6fe14dd1941b3144b2221b010fc1f209",
+      "role": "RO_CONTRACT_BASELINE",
+      "status": "SEALED_READ_ONLY"
+    },
+    "cp4_sealed_head": {
+      "commit_sha": "c264fe5ab54d125020e3a882fc8731bb47465103",
+      "role": "CP4_QUAD_REDTEAM_AND_CLOUD_GEMINI_ACCEPTED",
+      "status": "ACCEPTED_BY_CLOUD_GEMINI"
+    },
+    "superseded_drafts_unopened": [
+      {
+        "archive_id": "SUPERSEDED_EV00_01A_V1",
+        "archive_tier": "SUPERSEDED_V1_READ_ONLY_UNOPENED",
+        "commit_sha": "786d7f87",
+        "disk_opened_by_ev37": false,
+        "sandbox_dir": "work/evo_ev00_sandbox_v1",
+        "status": "BLOCKED_SUPERSEDED_V1_ZERO_REUSE_UNOPENED",
+        "superseded_by": "work/evo_ev00_sandbox_v2"
+      },
+      {
+        "archive_id": "SUPERSEDED_EV02_02A_PRE_ORDER_DRAFT",
+        "archive_tier": "SUPERSEDED_PRE_ORDER_DRAFT_READ_ONLY_UNOPENED",
+        "commit_sha": "9d260d7298781255184d320e781ac062ed0e3711",
+        "disk_opened_by_ev37": false,
+        "sandbox_dir": "work/evo_ev02_02a_core_v2_v1",
+        "status": "BLOCKED_SUPERSEDED_PRE_ORDER_DRAFT_ZERO_REUSE_UNOPENED",
+        "superseded_by": "work/evo_ev02_core_v2_isolation_v1"
+      },
+      {
+        "archive_id": "SUPERSEDED_EV03_02B_PRE_ORDER_DRAFT",
+        "archive_tier": "SUPERSEDED_PRE_ORDER_DRAFT_READ_ONLY_UNOPENED",
+        "commit_sha": "9d260d7298781255184d320e781ac062ed0e3711",
+        "disk_opened_by_ev37": false,
+        "sandbox_dir": "work/evo_ev03_02b_fill_bridge_v1",
+        "status": "BLOCKED_SUPERSEDED_PRE_ORDER_DRAFT_ZERO_REUSE_UNOPENED",
+        "superseded_by": "work/evo_ev03_fill_bridge_v1"
+      }
+    ]
+  },
+  "whitelisted_parquet_rel_paths": [],
+  "whitelisted_readonly_metadata_files": [
+    {
+      "path": "runs/evolution_ledger.jsonl",
+      "sha256": "a24e8d8de2aa13ceaf3f85e7b78c491f76aa853e9ad4fb431d89d75bcf8d48f3",
+      "size_bytes": 241161
+    },
+    {
+      "path": "work/e01_data_bridge_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "6fe6d1684c419046fd73e03ffb235e91cf9b6208e6e5f53596c0167975a85950",
+      "size_bytes": 4028
+    },
+    {
+      "path": "work/e01_data_bridge_v1/E01_REVIEW.zip",
+      "sha256": "30070669e0eadc3c0caf5fd97f67b68877ecbf869fb14dcfd411a808eeed0111",
+      "size_bytes": 202514
+    },
+    {
+      "path": "work/e02_atr60_denom_v1/ARTIFACT_MANIFEST_STEP3.json",
+      "sha256": "33c557334caa3cc6fb472775c7fce4d42fc77d8d08cf77f56e018c42bacf5685",
+      "size_bytes": 5400
+    },
+    {
+      "path": "work/e02_atr60_denom_v1/E02_STEP3_REVIEW.zip",
+      "sha256": "239e465392345be88e7bedacf8ffd331fa8155de9becf6b0163e7f4825206d23",
+      "size_bytes": 207048
+    },
+    {
+      "path": "work/e03_world_first_passage_v1/ARTIFACT_MANIFEST_STEP3.json",
+      "sha256": "bf975e6bc2275cdd3d1c7f98f1d072c45258e713383115dae7b6390d76e6fb1b",
+      "size_bytes": 5145
+    },
+    {
+      "path": "work/e03_world_first_passage_v1/E03_STEP3_REVIEW.zip",
+      "sha256": "6461fc9e491eec91b90e38775f0054b5a11b8100d529d518d78210de462d6ab2",
+      "size_bytes": 208551
+    },
+    {
+      "path": "work/evo_ev00_sandbox_v2/EV00_01A_REV2_REVIEW.zip",
+      "sha256": "5f011649bb72d362c7d1ec9c13bc9312bd86e7b414039072ad71d00c4c688f5e",
+      "size_bytes": 90917
+    },
+    {
+      "path": "work/evo_ev00_sandbox_v2/pack01/ARTIFACT_MANIFEST.json",
+      "sha256": "4f5278276f3faf4d51b2a30a173228fd69d0311074f654fd7923333965a16afb",
+      "size_bytes": 6936
+    },
+    {
+      "path": "work/evo_ev01_01b_pilot_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "14d8231e138dce337ddc4e881558fbfad7d41de0f416a58371f18bae9bfc0260",
+      "size_bytes": 4858
+    },
+    {
+      "path": "work/evo_ev01_01b_pilot_v1/EV01_01B_REVIEW.zip",
+      "sha256": "04b1222a85c1cce7f0e53e6e1734baf07ff2a5dfbe9e3331b3f34d4b76c52f8c",
+      "size_bytes": 91075
+    },
+    {
+      "path": "work/evo_ev01_01c_d10_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "b8139fc0937a2362626ed55485a7351ce84a1c5c2c6576da5842fec12dfdffdb",
+      "size_bytes": 4875
+    },
+    {
+      "path": "work/evo_ev01_01c_d10_v1/EV01_01C_REVIEW.zip",
+      "sha256": "23e51bd7222b240d11d9d2bf848079d16471695ca3f00caadba3c4d0633aad90",
+      "size_bytes": 261680
+    },
+    {
+      "path": "work/evo_ev02_core_v2_isolation_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "86332783584257555ad32827b0a605651b7b7cb60f7303d3352a32b6a4212442",
+      "size_bytes": 7151
+    },
+    {
+      "path": "work/evo_ev02_core_v2_isolation_v1/EV02_REVIEW.zip",
+      "sha256": "b1e60f2c0db42598e375af87b9dc609cade7f8b3b964c5141c9647ac2f522afd",
+      "size_bytes": 180435
+    },
+    {
+      "path": "work/evo_ev03_fill_bridge_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "6547e3485f1f69822c30759f65154b5c5d50f52d228857fc9c9632ee55ddf5f2",
+      "size_bytes": 6945
+    },
+    {
+      "path": "work/evo_ev03_fill_bridge_v1/EV03_REVIEW.zip",
+      "sha256": "fd4bde637cdf182ba842de5820be194abdf83ec50fb691684f7bc42ef1d69e41",
+      "size_bytes": 431023
+    },
+    {
+      "path": "work/evo_pkg03_ev10_11_12_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "7bfe4d40026d9318cd9d4ddc381a7169daf2151085ec74bd8d3bbeccc4c9a65c",
+      "size_bytes": 11140
+    },
+    {
+      "path": "work/evo_pkg03_ev10_11_12_v1/PKG03_REVIEW.zip",
+      "sha256": "8a0f66a7ae421e124097f09907a0961db96461d61694ffe4a8528e0a445609cf",
+      "size_bytes": 402093
+    },
+    {
+      "path": "work/evo_pkg03_ev10_11_12_v1/evidence/ev12_knowledge.json",
+      "sha256": "6e1131d10d00151d0e36cdacdffa7f48ddaa417b23fe4497b5f2b8bf5da3877b",
+      "size_bytes": 148614
+    },
+    {
+      "path": "work/evo_pkg03_ev10_11_12_v1/evidence/p1_calibration_ev10.json",
+      "sha256": "9a62bf6e8a1ba848ed789529bb65c6171df9f41ab653f7668d681c2f13ea1765",
+      "size_bytes": 15954
+    },
+    {
+      "path": "work/evo_pkg03_ev10_11_12_v1/evidence/p2_ev11_scores.json",
+      "sha256": "f8929cfce5e4597cde1b1dc7c834a1b6875236d4b99ad5ed384f7481d7ab8ddc",
+      "size_bytes": 48226
+    },
+    {
+      "path": "work/evo_pkg03_ev10_11_12_v1/evidence/sec10_3_decision.json",
+      "sha256": "8e909efe7ff37ac96d10c9d03cbe243af46ae9eda3d789f07c3d843e2b4ca4e3",
+      "size_bytes": 786
+    },
+    {
+      "path": "work/evo_pkg04_ev16_shock_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "a1e6edc501d3da02aa5867db0351c98ed836146a3f30a996ce6097f7c52a12c2",
+      "size_bytes": 9209
+    },
+    {
+      "path": "work/evo_pkg04_ev16_shock_v1/EV16_REVIEW.zip",
+      "sha256": "9363d582ee61f0fecc59d33728b0e981b2fe28eb046a79789524389877da3ae6",
+      "size_bytes": 354864
+    },
+    {
+      "path": "work/evo_pkg04_ev16_shock_v1/evidence/ev16_decompositions.json",
+      "sha256": "1852b5c9c23f135c675f055a819784e2c693a7a1beae7abd9819d7045b231ae0",
+      "size_bytes": 157824
+    },
+    {
+      "path": "work/evo_pkg04_ev16_shock_v1/evidence/p2_ev16_scores.json",
+      "sha256": "96a6d812c04cc753fb96d8c63e8dd0b8f979f39f5eb09b643a61df186586b525",
+      "size_bytes": 40268
+    },
+    {
+      "path": "work/evo_pkg05_ev14_ev13_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "b443248b663c296f2d5c94d27e7189af55938beb157e4f567cbda93bbbb93b4d",
+      "size_bytes": 9913
+    },
+    {
+      "path": "work/evo_pkg05_ev14_ev13_v1/PKG05_REVIEW.zip",
+      "sha256": "9a4762d8172fed31a1a1f3d4fb34fca3f9bb28b1c2fd01ab09e9aa7c426b8cb8",
+      "size_bytes": 431240
+    },
+    {
+      "path": "work/evo_pkg05_ev14_ev13_v1/evidence/ev13_conditional_decision.json",
+      "sha256": "28cd0d1a80b088073bb6a99372f68f6f82096d0c76ecd4f44fb768ede74a89ae",
+      "size_bytes": 998
+    },
+    {
+      "path": "work/evo_pkg05_ev14_ev13_v1/evidence/lead_lag.json",
+      "sha256": "c520f3af745905d1000221c29e899d1188e2da858d4c30a1a04e3d0f673a4c70",
+      "size_bytes": 4326
+    },
+    {
+      "path": "work/evo_pkg05_ev14_ev13_v1/evidence/p2_ev14_scores.json",
+      "sha256": "448740332e3784c709e4b002f8b8f171814556387124b4980f601f8525d830dd",
+      "size_bytes": 76387
+    },
+    {
+      "path": "work/evo_pkg06_ev21_exit_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "12a849d5ec23b5dd236ec98b6554c119ec6d0e3ea4e44023340761a259b13b9e",
+      "size_bytes": 8563
+    },
+    {
+      "path": "work/evo_pkg06_ev21_exit_v1/EV21_REVIEW.zip",
+      "sha256": "973e83efeeac87250e56d1b6b6e79e428910c727756d86fd8ab013d7caa295ce",
+      "size_bytes": 370317
+    },
+    {
+      "path": "work/evo_pkg06_ev21_exit_v1/evidence/action_family_manifest.json",
+      "sha256": "4c3e9d4253858b1b1408afe29d8b3882ec521b9fe2db8c328be5c27b77326782",
+      "size_bytes": 8559
+    },
+    {
+      "path": "work/evo_pkg06_ev21_exit_v1/evidence/ev21_final_decision.json",
+      "sha256": "1db8509bfc8f8077dd0398016efe14f80f3d55701ff4fafc3053fb381c371be3",
+      "size_bytes": 5955
+    },
+    {
+      "path": "work/evo_pkg06_ev21_exit_v1/evidence/p0_blind_precheck.json",
+      "sha256": "3d7b7a1fd3cc2d58254bd2f40876b0a74a1d68e033cfefa690b9cbcb0131b271",
+      "size_bytes": 7982
+    },
+    {
+      "path": "work/evo_pkg06_ev21_exit_v1/evidence/p1_calibration_ev21.json",
+      "sha256": "d1f2a3ee4f7c3258d9b4e39039f8624860df8b19b62d9db5c391b6430d7d1290",
+      "size_bytes": 21403
+    },
+    {
+      "path": "work/evo_pkg07_ev30_capabilities_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "88a61e7cd94c7c9d1a9ba9d793e549d92b636af446d1ac6af9d8a258024461d7",
+      "size_bytes": 7736
+    },
+    {
+      "path": "work/evo_pkg07_ev30_capabilities_v1/EV30_REVIEW.zip",
+      "sha256": "e988d5fb17635b8ee4066b7030110e0ccd7a3137f5fa827e6463580cc0212d43",
+      "size_bytes": 402693
+    },
+    {
+      "path": "work/evo_pkg07_ev30_capabilities_v1/evidence/capability_matrix.json",
+      "sha256": "31c7788cf6bf6899d8f76cf9eb70253e077b29109c27bd475530a05e61a57bd7",
+      "size_bytes": 7367
+    },
+    {
+      "path": "work/evo_u20_mother_baseline_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "eb10d987bca7d953eda80b628295724fac8cb5f44549ee766623c751ac8e69bc",
+      "size_bytes": 8506
+    },
+    {
+      "path": "work/evo_u20_mother_baseline_v1/U20_REVIEW.zip",
+      "sha256": "fef2afab8df21e75f763ceca06938a93fefaee3af02099ac1cbaef46ea3f75f9",
+      "size_bytes": 287303
+    },
+    {
+      "path": "work/evo_u20_mother_baseline_v1/evidence/u20_baseline_anchor.json",
+      "sha256": "f9399014eceab1c29412842061d5cc10b4fd909fccc00197cbffd5e9a6f4d211",
+      "size_bytes": 4310
+    },
+    {
+      "path": "work/evo_x20_handoff_bridge_v1/ARTIFACT_MANIFEST.json",
+      "sha256": "599ad2c92308e8afda7530c91c0a4ca17a4757c30b6569c3169b905b02c98723",
+      "size_bytes": 9841
+    },
+    {
+      "path": "work/evo_x20_handoff_bridge_v1/X20_REVIEW.zip",
+      "sha256": "e65d86a253232f08a51cc49eccb8666c658929a39683c03215bd110ed3caf711",
+      "size_bytes": 379265
+    },
+    {
+      "path": "work/evo_x20_handoff_bridge_v1/evidence/discovery_union_D.json",
+      "sha256": "38eb78d32fdb4756b9871851a0568818c9aa7ab8c25f97559ff1504c419eb598",
+      "size_bytes": 16275
+    },
+    {
+      "path": "work/evo_x20_handoff_bridge_v1/evidence/episodes_manifest.json",
+      "sha256": "f1ff6104a80f6e19eb1273634b03a8ee5e165704a156ca4311856456556e61df",
+      "size_bytes": 5609
+    },
+    {
+      "path": "work/evo_x20_handoff_bridge_v1/evidence/g3_track_b_scores.json",
+      "sha256": "4b444d56e9c83b84d77b6ef5670b7f00fab57b02cfe18c39e4a10b7f6ebaf6ae",
+      "size_bytes": 8120
+    },
+    {
+      "path": "work/evo_x20_handoff_bridge_v1/evidence/p0_blind_precheck.json",
+      "sha256": "e1de07ce6b8f20f4727a50e65455c1edd280d81756cdcf6942ec766e5f9ae2b1",
+      "size_bytes": 7185
+    },
+    {
+      "path": "work/evo_x20_handoff_bridge_v1/evidence/p1_calibration_x20.json",
+      "sha256": "aa77b5e2ab4c5bb7cd9976c6dd85a6ea097c13538e3f2fdc5f7f051266f777ee",
+      "size_bytes": 17307
+    }
+  ],
+  "whitelisted_readonly_metadata_rel_paths": [
+    "runs/evolution_ledger.jsonl",
+    "work/e01_data_bridge_v1/ARTIFACT_MANIFEST.json",
+    "work/e01_data_bridge_v1/E01_REVIEW.zip",
+    "work/e02_atr60_denom_v1/ARTIFACT_MANIFEST_STEP3.json",
+    "work/e02_atr60_denom_v1/E02_STEP3_REVIEW.zip",
+    "work/e03_world_first_passage_v1/ARTIFACT_MANIFEST_STEP3.json",
+    "work/e03_world_first_passage_v1/E03_STEP3_REVIEW.zip",
+    "work/evo_ev00_sandbox_v2/EV00_01A_REV2_REVIEW.zip",
+    "work/evo_ev00_sandbox_v2/pack01/ARTIFACT_MANIFEST.json",
+    "work/evo_ev01_01b_pilot_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_ev01_01b_pilot_v1/EV01_01B_REVIEW.zip",
+    "work/evo_ev01_01c_d10_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_ev01_01c_d10_v1/EV01_01C_REVIEW.zip",
+    "work/evo_ev02_core_v2_isolation_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_ev02_core_v2_isolation_v1/EV02_REVIEW.zip",
+    "work/evo_ev03_fill_bridge_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_ev03_fill_bridge_v1/EV03_REVIEW.zip",
+    "work/evo_pkg03_ev10_11_12_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_pkg03_ev10_11_12_v1/PKG03_REVIEW.zip",
+    "work/evo_pkg03_ev10_11_12_v1/evidence/ev12_knowledge.json",
+    "work/evo_pkg03_ev10_11_12_v1/evidence/p1_calibration_ev10.json",
+    "work/evo_pkg03_ev10_11_12_v1/evidence/p2_ev11_scores.json",
+    "work/evo_pkg03_ev10_11_12_v1/evidence/sec10_3_decision.json",
+    "work/evo_pkg04_ev16_shock_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_pkg04_ev16_shock_v1/EV16_REVIEW.zip",
+    "work/evo_pkg04_ev16_shock_v1/evidence/ev16_decompositions.json",
+    "work/evo_pkg04_ev16_shock_v1/evidence/p2_ev16_scores.json",
+    "work/evo_pkg05_ev14_ev13_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_pkg05_ev14_ev13_v1/PKG05_REVIEW.zip",
+    "work/evo_pkg05_ev14_ev13_v1/evidence/ev13_conditional_decision.json",
+    "work/evo_pkg05_ev14_ev13_v1/evidence/lead_lag.json",
+    "work/evo_pkg05_ev14_ev13_v1/evidence/p2_ev14_scores.json",
+    "work/evo_pkg06_ev21_exit_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_pkg06_ev21_exit_v1/EV21_REVIEW.zip",
+    "work/evo_pkg06_ev21_exit_v1/evidence/action_family_manifest.json",
+    "work/evo_pkg06_ev21_exit_v1/evidence/ev21_final_decision.json",
+    "work/evo_pkg06_ev21_exit_v1/evidence/p0_blind_precheck.json",
+    "work/evo_pkg06_ev21_exit_v1/evidence/p1_calibration_ev21.json",
+    "work/evo_pkg07_ev30_capabilities_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_pkg07_ev30_capabilities_v1/EV30_REVIEW.zip",
+    "work/evo_pkg07_ev30_capabilities_v1/evidence/capability_matrix.json",
+    "work/evo_u20_mother_baseline_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_u20_mother_baseline_v1/U20_REVIEW.zip",
+    "work/evo_u20_mother_baseline_v1/evidence/u20_baseline_anchor.json",
+    "work/evo_x20_handoff_bridge_v1/ARTIFACT_MANIFEST.json",
+    "work/evo_x20_handoff_bridge_v1/X20_REVIEW.zip",
+    "work/evo_x20_handoff_bridge_v1/evidence/discovery_union_D.json",
+    "work/evo_x20_handoff_bridge_v1/evidence/episodes_manifest.json",
+    "work/evo_x20_handoff_bridge_v1/evidence/g3_track_b_scores.json",
+    "work/evo_x20_handoff_bridge_v1/evidence/p0_blind_precheck.json",
+    "work/evo_x20_handoff_bridge_v1/evidence/p1_calibration_x20.json"
+  ]
+}

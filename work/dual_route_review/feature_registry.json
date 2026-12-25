@@ -1,0 +1,392 @@
+{
+  "scope": "draft inventory, no execution authority",
+  "revision": "558d1b445abc94ebd60358c22526818a8f0d9732",
+  "entries": {
+    "CTX-A": {
+      "call": "context_extensions.compute_ext_block_a",
+      "columns": [
+        "m_slope_norm",
+        "s_slope_norm",
+        "m_curv_norm",
+        "k_dist_f_atr",
+        "k_dist_m_atr",
+        "k_dist_s_atr"
+      ],
+      "observed_consumers": [
+        "feature_extension_audit.audit_block"
+      ],
+      "dependencies_and_overlap": "快中价格距与84D末点统一裁剪后重合",
+      "proposed_disposition": "不重做旧屏障"
+    },
+    "CTX-B": {
+      "call": "context_extensions.compute_ext_block_b",
+      "columns": [
+        "turn_age_f_log",
+        "turn_age_m_log",
+        "turn_age_s_log",
+        "fm_cross_age_log"
+      ],
+      "observed_consumers": [
+        "feature_extension_audit.audit_block"
+      ],
+      "dependencies_and_overlap": "原生符号年龄与W1的确认年龄不同",
+      "proposed_disposition": "首次拐头基线、手绘单块对照"
+    },
+    "CTX-C": {
+      "call": "context_extensions.compute_ext_block_c",
+      "columns": [
+        "deduct_next_f",
+        "deduct_next_m",
+        "path_efficiency_m",
+        "dir_flip_rate_m",
+        "vol_ratio_5_50_log",
+        "gap_share_14"
+      ],
+      "observed_consumers": [
+        "feature_extension_audit.audit_block"
+      ],
+      "dependencies_and_overlap": "路径效率已删。k=1时原始扣抵与F单线均值有比例关系，核对裁剪",
+      "proposed_disposition": "作为冗余对照"
+    },
+    "CTX-D": {
+      "call": "context_extensions.compute_ext_block_d",
+      "columns": [
+        "close_loc_5",
+        "wick_asym_5",
+        "range_pos_100"
+      ],
+      "observed_consumers": [
+        "feature_extension_audit.audit_block"
+      ],
+      "dependencies_and_overlap": "百棒区间与旧18D高相关，原试验删列",
+      "proposed_disposition": "保留归档"
+    },
+    "CTX-E": {
+      "call": "context_extensions.compute_ext_block_e",
+      "columns": [
+        "s_actor_count",
+        "cascade_frontier_log",
+        "cascade_order_score",
+        "tangle_risk",
+        "support_strength",
+        "dist_to_support_atr",
+        "actor_support_span_log"
+      ],
+      "observed_consumers": [
+        "feature_extension_audit.audit_block",
+        "feature_extension_f_audit.load_candidates",
+        "hinged_role_tube.role_stack (candidate_pair=None)"
+      ],
+      "dependencies_and_overlap": "原7列在有限样本上替代18D。无领头保留状态，不按S门删行",
+      "proposed_disposition": "候选角色信息，在同一队列对比"
+    },
+    "CTX-F.single": {
+      "call": "context_extensions.project_single_ma",
+      "columns": [
+        "turn_diff_mean",
+        "turn_diff_worst",
+        "queue_relief_atr",
+        "threshold_price",
+        "vol_null_probability"
+      ],
+      "observed_consumers": [
+        "feature_extension_f_audit.build_frame",
+        "hinged_role_tube.role_stack",
+        "w1_grammar.verify_block_f_against_context_extensions"
+      ],
+      "dependencies_and_overlap": "k<p。旧校准 logTR60×价格，铰链与 W1 用 ATR14。向量不等于概率。",
+      "proposed_disposition": "仅新标签试验，禁止阈值先筛"
+    },
+    "CTX-F.pair": {
+      "call": "context_extensions.project_ma_pair",
+      "columns": [
+        "pair_mech_gap_delta",
+        "pair_cross_diff_atr",
+        "threshold_price",
+        "vol_null_probability"
+      ],
+      "observed_consumers": [
+        "feature_extension_f_audit.build_frame"
+      ],
+      "dependencies_and_overlap": "未来时点顺排概率，与首次交叉不同",
+      "proposed_disposition": "首轮不新增"
+    },
+    "CTX-F.multi": {
+      "call": "context_extensions.project_key_ma_group / project_key_mas_scenarios / summarize_ma_projections",
+      "columns": [
+        "multi_tailwind_share"
+      ],
+      "observed_consumers": [
+        "feature_extension_f_audit.build_frame (summarize only)",
+        "其他情景接口有单测"
+      ],
+      "dependencies_and_overlap": "多线汇总，非联合转向概率",
+      "proposed_disposition": "只读历史条件试验"
+    },
+    "W1-A": {
+      "call": "w1_grammar.extract_w1_at_bar",
+      "columns": [
+        "a_vcur_5",
+        "a_accel2b_5",
+        "a_accel_state_5",
+        "a_vcur_10",
+        "a_accel2b_10",
+        "a_accel_state_10",
+        "a_vcur_20",
+        "a_accel2b_20",
+        "a_accel_state_20",
+        "a_vcur_35",
+        "a_accel2b_35",
+        "a_accel_state_35",
+        "a_vcur_50",
+        "a_accel2b_50",
+        "a_accel_state_50",
+        "a_vcur_60",
+        "a_accel2b_60",
+        "a_accel_state_60",
+        "a_vcur_120",
+        "a_accel2b_120",
+        "a_accel_state_120",
+        "subwave_bb_active",
+        "subwave_bb_span",
+        "subwave_n_5_10",
+        "subwave_bucket",
+        "subwave_pullback_active",
+        "a_turn_conf_5",
+        "a_onset_age_5",
+        "a_confirm_age_5",
+        "a_impulse_5",
+        "a_pre_slope_5",
+        "a_turn_conf_10",
+        "a_onset_age_10",
+        "a_confirm_age_10",
+        "a_impulse_10",
+        "a_pre_slope_10",
+        "a_turn_conf_20",
+        "a_onset_age_20",
+        "a_confirm_age_20",
+        "a_impulse_20",
+        "a_pre_slope_20",
+        "a_turn_conf_35",
+        "a_onset_age_35",
+        "a_confirm_age_35",
+        "a_impulse_35",
+        "a_pre_slope_35",
+        "a_turn_conf_50",
+        "a_onset_age_50",
+        "a_confirm_age_50",
+        "a_impulse_50",
+        "a_pre_slope_50",
+        "a_turn_conf_60",
+        "a_onset_age_60",
+        "a_confirm_age_60",
+        "a_impulse_60",
+        "a_pre_slope_60",
+        "a_turn_conf_120",
+        "a_onset_age_120",
+        "a_confirm_age_120",
+        "a_impulse_120",
+        "a_pre_slope_120"
+      ],
+      "observed_consumers": [
+        "batch15.d2_process_and_geometry",
+        "WO-INC-01 W (full)"
+      ],
+      "dependencies_and_overlap": "速度、子波、确认、冲量，不等于CTX-A",
+      "proposed_disposition": "仅显式对照。不得剪枝开放路线"
+    },
+    "W1-B": {
+      "call": "w1_grammar.extract_w1_at_bar",
+      "columns": [
+        "b_dtau_5_10",
+        "b_order_sign_5_10",
+        "b_dtau_10_20",
+        "b_order_sign_10_20",
+        "b_dtau_20_35",
+        "b_order_sign_20_35",
+        "b_dtau_35_60",
+        "b_order_sign_35_60",
+        "b_dtau_20_60",
+        "b_order_sign_20_60",
+        "b_dtau_60_120",
+        "b_order_sign_60_120",
+        "b_sig_code",
+        "b_sig_slow_mid_fast",
+        "b_sig_fast_surge",
+        "b_sig_sync_ignition"
+      ],
+      "observed_consumers": [
+        "batch15.d2_process_and_geometry",
+        "WO-INC-01 W (full)"
+      ],
+      "dependencies_and_overlap": "事件顺序，依赖W1-A，非CTX-B",
+      "proposed_disposition": "仅显式对照。不得剪枝开放路线"
+    },
+    "W1-C": {
+      "call": "w1_grammar.extract_w1_at_bar",
+      "columns": [
+        "rail_10_20_valid",
+        "rail_10_20_v_mean",
+        "rail_10_20_v_min",
+        "rail_10_20_min_gap",
+        "rail_10_20_damping_ratio",
+        "rail_10_20_max_consec_breach",
+        "rail_10_20_f_q3",
+        "rail_10_20_c1_steady",
+        "rail_10_20_c2_gap_band",
+        "rail_10_20_c2_damping",
+        "rail_10_20_c2_no_breach",
+        "rail_10_20_c3_tailwind",
+        "rail_10_20_support",
+        "rail_20_35_valid",
+        "rail_20_35_v_mean",
+        "rail_20_35_v_min",
+        "rail_20_35_min_gap",
+        "rail_20_35_damping_ratio",
+        "rail_20_35_max_consec_breach",
+        "rail_20_35_f_q3",
+        "rail_20_35_c1_steady",
+        "rail_20_35_c2_gap_band",
+        "rail_20_35_c2_damping",
+        "rail_20_35_c2_no_breach",
+        "rail_20_35_c3_tailwind",
+        "rail_20_35_support",
+        "rail_35_60_valid",
+        "rail_35_60_v_mean",
+        "rail_35_60_v_min",
+        "rail_35_60_min_gap",
+        "rail_35_60_damping_ratio",
+        "rail_35_60_max_consec_breach",
+        "rail_35_60_f_q3",
+        "rail_35_60_c1_steady",
+        "rail_35_60_c2_gap_band",
+        "rail_35_60_c2_damping",
+        "rail_35_60_c2_no_breach",
+        "rail_35_60_c3_tailwind",
+        "rail_35_60_support"
+      ],
+      "observed_consumers": [
+        "batch15.d2_process_and_geometry",
+        "WO-INC-01 W (full)"
+      ],
+      "dependencies_and_overlap": "托底。f_q3、c3_tailwind、support直接或间接依赖W1-F",
+      "proposed_disposition": "仅显式对照。不得剪枝开放路线"
+    },
+    "W1-D": {
+      "call": "w1_grammar.extract_w1_at_bar",
+      "columns": [
+        "fan_short_width",
+        "fan_short_aligned",
+        "fan_short_dw",
+        "fan_short_expand_state",
+        "fan_short_trough_confirmed",
+        "fan_short_trough_age",
+        "fan_short_trough_width",
+        "fan_short_reexpand_vel",
+        "fan_short_cycle_state",
+        "fan_long_width",
+        "fan_long_aligned",
+        "fan_long_dw",
+        "fan_long_expand_state",
+        "fan_long_trough_confirmed",
+        "fan_long_trough_age",
+        "fan_long_trough_width",
+        "fan_long_reexpand_vel",
+        "fan_long_cycle_state"
+      ],
+      "observed_consumers": [
+        "batch15.d2_process_and_geometry",
+        "WO-INC-01 W (full)"
+      ],
+      "dependencies_and_overlap": "扇面，非CTX-D",
+      "proposed_disposition": "仅显式对照。不得剪枝开放路线"
+    },
+    "W1-F": {
+      "call": "w1_grammar.extract_w1_at_bar",
+      "columns": [
+        "f_prob_5_1",
+        "f_tdm_5_1",
+        "f_relief_5_1",
+        "f_prob_5_3",
+        "f_tdm_5_3",
+        "f_relief_5_3",
+        "f_prob_10_1",
+        "f_tdm_10_1",
+        "f_relief_10_1",
+        "f_prob_10_3",
+        "f_tdm_10_3",
+        "f_relief_10_3",
+        "f_prob_10_5",
+        "f_tdm_10_5",
+        "f_relief_10_5",
+        "f_prob_20_1",
+        "f_tdm_20_1",
+        "f_relief_20_1",
+        "f_prob_20_3",
+        "f_tdm_20_3",
+        "f_relief_20_3",
+        "f_prob_20_5",
+        "f_tdm_20_5",
+        "f_relief_20_5",
+        "f_prob_35_1",
+        "f_tdm_35_1",
+        "f_relief_35_1",
+        "f_prob_35_3",
+        "f_tdm_35_3",
+        "f_relief_35_3",
+        "f_prob_35_5",
+        "f_tdm_35_5",
+        "f_relief_35_5",
+        "f_prob_50_1",
+        "f_tdm_50_1",
+        "f_relief_50_1",
+        "f_prob_50_3",
+        "f_tdm_50_3",
+        "f_relief_50_3",
+        "f_prob_50_5",
+        "f_tdm_50_5",
+        "f_relief_50_5",
+        "f_prob_60_1",
+        "f_tdm_60_1",
+        "f_relief_60_1",
+        "f_prob_60_3",
+        "f_tdm_60_3",
+        "f_relief_60_3",
+        "f_prob_60_5",
+        "f_tdm_60_5",
+        "f_relief_60_5",
+        "f_prob_120_1",
+        "f_tdm_120_1",
+        "f_relief_120_1",
+        "f_prob_120_3",
+        "f_tdm_120_3",
+        "f_relief_120_3",
+        "f_prob_120_5",
+        "f_tdm_120_5",
+        "f_relief_120_5"
+      ],
+      "observed_consumers": [
+        "batch15.d2_process_and_geometry",
+        "WO-INC-01 W (full)"
+      ],
+      "dependencies_and_overlap": "ATR14单线快速复刻，与CTX-F重复，5/5退化不进有效列",
+      "proposed_disposition": "仅显式对照。不得剪枝开放路线"
+    },
+    "HINGE.stack": {
+      "call": "hinged_role_tube.role_stack",
+      "columns": [
+        "lead",
+        "hinge",
+        "rails",
+        "fb3",
+        "pairs",
+        "slot"
+      ],
+      "observed_consumers": [
+        "hinged_tube_review"
+      ],
+      "dependencies_and_overlap": "自由选择/触发/否决/槽位含F，指定candidate_pair跳过E；单触发线的hinge取下一档",
+      "proposed_disposition": "可解释对照，禁止进入无F基线"
+    }
+  }
+}

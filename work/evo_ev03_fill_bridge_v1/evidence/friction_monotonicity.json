@@ -1,0 +1,284 @@
+{
+  "mode_1_fixed_path": {
+    "by_slippage": {
+      "0t": {
+        "end_equity_cny": "1606738.8120",
+        "fee_cny": "177361.1880",
+        "gross_pnl_cny": "784100.0",
+        "net_pnl_cny": "606738.8120",
+        "slip_cny": "0.0",
+        "total_cost_cny": "177361.1880"
+      },
+      "1t": {
+        "end_equity_cny": "1112908.8120",
+        "fee_cny": "177361.1880",
+        "gross_pnl_cny": "784100.0",
+        "net_pnl_cny": "112908.8120",
+        "slip_cny": "493830.0",
+        "total_cost_cny": "671191.1880"
+      },
+      "2t": {
+        "end_equity_cny": "619078.8120",
+        "fee_cny": "177361.1880",
+        "gross_pnl_cny": "784100.0",
+        "net_pnl_cny": "-380921.1880",
+        "slip_cny": "987660.0",
+        "total_cost_cny": "1165021.1880"
+      }
+    },
+    "delta_net_pnl_0t_to_1t_cny": "-493830.0000",
+    "delta_net_pnl_1t_to_2t_cny": "-493830.0000",
+    "mode": "MODE_1_FIXED_ORDER_AND_FILL_PATH",
+    "n_trades": 6425,
+    "passed": true,
+    "per_trade_cost_monotonic_violations": 0,
+    "per_trade_pnl_monotonic_violations": 0,
+    "strict_pnl_0t_gt_1t_gt_2t": true
+  },
+  "mode_2_closed_loop": {
+    "all_three_closed_loop_ledgers_conserved": true,
+    "by_slippage": {
+      "0t": {
+        "conservation_passed": true,
+        "end_equity_cny": "1662171.4132",
+        "n_trades": 6803,
+        "realized_net_pnl_cny": "662171.4132",
+        "rej_size_lt_1_lot": 2246,
+        "total_fee_cny": "236448.5868",
+        "total_slip_cny": "0.0"
+      },
+      "1t": {
+        "conservation_passed": true,
+        "end_equity_cny": "1112908.8120",
+        "n_trades": 6425,
+        "realized_net_pnl_cny": "112908.8120",
+        "rej_size_lt_1_lot": 3996,
+        "total_fee_cny": "177361.1880",
+        "total_slip_cny": "493830.0"
+      },
+      "2t": {
+        "conservation_passed": true,
+        "end_equity_cny": "528979.9676",
+        "n_trades": 5817,
+        "realized_net_pnl_cny": "-471020.0324",
+        "rej_size_lt_1_lot": 6699,
+        "total_fee_cny": "120330.0324",
+        "total_slip_cny": "650060.0"
+      }
+    },
+    "end_equity_strictly_0t_gt_1t_gt_2t": true,
+    "mode": "MODE_2_FULL_CLOSED_LOOP_DYNAMIC_REPLAY",
+    "pairwise_divergence": {
+      "0t_to_1t": {
+        "decomposition_residual_cny": "0.0000",
+        "direct_friction_delta_mode1_cny": "-493830.0000",
+        "n_trades_0t": 6803,
+        "n_trades_1t": 6425,
+        "only_in_0t_count": 735,
+        "only_in_1t_count": 357,
+        "pair": "0t_to_1t",
+        "path_divergence_delta_cny": "-55432.6012",
+        "rej_size_lt_1_lot_0t": 2246,
+        "rej_size_lt_1_lot_1t": 3996,
+        "same_entry_lot_changed_count": 4306,
+        "same_entry_same_lot_count": 1762,
+        "sample_lot_changed": [
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|240m|1573484400|1",
+            "lots_0t": 2,
+            "lots_1t": 1,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|240m|1574851500|1",
+            "lots_0t": 3,
+            "lots_1t": 2,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1564999200|1",
+            "lots_0t": 12,
+            "lots_1t": 9,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1565343000|1",
+            "lots_0t": 7,
+            "lots_1t": 5,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1565391600|1",
+            "lots_0t": 5,
+            "lots_1t": 4,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1568237400|-1",
+            "lots_0t": 11,
+            "lots_1t": 8,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1569367800|-1",
+            "lots_0t": 8,
+            "lots_1t": 6,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1569591900|-1",
+            "lots_0t": 7,
+            "lots_1t": 5,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1569619800|-1",
+            "lots_0t": 6,
+            "lots_1t": 4,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1571220000|-1",
+            "lots_0t": 8,
+            "lots_1t": 6,
+            "symbol": "CZCE.OI"
+          }
+        ],
+        "sample_only_in_0t": [
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|240m|1596021300|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|240m|1596726000|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|30m|1596812400|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|240m|1635506100|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI205|240m|1645801200|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI209|240m|1656687600|-1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI209|240m|1657638000|-1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI209|240m|1657897200|-1",
+          "A2_SB1_MainTF|CZCE.SA|CZCE.SA201|240m|1633014000|1",
+          "A2_SB1_MainTF|CZCE.SA|CZCE.SA201|240m|1633950900|1"
+        ],
+        "sample_only_in_1t": [
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|30m|1596447000|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|30m|1596465900|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|30m|1596706200|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|30m|1596725100|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|30m|1596809700|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|240m|1635938100|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|60m|1635847200|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI205|30m|1646256600|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI205|60m|1646133300|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI209|240m|1656933300|-1"
+        ],
+        "total_diverged_events_count": 5398,
+        "total_net_pnl_delta_cny": "-549262.6012",
+        "trade_count_delta": -378
+      },
+      "1t_to_2t": {
+        "decomposition_residual_cny": "0.0000",
+        "direct_friction_delta_mode1_cny": "-493830.0000",
+        "n_trades_1t": 6425,
+        "n_trades_2t": 5817,
+        "only_in_1t_count": 1014,
+        "only_in_2t_count": 406,
+        "pair": "1t_to_2t",
+        "path_divergence_delta_cny": "-90098.8444",
+        "rej_size_lt_1_lot_1t": 3996,
+        "rej_size_lt_1_lot_2t": 6699,
+        "same_entry_lot_changed_count": 3884,
+        "same_entry_same_lot_count": 1527,
+        "sample_lot_changed": [
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|240m|1565881200|1",
+            "lots_1t": 2,
+            "lots_2t": 1,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|240m|1566816300|1",
+            "lots_1t": 2,
+            "lots_2t": 1,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1564999200|1",
+            "lots_1t": 9,
+            "lots_2t": 7,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1565343000|1",
+            "lots_1t": 5,
+            "lots_2t": 4,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1565391600|1",
+            "lots_1t": 4,
+            "lots_2t": 3,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1568237400|-1",
+            "lots_1t": 8,
+            "lots_2t": 7,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1569367800|-1",
+            "lots_1t": 6,
+            "lots_2t": 5,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1569591900|-1",
+            "lots_1t": 5,
+            "lots_2t": 4,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1571220000|-1",
+            "lots_1t": 6,
+            "lots_2t": 5,
+            "symbol": "CZCE.OI"
+          },
+          {
+            "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI001|30m|1572002100|1",
+            "lots_1t": 6,
+            "lots_2t": 5,
+            "symbol": "CZCE.OI"
+          }
+        ],
+        "sample_only_in_1t": [
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI009|240m|1597317300|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI101|30m|1598885100|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI101|60m|1598954400|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI105|240m|1614856500|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI105|240m|1615288500|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|240m|1629817200|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|240m|1632927600|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|240m|1635174000|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|240m|1635938100|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|30m|1633685400|1"
+        ],
+        "sample_only_in_2t": [
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI101|60m|1598872500|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI101|60m|1599127200|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI105|60m|1614981600|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI105|60m|1615288500|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|30m|1633705200|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|30m|1634134500|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|60m|1629842400|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|60m|1633014000|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|60m|1634310000|1",
+          "A2_SB1_MainTF|CZCE.OI|CZCE.OI201|60m|1635199200|1"
+        ],
+        "total_diverged_events_count": 5304,
+        "total_net_pnl_delta_cny": "-583928.8444",
+        "trade_count_delta": -608
+      }
+    },
+    "passed": true,
+    "path_divergence_observed": true
+  },
+  "passed": true,
+  "schema_version": "EV03_FRICTION_MONOTONICITY_V1"
+}

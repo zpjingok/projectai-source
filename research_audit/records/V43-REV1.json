@@ -1,0 +1,53 @@
+{
+  "indexed_utc": "2026-12-20T12:35:39.156082+00:00",
+  "record": {
+    "commit": "fc367d828fcbef5b04a7c5053d297db006a042cf",
+    "components": [
+      "v43_spa_adapter@v2_fc367d82",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "CAL-REV1.v3": "承接 D1.2.1 治理基线 03ccc056 与规范化封装标准",
+      "EV37": "静态审计 EV37 29 卡 32 槽位元数据，判定缺失完整臂清单 K",
+      "P55": "静态核对 P55 中旧版 V43 适配器契约"
+    },
+    "evidence": {
+      "work/evo_v43_rev1_v1/ARTIFACT_MANIFEST.json": "1f50d2bf60cc1c8e8d05b6cd51ce78853413d68241d57b6b173d54e4eb6fa1bd",
+      "work/evo_v43_rev1_v1/DELIVERY.json": "34792ca2f83ea3b0deac76eb72585eeb61a42065f99c1f1cceb3ca333f3ce234",
+      "work/evo_v43_rev1_v1/INDEPENDENT_REVIEW_LOCAL.md": "548626c620d0170787d4e595a8792c34cb7f356b77796a517d57b21df4e2941c",
+      "work/evo_v43_rev1_v1/REDTEAM_PRIOR_SEAL.json": "6d6da0daa6311fe3236e8bcd0fe9d7f94086b59cd6ff45f18573e0bf9b8ee01b",
+      "work/evo_v43_rev1_v1/REPORT.md": "b97b8b85ac74431f2fb2abf2abedda76b0d0d9ba894d264ae43893eb59d3cc2f",
+      "work/evo_v43_rev1_v1/SCOPE.json": "0c04cf347dc76c0d27181b08b3915d0b1cf1a48f7b8662717f9c83cd9f577357",
+      "work/evo_v43_rev1_v1/commands.txt": "d8b1673250f097ba327b9e2ca214d12af7b7c54dd409a9b5ffde64df19e0561d",
+      "work/evo_v43_rev1_v1/contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+      "work/evo_v43_rev1_v1/contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_v43_rev1_v1/evidence/audit.json": "375b4443ba39f6261a71daa593df6777e1f9d798a0770a9ce8befe8d46647402",
+      "work/evo_v43_rev1_v1/evidence/checks.json": "8daa84d3539b8bce51165c42f691e93496649606e34619539243de5f7872267b",
+      "work/evo_v43_rev1_v1/evidence/summary.json": "0b080dda6cc8757e53b2da2e677bb6a5db9e9ed3dc398dcbcfb714215b537b9f"
+    },
+    "id": "V43-REV1",
+    "rationale": "按全滞后核方差与 Decimal 基准验证 V43 SPA 适配器 v2 (<1e-12 误差、防幸存者偏差与正值常数拦截)；同时审计 EV37 29 卡 32 槽位元数据，认定现有元数据无法证明完整试次与臂总数 K，依法判 HOLD_MISSING_TRIAL_ARM_INVENTORY。",
+    "reasons": [
+      "DATA_LIMITED"
+    ],
+    "replay": {
+      "alternatives": "拒绝在 K 不可证时虚构有效试次数，诚实挂起 HOLD_MISSING_TRIAL_ARM_INVENTORY",
+      "authorization": "ZPJ 单次正式施工授权 LC5-EVO-D1.2.1 V43-REV1 (见 DELIVERY.json & 本地 AUTHORIZATION.md)",
+      "code_version": "fc367d828fcbef5b04a7c5053d297db006a042cf (父提交 03ccc056)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test ; python3 -I -B -m unittest discover -s tests -v",
+      "data_cutoff": "基线父提交 03ccc0567eedb54b70c8c1f445a52cd4004923ff; 0 市场行情访问",
+      "data_version": "S 域合成流 + EV37 只读元数据 + P55 静态核对; 0 真实成交序列读取",
+      "dependencies_lock": "NA (Python 3.9.6 纯标准库, 0 第三方依赖)",
+      "environment": "macOS Darwin arm64; Python 3.9.6 (-I -B, 见 evidence/audit.json & INDEPENDENT_REVIEW_LOCAL.md)",
+      "model_versions": "spa_adapter=v43_spa_adapter_v2; builder_platform=Codex+Subagents, cloud_verifier=Gemini (精确 build UNKNOWN)",
+      "parameters": "全滞后核方差、Decimal 参照 <1e-12、空分区无 p 值、正值常数阻断 (见 REPORT.md & DELIVERY.json)",
+      "seeds": "seed=20261216 (见本机 PROTOCOL.json 与 evidence/summary.json)"
+    },
+    "review": "本地零上下文红队 PASS_SYNTHETIC_TOOL_ONLY (双干净目录重放 + ULP 探针 + 篡改测试) + 云端 Gemini 接受合成工具层 (见 NOW.md 提交 2f4144a2)。",
+    "science": "HOLD_MISSING_TRIAL_ARM_INVENTORY (K=null; 0_REAL_TRADE_SERIES_READ; SYNTHETIC_TOOL_ONLY)",
+    "scope": "LC5-EVO-D1.2.1 / V43-REV1 全滞后 SPA 方差合成工具验真与 EV37 试次臂清单审计",
+    "verdict": "ACCEPTED(V43-REV1, SYNTHETIC_TOOL_ONLY)"
+  },
+  "sha256": "5d65f805dca6890d7db4622b0c8c4d2d1abe61b7be32bb9d0e4463b5fe5af8be",
+  "version": 1
+}

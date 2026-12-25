@@ -1,0 +1,1309 @@
+{
+  "core_module_parameter_budget_rule": "<= 5 explicit core free parameters per new CORE.* module (AGENTS.md Iron Law #4)",
+  "legacy_assets_parameter_counts": [
+    {
+      "asset_id": "LEGACY.BASE30.EXACT_MATH",
+      "parameter_count": 2,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (PRICE_SCALE=10000, 11 MA periods)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.BASE30.ME_ENGINE",
+      "parameter_count": 5,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (D1.3 §7.1 & §8 frozen ME profile)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.BASE30.SESSION_AGG",
+      "parameter_count": 2,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (tf_minutes, sub_minutes)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.BASE30.TIME_BLOCKS",
+      "parameter_count": 1,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (window grid 3/5/10/20/30)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.BASE30.MATURITY_INDEX",
+      "parameter_count": 2,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (horizon grid + purge buffer 4)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.BASE30.D10_LOADER",
+      "parameter_count": 2,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (D_CUTOFF_UTC_SEC, PRICE_SCALE=10000)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.POOL30.L2_KINEMATICS",
+      "parameter_count": 3,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (11 MAs, ATR60, A-push D>=1.0 & ER8>=0.50)",
+      "strategy_coupling": "LOW (eval_b_fan_and_separation embeds L-Stage2 fan score thresholds)"
+    },
+    {
+      "asset_id": "LEGACY.POOL30.L2_FSM",
+      "parameter_count": 4,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (PUSH_WINDOW=8, PULLBACK_MAX_BARS=8, COMMON_ANCHOR_AGE=4, H=8)",
+      "strategy_coupling": "HIGH (hypothesis-specific L-Stage2 AGE4 candidate generator)"
+    },
+    {
+      "asset_id": "LEGACY.POOL30.L2_FEATURES",
+      "parameter_count": 4,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (POOL30 §6-§7)",
+      "strategy_coupling": "MEDIUM (anchored on L-Stage2 pullback [s0..t] & 8-channel Z)"
+    },
+    {
+      "asset_id": "LEGACY.POOL30.ALARM_REPLAY",
+      "parameter_count": 1,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (alarm budget q in {0.10, 0.20, 0.30})",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.CAL30.V2_ENGINE",
+      "parameter_count": 3,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (C_GRID, B=20000, alpha=0.025)",
+      "strategy_coupling": "LOW (ARM_COL_INDICES pinned to X_67)"
+    },
+    {
+      "asset_id": "LEGACY.CAL30.WILSON_GATES",
+      "parameter_count": 1,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (z=1.95996398454)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.STEP3A.FIRST_PASSAGE",
+      "parameter_count": 3,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (u=1.0, d=1.0, H=8)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.STEP3A.STAGE_A_GUARD",
+      "parameter_count": 0,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (Wilder 14, k_sm=0.10p, h_p=0.25p)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.FSM_01",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (dip_ord<=1, k_step=p_sub, eps=1e-7*atr)",
+      "strategy_coupling": "MEDIUM (embeds strategy permission states & box_ma_comp coil veto)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_02",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (max_age_p=1.50, bsr deltas <=35/<=50/<=20)",
+      "strategy_coupling": "MEDIUM (hardcodes ~is_coil gate and 2 preferred cascade orderings)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_03",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (Orbit2035Params, CONFIRM_BARS=2, micro-kiss bridge)",
+      "strategy_coupling": "MEDIUM (bundles 4-layer trend tiering & exit warn states)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_04",
+      "parameter_count": 1,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (min_tier=1)",
+      "strategy_coupling": "LOW (pure boolean tier aggregation)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_05",
+      "parameter_count": 9,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (theta_pk=0.85, ret_ratio<=0.55/0.65, Q_pre<=0.15/0.25, vf<=0.45*vs, virgin exemption)",
+      "strategy_coupling": "HIGH (encodes S-curve carrier-pair veto routing and Virgin-Wave0 exemption rules)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_06",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (min_peak=0.35, min_drop=0.25/0.35, pk_ratio<0.60/0.85)",
+      "strategy_coupling": "MEDIUM (Formulation B mixes K0_CHOP exit/entry diagnostics)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_07",
+      "parameter_count": 12,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (ut_max>=0.85, rho_v in [-0.65,0.22], ma_ret<0.35, duration bounds)",
+      "strategy_coupling": "MEDIUM (hardcodes 12 empirical S-confirmation thresholds & anti-echo filter)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_08",
+      "parameter_count": 0,
+      "parameter_provenance": "GEOMETRIC_IDENTICAL",
+      "strategy_coupling": "NONE (good-K thresholds 0.62/0.30 live in distiller wrapper, not bar_geometry)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_09",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (BoxMACompParams: window=40, min_coil_streak=3, b60<=1.65)",
+      "strategy_coupling": "LOW (pure structural coil/breakout state)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_10",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (gap>=0.80, bar1_share>=0.70, dc>=2.80/3.15, vk3>=1.00)",
+      "strategy_coupling": "HIGH (emits climax_ma3_exit_sig exit action signal inside regime module)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_11",
+      "parameter_count": 10,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (1.5 ATR corridor, g20_35>=0.45, v20<=0.04)",
+      "strategy_coupling": "HIGH (outputs SameBan / AllBan / Allow policy labels)"
+    },
+    {
+      "asset_id": "LEGACY.FSM_12",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (alpha>=0.32/0.25, opp_min<=-0.25, max_age_p=1.50)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_LINE_PRIMITIVE",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (ub>=0.22, ut>=0.15, al>=-1.20, 0.45*pk, overfast>2.20)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.WQP_V1_CORE",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (Run 138/141 Char1_v2 thresholds)",
+      "strategy_coupling": "MEDIUM (bundles WQP3_PINCH_EXHAUSTED entry veto / exit tighten thresholds)"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_CASCADE_V3",
+      "parameter_count": 14,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (Run 248/249/256/257 multi-stage thresholds & hysteresis [0.08, 0.15])",
+      "strategy_coupling": "HIGH (directly routes strategy entry tiers T1/T2/T2.5/T3/CS6 and suppresses box-coil)"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_DEDUCTION_CATCHUP",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.IN_TREND_S_FSM",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH (outputs T1/T2 quality tiers consumed by scurve_evolved_v2)"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V5",
+      "parameter_count": 9,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (defect mask bitfields & premature guard)",
+      "strategy_coupling": "HIGH (directly encodes route selection & defect veto bits)"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FLOW_FLUENCY",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.TWIN_MA_FLOOR",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA60120_BRIDGE",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (u60>=0.15 zero-braid bridge)",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MACRO_SLOW_ARC",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.STAIRCASE_COMB",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.WAVE1_DEDUCTION",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SINGLE_MA_SCURVE",
+      "parameter_count": 11,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (16-sample law thresholds + 0.10*ATR14 SL)",
+      "strategy_coupling": "HIGH (bundles entry trigger, cooldown dedup, and sl_price calculation)"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V2",
+      "parameter_count": 10,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (Gate12 Evo12 F-170 multi-tier routing)",
+      "strategy_coupling": "VERY_HIGH (multi-track entry union + priority + tiering + cooldown)"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_EVO3_V2",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "VERY_HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V2",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V2",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V2",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.ELASTIC_SNAPBACK",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.MA5_UNIFIED_EXHAUST_FSM",
+      "parameter_count": 40,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (Run 188 40-parameter config)",
+      "strategy_coupling": "MEDIUM (decoupled from trade loop but heavily parameterized for 5-10 exhaust)"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V2",
+      "parameter_count": 12,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "VERY_HIGH (requires entry price, R stop distance, and position state)"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V3",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE (Run 270 F-215)",
+      "strategy_coupling": "VERY_HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.CLIMAX_MA3_EXIT_V2",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "VERY_HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.PARABOLIC_DANGER_K",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.WAVE2_DECAY_EXIT",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.CASCADE_V3_SWING",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_DESIGN_2025_2026 (Run 257 F-202)",
+      "strategy_coupling": "COMPLETE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_ROUTED",
+      "parameter_count": 9,
+      "parameter_provenance": "EMPIRICAL_DESIGN_2025_2026",
+      "strategy_coupling": "COMPLETE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.HIGHWR_EVO3_DUALSPEED",
+      "parameter_count": 10,
+      "parameter_provenance": "EMPIRICAL_DESIGN_2025_2026",
+      "strategy_coupling": "COMPLETE_STRATEGY_RECIPE"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.DISTILLER_REGISTRY",
+      "parameter_count": 6,
+      "parameter_provenance": "CONSTITUTIONAL_LEGACY_SOP_V3_1",
+      "strategy_coupling": "VERY_HIGH (ternary role mapping positive/veto + Stage 2 PnL distillation)"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.WIDE_CONTEXT_84D",
+      "parameter_count": 12,
+      "parameter_provenance": "EMPIRICAL_LEGACY_SOP_V3_4 (7x12 weights, elastic penalty 0.05, clip bounds)",
+      "strategy_coupling": "MEDIUM (3-line fms triad assumption & seed phase envelope)"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.SAMPLE_LOADER",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_SOP_V3_1",
+      "strategy_coupling": "HIGH (fms strategy registry & shadow ledger parsing)"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.SEED_FAST_QUERY",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_SOP_V3_1",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.LIVE_BAR_SCANNER",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_SOP_V3_4",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.DATA_GUARD",
+      "parameter_count": 2,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (Split v2 cutoff & Shanghai offset 28800)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.CUSUM_CHANGEPOINT",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW (breakout probe is pure OHLC; decay exit couples to profit >= 1.5R)"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.WRC_LEDGER_GATE",
+      "parameter_count": 3,
+      "parameter_provenance": "CONSTITUTIONAL_FREEZE (SOP v3.3 WRC/SPA)",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.SELF_LEARNER.REGIME_EXIT_ROUTER",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "VERY_HIGH"
+    },
+    {
+      "asset_id": "LEGACY.DIAGNOSTICS.AUTO_XRAY_ABCD",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.DIAGNOSTICS.SCURVE_MASK_XRAY",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.STRAT_V2.SAMPLE_INTAKE",
+      "parameter_count": 2,
+      "parameter_provenance": "EMPIRICAL_LEGACY_UI_TOOL",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRAT_V2.EXIT_DECELERATION_V0",
+      "parameter_count": 2,
+      "parameter_provenance": "PROTOTYPE_SCRIPT",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.BIG_MA_BACKGROUND_V1",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.BIG_MA_BACKGROUND_V2",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.CLIMAX_ORBIT_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.DISTILLED_PRESETS_V1",
+      "parameter_count": 12,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.EARLY_ARC_PRE_CROSS_V1",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FAST_MA_OVERTAKE_STALL_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_KLINE",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FLOW_FLUENCY_MA",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FOREFRONT_MA_SYNC_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V1",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.FRESH_SLOW_ARC_V2",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH (regimes->entries layering inversion)"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_CONSEC_K",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_FRACTAL",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_FRACTAL_SEQ",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_PULLBACK_GOODK_SEQ",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_SINGLE_K",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_TREND_K",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.KLINE_TWO_BAR_K",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA102035_REL_5060_ACCEL",
+      "parameter_count": 10,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA2035_ORBIT_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA355060_CONDUCTION_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM (regimes->exits layering inversion)"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA355060_ORBIT_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA5060_DYNAMIC_SUPPORT_V1",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM (regimes->exits layering inversion)"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_CASCADE_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MA_CASCADE_V2",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MACRO_CONTEXT_V1",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MESO_WAVE_EVOLUTION_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_DACB_AUDIT",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO12_AUDIT",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_EVO_STEPA_AUDIT",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE12_V3_AUDIT",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE1_SAMPLES_CHECK",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GATE2_BIGSTAGE_AUDIT",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_GENTLE_V4_PROBE",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_MACRO_TF_SCANNER",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V1",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V2",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V3",
+      "parameter_count": 10,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.MULTI_MA_S_V4",
+      "parameter_count": 10,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.ORBIT102035_MA3_PIERCE_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.POCKET_DROP_S_GATE12_AUDIT",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.POCKET_DROP_S_V1",
+      "parameter_count": 10,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.RAIL_DEEP_SQUAT_ARC_V1",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.RIVER_CONTEXT",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.SCURVE_ENTRY_GATES_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH (regimes->exits layering inversion + entry filter)"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.SEQ_ARC_CASCADE_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.TURTLE_SOUP_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.TURTLE_SOUP_V2",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.REGIMES.TURTLE_SOUP_V3",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GOODK_V1_CORE",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "LOW"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.INFLIGHT_CURV_RAINBOW_V1",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V1",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA2035_WEDGE_PULLBACK_V2",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA_V4_5_THREE_LINE_S_RELAY",
+      "parameter_count": 77,
+      "parameter_provenance": "LEGACY_OVERPARAMETERIZED_77_PARAMS",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA_V4_7_LEGACY_OVERFITTED",
+      "parameter_count": 84,
+      "parameter_provenance": "LEGACY_OVERFITTED_84_PARAMS",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MA_V4_7_POST_SCORER",
+      "parameter_count": 12,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.MIDTREND_FAST_S_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.ORBIT2035_LEAD_REENTRY_V1",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.RAIL_TOUCH_GOODK_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_C8_MACRO_OR_C2",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH (bundles C8/C2 entry OR routing + unified stop)"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GEMINI_1020_COUPLED_RAW",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GEMINI_1020_COUPLED_PACK",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GEMINI_1020_BENCHMARK_CLI",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.GEMINI_1020_SCANNER",
+      "parameter_count": 9,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_EVO3_V1",
+      "parameter_count": 9,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_EVOLVED_V1",
+      "parameter_count": 9,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V1_CORE",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V1_RELAY_SCORER",
+      "parameter_count": 12,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V2_CORE",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V2_DUAL_TRACK",
+      "parameter_count": 14,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V3_UNIFIED",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SCURVE_V4_7_RELAY_V3",
+      "parameter_count": 84,
+      "parameter_provenance": "LEGACY_OVERFITTED_84_PARAMS",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.SB1_TREND_PULLBACK",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.ENTRIES.STEEP_CORRIDOR_SYNC_V1",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.CLIMAX_MA3_EXIT_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V1",
+      "parameter_count": 8,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.DUALSPEED_EXIT_V2",
+      "parameter_count": 9,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.FAST_SCALP_EXIT_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.MA5_EXHAUST_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.MA_SPOON_V1_1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.MEANREV_TARGET_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.ORBIT_RAIL_EXIT_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V1",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.SCURVE_TIER_ROUTED_V2",
+      "parameter_count": 7,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.SCURVE_TRAJ_RIVER_V1",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.EXITS.STEP_BE_CH3",
+      "parameter_count": 11,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.TEMPLATE_RECIPE",
+      "parameter_count": 0,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "NONE"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.CASCADE_V2_FS3_CORE",
+      "parameter_count": 6,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.CASCADE_V2_P3_FS3_SWING",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.HIGHWR_EVO3_DS4_V1",
+      "parameter_count": 2,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.HIGHWR_ROUTED_V2_X0_V1",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MA2035_WEDGE_PULLBACK_V1",
+      "parameter_count": 2,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MA_LEGO_ARC60_LINE35_S20",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "MEDIUM"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ORX6",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_ROUTED_RTG",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MIDTREND_CASCADE_V2_STAGE_SPEC",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.MIDTREND_ORBIT_STACK_S_V1",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.ORBIT2035_LEAD_REENTRY_X0_V1",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_C8_3M_EARLY_CLIMAX_V1",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_CLIMAX_ORBIT_ROUTED_V1",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_FULL_ROUTED_V1",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_GOLD_AIT_V1",
+      "parameter_count": 1,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVO2_GOLD_AIT_V2",
+      "parameter_count": 2,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_EVOLVED_V2_ROUTED_V1",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_V2_T1_5_10_20_E3",
+      "parameter_count": 4,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SCURVE_V3_C8_NON_V2_V1",
+      "parameter_count": 3,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    },
+    {
+      "asset_id": "LEGACY.STRATEGIES.SMALLTF_CASCADE_V2_W1_SUBLEDGER",
+      "parameter_count": 5,
+      "parameter_provenance": "EMPIRICAL_LEGACY_RULE",
+      "strategy_coupling": "HIGH"
+    }
+  ],
+  "new_core_modules_parameter_ledger": [
+    {
+      "core_free_parameter_count": 2,
+      "module": "CORE.MA_KINEMATICS",
+      "parameters": [
+        {
+          "name": "ma_periods",
+          "provenance": "CONSTITUTIONAL_FREEZE",
+          "value": [
+            3,
+            5,
+            10,
+            20,
+            35,
+            50,
+            60,
+            120,
+            168,
+            300,
+            600
+          ]
+        },
+        {
+          "name": "vol_denom_period",
+          "provenance": "CONSTITUTIONAL_FREEZE (ATR60_raw)",
+          "value": 60
+        }
+      ],
+      "within_cap_5": true
+    },
+    {
+      "core_free_parameter_count": 3,
+      "module": "CORE.MA_CONTRIBUTION",
+      "parameters": [
+        {
+          "name": "ma_periods",
+          "provenance": "CONSTITUTIONAL_FREEZE",
+          "value": [
+            3,
+            5,
+            10,
+            20,
+            35,
+            50,
+            60,
+            120,
+            168,
+            300,
+            600
+          ]
+        },
+        {
+          "name": "vol_denom_period",
+          "provenance": "CONSTITUTIONAL_FREEZE (ATR60_raw)",
+          "value": 60
+        },
+        {
+          "name": "anchor_mode",
+          "provenance": "R14_FROZEN_POLICY",
+          "value": [
+            "FIXED_CAUSAL_K",
+            "RUNNING_TROUGH_ASOF"
+          ]
+        }
+      ],
+      "within_cap_5": true
+    },
+    {
+      "core_free_parameter_count": 2,
+      "module": "CORE.MA_RELATION",
+      "parameters": [
+        {
+          "name": "authorized_pairs_10",
+          "provenance": "CONSTITUTIONAL_FREEZE (10 adjacent pairs only; 55-pair free search forbidden)",
+          "value": [
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              10,
+              20
+            ],
+            [
+              20,
+              35
+            ],
+            [
+              35,
+              50
+            ],
+            [
+              50,
+              60
+            ],
+            [
+              60,
+              120
+            ],
+            [
+              120,
+              168
+            ],
+            [
+              168,
+              300
+            ],
+            [
+              300,
+              600
+            ]
+          ]
+        },
+        {
+          "name": "vol_denom_period",
+          "provenance": "CONSTITUTIONAL_FREEZE (ATR60_raw)",
+          "value": 60
+        }
+      ],
+      "within_cap_5": true
+    },
+    {
+      "core_free_parameter_count": 2,
+      "module": "CORE.TEMPORAL_EVENTS",
+      "parameters": [
+        {
+          "name": "weaken_threshold_int",
+          "provenance": "ZERO_FREE_THRESHOLD (directed slope <= 0 weakens, > 0 recovers)",
+          "value": 0
+        },
+        {
+          "name": "ma_periods",
+          "provenance": "CONSTITUTIONAL_FREEZE",
+          "value": [
+            3,
+            5,
+            10,
+            20,
+            35,
+            50,
+            60,
+            120,
+            168,
+            300,
+            600
+          ]
+        }
+      ],
+      "within_cap_5": true
+    },
+    {
+      "core_free_parameter_count": 2,
+      "module": "CORE.PRICE_PATH_MINIMAL",
+      "parameters": [
+        {
+          "name": "horizon_grid_matched_to_ma",
+          "provenance": "HORIZON_MATCHED_P1_CONTROL",
+          "value": [
+            3,
+            5,
+            10,
+            20,
+            35,
+            60
+          ]
+        },
+        {
+          "name": "vol_denom_period",
+          "provenance": "CONSTITUTIONAL_FREEZE (ATR60_raw)",
+          "value": 60
+        }
+      ],
+      "within_cap_5": true
+    },
+    {
+      "core_free_parameter_count": 1,
+      "module": "CORE.FAN_STRUCTURE",
+      "parameters": [
+        {
+          "name": "five_layer_partition",
+          "provenance": "CONSTITUTIONAL_FREEZE (read-only non-gating)",
+          "value": {
+            "L0": [
+              3,
+              5,
+              10
+            ],
+            "L1": [
+              20,
+              35
+            ],
+            "L2": [
+              50,
+              60
+            ],
+            "L3": [
+              120,
+              168
+            ],
+            "L4": [
+              300,
+              600
+            ]
+          }
+        }
+      ],
+      "within_cap_5": true
+    },
+    {
+      "core_free_parameter_count": 5,
+      "module": "CORE.MARKET_ACTIVITY",
+      "parameters": [
+        {
+          "name": "me_local_k",
+          "provenance": "BASE30_FROZEN_ME",
+          "value": 5
+        },
+        {
+          "name": "me_bg_b",
+          "provenance": "BASE30_FROZEN_ME",
+          "value": 80
+        },
+        {
+          "name": "me_active_bg_min",
+          "provenance": "BASE30_FROZEN_ME",
+          "value": "3/5 (0.60)"
+        },
+        {
+          "name": "me_local_bg_ratio_max",
+          "provenance": "BASE30_FROZEN_ME",
+          "value": "1/2 (0.50)"
+        },
+        {
+          "name": "atr_safe_floor_params",
+          "provenance": "BASE30_FROZEN_ME (isolated from ATR60_raw)",
+          "value": "max(2*tick, 1/4*ATR14_pre_lock)"
+        }
+      ],
+      "within_cap_5": true
+    }
+  ],
+  "schema_version": "D13_FSM_INVENTORY_PARAM_INVENTORY_V1",
+  "version": "V1.1",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

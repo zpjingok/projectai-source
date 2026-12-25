@@ -1,0 +1,203 @@
+{
+  "audit_summary": {
+    "counts": {
+      "denied_attempts_blocked": 0,
+      "e01_readonly_metadata": 4,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 5,
+      "sentinel_blocked_count": 0,
+      "static_audit_readonly": 0,
+      "subprocess_allowed": 0,
+      "system_runtime": 2,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 487,
+      "whitelisted_d10_parquet": 0
+    },
+    "is_subprocess": false,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "proc_tag": "finalize_x20_handoff",
+    "repo_other_allowed": 0,
+    "total_logged_events": 498,
+    "unauthorized_production_opens": 0
+  },
+  "blocked_outer_2020_2023_evaluations": [
+    {
+      "item_id": "TRACK_B_OUTER_2020_2023_G3_UNBLINDING",
+      "status": "BLOCKED_P1_CALIBRATION_FAIL_NO_UNBLIND"
+    },
+    {
+      "item_id": "TRACK_B_OUTER_2020_2023_V1_MATCHED_RATE_EVAL",
+      "status": "BLOCKED_P1_CALIBRATION_FAIL_NO_UNBLIND"
+    },
+    {
+      "item_id": "TRACK_B_OUTER_2020_2023_D85_OUTCOMES",
+      "status": "BLOCKED_P1_CALIBRATION_FAIL_NO_UNBLIND"
+    }
+  ],
+  "g3_delta_target_atr60": 0.05,
+  "g3_p_value_placeholder": 1.0,
+  "g3_status": "P1_CALIBRATION_FAIL_NO_UNBLIND",
+  "generated_at_utc": "2026-12-18T15:35:10Z",
+  "outer_2020_2023_g3_disposition": "BLOCKED_P1_CALIBRATION_FAIL_NO_UNBLIND",
+  "outer_2020_2023_unblinded": false,
+  "p1_failure_diagnosis": {
+    "explanation": "At empirical D10 60m H32 volatility sigma=4.1494 ATR60 across N_outer=582 purged episodes (DEFF_sync=1.364), the 80%-power MDE is ~0.491 ATR60 (~9.8x delta=0.05). All 8/8 null & negative control environments cleared FP <= 126/2,000 and the MDE sanity environment cleared 1,703/2,000 >= 1,636, confirming the underpowering is genuine statistical physics rather than an engine defect.",
+    "failed_binding_envs": [
+      "X20_G3_P1_delta",
+      "X20_G3_P1_2delta"
+    ],
+    "mde_80pct_sync30d_atr60": 0.49088213957413585,
+    "mde_sanity_k_of_2000": 1703,
+    "n_outer_purged_episodes": 582,
+    "p1_2delta_k_of_2000": 239,
+    "p1_delta_k_of_2000": 152,
+    "sigma_tot_train_atr60": 4.099650296219257
+  },
+  "p1_verdict": "CALIBRATION_FAIL",
+  "p2_unblinding_authorized": false,
+  "protocol_id": "LC5-EVO-D1.2-CP4-4C-X20-HANDOFF-BRIDGE-V1",
+  "schema_version": "X20_G3_TRACK_B_SCORES_V1",
+  "track": "TRACK_B_FROZEN_BASELINE_CONTROL_A2_SB1_MAINTF_60M",
+  "train_le_2019_blind_diagnostics": {
+    "domain": "TRAIN_2016_2019_ONLY (strictly blind to 2020..2023; NOT a P2 outer evaluation)",
+    "paired_block_bootstrap_b20000_net_2t": {
+      "by_cluster_level": {
+        "episode": {
+          "analytic_cluster_se": 0.1840375301933441,
+          "bootstrap_B": 20000,
+          "bootstrap_one_sided_95_lb": -0.3633828550557839,
+          "bootstrap_p_one_sided": 0.6419179041047948,
+          "bootstrap_se": 0.18410838700590648,
+          "bootstrap_two_sided_95_ci": [
+            -0.4172727704610258,
+            0.30262083380253046
+          ],
+          "n_clusters_train": 491,
+          "point_4yr_eqw": -0.06466867457704076
+        },
+        "sym_x_30d": {
+          "analytic_cluster_se": 0.17686603557050293,
+          "bootstrap_B": 20000,
+          "bootstrap_one_sided_95_lb": -0.3526310615463311,
+          "bootstrap_p_one_sided": 0.648217589120544,
+          "bootstrap_se": 0.1738667385012538,
+          "bootstrap_two_sided_95_ci": [
+            -0.40787105008456065,
+            0.2760581303325083
+          ],
+          "n_clusters_train": 280,
+          "point_4yr_eqw": -0.06466867457704076
+        },
+        "sync_30d": {
+          "analytic_cluster_se": 0.20783105099798527,
+          "bootstrap_B": 20000,
+          "bootstrap_one_sided_95_lb": -0.39450879250155785,
+          "bootstrap_p_one_sided": 0.6211189440527973,
+          "bootstrap_se": 0.20034855008053332,
+          "bootstrap_two_sided_95_ci": [
+            -0.4628594754386443,
+            0.324164686722567
+          ],
+          "n_clusters_train": 52,
+          "point_4yr_eqw": -0.06466867457704076
+        }
+      },
+      "conservative_analytic_cluster_se": 0.20783105099798527,
+      "conservative_bootstrap_se": 0.20034855008053332,
+      "conservative_one_sided_95_lb": -0.39450879250155785,
+      "conservative_p_one_sided": 0.648217589120544,
+      "metric_col": "delta_vs_rand_net_2t",
+      "point_4yr_eqw": -0.06466867457704076,
+      "point_by_train_year": {
+        "2016": -0.39979778092150675,
+        "2017": 0.14305805271166788,
+        "2018": -0.34488668646939397,
+        "2019": 0.3429517163710698
+      }
+    },
+    "paired_block_bootstrap_b20000_world_close_zero_cost": {
+      "by_cluster_level": {
+        "episode": {
+          "analytic_cluster_se": 0.18391549920812486,
+          "bootstrap_B": 20000,
+          "bootstrap_one_sided_95_lb": -0.3552021084798472,
+          "bootstrap_p_one_sided": 0.6236688165591721,
+          "bootstrap_se": 0.18324264684214514,
+          "bootstrap_two_sided_95_ci": [
+            -0.40867894523675785,
+            0.3058447582455332
+          ],
+          "n_clusters_train": 491,
+          "point_4yr_eqw": -0.0583595417089166
+        },
+        "sym_x_30d": {
+          "analytic_cluster_se": 0.17609414724789307,
+          "bootstrap_B": 20000,
+          "bootstrap_one_sided_95_lb": -0.34787088472454547,
+          "bootstrap_p_one_sided": 0.6388680565971702,
+          "bootstrap_se": 0.17518252303470583,
+          "bootstrap_two_sided_95_ci": [
+            -0.40380205949055753,
+            0.2789570827067539
+          ],
+          "n_clusters_train": 280,
+          "point_4yr_eqw": -0.0583595417089166
+        },
+        "sync_30d": {
+          "analytic_cluster_se": 0.20560984946595584,
+          "bootstrap_B": 20000,
+          "bootstrap_one_sided_95_lb": -0.38872568236406574,
+          "bootstrap_p_one_sided": 0.6112194390280487,
+          "bootstrap_se": 0.2014526563424193,
+          "bootstrap_two_sided_95_ci": [
+            -0.45165767989791805,
+            0.33753260377496186
+          ],
+          "n_clusters_train": 52,
+          "point_4yr_eqw": -0.0583595417089166
+        }
+      },
+      "conservative_analytic_cluster_se": 0.20560984946595584,
+      "conservative_bootstrap_se": 0.2014526563424193,
+      "conservative_one_sided_95_lb": -0.38872568236406574,
+      "conservative_p_one_sided": 0.6388680565971702,
+      "metric_col": "delta_vs_rand_wc",
+      "point_4yr_eqw": -0.0583595417089166,
+      "point_by_train_year": {
+        "2016": -0.3963861360372868,
+        "2017": 0.13991187540732367,
+        "2018": -0.3347586965991678,
+        "2019": 0.3577947903934645
+      }
+    },
+    "se_methodology_note": "ADV-RT-EV16-03: Bootstrap SE (B=20,000 stratified paired cluster resampling) and analytic finite-cluster G/(G-1) sandwich SE are reported separately across episode, sym_x_30d, and sync_30d.",
+    "summary_from_episodes_manifest": {
+      "delta_r_h_net_2t_train": -0.06466867457704072,
+      "delta_r_h_wc_zero_cost_train": -0.05835954170891661,
+      "domain": "TRAIN_2016_2019_ONLY (strictly blind to 2020..2023)",
+      "mc_perm_p_train_net_2t": 0.6393606393606394,
+      "n_train_purged_episodes": 491,
+      "random_1000_mean_4yr_eqw_r_net_2t": 0.10644527678853091,
+      "random_1000_mean_4yr_eqw_r_wc_zero_cost": 0.1986252513385019,
+      "random_1000_std_4yr_eqw_r_net_2t": 0.1533484296168948,
+      "random_streams_m": 1000,
+      "seed_root": 20261216,
+      "track_b_4yr_eqw_r_net_2t": 0.041776602211490196,
+      "track_b_4yr_eqw_r_wc_zero_cost": 0.1402657096295853,
+      "v1_inner_oof_matched_rate_control": {
+        "delta_track_b_minus_v1_r_net_2t": 0.06766383276263443,
+        "domain": "TRAIN_INNER_OOF_2018_2019_ONLY (strictly blind to 2020..2023)",
+        "n_episodes_track_b_1819": 246,
+        "n_episodes_v1_matched_1819": 246,
+        "track_b_2yr_eqw_r_net_2t": 0.00654414283836402,
+        "track_b_2yr_eqw_r_wc": 0.12356091279083305,
+        "v1_matched_2yr_eqw_r_net_2t": -0.061119689924270415,
+        "v1_matched_2yr_eqw_r_wc": 0.03752231184801258
+      }
+    }
+  }
+}

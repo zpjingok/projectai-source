@@ -1,0 +1,158 @@
+{
+  "bruteforce_parity_mismatch_total": 0,
+  "classes": {
+    "S01": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "直线上涨",
+      "notes": "All 4 scales lock exact analytical t_init, right-censored at n-1, MaxDD=0, ER=1",
+      "passed": 20
+    },
+    "S02": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "直线下跌(严格镜像)",
+      "notes": "Bit-exact mirror against S01 across all 4 scales",
+      "passed": 20
+    },
+    "S03": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "先涨后跌",
+      "notes": "Exact UNCENSORED peak D and trough F with analytical confirmation bars across all 4 scales",
+      "passed": 20
+    },
+    "S04": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "先跌后涨(镜像)",
+      "notes": "Bit-exact mirror of S03 across all 4 scales",
+      "passed": 20
+    },
+    "S05": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "阶梯上涨(宏观+子波)",
+      "notes": "Exact §4 multi-scale nesting: W1-M gets all sub-waves, W1-L gets unbroken A->D, W1-XL right-censored",
+      "passed": 20
+    },
+    "S06": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "阶梯下跌(镜像)",
+      "notes": "Bit-exact mirror of S05 across all 4 scales",
+      "passed": 20
+    },
+    "S07": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "浅回调再推进",
+      "notes": "Macro W1-L unbroken with exact MaxDD; W1-S captures internal shallow pullback",
+      "passed": 20
+    },
+    "S08": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "深回调再推进",
+      "notes": "W1-L splits deep pullback into 3 exact waves; W1-XL preserves unbroken A->D",
+      "passed": 20
+    },
+    "S09": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "V形反转",
+      "notes": "Exact V-bottom and inverted-V vertex localization across all 4 scales",
+      "passed": 20
+    },
+    "S10": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "加速上涨",
+      "notes": "Exact wave endpoints and strict speed_early < speed_mid < speed_late",
+      "passed": 20
+    },
+    "S11": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "减速上涨",
+      "notes": "Exact wave endpoints and strict speed_early > speed_mid > speed_late",
+      "passed": 20
+    },
+    "S12": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "长时间横盘",
+      "notes": "Zero false confirmed waves and explicit INIT_UNKNOWN across all 4 scales",
+      "passed": 20
+    },
+    "S13": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "单根跳空",
+      "notes": "Exact gap/intrabar additive decomposition (sum=1.0) and max_single_gap_atr",
+      "passed": 20
+    },
+    "S14": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "相同终点不同路径",
+      "notes": "Identical (A, D, amplitude, duration) strictly distinguished by MaxDD and ER",
+      "passed": 20
+    },
+    "S15": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "跨约缺口与缺失隔离",
+      "notes": "Zero cross-segment confirmation; segment 1 stays RIGHT_CENSORED despite huge rollover drop",
+      "passed": 20
+    },
+    "S16": {
+      "bruteforce_mismatches": 0,
+      "discrete_mismatches": 0,
+      "instances": 20,
+      "match_rate": 1.0,
+      "name": "尚未结束的上涨(精确右删失边界)",
+      "notes": "Includes exact (theta*V - 1 tick) boundary; stays RIGHT_CENSORED with peak pinned at D",
+      "passed": 20
+    }
+  },
+  "discrete_mismatch_total": 0,
+  "expected_match_rate": 1.0,
+  "gate_pass": true,
+  "schema_version": "D13_NATURAL_WAVE_SYNTHETIC_GROUND_TRUTH_V1",
+  "total_classes": 16,
+  "total_instances": 320,
+  "total_passed": 320,
+  "version": "V1.0",
+  "work_order": "D13-NATURAL-WAVE-ATLAS-1617-01"
+}

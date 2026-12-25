@@ -1,0 +1,251 @@
+{
+  "all_filled_at_actual_gap_open_never_idealized_sl": true,
+  "passed": true,
+  "schema_version": "EV03_OVERSHOOT_TOP3_AUDIT_V1",
+  "top3_fills": [
+    {
+      "active_sl_before_gap_px": "713.3",
+      "actual_gap_open_fill_px": "668.5",
+      "actual_gap_open_gross_pnl_cny": "-50400.0",
+      "actual_gap_open_net_pnl_cny": "-50548.00",
+      "bars_context": {
+        "active_sl_before_gap": "713.3",
+        "bar_k": 1351,
+        "bars_held": 5,
+        "gap_bar": {
+          "close": "670.6",
+          "close_ts": 1696843800,
+          "high": "689.0",
+          "low": "667.2",
+          "open": "668.5",
+          "open_ts": 1696842000
+        },
+        "gap_open_fill_px": "668.5",
+        "overshoot_extra_loss_1lot_cny": "44800.0",
+        "overshoot_px": "44.8",
+        "overshoot_ticks": "448",
+        "prev_bar": {
+          "close": "717.0",
+          "close_ts": 1695913200,
+          "high": "717.2",
+          "low": "715.0",
+          "open": "715.2",
+          "open_ts": 1695912300
+        },
+        "sub_5m_bars_count": 6,
+        "sub_5m_first_3_bars": [
+          {
+            "close": "673.5",
+            "close_ts": 1696842300,
+            "high": "689.0",
+            "low": "668.2",
+            "open": "668.5",
+            "open_ts": 1696842000
+          },
+          {
+            "close": "674.1",
+            "close_ts": 1696842600,
+            "high": "675.3",
+            "low": "672.6",
+            "open": "673.5",
+            "open_ts": 1696842300
+          },
+          {
+            "close": "669.3",
+            "close_ts": 1696842900,
+            "high": "674.1",
+            "low": "667.2",
+            "open": "674.1",
+            "open_ts": 1696842600
+          }
+        ]
+      },
+      "close_fee_cny": "24.00",
+      "contract_id": "INE.sc2311",
+      "entry_px_raw": "718.9",
+      "entry_ts": 1695897900,
+      "event_uid": "A2_SB1_MainTF|INE.sc|INE.sc2311|30m|1695897900|1",
+      "exit_ts": 1696842000,
+      "fee_mode": "CLOSE_OVERNIGHT",
+      "idealized_stop_gross_pnl_cny": "-5600.0",
+      "idealized_stop_net_pnl_cny": "-5748.00",
+      "lots": 1,
+      "multiplier": "1000",
+      "open_fee_cny": "24.00",
+      "overshoot_extra_loss_cny": "44800.0",
+      "overshoot_px": "44.8",
+      "overshoot_ticks": "448",
+      "rank": 1,
+      "side": 1,
+      "slip_1t_cny": "100.0",
+      "step_by_step_formula": "actual_gross = side(1) * (gap_open(668.5) - entry(718.9)) * mult(1000) * lots(1) = -50400.0; actual_net = -50400.0 - open_fee(24.00) - close_fee(24.00) - slip(100.0) = -50548.00; extra_loss_vs_ideal_sl = (713.3 - 668.5) * 1000 * 1 = 44800.0 CNY",
+      "symbol": "INE.sc",
+      "tick": "0.1",
+      "timeframe": "30m",
+      "trade_id": "T006183"
+    },
+    {
+      "active_sl_before_gap_px": "7204.0",
+      "actual_gap_open_fill_px": "7748.0",
+      "actual_gap_open_gross_pnl_cny": "-25840.0",
+      "actual_gap_open_net_pnl_cny": "-25944.00",
+      "bars_context": {
+        "active_sl_before_gap": "7204.0",
+        "bar_k": 1116,
+        "bars_held": 4,
+        "gap_bar": {
+          "close": "7556.0",
+          "close_ts": 1665394200,
+          "high": "7748.0",
+          "low": "7532.0",
+          "open": "7748.0",
+          "open_ts": 1665392400
+        },
+        "gap_open_fill_px": "7748.0",
+        "overshoot_extra_loss_1lot_cny": "5440.0",
+        "overshoot_px": "544.0",
+        "overshoot_ticks": "272",
+        "prev_bar": {
+          "close": "7094.0",
+          "close_ts": 1664550000,
+          "high": "7116.0",
+          "low": "7086.0",
+          "open": "7102.0",
+          "open_ts": 1664549100
+        },
+        "sub_5m_bars_count": 6,
+        "sub_5m_first_3_bars": [
+          {
+            "close": "7580.0",
+            "close_ts": 1665392700,
+            "high": "7748.0",
+            "low": "7564.0",
+            "open": "7748.0",
+            "open_ts": 1665392400
+          },
+          {
+            "close": "7570.0",
+            "close_ts": 1665393000,
+            "high": "7598.0",
+            "low": "7560.0",
+            "open": "7580.0",
+            "open_ts": 1665392700
+          },
+          {
+            "close": "7568.0",
+            "close_ts": 1665393300,
+            "high": "7574.0",
+            "low": "7532.0",
+            "open": "7570.0",
+            "open_ts": 1665393000
+          }
+        ]
+      },
+      "close_fee_cny": "12.00",
+      "contract_id": "DCE.p2301",
+      "entry_px_raw": "7102.0",
+      "entry_ts": 1664536500,
+      "event_uid": "A2_SB1_MainTF|DCE.p|DCE.p2301|30m|1664536500|-1",
+      "exit_ts": 1665392400,
+      "fee_mode": "CLOSE_OVERNIGHT",
+      "idealized_stop_gross_pnl_cny": "-4080.0",
+      "idealized_stop_net_pnl_cny": "-4184.00",
+      "lots": 4,
+      "multiplier": "10",
+      "open_fee_cny": "12.00",
+      "overshoot_extra_loss_cny": "21760.0",
+      "overshoot_px": "544.0",
+      "overshoot_ticks": "272",
+      "rank": 2,
+      "side": -1,
+      "slip_1t_cny": "80.0",
+      "step_by_step_formula": "actual_gross = side(-1) * (gap_open(7748.0) - entry(7102.0)) * mult(10) * lots(4) = -25840.0; actual_net = -25840.0 - open_fee(12.00) - close_fee(12.00) - slip(80.0) = -25944.00; extra_loss_vs_ideal_sl = (7748.0 - 7204.0) * 10 * 4 = 21760.0 CNY",
+      "symbol": "DCE.p",
+      "tick": "2.0",
+      "timeframe": "30m",
+      "trade_id": "T005099"
+    },
+    {
+      "active_sl_before_gap_px": "85990.0",
+      "actual_gap_open_fill_px": "84850.0",
+      "actual_gap_open_gross_pnl_cny": "-11830.0",
+      "actual_gap_open_net_pnl_cny": "-11950.40",
+      "bars_context": {
+        "active_sl_before_gap": "85990.0",
+        "bar_k": 914,
+        "bars_held": 17,
+        "gap_bar": {
+          "close": "85160.0",
+          "close_ts": 1491557400,
+          "high": "86980.0",
+          "low": "84120.0",
+          "open": "84850.0",
+          "open_ts": 1491555600
+        },
+        "gap_open_fill_px": "84850.0",
+        "overshoot_extra_loss_1lot_cny": "1140.0",
+        "overshoot_px": "1140.0",
+        "overshoot_ticks": "114",
+        "prev_bar": {
+          "close": "86750.0",
+          "close_ts": 1491526800,
+          "high": "86750.0",
+          "low": "86750.0",
+          "open": "86750.0",
+          "open_ts": 1491525000
+        },
+        "sub_5m_bars_count": 6,
+        "sub_5m_first_3_bars": [
+          {
+            "close": "84890.0",
+            "close_ts": 1491555900,
+            "high": "86980.0",
+            "low": "84120.0",
+            "open": "84850.0",
+            "open_ts": 1491555600
+          },
+          {
+            "close": "85110.0",
+            "close_ts": 1491556200,
+            "high": "85120.0",
+            "low": "84810.0",
+            "open": "84890.0",
+            "open_ts": 1491555900
+          },
+          {
+            "close": "85080.0",
+            "close_ts": 1491556500,
+            "high": "85160.0",
+            "low": "85040.0",
+            "open": "85110.0",
+            "open_ts": 1491556200
+          }
+        ]
+      },
+      "close_fee_cny": "25.20",
+      "contract_id": "SHFE.ni1709",
+      "entry_px_raw": "86540.0",
+      "entry_ts": 1491438600,
+      "event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1709|30m|1491438600|1",
+      "exit_ts": 1491555600,
+      "fee_mode": "CLOSE_OVERNIGHT",
+      "idealized_stop_gross_pnl_cny": "-3850.0",
+      "idealized_stop_net_pnl_cny": "-3970.40",
+      "lots": 7,
+      "multiplier": "1",
+      "open_fee_cny": "25.20",
+      "overshoot_extra_loss_cny": "7980.0",
+      "overshoot_px": "1140.0",
+      "overshoot_ticks": "114",
+      "rank": 3,
+      "side": 1,
+      "slip_1t_cny": "70.0",
+      "step_by_step_formula": "actual_gross = side(1) * (gap_open(84850.0) - entry(86540.0)) * mult(1) * lots(7) = -11830.0; actual_net = -11830.0 - open_fee(25.20) - close_fee(25.20) - slip(70.0) = -11950.40; extra_loss_vs_ideal_sl = (85990.0 - 84850.0) * 1 * 7 = 7980.0 CNY",
+      "symbol": "SHFE.ni",
+      "tick": "10.0",
+      "timeframe": "30m",
+      "trade_id": "T000802"
+    }
+  ],
+  "total_account_gap_overshoot_fills": 283
+}

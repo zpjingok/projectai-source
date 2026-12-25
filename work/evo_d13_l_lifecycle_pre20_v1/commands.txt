@@ -1,0 +1,9 @@
+# Reproducible commands for D13-L-LIFECYCLE-PRE20-01 V1.0
+export PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$PWD/work/evo_d13_l_lifecycle_pre20_v1/private_local/tmp"
+.venv/bin/python3 -B -m work.evo_d13_l_lifecycle_pre20_v1.src.build_lifecycle_pipeline
+.venv/bin/python3 -B -m unittest discover -s work/evo_d13_l_lifecycle_pre20_v1/tests -v
+/usr/bin/python3 -I -B work/evo_d13_l_lifecycle_pre20_v1/verify.py --public
+.venv/bin/python3 -B work/evo_d13_l_lifecycle_pre20_v1/verify.py --local
+/usr/bin/python3 -I -B work/evo_d13_l_lifecycle_pre20_v1/verify.py --tamper-test
+python3 -B scripts/check_d121_public_whitelist.py

@@ -1,0 +1,105 @@
+{
+  "discrete_diffs": 0,
+  "implementation_collapse_count": 0,
+  "non_degenerate_checks": {
+    "deduction_table_nonempty": true,
+    "event_stream_ext_new_gt_0": true,
+    "fluid_micro_table_nonempty": true,
+    "htf_daily_valid_gt_0": true,
+    "price_path_ext_w600_ready_gt_0": true
+  },
+  "passed": true,
+  "schema_version": "D13_FSM_EXT_ANTI_COLLAPSE_V1",
+  "structural_warmup_limits": {
+    "daily_ma60": {
+      "classification": "STRUCTURAL_WARMUP_LIMIT",
+      "coverage_by_symbol": {
+        "CZCE.OI": {
+          "ma10_ready": 10593,
+          "ma20_ready": 9008,
+          "ma5_ready": 11433,
+          "ma60_ready": 3087,
+          "ma60_slope_ready": 3087,
+          "total_bars": 12523
+        },
+        "CZCE.SA": {
+          "ma10_ready": 69,
+          "ma20_ready": 0,
+          "ma5_ready": 129,
+          "ma60_ready": 0,
+          "ma60_slope_ready": 0,
+          "total_bars": 212
+        },
+        "DCE.jm": {
+          "ma10_ready": 10475,
+          "ma20_ready": 8963,
+          "ma5_ready": 11269,
+          "ma60_ready": 2928,
+          "ma60_slope_ready": 2928,
+          "total_bars": 12356
+        },
+        "DCE.p": {
+          "ma10_ready": 10496,
+          "ma20_ready": 8990,
+          "ma5_ready": 11256,
+          "ma60_ready": 3658,
+          "ma60_slope_ready": 3658,
+          "total_bars": 12356
+        },
+        "INE.sc": {
+          "ma10_ready": 4800,
+          "ma20_ready": 2489,
+          "ma5_ready": 6192,
+          "ma60_ready": 696,
+          "ma60_slope_ready": 696,
+          "total_bars": 8057
+        },
+        "SHFE.ni": {
+          "ma10_ready": 11796,
+          "ma20_ready": 8814,
+          "ma5_ready": 13300,
+          "ma60_ready": 1786,
+          "ma60_slope_ready": 1786,
+          "total_bars": 15375
+        },
+        "SHFE.ru": {
+          "ma10_ready": 9785,
+          "ma20_ready": 8240,
+          "ma5_ready": 10557,
+          "ma60_ready": 2696,
+          "ma60_slope_ready": 2696,
+          "total_bars": 11589
+        },
+        "SHFE.sn": {
+          "ma10_ready": 13016,
+          "ma20_ready": 11136,
+          "ma5_ready": 14035,
+          "ma60_ready": 3560,
+          "ma60_slope_ready": 3560,
+          "total_bars": 15375
+        },
+        "SHFE.sp": {
+          "ma10_ready": 2636,
+          "ma20_ready": 2280,
+          "ma5_ready": 2861,
+          "ma60_ready": 856,
+          "ma60_slope_ready": 856,
+          "total_bars": 3181
+        }
+      },
+      "false_unknown_when_ready": 0,
+      "ready_bars_all": 19267,
+      "reason": "Same-contract main-segment history < 61 valid trading days on shorter contracts; zero false UNKNOWN when valid_count >= 61."
+    },
+    "deduct_ma3_k5": {
+      "classification": "DOMAIN_BOUNDARY_K_GT_P",
+      "reason": "k=5 > p=3 has no causal rollout threshold; strictly UNKNOWN_K_GT_P.",
+      "unknown_k_gt_p_bars": 91024
+    },
+    "zero_range_bars": {
+      "classification": "DOMAIN_BOUNDARY_ZERO_RANGE",
+      "reason": "H_t == L_t zero amplitude bars strictly return UNKNOWN_ZERO_RANGE.",
+      "zero_range_bars_all": 233
+    }
+  }
+}

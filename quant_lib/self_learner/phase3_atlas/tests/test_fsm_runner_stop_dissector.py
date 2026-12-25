@@ -512,9 +512,8 @@ class TestFsmRunnerStopDissectorV2(unittest.TestCase):
     def test_16_curated_csv_fallback_no_double_8h_offset(self) -> None:
         """[F-v2-1] Post-2026-12-05 domestic CSV fallback must NOT double-add +8h onto Beijing wall clock."""
         arch = _REPO_ROOT / "market-data" / "tq-pro-archive"
-        csv_root = _REPO_ROOT / "market-data" / "curated" / "tianqin"
-        if not arch.is_dir() or not csv_root.is_dir():
-            self.skipTest("Local tq-pro-archive or curated/tianqin not present")
+        if not arch.is_dir():
+            self.skipTest("Local tq-pro-archive not present")
 
         # All 5 re-audit counterexamples at 2026-12-08 15:00 (bar_close) -> MUST hit 14:00..15:00 bar with exact OHLC!
         expected = {

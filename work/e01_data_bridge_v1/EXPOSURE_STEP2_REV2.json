@@ -1,0 +1,50 @@
+{
+  "exposure_status": "REV2_CLEAN_WITH_PERMANENT_HISTORICAL_INC_E01_S2_01_RECORD",
+  "global_ledger_writes": 0,
+  "gold_silver_accessed": 0,
+  "gpu_device_hours": 0.0,
+  "historical_incident_inherited": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "contaminated_czce_oi_pilot": false,
+    "contaminated_d_only_cache": false,
+    "dce_p_d_domain_eligibility_retained": true,
+    "incident_id": "INC-E01-S2-01",
+    "must_retain_in_step3_and_closure": true,
+    "setupclass_call": "load_pair_data('KQ.i@DCE.p', '240m', '60m', data_cutoff='2026-11-09T15:00:00+08:00')",
+    "source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (lines 53-64)",
+    "v1_branch": "ag/e01-step2-pilot-review",
+    "v1_commit": "8b52c06aa57fc766f93ed4f6b888c4eb4f3c9db7",
+    "v1_ruling": "INVALID_STEP2_CORE_V1_SETUPCLASS_2026_LEAK",
+    "v1_zip_sha256": "53e04bf3e5dca769dab2440979d87c0858e0d08489c40c7d0a9dd4fce7bb8e08",
+    "verified_default_window": ">= 2025-07-01 .. 2026-11-09",
+    "verified_underlying_route": "research-ui/data_adapter.py:945,1014 -> market-data/tq-pro-archive/session_bars/futures_index/DCE_p/ (240m & 60m)"
+  },
+  "local_cache_reopened_count": 0,
+  "model_weights_read": 0,
+  "network_requests": 0,
+  "other_9_d10_symbols_accessed": 0,
+  "pytest_invoked_on_core_v1_in_rev2": false,
+  "real_chart_cards_read": 0,
+  "rev2_new_locked_domain_exposure": false,
+  "rev2_pilot_metrics": {
+    "max_pilot_close_ts_shanghai": 1619737200,
+    "max_prewarm_index_close_ts_shanghai": 1703862000,
+    "pilot_segment_only": "CZCE.OI105|2020-12-16|2021-04-15",
+    "pilot_symbol_only": "CZCE.OI",
+    "pilot_timeframe_only": "60m",
+    "tq_archive_post_2023_rows_materialized": 0
+  },
+  "rev2_reused_d_only_cache_metrics": {
+    "all_sha256_verified": true,
+    "cohort": "Cohort_W2_A2_SB1_MainTF",
+    "im_bytes_read": 0,
+    "local_cache_reopened_count": 0,
+    "post_2023_rows_materialized": 0,
+    "reused_files_count": 3
+  },
+  "schema_version": "E01_STEP2_REV2_EXPOSURE_V1",
+  "stage": "STEP_2_REV2",
+  "sys_modules_clean_in_rev2": true,
+  "transfer_5_symbols_accessed": 0,
+  "work_order": "E01"
+}

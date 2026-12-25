@@ -1,0 +1,184 @@
+{
+ "common_fields": [
+  "run_id",
+  "protocol_hash",
+  "source_hash",
+  "domain",
+  "fold",
+  "model_version",
+  "cutoff",
+  "exposure_id"
+ ],
+ "lots": "int",
+ "price": "float64",
+ "reject_reasons": [
+  "DUP_KEY",
+  "FUTURE_FIELD_IN_INPUT",
+  "MULTI_WRITER",
+  "MISSING_COMMON",
+  "FK_MISSING"
+ ],
+ "side": "+1/-1",
+ "tables": {
+  "alert": {
+   "fields": [
+    "p_path",
+    "p_danger",
+    "calibrated_at",
+    "first_alert",
+    "abstain",
+    "lead_clock",
+    "baseline_hash"
+   ],
+   "pk": [
+    "decision_id",
+    "policy"
+   ],
+   "producer": "forecaster",
+   "view": "world",
+   "visible": "sealed then scored"
+  },
+  "comparison": {
+   "fields": [
+    "control",
+    "challenger",
+    "common_den",
+    "paired_diff",
+    "weight",
+    "cost",
+    "missing",
+    "tail_identity",
+    "trial_no"
+   ],
+   "pk": [
+    "family",
+    "arm",
+    "unit_id"
+   ],
+   "producer": "independent evaluator",
+   "view": "scorer",
+   "visible": "scorer only"
+  },
+  "episode": {
+   "fields": [
+    "t0",
+    "common_end",
+    "causal_wave_key",
+    "snapshot_id",
+    "action",
+    "pending",
+    "eligible",
+    "skipped_reason",
+    "balance_after",
+    "risk_reserved",
+    "risk_used"
+   ],
+   "pk": [
+    "episode_id",
+    "policy",
+    "seq"
+   ],
+   "producer": "EV20+",
+   "unit": "R_ref",
+   "view": "action",
+   "visible": "confirmed positions/orders"
+  },
+  "opportunity": {
+   "fields": [
+    "market_event_id",
+    "contract",
+    "tf",
+    "bar",
+    "side",
+    "clock_id",
+    "origin",
+    "dependency_interval",
+    "parent_block",
+    "availability_mask",
+    "reject_reason"
+   ],
+   "pk": [
+    "event_id"
+   ],
+   "producer": "EV01",
+   "view": "world",
+   "visible": "t (eligibility as-of t)"
+  },
+  "path_truth": {
+   "fields": [
+    "A",
+    "first_s",
+    "first_d",
+    "touch_order",
+    "terminal",
+    "extreme_d",
+    "recovery",
+    "maturity",
+    "censored",
+    "ambiguity"
+   ],
+   "fk": {
+    "decision_id": "opportunity.event_id"
+   },
+   "pk": [
+    "decision_id",
+    "origin",
+    "target",
+    "H"
+   ],
+   "producer": "isolated scorer",
+   "unit": "ATR60 multiples",
+   "view": "truth",
+   "visible": "maturity_at (scorer only)"
+  },
+  "risk_book": {
+   "fields": [
+    "planned",
+    "deployed",
+    "loss_spent",
+    "residual",
+    "in_flight",
+    "stress",
+    "lots",
+    "margin",
+    "rejected",
+    "displaced_id",
+    "equity"
+   ],
+   "pk": [
+    "account",
+    "scenario",
+    "event_seq"
+   ],
+   "producer": "EV30+",
+   "unit": "R_ref / lots int",
+   "view": "action",
+   "visible": "after effective events"
+  },
+  "trace": {
+   "fields": [
+    "ordered_steps",
+    "duration",
+    "event_confirmed_at",
+    "last_parent_close",
+    "release_seq",
+    "distance",
+    "family_id",
+    "unknown",
+    "parents_hash"
+   ],
+   "fk": {
+    "decision_id": "opportunity.event_id"
+   },
+   "pk": [
+    "decision_id",
+    "scale",
+    "view"
+   ],
+   "producer": "EV10-18",
+   "view": "world",
+   "visible": "released prefix <= t"
+  }
+ },
+ "time": "int64 seconds, synthetic clock"
+}

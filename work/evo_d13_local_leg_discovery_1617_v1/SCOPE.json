@@ -1,0 +1,56 @@
+{
+  "authorizations": {
+    "account_backtest": "NOT_AUTHORIZED",
+    "exploration_sandbox_1617": "AUTHORIZED_UNBOUNDED_COUNT_12H_CPU_CAP",
+    "gpu_hours": 0,
+    "image_files": 0,
+    "local_audit_subagent_max": 1,
+    "manual_chart_review": 0,
+    "new_outer_tickets": 0,
+    "stage_ad_rerun": false,
+    "swarm_allowed": false
+  },
+  "branch": "codex/stop-r2p1-closure-archive",
+  "data_domain": "STRICT_2016_2017_ONLY",
+  "direction": "LONG_SHORT_MIRRORED",
+  "governance_id": "GOV-D13-EXPLORATION-SANDBOX-01",
+  "ma_periods": [
+    3,
+    5,
+    10,
+    20,
+    35,
+    50,
+    60,
+    120,
+    168,
+    300,
+    600
+  ],
+  "parent_commit": "b146332868d492f271ca39134f8e15c8a37b44a7",
+  "price_input": "OHLC_ONLY",
+  "protected_baselines": {
+    "NOW.md": "6316a95e067dab3c03e025b42a4411d529b071aca5c1d12fc0664a57763e08ce",
+    "quant_lib/diagnostics/triage_samples_pool.json": "2fea232ea5f939d119e8d65b9570f30e80fb2d9e62dbb99860b723c7203ba85f",
+    "runs/evolution_ledger.jsonl": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429"
+  },
+  "revision": "V1.1-RESUME",
+  "schema_version": "D13_LOCAL_LEG_DISCOVERY_SCOPE_V1_1",
+  "time_lock": {
+    "cutoff_ts_utc_exclusive": 1514764800,
+    "outer_2020_2026_rows_read": 0,
+    "start_ts_utc_inclusive": 1451606400,
+    "transfer_symbols_5_rows_read": 0,
+    "val_2018_2019_rows_read": 0
+  },
+  "timeframes": [
+    "5m",
+    "15m",
+    "30m",
+    "60m"
+  ],
+  "upstream_work_order": "D13-NATURAL-WAVE-ATLAS-1617-01",
+  "version": "V1.0",
+  "work_directory": "work/evo_d13_local_leg_discovery_1617_v1/",
+  "work_order": "D13-LOCAL-LEG-DISCOVERY-1617-01"
+}

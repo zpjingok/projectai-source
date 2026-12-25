@@ -1,0 +1,80 @@
+{
+  "all_passed": true,
+  "cases": [
+    {
+      "actual_reject": "CONSERVATION_IDENTITY_BROKEN",
+      "expected_reject": "CONSERVATION_IDENTITY_BROKEN",
+      "passed": true,
+      "tamper_id": "TAMP_01_CONSERVATION_OFF_BY_ONE"
+    },
+    {
+      "actual_reject": "POST_2023_CUTOFF_BREACH",
+      "expected_reject": "POST_2023_CUTOFF_BREACH",
+      "passed": true,
+      "tamper_id": "TAMP_02_POST_2023_CUTOFF_LEAK"
+    },
+    {
+      "actual_reject": "SYMBOL_NOT_IN_D_WHITELIST_10",
+      "expected_reject": "SYMBOL_NOT_IN_D_WHITELIST_10",
+      "passed": true,
+      "tamper_id": "TAMP_03_NON_D10_SYMBOL_RB_LEAK"
+    },
+    {
+      "actual_reject": "OUT_OF_01B_SINGLE_SYMBOL_SCOPE",
+      "expected_reject": "OUT_OF_01B_SINGLE_SYMBOL_SCOPE",
+      "passed": true,
+      "tamper_id": "TAMP_04_OTHER_D10_SYMBOL_SCOPE_LEAK"
+    },
+    {
+      "actual_reject": "FORBIDDEN_Y_OR_OUTCOME_FIELD",
+      "expected_reject": "FORBIDDEN_Y_OR_OUTCOME_FIELD",
+      "passed": true,
+      "tamper_id": "TAMP_05_Y_OUTCOME_COLUMN_IN_CLOCK_EDGES"
+    },
+    {
+      "actual_reject": "ROLL_WINDOW_SPLICE_OR_Y_BREACH",
+      "expected_reject": "ROLL_WINDOW_SPLICE_OR_Y_BREACH",
+      "passed": true,
+      "tamper_id": "TAMP_06_CROSS_CONTRACT_SPLICE_IN_ROLL"
+    },
+    {
+      "actual_reject": "UNCLOSED_PARENT_LOOKAHEAD",
+      "expected_reject": "UNCLOSED_PARENT_LOOKAHEAD",
+      "passed": true,
+      "tamper_id": "TAMP_07_UNCLOSED_240M_PARENT_LOOKAHEAD"
+    },
+    {
+      "actual_reject": "FAKE_ZERO_ON_MISSING_ATR240",
+      "expected_reject": "FAKE_ZERO_ON_MISSING_ATR240",
+      "passed": true,
+      "tamper_id": "TAMP_08_FAKE_ZERO_ON_MISSING_ATR240"
+    },
+    {
+      "actual_reject": "SUBDOMAIN_MISSING_DROPPED_FROM_U_POOL",
+      "expected_reject": "SUBDOMAIN_MISSING_DROPPED_FROM_U_POOL",
+      "passed": true,
+      "tamper_id": "TAMP_09_DROP_MISSING_ATR240_FROM_U_POOL"
+    },
+    {
+      "actual_reject": "E01_18_HOLD_SLOTS_VIOLATION",
+      "expected_reject": "E01_18_HOLD_SLOTS_VIOLATION",
+      "passed": true,
+      "tamper_id": "TAMP_10_ERASE_E01_18_HOLD_SLOTS"
+    },
+    {
+      "actual_reject": "MDE_CLAIMED_REAL_Y_OR_FORMAL_POWER",
+      "expected_reject": "MDE_CLAIMED_REAL_Y_OR_FORMAL_POWER",
+      "passed": true,
+      "tamper_id": "TAMP_11_MDE_CLAIMS_REAL_Y"
+    },
+    {
+      "actual_reject": "REPORT_MD_DRIFT_FROM_JSON",
+      "expected_reject": "REPORT_MD_DRIFT_FROM_JSON",
+      "passed": true,
+      "tamper_id": "TAMP_12_REPORT_MD_NUMBER_DRIFT"
+    }
+  ],
+  "n_cases": 12,
+  "n_passed": 12,
+  "schema_version": "EV01_01B_TAMPER_SUITE_V1"
+}

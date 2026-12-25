@@ -1,0 +1,75 @@
+{
+  "cross_contract_or_gap_splicing_forbidden": true,
+  "dual_view_isolation_l06_l07": {
+    "causal_mandatory_meta_9": [
+      "event_at",
+      "observed_at",
+      "confirmed_at",
+      "available_at",
+      "source_bar_id",
+      "segment_id",
+      "direction",
+      "definition_version",
+      "valid_mask"
+    ],
+    "causal_table": "causal_state_snapshot.parquet",
+    "posthoc_prediction_input_allowed": false,
+    "posthoc_table": "lifecycle_annotation.parquet",
+    "posthoc_view_tag": "AUDIT_AND_POSTHOC_ONLY",
+    "prefix_invariance_required": true
+  },
+  "l_price_a_posthoc_waves": {
+    "census_classes_8": [
+      "SUSTAINED_TREND_ADVANCE",
+      "FAILED_LAUNCH",
+      "CHOP_RANGE",
+      "PULLBACK_RE_ADVANCE",
+      "PULLBACK_STALL_FAIL",
+      "DIRECT_TREND_REVERSAL",
+      "RIGHT_CENSORED",
+      "UNKNOWN"
+    ],
+    "extreme_atr_freezing": "causal ATR at candidate extreme bar p*",
+    "live_prediction_target_allowed": false,
+    "main_atr_scale": "atr60_raw",
+    "main_theta_atr": 1.0,
+    "plateau_atr_scales": [
+      "atr14_raw",
+      "atr60_raw"
+    ],
+    "plateau_theta_grid": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "price_input": "close_only",
+    "right_censoring_rule": "unconfirmed tail at segment end / gap / PRE20 cutoff -> RIGHT_CENSORED",
+    "role": "POSTHOC_CENSUS_AND_ANATOMY_ONLY",
+    "wave_classes": [
+      "SUSTAINED_TREND",
+      "FAILED_LAUNCH",
+      "CHOP_RANGE",
+      "RIGHT_CENSORED"
+    ]
+  },
+  "l_price_b_causal_forward_targets": {
+    "boundary_crossing_label": "RIGHT_CENSORED",
+    "horizons": [
+      8,
+      16,
+      32
+    ],
+    "missing_atr_label": "UNKNOWN_MISSING_ATR",
+    "pre20_cutoff_ts": 1577836800,
+    "role": "SOLE_LEGAL_LIVE_PREDICTION_TARGET",
+    "tasks": {
+      "TASK_CONT_H{H}": "fwd_net_atr_h{H} >= 1.0 AND fwd_mae_atr_h{H} < 1.0",
+      "TASK_DIR_H{H}": "fwd_net_atr_h{H} > 0 AND (fwd_net_atr_h{H} - cost_2t_atr60) > 0",
+      "TASK_EXHAUST_H{H}": "on causally-advancing bars: fwd_net_atr_h{H} <= -0.5 OR fwd_mae_atr_h{H} >= 1.5"
+    }
+  },
+  "ma_s_topology_me_age4_forbidden": true,
+  "pure_price_only": true,
+  "same_contract_contiguous_segment_only": true,
+  "schema_version": "D13_L_PRICE_WAVE_DEFINITION_V1"
+}

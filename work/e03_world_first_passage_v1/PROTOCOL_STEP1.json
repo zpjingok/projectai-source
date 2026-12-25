@@ -1,0 +1,73 @@
+{
+  "a31_a35_v41_unblocked": false,
+  "authorized_stage": "STEP_1_ONLY",
+  "d_cutoff_shanghai_exclusive": 1704067200,
+  "domestic_allowed_10": [
+    "CZCE.OI",
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "fill_bridge_g0_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "g1_delta_auc_target": 0.01,
+  "joint_noninferiority_thresholds": {
+    "alert_budget_fraction": 0.3,
+    "early_breakdown_diff_one_sided_95_ub_max": 0.01,
+    "p1_05_proxy_hold_threshold": 0.005,
+    "p1_05_strong_control_retention_min": 0.6,
+    "r_clip_mean_diff_one_sided_95_lb_min": -0.05,
+    "r_clip_range_atr60": [
+      -3.0,
+      8.0
+    ],
+    "right_tail_recall_diff_lb_min": -0.05,
+    "right_tail_recall_retention_min": 0.9,
+    "right_tail_top_wave_fraction": 0.1
+  },
+  "mandatory_rem_s1_01_to_05_enforced": {
+    "REM_E03_S1_01_causal_atr240_single_pass": true,
+    "REM_E03_S1_02_common_5rung_flow_zero_drift": true,
+    "REM_E03_S1_03_dual_column_marginal_vs_joint_ni": true,
+    "REM_E03_S1_04_strict_step1_blind_separation": true,
+    "REM_E03_S1_05_obs01b_rational_all_rungs_horizons": true
+  },
+  "obs01b_narrow_band_tol": 1e-11,
+  "obs01b_rational_arbitration_enabled": true,
+  "original_code_baseline_commit": "3d64a8eccf6dbdfad169c245aec92fabe2cb5b93",
+  "p1_02_reverse_wall_contract": {
+    "deduct_cost_on_forward_once": true,
+    "deduct_cost_on_reverse_wall": false,
+    "forward_wall_formula": "u_j = [s*(F_j - P) - c] / ATR60_strict >= 1.5",
+    "reverse_wall_formula": "d_price_j = s*(P - D_j) / ATR60_strict >= 1.0",
+    "use_d_net_for_ordering": false
+  },
+  "parent_branch_d86_tip_commit": "829894c14630b80e89df829918d978fd9abc8d81",
+  "protocol_hash": "c8bf5f8cedd87ce94717d7d0b53abcba104a8ab90fcf1b079f88ac70a3ab3baf",
+  "reviewed_e03_draft_commit": "4d74c63456f86124e94637a6bc96b61dd2aa57fc",
+  "schema_version": "E03_STEP1_PROTOCOL_V1",
+  "step2_calibration_status": "CALIBRATION_NOT_RUN",
+  "step2_formal_namespace_locked": "E03_STEP2_FORMAL_N2000",
+  "step3_science_status": "NOT_RUN_BLIND_LOCKED",
+  "sys_modules_clean_audit": {
+    "context": "e03_step1_preflight_end",
+    "data_adapter_in_sys_modules": false,
+    "forbidden_roots_checked": [
+      "e08_backtest",
+      "quant_lib",
+      "data_adapter",
+      "test_core_v1",
+      "live_monitor",
+      "research_ui"
+    ],
+    "loaded_forbidden_modules": [],
+    "passed": true
+  },
+  "work_order_id": "E03",
+  "work_order_subtitle": "WO-R2-ATR60-02_B_WORLD_CLOSE_FIRST_PASSAGE_AND_NONINFERIORITY_PATH_1A"
+}

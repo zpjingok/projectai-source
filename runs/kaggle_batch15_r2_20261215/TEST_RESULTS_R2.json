@@ -1,0 +1,74 @@
+{
+  "module": "TEST_RESULTS_R2",
+  "checked_at_utc": "2026-12-15T11:43:15.492964+00:00",
+  "status": "PASS",
+  "gpu_hours_used": 0.0,
+  "clean_export_verified_commit_pre_amend": "af523955c4a06f7e11b41024ab935d102cff6ffc",
+  "clean_export_cloud_verify_status": "PASS",
+  "clean_export_cloud_verify_fail_count": 0,
+  "clean_export_cloud_verify_seconds": 78,
+  "clean_export_tier_counts": {
+    "RECOMPUTED_PASS": 7,
+    "ARTIFACT_ONLY": 4,
+    "LOCAL_REQUIRED": 3,
+    "FAIL": 0
+  },
+  "clean_export_tiers": {
+    "RECOMPUTED_PASS": [
+      "D1_all_18_arms_72_bootstraps_and_5fold_purge_proof",
+      "D2_V0_V5_W1_effective_n_and_3level_bootstrap",
+      "D2_4_full_geometry_svd_cka_knn20_20init_kmeans_ward_nmi",
+      "P2A_bprime_direction_ablation_and_P2B1_d1_nonlinear_oof",
+      "dual_ledger_integrity_and_baseline_prefix_295_lines",
+      "freeze_integrity_r3_regular_82/82_plus_2_symlinks_to_local_and_readonly_135/135",
+      "stop1r_decision_tree_end_to_end_recomputation"
+    ],
+    "ARTIFACT_ONLY": [
+      "W2_B_V2_ohlc_w128_sha16_and_cross2024_audit_json (raw main-contract parquets local_only)",
+      "DATA_BOUNDARY_AUDIT_R2_json",
+      "P2B1_v4_triplet_nonlinear_probes_json (full triplet embeddings local_only)",
+      "D3_SAMPLE_INVENTORY_zero_open_audit_json (strategy-research-v2 local_only)"
+    ],
+    "LOCAL_REQUIRED": [
+      "r3_protected_local_content_assets (88 items: 86 gitignored + 2 symlinks to gitignored targets)",
+      "raw_market_data_tq_pro_archive_and_batch0_packages (re-extraction of W2-B v2 / D1 / D2 features)",
+      "batch1_pretrained_and_init_pt_weights (forward inference)"
+    ],
+    "FAIL": []
+  },
+  "clean_export_freeze_crypto": {
+    "status": "PASS",
+    "r3_git_tracked_regular": "82/82",
+    "r3_git_tracked_symlinks_to_local": 2,
+    "r3_local_unpresent_in_clean_export": 88,
+    "readonly_tracked": "135/135",
+    "r3_non_pyc_extra_files": []
+  },
+  "clean_export_recompute_errors": {
+    "d1_max_auc_err": 0.0,
+    "d1_max_brier_err": 0.0,
+    "d1_max_boot72_err": 0.0,
+    "d1_purge_rows_verified": 41182,
+    "d2_v0_v5_max_win_rate_err": 0.0,
+    "d2_v0_v5_max_3level_ci_err": 0.0,
+    "d2_effective_n_mismatches": 0,
+    "d2_geometry_max_det_err": 0.0,
+    "d2_geometry_max_kmeans_err": 0.0,
+    "p2a_max_err": 0.0,
+    "p2b1_d1_max_err": 1.1102230246251565e-16
+  },
+  "clean_export_test_r2_passed": 13,
+  "clean_export_test_r2_failures_plus_errors": 0,
+  "clean_export_test_r2_skipped": 0,
+  "clean_export_test_r2_seconds": 540.17,
+  "clean_export_test_r2_summary": "13/13 OK in 540.17s (8 positive + 5 anti-tamper must-fail negative, 0 failures, 0 errors, 0 skipped)",
+  "clean_export_block_f_passed": 14,
+  "clean_export_block_f_failures_plus_errors": 0,
+  "clean_export_block_f_skipped": 0,
+  "clean_export_block_f_seconds": 0.279,
+  "clean_export_block_f_summary": "14/14 OK in 0.279s (test_context_extension_f.py 7 + test_context_extensions.py 7, 0 skipped)",
+  "local_test_b15_passed": 18,
+  "local_test_b15_failures_plus_errors": 0,
+  "local_test_b15_skipped": 0,
+  "local_test_b15_summary": "18/18 OK (0 failures, 0 errors, 0 skipped)"
+}

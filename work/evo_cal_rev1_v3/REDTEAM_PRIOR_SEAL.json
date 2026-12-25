@@ -1,0 +1,19 @@
+{
+  "card_id": "CAL-REV1-R2",
+  "reviewer": "reviewer-redteam-cal-r2",
+  "sealed_at_utc": "2026-12-19T09:19:56.883464+00:00",
+  "phase": "before first v3 file read",
+  "parent": "975a8e4cc8a382df83ee61e8c43d25fc6a30cac7",
+  "expected": {
+    "parent": "HEAD and tracking ref equal approved parent, 175 additions from 6a360726, frozen contracts by written hashes, history original files and core and ledger unchanged",
+    "BLK-CAL-CLOUD-01": "nested float 1 ULP accepted, integer and bool exact, large perturbation refused",
+    "BLK-CAL-CLOUD-02": "virtual /tmp/sim_repo and /private/tmp/sim_repo sandbox permitted but protected market sentinel denied; never materialize",
+    "BLK-CAL-CLOUD-03": "two simultaneous processes same slot one winner loser zero draws, restart no redraw, changed inputs denied",
+    "BLK-CAL-CODEX-04": "cross-wire manifest, inputs, lock and receipt one side at a time, replay denied without draws",
+    "BLK-CAL-CLOUD-05": "nested receipt mean 6.409376234207663e-05 vs 6.409376234207662e-05 same digest, signed zero and +/-1e-16 stable; unsigned 1e-11 and 1e-9 mutations mismatch without draws; nonfinite and unknown types rejected, True vs 1, count, verdict and identity changes alter digest",
+    "Wilson": "0..2000 null thresholds 126/127 173/174 power thresholds 1564/1565 1635/1636, incomplete invalid",
+    "section7": "collision, restart, inferior last, unreachable .92, fixed 2.5 joint blocked, invertible joint, .013664/.015 drift HOLD, accurate 1552 FAIL",
+    "tamper": "refreshed inventory and report cannot conceal changed receipt digest; replay original A1..A8",
+    "pack": "dual blank offline replays deterministic public, tamper caught and unittest green, stdlib AST only, no local paths, safe members byte-identical, private commitments checked where available. Linux tmp UNVERIFIED_LOCALLY"
+  }
+}

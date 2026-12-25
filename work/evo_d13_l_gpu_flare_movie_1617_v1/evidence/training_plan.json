@@ -1,0 +1,187 @@
+{
+  "schema_version": "D13_L_GPU_FLARE_MOVIE_TRAINING_PLAN_V1",
+  "seeds": [
+    17,
+    42,
+    89
+  ],
+  "max_epochs": 22,
+  "batch_size": 128,
+  "early_stopping_split": "inner_val tail 15% of training fold with outcome-window embargo",
+  "threshold_calibration_rule": "strictly from inner_val predictions per TF (V1.1 Sec 4)",
+  "blocks": [
+    {
+      "block": "STAGE0_SYNTHETIC",
+      "tasks": [
+        "SYN-01",
+        "SYN-02"
+      ],
+      "arms": [
+        "ARM_C",
+        "ARM_B",
+        "ARM_A"
+      ],
+      "seeds": 1,
+      "epochs": 20,
+      "neural_runs": 6
+    },
+    {
+      "block": "MULTI_TF_POOLED_OOF_YEAR",
+      "arms_sklearn": [
+        "ARM_0_CLEAN_TABULAR"
+      ],
+      "arms_neural": [
+        "ARM_A_LAST_FRAME",
+        "ARM_B_UNORDERED_BAG",
+        "ARM_C_PURE_MOVIE_NET",
+        "ARM_D_SHUFFLED_FRAMES",
+        "ARM_E_MOVIE_FUSION_NET"
+      ],
+      "directions": [
+        "2016_to_2017",
+        "2017_to_2016"
+      ],
+      "seeds": 3,
+      "epochs": 22,
+      "neural_runs": 30
+    },
+    {
+      "block": "PER_TF_SINGLE_OOF_YEAR",
+      "arms_neural": [
+        "ARM_C_PURE_MOVIE_NET",
+        "ARM_E_MOVIE_FUSION_NET"
+      ],
+      "tfs": [
+        "10m",
+        "15m",
+        "30m",
+        "60m"
+      ],
+      "directions": [
+        "2016_to_2017",
+        "2017_to_2016"
+      ],
+      "seeds": 3,
+      "epochs": 22,
+      "neural_runs": 48
+    },
+    {
+      "block": "OOF_LOSO_POOLED",
+      "arms_neural": [
+        "ARM_C_PURE_MOVIE_NET",
+        "ARM_E_MOVIE_FUSION_NET"
+      ],
+      "symbols": 6,
+      "seeds": 3,
+      "epochs": 22,
+      "neural_runs": 36
+    },
+    {
+      "block": "CH5_INTERPRETABILITY",
+      "mode": "inference_only_zero_retrains",
+      "masking_groups": {
+        "G_FAST_VEL_ACC": {
+          "movie_ch": [
+            12,
+            13,
+            14,
+            20,
+            24,
+            25,
+            26
+          ],
+          "ctx_ch": [],
+          "desc": "快线速度/加速度与3-10间距"
+        },
+        "G_MID_POS_SLOPE": {
+          "movie_ch": [
+            7,
+            8,
+            9,
+            15,
+            16,
+            17,
+            21,
+            27,
+            28
+          ],
+          "ctx_ch": [],
+          "desc": "中线20/35/50位置斜率曲率"
+        },
+        "G_SLOW_RIVER": {
+          "movie_ch": [
+            10,
+            11,
+            18,
+            19,
+            22
+          ],
+          "ctx_ch": [],
+          "desc": "慢线60/120大均线河道"
+        },
+        "G_KBAR_DIST": {
+          "movie_ch": [
+            0,
+            1,
+            2,
+            3,
+            23,
+            29,
+            30,
+            31
+          ],
+          "ctx_ch": [],
+          "desc": "K线形态与贴轨距离MA10/20/35"
+        },
+        "G_CTX_HTF": {
+          "movie_ch": [],
+          "ctx_ch": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "desc": "高周期因果背景(8维)"
+        },
+        "G_CTX_DEDUCT_RISK": {
+          "movie_ch": [],
+          "ctx_ch": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "desc": "机械扣抵(5维)+无量纲风险比(1维)"
+        },
+        "G_CTX_DEDUCT_ONLY": {
+          "movie_ch": [],
+          "ctx_ch": [
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "desc": "仅机械扣抵(5维)"
+        },
+        "G_CTX_RISK_ONLY": {
+          "movie_ch": [],
+          "ctx_ch": [
+            13
+          ],
+          "desc": "仅无量纲风险波动比(1维)"
+        }
+      },
+      "neural_runs": 0
+    }
+  ],
+  "total_neural_runs": 120,
+  "pooled_equivalent_sample_weighted_runs": 98,
+  "execution_mode": "single_process_uncontended_mps_with_fold_checkpoints"
+}

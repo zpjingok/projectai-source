@@ -1,0 +1,51 @@
+{
+  "alignment_check_columns": [
+    "bar_id",
+    "segment_id",
+    "close_ts",
+    "available_at",
+    "decision_at"
+  ],
+  "d75_session_clock_metadata": {
+    "fields": [
+      "is_night_session",
+      "bars_since_session_open",
+      "bars_since_trading_day_open",
+      "is_session_open_bar",
+      "session_clock_status"
+    ],
+    "learning_permission": "CLOCK_METADATA_ONLY",
+    "partial_start_status": "PARTIAL_SESSION_START",
+    "view_v2": "V8_AUDIT_ONLY"
+  },
+  "event_asof_query": "confirmed_at <= tau AND available_at <= tau",
+  "event_four_clock_inequality": "event_time <= observed_at <= confirmed_at <= available_at",
+  "htf_daily_alignment": {
+    "aggregation_key": [
+      "symbol",
+      "contract_id",
+      "segment_id",
+      "trading_date"
+    ],
+    "calendar_day_grouping_forbidden": true,
+    "causal_confirmation_rule": "closed_trading_date < current_trading_date; confirmed on first valid completed 30m bar of next trading day",
+    "completeness_isolation_codes": [
+      "NO_NIGHT_BARS_RECORDED_SCHEDULE_OR_ILLIQUID",
+      "FIRST_LISTED_OR_YEAR_START_NO_NIGHT"
+    ],
+    "rollover_day_policy": "95 cross-segment trading days isolated as UNKNOWN_ROLLOVER_DAY; zero price splicing",
+    "scheduled_closure_valid_code": "POST_HOLIDAY_NO_NIGHT_SESSION",
+    "trading_date_source": "time_block_skeleton.trading_date"
+  },
+  "pre20_cutoff_rule": "strict close_ts < 1577836800 (2020-01-01 00:00:00 Asia/Shanghai)",
+  "primary_key_bars": [
+    "symbol",
+    "contract_id",
+    "bar_idx_in_segment"
+  ],
+  "same_bar_order": "UNRESOLVED",
+  "same_bar_order_rule": "event_seq_id is serialization-only; never interpreted as true intra-bar order without finer-timeframe proof",
+  "schema_version": "D13_FSM_EXT_CLOCK_AND_ALIGNMENT_V1",
+  "version": "V1.1",
+  "work_order": "D13-FSM-EXT-BLIND-01"
+}

@@ -1,0 +1,125 @@
+{
+  "authorized_stage": "STEP_3_SINGLE_SHOT_OUTER_UNBLIND_CLOSURE",
+  "calibration_status_inherited_from_step2": "CALIBRATION_PASS(E02_A2_30M_PIPELINE_WITH_S2_G1_294W_1DELTA_HOLD_RULE)",
+  "downstream_s10_eligibility_matrix": [
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a705 E02 L349 & \u00a710: E02 outcome (whether REVIEW, HOLD, or STOP_CONFIG) NEVER vetoes E03 WORLD_CLOSE 4-state first-passage path verification; E02+E03 jointly diagnose whether path outperforms endpoint.",
+      "eligible_to_apply_after_e02_acceptance": true,
+      "line": "R2_DENOMINATOR_AND_PATH",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_ZPJ_ORDER",
+      "work_order": "E03"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: E04 depends only on E01 verified exit keys & paths; independent of E02 endpoint increment.",
+      "eligible_to_apply_after_e02_acceptance": true,
+      "line": "R2_POST_EXIT_DRIFT",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_ZPJ_ORDER",
+      "work_order": "E04"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: Independent all-bar contraction census (G0 + measurability only) using E01 Layer-1 adapter.",
+      "eligible_to_apply_after_e02_acceptance": true,
+      "line": "W_FIRST_CONTRACTION_CENSUS",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_ZPJ_ORDER",
+      "work_order": "W20"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: Independent all-bar world baseline using E01 Layer-1 clock/prefix interface.",
+      "eligible_to_apply_after_e02_acceptance": true,
+      "line": "U_ALLBAR_BASELINE",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_ZPJ_ORDER",
+      "work_order": "U20"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: Independent representation pipeline using E01 clock/isolation interface (CPU only until R21).",
+      "eligible_to_apply_after_e02_acceptance": true,
+      "line": "R_REPRESENTATION_INTERFACE",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_ZPJ_ORDER",
+      "work_order": "R20"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a706 H20 & ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1: Independent hand-drawn anchor census & blind-Y bucketing (skipping A24 2024 before load, <=t dimensionless templates only).",
+      "eligible_to_apply_after_e02_acceptance": true,
+      "line": "H_HANDDRAWN_ANCHOR_AUDIT",
+      "status": "ELIGIBLE_TO_APPLY_UNDER_ADDENDUM_REV1_1",
+      "work_order": "H20"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: E02 tests unilateral H32 endpoint only; even if E02 were positive (e02_positive=False), direct entry promotion requires E03 path/breakdown clearance or independent W/U/R/H increment.",
+      "eligible_to_apply_after_e02_acceptance": false,
+      "line": "CANDIDATE_FREEZE_BRIDGE",
+      "status": "BLOCKED_PENDING_E03_OR_INDEPENDENT_PRICE_INCREMENT",
+      "work_order": "X20"
+    },
+    {
+      "blueprint_s10_basis": "E01/E02 hard constraint: FILL_BRIDGE_G0=BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED; core_v2 fill-bridge remediation & X20 required first.",
+      "eligible_to_apply_after_e02_acceptance": false,
+      "line": "EXECUTION_AND_PORTFOLIO_BACKTEST",
+      "status": "BLOCKED_BY_UNSIGNED_FILL_BRIDGE_G0",
+      "work_order": "A31-A35_AND_V41"
+    }
+  ],
+  "fill_bridge_g0_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "historical_incident_inherited": "INC-E01-S2-01",
+  "p1_05_summary": {
+    "p1_05_attribution_verdict": "PRIMARY_V1_BELOW_G1_NO_PROMOTION",
+    "proxy_vs_v1_delta_auc": 0.001589,
+    "proxy_vs_v1_spline_delta_auc": 0.001713,
+    "proxy_vs_v_vol_tree_delta_auc": 0.0,
+    "v1_spline_delta_auc": -0.002995,
+    "v1_spline_retention_ratio": 0.0,
+    "v_vol_tree_delta_auc": 0.015614,
+    "v_vol_tree_retention_ratio": 0.0,
+    "within_tf_q5_pair_weighted_delta_auc": -0.003037
+  },
+  "primary_m1_hypothesis": "A2_30M_PRIMARY :: Train_Y60 -> Eval_Y60 :: V1_plus_Sparse_Top5 vs V1",
+  "primary_m1_metrics": {
+    "brier_skill_vs_v1": 0.001854,
+    "conservative_one_sided_95_high": 0.014228,
+    "conservative_p_one_sided": 0.686616,
+    "decision_one_sided_95_bonf_low": -0.024603,
+    "display_two_sided_95_ci": [
+      -0.028397,
+      0.017791
+    ],
+    "leave_top1_symbol_retention": 0.0,
+    "mean_4yr_auc_v0": 0.524386,
+    "mean_4yr_auc_v1": 0.521696,
+    "mean_4yr_auc_v1_plus_sparse_top5": 0.516976,
+    "mean_4yr_brier_v1": 0.242434,
+    "mean_4yr_brier_v1_plus_sparse_top5": 0.241984,
+    "mean_4yr_delta_auc": -0.004721,
+    "n_positive_years": 2,
+    "within_symbol_year_tf_delta_auc": -0.002087
+  },
+  "results_hash": "2975bf34114c878a53a59b998877022fc6da8ae5098eaba58946e81c772e6d6e",
+  "right_tail_summary": {
+    "causal_train_q70_one_sided_lb": -0.169102,
+    "causal_train_q70_recall_diff": -0.097594,
+    "causal_train_q70_recall_retention": 0.683254,
+    "overall_right_tail_passed": false,
+    "top30_ranking_one_sided_lb": -0.21442,
+    "top30_ranking_recall_diff": -0.127172,
+    "top30_ranking_recall_retention": 0.713155
+  },
+  "schema_version": "E02_STEP3_RESULTS_V1",
+  "science_verdict_decision": {
+    "conservative_one_sided_95_high": 0.014228,
+    "conservative_two_sided_95_high": 0.017791,
+    "delta_target_locked": 0.01,
+    "full_g1_passed": false,
+    "null_rejected_alpha_0p05": false,
+    "one_sided_95_upper_lt_0p010": false,
+    "p1_05_passed": false,
+    "p1_05_strong_proxy_hold": false,
+    "p1_05_v1_underfit_flag": false,
+    "right_tail_passed": false,
+    "science_verdict": "HOLD",
+    "science_verdict_reason_code": "HOLD_UNDERPOWERED_AT_1DELTA_294W",
+    "two_sided_95_upper_lt_0p010": false,
+    "upper_bounds_agree_on_0p010": true,
+    "within_sym_yr_tf_positive": false
+  },
+  "subtitle": "WO-R2-ATR60-02_A_DENOMINATOR_ATTRIBUTION_PATH_1A",
+  "work_order_id": "E02"
+}

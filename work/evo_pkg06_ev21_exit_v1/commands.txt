@@ -1,0 +1,18 @@
+# Exact Execution & Clean /tmp Offline Replay Commands (Container 4D / Package 06 / EV21)
+# Build (strict serial, OMP_NUM_THREADS=1):
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg06_ev21_exit_v1/src/preregister_ev21.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg06_ev21_exit_v1/src/build_ev21_panel.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg06_ev21_exit_v1/src/ev21_p0_p1_engine.py --stage p0
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg06_ev21_exit_v1/src/ev21_p0_p1_engine.py --stage p1
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg06_ev21_exit_v1/src/ev21_p2_and_finalize.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg06_ev21_exit_v1/src/append_ledger_ev21.py --mode ev21-pre-register --detail-json evidence/ledger_detail_ev21_prereg.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg06_ev21_exit_v1/src/append_ledger_ev21.py --mode ev21-final-result --detail-json evidence/ledger_detail_ev21_final.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg06_ev21_exit_v1/src/append_ledger_ev21.py --mode sec10-6-3-4-pre-register --detail-json evidence/ledger_detail_sec10_6_3_4_prereg.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg06_ev21_exit_v1/src/append_ledger_ev21.py --mode sec10-6-3-4-final-result --detail-json evidence/ledger_detail_sec10_6_3_4_final.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg06_ev21_exit_v1/src/package_ev21.py
+
+# Clean /tmp Offline Replay (pure Python 3.9.6 stdlib):
+/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev21.py verify --bundle-dir .
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev21.py tamper-test --bundle-dir . --tmp-dir /tmp/ev21_tamper_replay
+/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only

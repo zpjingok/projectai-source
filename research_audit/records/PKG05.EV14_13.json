@@ -1,0 +1,54 @@
+{
+  "indexed_utc": "2026-12-20T12:35:37.431106+00:00",
+  "record": {
+    "commit": "c264fe5ab54d125020e3a882fc8731bb47465103",
+    "components": [
+      "pkg05_ev14_240m60m@c264fe5a",
+      "u20_mother_pool@a136a195",
+      "core_v2@2.0.0"
+    ],
+    "dependencies": {
+      "EV02": "依赖 core_v2.0.0 跨周期严格闭合对齐底座",
+      "PKG03.EV10_12": "继承上游 EV10/EV11 m_U 槽位状态决定 EV13 条件门控",
+      "U20": "继承 U20 母基线池与对照标准"
+    },
+    "evidence": {
+      "work/evo_pkg05_ev14_ev13_v1/ARTIFACT_MANIFEST.json": "b443248b663c296f2d5c94d27e7189af55938beb157e4f567cbda93bbbb93b4d",
+      "work/evo_pkg05_ev14_ev13_v1/AUTHORIZATION.md": "bf9c5edb86f5c04553f3260f47daefe0a3389ad0f1e6b08c77b5eb7ef14b9565",
+      "work/evo_pkg05_ev14_ev13_v1/BUDGET.json": "d8d0d81de5f0a6d8d276b181beef88b9b87b7b1c6623377761673a356dec0d88",
+      "work/evo_pkg05_ev14_ev13_v1/EXPOSURE.json": "a12ebe3246bf9a9ac9cbc4be438f5e18ef7dad207a641ab05f03f343fa28f5be",
+      "work/evo_pkg05_ev14_ev13_v1/FOLD_PROOF.json": "fba9803df9341b73a63aafdc1ce511b2d63fccf624421a8b64c63bf76c2e9a91",
+      "work/evo_pkg05_ev14_ev13_v1/INDEPENDENT_REVIEW_LOCAL.md": "1792daa6d5f4c7812fed5852bcc9754a185f5b52da9af0ae21126eeb07644ab4",
+      "work/evo_pkg05_ev14_ev13_v1/INPUT_MANIFEST.json": "be146aac630d1786b37766c290613f37cc4cef71cc173fa51ec9e6578e9973cb",
+      "work/evo_pkg05_ev14_ev13_v1/PKG05_SUMMARY.md": "3900028aac4d711fe6c8ddd674918c21ff7767b5038cb742feb0dee83bb3d94d",
+      "work/evo_pkg05_ev14_ev13_v1/PROTOCOL.json": "1f51b2a923a566ca632d7c893fa2af513a1db98f3ba5b0bc99a5397095849163",
+      "work/evo_pkg05_ev14_ev13_v1/REDTEAM_PRIOR_SEAL.json": "55b4ec8f2d4714a2ae2624777f68a07593e1dceeb01346606072041c8f9274f0",
+      "work/evo_pkg05_ev14_ev13_v1/REPORT.md": "afa9e5de3b719de4937157a0471f0cfdecfae92e367f7e40483b63d24c7b844a",
+      "work/evo_pkg05_ev14_ev13_v1/commands.txt": "268dc244f12ec3c78cffd4d4cfcb716f6a6ecc008cda4128d0d84ca69e6bb583"
+    },
+    "id": "PKG05.EV14_13",
+    "rationale": "检验 240m/60m 跨周期父子池 (31006 合格父棒 / 62012 行 / 3880 block_8_240m)：EV14 P1 校准通过，P2 外折 slot_p=0.068097 未过 m_U=6 多重校正门槛 (边缘未显著，值得未来审计核查功效与设计)；因上游 U 零正结果，条件门控 EV13 按协议延后；trial_id 423–426 入账。",
+    "reasons": [
+      "INCONCLUSIVE"
+    ],
+    "replay": {
+      "alternatives": "因 EV10/11/14/16 无正结果，按 D1.2 条件门控延后 EV13 不强行消耗预算",
+      "authorization": "LC5-EVO-D1.2 / CP-4 / Container 4A 授权 (见 AUTHORIZATION.md)",
+      "code_version": "c264fe5ab54d125020e3a882fc8731bb47465103 (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_pkg05.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; post_2023_rows_materialized = 0; EV14 外折 2020..2023 计分一次, EV13 未运行",
+      "data_version": "D10 <1704067200 240m/60m 跨周期对齐面板 (31006 合格父棒; 见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B 与 OMP_NUM_THREADS=1 ./.venv/bin/python3 -B (见 commands.txt)",
+      "model_versions": "multitf_model=PKG05_EV14_v1; executor_llm=UNKNOWN",
+      "parameters": "240m/60m 完整 4 子棒匹配、block_8_240m、m_U=6、0 时钟/品种独热 (见 PROTOCOL.json)",
+      "seeds": "seed_root=20261216 (完整表见 PROTOCOL.json fixed_random_seeds)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (0 阻断 + 3 建议 ADV-RT-PKG05-01..03) + 云端 Gemini CP-4 终验签收 (snapshot_registry CP4_4A_PKG05_EV14_EV13)。",
+    "science": "EV14=G2_SLOT_FAIL_CERTIFIED(p=0.06810); EV13=DEFERRED_NO_UPSTREAM_U_POSITIVE(p=1.0)",
+    "scope": "LC5-EVO-D1.2 / CP-4 / Container 4A / Package 05 (EV14 240m/60m 多周期 + 条件门控 EV13)",
+    "verdict": "ACCEPTED_CP4_PKG05_NO_PROMOTION"
+  },
+  "sha256": "7c9b29189da85512be728c8b0ca7e084253cde51869be855123d5e13567b21a8",
+  "version": 1
+}

@@ -1,0 +1,46 @@
+{
+  "authorized_domain": "D_ONLY_10_SYMBOLS_PRE2024_LT_1704067200",
+  "authorized_stage": "STEP_3_SINGLE_SHOT_OUTER_UNBLIND_CLOSURE",
+  "e02_new_locked_domain_exposure": false,
+  "exposure_hash": "41bacd05d1b7c321bf26cc69588a7d4c4d84b7ca5477fab1cf34a82308a2cfc5",
+  "fill_bridge_g0_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "inherited_historical_incidents": [
+    {
+      "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+      "disposition": "PERMANENT_FOOTNOTE_INHERITED_FROM_E01_AND_E02_STEP1_STEP2",
+      "incident_id": "INC-E01-S2-01",
+      "origin_stage": "E01_STEP2_V1_INVALIDATED",
+      "underlying_path": "research-ui/data_adapter.py:945,1014 -> market-data/tq-pro-archive/session_bars/futures_index/DCE_p/ (2025-07-01..2026-11-09)"
+    }
+  ],
+  "legacy_oof_pushdown_pre2024_enforced": true,
+  "local_cache_mixed_reopened_count": 0,
+  "outer_eval_years_unblinded_once": [
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "post_2023_rows_materialized": 0,
+  "precious_metals_read": 0,
+  "schema_version": "E02_STEP3_EXPOSURE_V1",
+  "strategy_research_v2_handdrawn_read": 0,
+  "sys_modules_isolation_audit": {
+    "context": "e02_step3_unblind_end",
+    "data_adapter_in_sys_modules": false,
+    "forbidden_roots_checked": [
+      "e08_backtest",
+      "quant_lib",
+      "data_adapter",
+      "test_core_v1",
+      "live_monitor",
+      "research_ui"
+    ],
+    "loaded_forbidden_modules": [],
+    "passed": true
+  },
+  "t5_transfer_symbols_read": 0,
+  "tq_pro_archive_reopened_in_step3": 0,
+  "work_order_id": "E02",
+  "zero_post_unblind_tuning": true
+}

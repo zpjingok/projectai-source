@@ -1,0 +1,26 @@
+# Reproducible commands for D13-LOCAL-LEG-DISCOVERY-1617-01 (V1.1-RESUME + GOV-D13-EXPLORATION-SANDBOX-01)
+# Run from repository root. Stage A-D assets are FROZEN and NEVER rerun in V1.1-RESUME.
+export PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$PWD/work/evo_d13_local_leg_discovery_1617_v1/private_local/tmp"
+mkdir -p "$TMPDIR"
+
+# 1. Unit tests covering Stage A-D invariants + Stage E-G causal/mirror/balance/grading invariants
+.venv/bin/pytest -q work/evo_d13_local_leg_discovery_1617_v1/tests/
+
+# 2. Deterministic V1.1-RESUME execution (Stage A-D zero-drift check -> Stage C outcome append -> Stage E -> Stage F -> Stage G)
+.venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/src/run_v1_1_resume.py
+
+# 3. Render all 9 mandatory §19 V1.1 reports + seal manifest & REVIEW.zip (2-pass fixed point before audit)
+PYTHONPATH="$PWD/work/evo_d13_local_leg_discovery_1617_v1/src" .venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/src/render_v1_1_reports.py
+.venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/verify.py
+PYTHONPATH="$PWD/work/evo_d13_local_leg_discovery_1617_v1/src" .venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/src/render_v1_1_reports.py
+.venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/verify.py
+
+# 4. Final 2-pass fixed-point reseal after adding INDEPENDENT_REVIEW_LOCAL.md
+PYTHONPATH="$PWD/work/evo_d13_local_leg_discovery_1617_v1/src" .venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/src/render_v1_1_reports.py --include-review
+.venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/verify.py
+PYTHONPATH="$PWD/work/evo_d13_local_leg_discovery_1617_v1/src" .venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/src/render_v1_1_reports.py --include-review
+.venv/bin/python work/evo_d13_local_leg_discovery_1617_v1/verify.py
+
+# 5. Public whitelist hygiene check on staged files
+.venv/bin/python scripts/check_d121_public_whitelist.py

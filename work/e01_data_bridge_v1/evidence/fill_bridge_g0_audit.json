@@ -1,0 +1,193 @@
+{
+  "active_core_v1_defects_logged_from_v1_forensics": [
+    {
+      "symptom": "AssertionError: '585m' != '240m'",
+      "test": "test_02_macro_to_micro_causal_alignment_and_240m_inference"
+    },
+    {
+      "symptom": "AssertionError: 0 not greater than 0",
+      "test": "test_10_branch_isolation_strict_min3_5ma_bounds"
+    },
+    {
+      "symptom": "AssertionError: Shuffled return mean 0.1002 exceeded tolerance",
+      "test": "test_14_self_check_b_shuffled_increments_zero_mean"
+    }
+  ],
+  "audit_hash": "3de6088f713583a80647b46f5fce3f062f691988a63637a66cc6648c48f59acb",
+  "d10_all_10_symbols_0t_1t_2t_cost_and_trap_verified": true,
+  "d10_cost_specs_audit": {
+    "CZCE.OI": {
+      "conservative_2t_price": 2.412,
+      "cost_0t_roundtrip_price": 0.41200000000000003,
+      "cost_1t_roundtrip_price": 1.412,
+      "cost_2t_roundtrip_price": 2.412,
+      "entry_leg_fee_price": 0.20600000000000002,
+      "exit_leg_fee_price": 0.20600000000000002,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 0.9999999999999999,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 1.0
+    },
+    "CZCE.SA": {
+      "conservative_2t_price": 2.19982,
+      "cost_0t_roundtrip_price": 0.19982,
+      "cost_1t_roundtrip_price": 1.1998199999999999,
+      "cost_2t_roundtrip_price": 2.19982,
+      "entry_leg_fee_price": 0.09991,
+      "exit_leg_fee_price": 0.09991,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 0.9999999999999999,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 1.0
+    },
+    "DCE.jm": {
+      "conservative_2t_price": 1.286855,
+      "cost_0t_roundtrip_price": 0.286855,
+      "cost_1t_roundtrip_price": 0.7868550000000001,
+      "cost_2t_roundtrip_price": 1.286855,
+      "entry_leg_fee_price": 0.1434275,
+      "exit_leg_fee_price": 0.1434275,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 0.5,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 0.5
+    },
+    "DCE.lh": {
+      "conservative_2t_price": 13.187850000000001,
+      "cost_0t_roundtrip_price": 3.18785,
+      "cost_1t_roundtrip_price": 8.187850000000001,
+      "cost_2t_roundtrip_price": 13.187850000000001,
+      "entry_leg_fee_price": 1.593925,
+      "exit_leg_fee_price": 1.593925,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 4.999999999999999,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 5.0
+    },
+    "DCE.p": {
+      "conservative_2t_price": 4.515,
+      "cost_0t_roundtrip_price": 0.515,
+      "cost_1t_roundtrip_price": 2.515,
+      "cost_2t_roundtrip_price": 4.515,
+      "entry_leg_fee_price": 0.2575,
+      "exit_leg_fee_price": 0.2575,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 2.0,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 2.0
+    },
+    "INE.sc": {
+      "conservative_2t_price": 0.2412,
+      "cost_0t_roundtrip_price": 0.020600000000000004,
+      "cost_1t_roundtrip_price": 0.12060000000000001,
+      "cost_2t_roundtrip_price": 0.22060000000000002,
+      "entry_leg_fee_price": 0.010300000000000002,
+      "exit_leg_fee_price": 0.010300000000000002,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 0.12059999999999998,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 0.1
+    },
+    "SHFE.ni": {
+      "conservative_2t_price": 26.18,
+      "cost_0t_roundtrip_price": 6.18,
+      "cost_1t_roundtrip_price": 16.18,
+      "cost_2t_roundtrip_price": 26.18,
+      "entry_leg_fee_price": 3.09,
+      "exit_leg_fee_price": 3.09,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 10.0,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 10.0
+    },
+    "SHFE.ru": {
+      "conservative_2t_price": 10.618,
+      "cost_0t_roundtrip_price": 0.309,
+      "cost_1t_roundtrip_price": 5.309,
+      "cost_2t_roundtrip_price": 10.309,
+      "entry_leg_fee_price": 0.1545,
+      "exit_leg_fee_price": 0.1545,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 5.308999999999999,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 5.0
+    },
+    "SHFE.sn": {
+      "conservative_2t_price": 26.18,
+      "cost_0t_roundtrip_price": 6.18,
+      "cost_1t_roundtrip_price": 16.18,
+      "cost_2t_roundtrip_price": 26.18,
+      "entry_leg_fee_price": 3.09,
+      "exit_leg_fee_price": 3.09,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 10.0,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 10.0
+    },
+    "SHFE.sp": {
+      "conservative_2t_price": 4.19364,
+      "cost_0t_roundtrip_price": 0.09682,
+      "cost_1t_roundtrip_price": 2.09682,
+      "cost_2t_roundtrip_price": 4.09682,
+      "entry_leg_fee_price": 0.04841,
+      "exit_leg_fee_price": 0.04841,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 2.0968199999999997,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 2.0
+    }
+  },
+  "downstream_restriction": "A30 pure market data ONLY; A31-A35 and V41 remain BLOCKED until separate core_v2 FILL_BRIDGE_G0 sign-off.",
+  "fill_bridge_g0_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "full_suite_17_claimed_passed": false,
+  "pure_stdlib_zero_io_bridge_contract_checks": {
+    "all_pure_stdlib_bridge_checks_passed": true,
+    "gap_stop_at_open_passed": true,
+    "long_short_mirror_max_err": 0.0,
+    "long_short_mirror_passed": true,
+    "mixed_tf_close_ts_sort_passed": true,
+    "same_bar_breakeven_retrace_passed": true
+  },
+  "pytest_invoked_on_core_v1_in_step3": false,
+  "recursive_ast_audit_core_v1": {
+    "all_tests_blocked_by_class_fixture": true,
+    "audited_file": "e08_backtest/core_v1/tests/test_core_v1.py",
+    "imports_e08_or_data_adapter": true,
+    "tests_blocked": 17,
+    "tests_pure_synthetic_safe": 0,
+    "tests_reading_tainted_self_attrs_count": 9,
+    "tests_total": 17
+  },
+  "schema_version": "E01_STEP3_FILL_BRIDGE_G0_AUDIT_V1",
+  "sys_modules_isolation_audit": {
+    "checked_explicit_modules": [
+      "data_adapter",
+      "e08_backtest",
+      "e08_backtest.core_v1",
+      "e08_backtest.core_v1.data",
+      "test_core_v1"
+    ],
+    "checked_prefixes": [
+      "e08_backtest",
+      "quant_lib",
+      "data_adapter",
+      "test_core_v1"
+    ],
+    "context": "step3_reconcile_d10_final",
+    "data_adapter_in_sys_modules": false,
+    "e08_core_v1_data_in_sys_modules": false,
+    "loaded_forbidden_modules": [],
+    "passed": true,
+    "test_core_v1_in_sys_modules": false
+  }
+}

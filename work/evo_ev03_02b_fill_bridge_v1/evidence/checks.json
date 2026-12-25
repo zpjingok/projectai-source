@@ -1,0 +1,136 @@
+{
+  "all_g0_checks_passed": true,
+  "ast_audit": {
+    "adv_02a_rt_05_dynamic_import_guard_active": true,
+    "audited_count": 12,
+    "audited_files": [
+      "__init__.py",
+      "costs.py",
+      "engine.py",
+      "guard.py",
+      "synthetic_fixtures.py",
+      "pack_02b.py",
+      "parquet_worker_02b.py",
+      "preregister_02b.py",
+      "render_report.py",
+      "run_02b_ev03.py",
+      "verify_02b.py",
+      "test_ev03_02b.py"
+    ],
+    "dynamic_violations": [],
+    "passed": true,
+    "static_violations": []
+  },
+  "checks_hash": "e556a74dba564b7f5b71f73e6d32403583ca76fe9df27d7e00e47f73917b0760",
+  "cost_table_validation": {
+    "all_10_match_cost_table_json": true,
+    "distinct_close_today_symbols": [
+      "DCE.lh",
+      "INE.sc",
+      "SHFE.ru",
+      "SHFE.sp"
+    ],
+    "n_symbols_verified": 10,
+    "provisional_3rd_fee_symbols": [
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p"
+    ]
+  },
+  "ev03_source_files_sha256": {
+    "__init__.py": "0ffdc5fc4f9833bc02ad9a54957c839ebb74889f64a2d80f8141006f0dba8cb6",
+    "costs.py": "af6c6b13435593cc8b378324bc7fc2b07eb9bcfe7d8b3dc3c6e7964959bea34e",
+    "engine.py": "863dc934c04536091999734a89a394a8b83cc6470307052f573af7b93b6716d1",
+    "guard.py": "ecc14377939d856b3fefa37742c3e5e506c89f4b99053576a6b43d38f8fc1423",
+    "synthetic_fixtures.py": "79d9f3f2b2a9317823ba88d26264af8e303d117a5c879e6d7ebf8bf7a7c82403"
+  },
+  "evidence_hashes": {
+    "account_ledger_sanitized_sha256": "3e285b2f8df4063c80ec333d332f4f1e3417ff7122743d08b43c29b357b7938b",
+    "cash_ledger_hash": "730f9dacdef8105d613faacaba6fe6712dea7854cb76834bf3a72451fe358300",
+    "fill_bridge_g0_hash": "ca7d1e37cd8bc3e7417d90cba8740854160c214d914fd81397db81bdd6904c6f",
+    "fills_diff_summary_hash": "1531db98b9311a1f29945e55a9a65ecdf4010039ade1ccbe78fb6d361dc1c068",
+    "reason_coverage_hash": "fb25e0d11741e8cd3c6945ae1269f36dd38402ff1204975f57b1ad97aac166c3"
+  },
+  "gates": {
+    "G0_01_d10_a2_100pct_key_and_ts_alignment": true,
+    "G0_02_e01_strict_entry_and_cost_2t_parity": true,
+    "G0_03_e01_r2_fp_parity_verified": true,
+    "G0_04_account_cash_conservation_within_1e_6": true,
+    "G0_05_top_3_worst_penetration_fills_exported_and_verified": true,
+    "G0_06_synthetic_14_fixtures_all_passed": true,
+    "G0_07_runtime_14_sentinels_all_passed": true,
+    "G0_08_adv_02a_rt_01_strict_trace_zero_repo_other": true,
+    "G0_09_adv_02a_rt_05_ast_static_and_dynamic_clean": true,
+    "G0_10_parent_and_child_sys_modules_clean": true,
+    "G0_11_cost_table_10_symbols_verified": true,
+    "G0_12_adv_ev30_01_independent_symbol_releases_verified": true,
+    "G0_13_strict_pre2024_and_d10_zero_leak": true
+  },
+  "historical_incident_footnote": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "ev03_02b_new_post_2023_exposure": 0,
+    "incident_id": "INC-E01-S2-01",
+    "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+    "symbol": "DCE.p"
+  },
+  "input_manifest_sha256": "3ebcc7fb63b2abaa1373a9cba5c8e35906f491ca9dc36f049002e17cd12116e1",
+  "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "protocol_sha256": "0b73c2cf25ec99c886186cbad77e4bb194ec0dcda17980c2fbf8cb8ba7e9b6c7",
+  "runtime_sentinels": {
+    "all_passed": true,
+    "n_passed": 14,
+    "n_sentinels": 14
+  },
+  "schema_version": "EV03_02B_CHECKS_V1",
+  "synthetic_fixtures": {
+    "all_passed": true,
+    "n_fixtures": 14,
+    "n_passed": 14
+  },
+  "sys_modules_audit": {
+    "child": {
+      "checked_prefixes": [
+        "e08_backtest",
+        "quant_lib",
+        "data_adapter",
+        "live_monitor",
+        "research_ui",
+        "test_core_v1",
+        "urllib.request",
+        "http",
+        "requests"
+      ],
+      "context": "parquet_worker_02b_end",
+      "loaded_forbidden_modules": [],
+      "passed": true
+    },
+    "parent": {
+      "checked_prefixes": [
+        "data_adapter",
+        "e08_backtest",
+        "http",
+        "live_monitor",
+        "quant_lib",
+        "requests",
+        "research_ui",
+        "socket",
+        "test_core_v1",
+        "urllib"
+      ],
+      "context": "run_02b_ev03_parent_end",
+      "loaded_forbidden_modules": [],
+      "passed": true
+    }
+  },
+  "trace_audit": {
+    "child_parquet_worker_events": 666,
+    "parent_events": 33,
+    "production_blocked_count": 0,
+    "repo_other_allowed_count": 0,
+    "sentinel_blocked_events": 3,
+    "total_events": 702
+  },
+  "work_order": "LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0"
+}

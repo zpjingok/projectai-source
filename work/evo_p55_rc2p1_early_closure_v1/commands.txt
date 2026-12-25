@@ -1,0 +1,13 @@
+# Exact Execution & Clean /tmp Offline Replay Commands (Container 5B / V40-V43 & P55 Early Closure)
+# Build (pure Python 3.9.6 stdlib, strict serial):
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_p55_rc2p1_early_closure_v1/src/preregister_p55.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_p55_rc2p1_early_closure_v1/src/build_p55_closure.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_p55_rc2p1_early_closure_v1/src/append_ledger_p55.py --mode p55-pre-register --detail-json evidence/ledger_detail_p55_prereg.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_p55_rc2p1_early_closure_v1/src/append_ledger_p55.py --mode p55-final-result --detail-json evidence/ledger_detail_p55_final.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_p55_rc2p1_early_closure_v1/src/package_p55.py
+
+# Clean /tmp Offline Replay (pure Python 3.9.6 stdlib):
+/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_p55.py verify --bundle-dir .
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_p55.py tamper-test --bundle-dir . --tmp-dir /tmp/p55_tamper_replay
+/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only

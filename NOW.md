@@ -1,28 +1,24 @@
 # NOW
 
-> [ME 设计](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)（Gemini 已审，未签）｜≤60行 / 6144字节 [旧档](shotcut/archive/NOW_archive_20261202.md) · [12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)
+> [D1.3](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_3.md) 设计过(`33cc5e06`)·`BASE30`(`793570ca`)·`POOL30`(`62f38b71`)·`CAL30-V1/V2`(`b680affc`/`dc19c278` FAIL)·`CLOSEOUT`(`cfaf055d`)·`CAL30-03-SCOPE`(`47ca7025` PASS/限G1)·**`Step 3A`(`bd0db1f7` 双审PASS/`G1_ENTRY_RANKING_NOT_ESTABLISHED`)**·`Step 3B DEFERRED`·`G2 NOT_AUTHORIZED`·`NEXT_NONE`
+> [ME](handoff/lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md)(已审未签)｜≤60行/6144B [旧档](shotcut/archive/NOW_archive_20261202.md)·[12-13](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)·[12-20](shotcut/conversations/2026-12-20_now_md_hygiene_archive.md)·[12-22](shotcut/conversations/2026-12-22_lc5_d13_step3a_archive.md)·[12-23 V2](shotcut/conversations/2026-12-23_d13_fsm_ext_v2_closure_archive.md)·[12-23 V3](shotcut/conversations/2026-12-23_d13_mt1_ext_v3_closure_archive.md)
 
-## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
-- **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
-- **数据边界红线**：`>= 2025` 样本卡仅允许用于 Stage 1 零盈亏形态核对与个案复盘（须记账，见 AGENTS 第 8 条 / SOP §0.5），严禁进入 `<= 2024` Stage 2 与批量盈亏评价。
-- **WO-01 已签收合入（`46adf37a` PASS）**：看图算分同源、双账本桥接与四路解绑落地；ZPJ 豁免 8780 手工实点，永久保留上轮旧测试缓存读取披露（[纪要](shotcut/conversations/2026-12-13_wo01_audit_and_completion.md)）。
-- **WO-04 / Foundation r3 已合入（`311135bc` PASS）**：B0 对账、5 折嵌套协议、8 项审计门禁与坏模型反例已落地，GPU 暂停待独立排期（[r3](handoff/kaggle_foundation_r3/README.md)｜[v2](handoff/kaggle_foundation_v2/README.md)｜[Batch0 v3](handoff/kaggle_batch0_finish_v3/README.md)）。
-- **WO-02 已封板合入（`6c87941d` PASS）**：`S-B1` 与 `Evo2 v2` 100% 逐笔对拍、9 年 `raw_candidates` 重放、`L1~L4` 物理四分家与 `C0~C6` 消融完成；保留 `RiverContext` 与 `X-CH3/StepBECh3` 主干，淘汰 `W25` / `C5` / `C6` / 国内 5m（[纪要](shotcut/conversations/2026-12-13_wo02_legacy_parity_and_ablation.md)）。
-- **WO-02B 已封板合入（`4c4fadad` PASS）**：9 年 15 品种纯入场几何体检 + `L3` 4 臂零拟合离场拆解完成；彻底冻结离场微调（固定 `E0/E1` 标尺），正式淘汰 `Evo2_Tier_B` 与 `Evo2_Tier_C_IT`（[纪要](shotcut/conversations/2026-12-13_wo02b_entry_purity_and_exit_4arm.md)）。
-- **WO-03 已封板合入（`10c1dbe1` PASS）**：4 池 24 原型全记 `REJECT` 保持原样，`8780` 120 张诊断卡人工 **0 点击**免看（[纪要](shotcut/conversations/2026-12-13_wo03_winner_loser_trajectory_distill.md)）：
-  - **主波段双核锁定**：`A2_SB1_MainTF (30m+60m+240m)` 0 参基线（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参基线（`MAR 3.88`）与 1 参摩擦锁 `P3 (cost_1t_r <= 0.0581, MAR 5.30)`（禁事后剔 `120m`）。
-  - **短波段候选袖套锁定**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r <= 0.0329`、`km_t <= 1.9065`、`traj_k_fast_surge <= 0.9148`，参数冻结；Full `E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），保留台账 `REJECT`，留待后续 `Route-D` 等风险预算终审。
-  - **永久淘汰**：`B1_Evo2A_15m` 归档淘汰。
-- **当前路由调度**：已暂停 `Route-D` / `WO-05` / `WO-06`；当前主线优先由 Codex 推进本地 `Kaggle Batch 0–4` 至闭环解除 `PROTECTED_BEFORE.json` 并发锁，随后再恢复 `Route-D`（`{A2_0param, B2_0param/P3, A1_P6_Sleeve}` 等风险预算终审）与纯 `ATR14` 净推进标签的新一轮 `WO-05/06` 蒸馏。
+## 0. 现役阶段与最新签收（`MT1-EXT-V3` 封板，账本 347 行 `705bd062`，`research_audit` 38 条）
+- **D13-MT1-EXT-V3-01（V2.2）**（[DELIVERY](work/evo_d13_mt1_ext_v3/DELIVERY.json)，`722c8567`，协议 `71a55bc5`，Cloud L3 独审 `VERIFIED_PASS` / **`FINAL_SEAL_FROZEN`**）：全周期 `PRE20` 盲态齐次 + 跨周期因果桥地基（`10` 周期 `3,525,012` 双侧行，`max_close_ts=1577822400`，`161` 入模 + `44` 仅审计 + 55 对紧凑 8 态传导机，`404.73MB`；`new_real_y=0`/账本未动；纪要 [12-23 V3](shotcut/conversations/2026-12-23_d13_mt1_ext_v3_closure_archive.md)）。
+- **D13-FSM-EXT-V2-01（V1.1）**（[DELIVERY](work/evo_d13_fsm_ext_v2/DELIVERY.json)，`f5cc8747`，协议 `3908e0d6`，Cloud L3 `VERIFIED_PASS` / `FINAL_SEAL_FROZEN`）：`PRE20` 30m 盲态地基（`182,048` 双侧行，`146` 列 + 55 对时钟 + 7-Slot 引擎，见 [12-23 V2](shotcut/conversations/2026-12-23_d13_fsm_ext_v2_closure_archive.md)）。
+- **D13-L2-STEP3A-ENTRY30-01（Step 3A）**（[DELIVERY](work/evo_d13_l2_step3a_entry30_v1/DELIVERY.json)，`bd0db1f7`，ZIP `679c0ec7`，双审 `VERIFIED_PASS`）：科学终态 **`G1_ENTRY_RANKING_NOT_ESTABLISHED`**（`2020–2023` 外折 `3,776` 事件/`2,086` 波，基率 `48.12%`；`S1/S2 vs Unordered` `+0.000227`/`-0.002007`，`vs M0` `+0.018929`/`+0.016696`；`1` 票 `TKT01` 归档 `trial_id 437/438`，账本 `347` 行 `705bd062`，见 [12-22 归档](shotcut/conversations/2026-12-22_lc5_d13_step3a_archive.md)）。`Step 3B DEFERRED`、`G2 NOT_AUTHORIZED`、下张科学票 `NOT_ISSUED`、`NEXT_NONE`。
+- **D1.3 上游链路（已签收冻结）**：`33cc5e06`(D1.3 设计过)·[BASE30](work/evo_d13_g0_base30_v1/DELIVERY.json)(`793570ca` PASS)·[POOL30](work/evo_d13_l2_pool30_v1/DELIVERY.json)(`62f38b71` PASS)·[CAL30-V1](work/evo_d13_l2_cal30_v1/DELIVERY.json)/[V2](work/evo_d13_l2_cal30_v2/DELIVERY.json)(`b680affc`/`dc19c278` FAIL)·[CLOSEOUT](work/evo_d13_l2_cal30_closeout_v1/DELIVERY.json)(`cfaf055d` PASS)·[CAL30-03-SCOPE](work/evo_d13_l2_cal30_scope_v3/DELIVERY.json)(`47ca7025` PASS/限G1)。
+- **W23-P1**（[DELIVERY](work/evo_w23_p1_calibration_v1/DELIVERY.json)，`82754fb3`，ZIP `8c2db11c`，红队 `ea4a79d6` + 云端双空白重放）：工程 `ACCEPTED`，双池校准 **`CALIBRATION_FAIL`**（`W23_ARC_G1` 8P/0H/3F；`W23_SPRINT_G1` 8P/1H/2F；6 混淆零控 16/16 PASS；败因系 `v3A` 詹森负偏移与单 `60m` `SE>0.002813`）。**`W23-P2` 硬封锁，`NEXT_NONE`**。
+- **前置已签收索引**（明细见 [12-20 归档](shotcut/conversations/2026-12-20_now_md_hygiene_archive.md)）：[LC5](handoff/README.md)/[D1.2.1](handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md) `E00..E03/EV00`、`CAL`(`af9fe598`)、`V43`(`fc367d82`)、`W20`(`eff341a2`)/`W21`、[W23-G0](work/evo_w23_census_v1/DELIVERY.json)(`ae22e69d`, ZIP `50596541`)、[W23-P0](work/evo_w23_p0_pregate_v1/DELIVERY.json)(`034b6f19`, ZIP `ab9db4cb`, `m=15`, 3冻结池维持 `HOLD_CAPACITY_FROZEN`)。
 
-## 2. 现役监控、专业源与蒸馏底座
-- **专业源统一切换（2026-12-09）**：唯一源 `market-data/tq-pro-archive/`（[切源纪要](shotcut/conversations/2026-12-09_tq_pro_archive_unified_cutover.md)）；旧 26 席封存（[快照清单](live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)）。
-- **监控现役**：`live_monitor/config.json` 用 `ACTIVE_ALL_SHADOWS_AND_INCUBATORS_PROTIANQIN` + `tq-pro-archive-unified/v1`；Telegram 推流 `cand_scurve_evo2_full_routed_v2`、`cand_cascade_v3_p3_fs3_swing_60m_1d_v2`。
-- **SOP 执行卡 v3.3**：四路独立入口（Route-A/B/C/D）、G1~G4 硬锁、K-MA 84D、12 状态机、WRC/SPA 与诊断队列隔离（[执行卡](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)）。
+## 1. 主线与边界（开发≤2024-12-31，OOT_2025/Vault_2026 零消耗）
+- 数据边界：`2024`(`A24`) 纯盲零触碰；`T5`/`OOT_2025`/`Vault_2026` 零消耗；`>=2025` 仅许 `<=t` 零盈亏几何锚+挖除记账(AGENTS#8/Rev1.1)，禁入 `<=2023`；`pre2025_fast_cache.npz`/旧26席/`DEPRECATED`停用([基线快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md))。
+- 早期工单与门禁：`WO-01..04`(`46adf37a`/`6c87941d`/`4c4fadad`/`10c1dbe1`/`311135bc`) 全 `PASS` 详数见 [12-20 归档](shotcut/conversations/2026-12-20_now_md_hygiene_archive.md) 与 [r3](handoff/kaggle_foundation_r3/README.md)；Route-D/WO-05/06/GPU停；`CP-1..4` 签收；[D-88](work/LC5_EVO_CHECKPOINT_GATE.md) `CP-5`([EV37](work/evo_pkg13_ev37_master_archive_v1/EV37_SUMMARY.md)+[P55](work/evo_p55_rc2p1_early_closure_v1/P55_CLOSURE_SUMMARY.md) 双红队 PASS，`NO_CANDIDATE/RESEARCH_ONLY`，`NEXT_NONE`)。
 
-## 3. 暂缓待办与核心索引
-- [Ticket1](handoff/ticket1_20261212_v3_1_hygiene/README.md)：LIKE 已记，几何复验通过，待并行集成。
-- **样本形态与均线时序**：[S-0374 时序](shotcut/conversations/2026-12-10_s0374_phase_order.md)｜[8 空头均线时序](shotcut/conversations/2026-12-10_eight_sample_ma_sequence.md)｜[自然波段四卡](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)（主干 PASS）。
-- **Stage 1 待核图队列**：[s2 重扫](shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md)（20 条 `d_final<=0.38`）｜[Round 8 交接](shotcut/conversations/2026-12-11_self_learner_round8.md)（PASS）。
-- **`BACKLOG-20261202-01`**：固定入场验证 `MA20/MA35` 趋势结构离场（已并入 `WO-02B` `E3` 臂检验）；`EVO3` 谷底止损暂缓。
-- **工作台与索引**：天勤 Pro 默认起点 `2025-07-01`；[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)（254 条）。
+## 2. 现役监控与底座
+- 专业源(2026-12-09)：唯一源`market-data/tq-pro-archive/`，旧26席封存；监控`live_monitor/config.json`用`ACTIVE_ALL_SHADOWS_AND_INCUBATORS_PROTIANQIN`+`tq-pro-archive-unified/v1`；TG：`cand_scurve_evo2_full_routed_v2`、`cand_cascade_v3_p3_fs3_swing_60m_1d_v2`。
+- SOP v3.3：四路入口(Route-A/B/C/D)、G1~G4锁、K-MA 84D、12状态机、WRC/SPA与诊断隔离([SOP](docs/AGENT_SAMPLE_EVOLUTION_SOP.md))。
+
+## 3. 待办、索引与 Kaggle 封板
+- [Ticket1](handoff/ticket1_20261212_v3_1_hygiene/README.md)（LIKE/几何待集成）、`BACKLOG-20261202-01`（`MA20/35` 离场/`EVO3` 暂缓）、工作台天勤 Pro `2025-07-01`｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[账本](runs/evolution_ledger.jsonl)(347行 `705bd062`：前341行 `a24e8d8d`+`trial_id 433..436` CP-5+`trial_id 437..438` Step 3A)。
+- [Kaggle快照](handoff/archive/20261216-0147_lifecycle_review/NOW.md)；[Stop-INC01](shotcut/conversations/2026-12-15_stop_inc01_final_adjudication_archive.md) 永汰 M3；[Stop-R2P1](shotcut/conversations/2026-12-16_stop_r2p1_final_adjudication_archive.md) 工程 PASS/统计 `PIPELINE_INVALID`，路线2 HOLD 禁蒸馏，路线3 仅 Stage0 有条件过，2024/5品种/2025–26 锁。

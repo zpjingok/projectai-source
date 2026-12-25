@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-20T12:35:35.973408+00:00",
+  "record": {
+    "commit": "df29943beeeaf802469b59fcaa1273bd23842a56",
+    "components": [
+      "d10_clock_bridge@5fd654fc",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "E01": "复用只读 D 域数据桥清单与 DCE.p INC-E01-S2-01 历史脚注",
+      "EV00.rev2": "继承 01a_rev2 合成接口合同与盲区隔离边界"
+    },
+    "evidence": {
+      "e08_backtest/core_v1/FROZEN.sha256": "d38c22d0c89a88e6bd9775afae8cf9d06427c605ac5de89caa0c0868bb4b633b",
+      "work/evo_ev01_01b_pilot_v1/ARTIFACT_MANIFEST.json": "14d8231e138dce337ddc4e881558fbfad7d41de0f416a58371f18bae9bfc0260",
+      "work/evo_ev01_01b_pilot_v1/AUTHORIZATION.md": "3e51f4d03e97fe159ee416d2517f40bb9cfe5bafbc9bd14be6a3ea9f335b94f4",
+      "work/evo_ev01_01b_pilot_v1/BUDGET.json": "9b22077d74eec3d27c61ec325550617a3c1630d409ca706cc50640055a97be72",
+      "work/evo_ev01_01b_pilot_v1/EV01_01B_SUMMARY.md": "e647bd4d4d76c4083810e87d7d6b4d76823514eac3a40b6f46593053e4c0cc66",
+      "work/evo_ev01_01b_pilot_v1/EXPOSURE.json": "b460a53e811a1640b607eff2dd52c31a1cb8759780ba1443207b13cd750d0a90",
+      "work/evo_ev01_01b_pilot_v1/FOLD_PROOF.json": "7bede54b076d30f07a11c3dc921e369fb1bb56b677c257c474b0d11eca41234c",
+      "work/evo_ev01_01b_pilot_v1/INDEPENDENT_REVIEW_LOCAL.md": "00ada3e997aa8a7b98daf657cfdf78c5edae7f678d62e1a2d8e3d8b452725823",
+      "work/evo_ev01_01b_pilot_v1/INPUT_MANIFEST.json": "7f393df6c7d10d04bc7205505b7559f1b9f56ae89669c5be38cebbb0d3e14f05",
+      "work/evo_ev01_01b_pilot_v1/PROTOCOL.json": "6dee0c9ca4823e3dfba0c1068f9827656c36fa06c78ee801d9030be9bf831d68",
+      "work/evo_ev01_01b_pilot_v1/REDTEAM_PRIOR_SEAL.json": "e8ed45c39de76bd16d816c8ab2416566cd8d3d4f6e1afc3b896e0bafeb5e8e49",
+      "work/evo_ev01_01b_pilot_v1/commands.txt": "53f9dbc2720df3ca8d343038e9dae35350fbb64b012096880769aa7e0f3400aa",
+      "work/evo_ev01_01b_pilot_v1/evidence/REPORT.md": "ad492eb2156b233e69832dff3c57b1b44d10d0b8ffff1e09558800c7732e21ba",
+      "work/evo_ev01_01b_pilot_v1/evidence/checks.json": "a51c4ea6f3df81c4456a14c4cab7547991fdc801f34593665392516ff3f1f21d"
+    },
+    "id": "EV01.01b",
+    "rationale": "验证单品种 CZCE.OI 60m 在 <1704067200 边界下的零前视时钟对齐、卷展窗口与成本包络；不触碰未来结局 Y 与 2024+ 锁区，作为 01c 扩量前件。",
+    "reasons": [],
+    "replay": {
+      "alternatives": "未直接全量跑 D10，先以单品种试点验证时钟与换月边界避免批量污染",
+      "authorization": "D-86 代决机制 + 单步书面授权 (见 work/evo_ev01_01b_pilot_v1/AUTHORIZATION.md)",
+      "code_version": "初版 5fd654fc80e99e40b8a78670613e6efed08e4142, CP-1 封板 df29943beeeaf802469b59fcaa1273bd23842a56 (branch codex/stop-r2p1-closure-archive)",
+      "commands": "PYTHONPATH=src python3 -B -m unittest discover -s tests -v ; PYTHONPATH=src python3 -B src/verify_01b.py verify --bundle-dir . (完整序列见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200 (UTC < 1704038400); 实测 max_timestamp_shanghai_accessed = 1703862000; post_2023_rows_materialized = 0",
+      "data_version": "tq-pro-archive 锁定的 CZCE.OI 60m 主力合约 parquet 与日历清单 (哈希见 INPUT_MANIFEST.json); 含 DCE.p 历史脚注但 0 读取其他品种",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件; 离线核验见 verify_01b.py 与 INPUT_MANIFEST.json)",
+      "environment": "macOS Darwin arm64; commands.txt 使用 python3 -B (见 work/evo_ev01_01b_pilot_v1/commands.txt); 归档未单独锁系统补丁版本",
+      "model_versions": "rule_spec=LC5-EVO-D1.2_01b_G0; executor_llm=UNKNOWN (归档仅记角色，未锁大模型具体 build)",
+      "parameters": "单品种 CZCE.OI, 60m, night_close_minutes=1380, D1.2 §8 时钟互斥优先级与 MDE 网格 (见 PROTOCOL.json)",
+      "seeds": "NA (确定性前缀时钟与覆盖统计，无随机抽样)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (work/evo_ev01_01b_pilot_v1/INDEPENDENT_REVIEW_LOCAL.md) + 云端 Gemini CP-1 终验签收 (snapshot_registry CP1_01B_EV01_PILOT); 初版提交 5fd654fc, CP-1 封板提交 df29943b。",
+    "science": "NOT_APPLICABLE_G0 (BLIND_PREFIX_PILOT_NO_Y)",
+    "scope": "LC5-EVO-D1.2 / CP-1 / 01b / EV01 单品种 CZCE.OI 60m 前缀可用性盲检 (G0)",
+    "verdict": "ACCEPTED_G0_BLIND_PILOT_CZCE_OI"
+  },
+  "sha256": "855fab4fa50afc6aedaeeff6e11bd0212f20b23327a50780faf509852787b673",
+  "version": 1
+}

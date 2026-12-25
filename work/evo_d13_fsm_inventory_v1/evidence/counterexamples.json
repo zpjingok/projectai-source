@@ -1,0 +1,413 @@
+{
+  "algebraic_identities_count": 4,
+  "cases": [
+    {
+      "case_id": "CE01_R15B_ALL_9_CELLS_EXACT",
+      "description": "Exact bijection over all 9 (sgn(D_nt), sgn(B_nt)) integer pairs.",
+      "detail": {
+        "mapped_cells": {
+          "(-1, -1)": "NEG_ACCELERATING",
+          "(-1, 0)": "NEG_STABLE",
+          "(-1, 1)": "NEG_DECELERATING",
+          "(0, -1)": "FLAT_TURNING_NEG",
+          "(0, 0)": "FLAT",
+          "(0, 1)": "FLAT_TURNING_POS",
+          "(1, -1)": "POS_DECELERATING",
+          "(1, 0)": "POS_STABLE",
+          "(1, 1)": "POS_ACCELERATING"
+        }
+      },
+      "group": "R15_B",
+      "passed": true
+    },
+    {
+      "case_id": "CE02_R15B_UNKNOWN_ON_INVALID",
+      "description": "Invalid or warmup inputs map strictly to UNKNOWN before sign evaluation.",
+      "detail": {
+        "none_b": "UNKNOWN",
+        "none_d": "UNKNOWN"
+      },
+      "group": "R15_B",
+      "passed": true
+    },
+    {
+      "case_id": "CE03_R15B_ADDITIVE_MIRROR_EXACT",
+      "description": "Bit-exact integer parity of D_nt, B_nt and 9-cell state under C'=2P-C, s'=-s.",
+      "detail": {
+        "b_long": 6,
+        "b_short": 6,
+        "d_long": 7,
+        "d_short": 7,
+        "state": "POS_ACCELERATING"
+      },
+      "group": "R15_B",
+      "passed": true
+    },
+    {
+      "case_id": "CE04_R15A_ALL_7_STATES_EXACT",
+      "description": "All 7 R15-A contribution states exact on boundary zero & signed integer numerators.",
+      "detail": {
+        "cases_checked": 12
+      },
+      "group": "R15_A",
+      "passed": true
+    },
+    {
+      "case_id": "CE05_R15A_COUNTERACTED_DISTINCTION",
+      "description": "COUNTERACTED_ACTIVE_POS (I>0, R<0, T<=0) strictly separated from COUNTERACTED_ACTIVE_NEG (I<0, R>0, T<=0).",
+      "detail": {
+        "active_neg_overwhelms_rolloff": "COUNTERACTED_ACTIVE_NEG",
+        "active_pos_suppressed": "COUNTERACTED_ACTIVE_POS"
+      },
+      "group": "R15_A",
+      "passed": true
+    },
+    {
+      "case_id": "CE06_R15A_PASSIVE_ROLLOFF_ECHO",
+      "description": "Passive rolloff echo (C flat/falling, I<=0, R>0, T>0) isolated as PASSIVE_ROLLOFF_ONLY.",
+      "detail": {
+        "i_num": -1,
+        "r_num": 6,
+        "state": "PASSIVE_ROLLOFF_ONLY",
+        "t_num": 5
+      },
+      "group": "R15_A",
+      "passed": true
+    },
+    {
+      "case_id": "CE07_IDENTITY_1BAR_CONTRIBUTION",
+      "description": "Exact 1-bar identity I_{n,t} + R_{n,t} == s * Δ^2 MA_n(t) / A_t (tol <= 1e-12).",
+      "detail": {
+        "I": -0.16666666666666666,
+        "R": -0.5,
+        "T": -0.6666666666666666,
+        "abs_err": 1.2212453270876722e-15,
+        "direct_d2_over_A": -0.6666666666666679
+      },
+      "group": "ALGEBRAIC_IDENTITY",
+      "passed": true
+    },
+    {
+      "case_id": "CE08_R14_TIE_BREAK_MAX_ARGMIN",
+      "description": "Tied minimum directed slope at j=4 (-5) and j=6 (-5) selects max argmin t*=6 (most recent bar), k=1.",
+      "detail": {
+        "active_k_contribution": 1.3333333333333333,
+        "contribution_state": "CO_DRIVEN",
+        "i_num": 8,
+        "r_num": 3,
+        "recovery_window_state": "RECOVERING_FROM_TROUGH",
+        "rolloff_k_contribution": 0.5,
+        "t_num": 11,
+        "t_star": 6,
+        "total_k_recovery": 1.8333333333333333,
+        "window_length": 1
+      },
+      "group": "R14",
+      "passed": true
+    },
+    {
+      "case_id": "CE09_R14_DIRECTED_SIGN_S_MIRROR",
+      "description": "Directed running trough with s=-1 on mirrored C'=2000-C matches s=+1 bit-for-bit.",
+      "detail": {
+        "long": {
+          "active_k_contribution": 1.3333333333333333,
+          "contribution_state": "CO_DRIVEN",
+          "i_num": 8,
+          "r_num": 3,
+          "recovery_window_state": "RECOVERING_FROM_TROUGH",
+          "rolloff_k_contribution": 0.5,
+          "t_num": 11,
+          "t_star": 6,
+          "total_k_recovery": 1.8333333333333333,
+          "window_length": 1
+        },
+        "short_mirror": {
+          "active_k_contribution": 1.3333333333333333,
+          "contribution_state": "CO_DRIVEN",
+          "i_num": 8,
+          "r_num": 3,
+          "recovery_window_state": "RECOVERING_FROM_TROUGH",
+          "rolloff_k_contribution": 0.5,
+          "t_num": 11,
+          "t_star": 6,
+          "total_k_recovery": 1.8333333333333333,
+          "window_length": 1
+        }
+      },
+      "group": "R14",
+      "passed": true
+    },
+    {
+      "case_id": "CE10_R14_UNSIGNED_TROUGH_BUG_REFUTED",
+      "description": "Counterexample proving omitting direction sign s selects wrong trough j=7 instead of j=6 for s=-1.",
+      "detail": {
+        "correct_signed_t_star": 6,
+        "wrong_unsigned_t_star": 7
+      },
+      "group": "R14",
+      "passed": true
+    },
+    {
+      "case_id": "CE11_R14_K_EQ_0_AT_RUNNING_TROUGH",
+      "description": "When t* == t (k=0), outputs exact 0.0 contributions, window_length=0, and AT_RUNNING_TROUGH.",
+      "detail": {
+        "active_k_contribution": 0.0,
+        "contribution_state": "NON_RECOVERING",
+        "recovery_window_state": "AT_RUNNING_TROUGH",
+        "rolloff_k_contribution": 0.0,
+        "t_star": 6,
+        "total_k_recovery": 0.0,
+        "window_length": 0
+      },
+      "group": "R14",
+      "passed": true
+    },
+    {
+      "case_id": "CE12_R14_INCOMPLETE_HISTORY_UNKNOWN",
+      "description": "Incomplete slope history in [s0, t] (s0 < n or invalid bar in [s0-n, t]) returns UNKNOWN without shrinking interval.",
+      "detail": {
+        "invalid_gap_in_span": "UNKNOWN",
+        "s0_lt_n": "UNKNOWN"
+      },
+      "group": "R14",
+      "passed": true
+    },
+    {
+      "case_id": "CE13_IDENTITY_KBAR_TELESCOPE_SHARED_AT",
+      "description": "Exact k-bar telescoping identity I^{(k)} + R^{(k)} == s*[dMA(t)-dMA(t-k)]/A_t (rejects mixing ΔATR in v(t)-v(t-k)).",
+      "detail": {
+        "T_k": 1.5,
+        "abs_err": 0.0,
+        "rhs_tele": 1.5,
+        "wrong_delta_v_with_atr_drift": 1.2
+      },
+      "group": "ALGEBRAIC_IDENTITY",
+      "passed": true
+    },
+    {
+      "case_id": "CE14_R16_CROSS_VIA_TOUCH",
+      "description": "True opposite-side transition (- -> 0 -> +) fires CROSS_TO_ORDERED and increments cross_count to 1.",
+      "detail": {
+        "t2": {
+          "cross_count": 0,
+          "event": "NONE",
+          "g_int": -2,
+          "previous_nonzero_side": -1,
+          "state": "UNKNOWN",
+          "t": 2,
+          "touch_duration": 0,
+          "touch_return_count": 0
+        },
+        "t3": {
+          "cross_count": 0,
+          "event": "NONE",
+          "g_int": 0,
+          "previous_nonzero_side": -1,
+          "state": "TOUCH",
+          "t": 3,
+          "touch_duration": 1,
+          "touch_return_count": 0
+        },
+        "t4": {
+          "cross_count": 1,
+          "event": "CROSS_TO_ORDERED",
+          "g_int": 10,
+          "previous_nonzero_side": 1,
+          "state": "ORDERED_WIDENING",
+          "t": 4,
+          "touch_duration": 0,
+          "touch_return_count": 0
+        }
+      },
+      "group": "R16",
+      "passed": true
+    },
+    {
+      "case_id": "CE15_R16_TOUCH_RETURN_NOT_CROSS",
+      "description": "Same-side touch-and-return (+ -> 0 -> +) fires TOUCH_RETURN_ORDERED with cross_count == 0.",
+      "detail": {
+        "t2": {
+          "cross_count": 0,
+          "event": "NONE",
+          "g_int": 6,
+          "previous_nonzero_side": 1,
+          "state": "UNKNOWN",
+          "t": 2,
+          "touch_duration": 0,
+          "touch_return_count": 0
+        },
+        "t3": {
+          "cross_count": 0,
+          "event": "NONE",
+          "g_int": 0,
+          "previous_nonzero_side": 1,
+          "state": "TOUCH",
+          "t": 3,
+          "touch_duration": 1,
+          "touch_return_count": 0
+        },
+        "t4": {
+          "cross_count": 0,
+          "event": "TOUCH_RETURN_ORDERED",
+          "g_int": 4,
+          "previous_nonzero_side": 1,
+          "state": "ORDERED_WIDENING",
+          "t": 4,
+          "touch_duration": 0,
+          "touch_return_count": 1
+        }
+      },
+      "group": "R16",
+      "passed": true
+    },
+    {
+      "case_id": "CE16_R16_TOUCH_RETURN_INVERTED_SYMMETRIC",
+      "description": "Symmetric same-side touch-and-return (- -> 0 -> -) fires TOUCH_RETURN_INVERTED with cross_count == 0.",
+      "detail": {
+        "t2": {
+          "cross_count": 0,
+          "event": "NONE",
+          "g_int": -6,
+          "previous_nonzero_side": -1,
+          "state": "UNKNOWN",
+          "t": 2,
+          "touch_duration": 0,
+          "touch_return_count": 0
+        },
+        "t3": {
+          "cross_count": 0,
+          "event": "NONE",
+          "g_int": 0,
+          "previous_nonzero_side": -1,
+          "state": "TOUCH",
+          "t": 3,
+          "touch_duration": 1,
+          "touch_return_count": 0
+        },
+        "t4": {
+          "cross_count": 0,
+          "event": "TOUCH_RETURN_INVERTED",
+          "g_int": -4,
+          "previous_nonzero_side": -1,
+          "state": "INVERTED_WIDENING",
+          "t": 4,
+          "touch_duration": 0,
+          "touch_return_count": 1
+        }
+      },
+      "group": "R16",
+      "passed": true
+    },
+    {
+      "case_id": "CE17_R16_INIT_ZERO_SIDE_NO_FAKE_CROSS",
+      "description": "Initial flat TOUCH (previous_nonzero_side == 0) moving to + initializes side without emitting CROSS or TOUCH_RETURN.",
+      "detail": {
+        "t2": {
+          "cross_count": 0,
+          "event": "NONE",
+          "g_int": 0,
+          "previous_nonzero_side": 0,
+          "state": "TOUCH",
+          "t": 2,
+          "touch_duration": 1,
+          "touch_return_count": 0
+        },
+        "t3": {
+          "cross_count": 0,
+          "event": "NONE",
+          "g_int": 3,
+          "previous_nonzero_side": 1,
+          "state": "ORDERED_WIDENING",
+          "t": 3,
+          "touch_duration": 0,
+          "touch_return_count": 0
+        }
+      },
+      "group": "R16",
+      "passed": true
+    },
+    {
+      "case_id": "CE18_R16_CROSS_BAR_REJECTS_ABS_GAP_DIFF",
+      "description": "Signed ΔG_int (+12) on cross bar (-10 -> +2) classifies ORDERED_WIDENING, refuting naive |G(t)|-|G(t-1)| (-8).",
+      "detail": {
+        "naive_abs_diff": -8,
+        "signed_dg": 12,
+        "state": "ORDERED_WIDENING",
+        "t2_g": -10,
+        "t3_g": 2
+      },
+      "group": "R16",
+      "passed": true
+    },
+    {
+      "case_id": "CE19_R16_EXACT_INT_ZERO_NO_FLOAT_GHOST",
+      "description": "Exact integer G_int = s*(60*S_3 - 3*S_60) == 0 guarantees zero floating-point ghost cross.",
+      "detail": {
+        "g_int": 0,
+        "state": "TOUCH"
+      },
+      "group": "R16",
+      "passed": true
+    },
+    {
+      "case_id": "CE20_TEMPORAL_5STATE_ROUNDTRIP_APPEND_ONLY",
+      "description": "5-state lifecycle supports multiple RECOVERED <-> RECOVERED_THEN_FAILED round-trips with append-only events and monotonic timestamps.",
+      "detail": {
+        "event_count": 4,
+        "states_trace": [
+          "NEVER_WEAK",
+          "NEVER_WEAK",
+          "WEAK_UNRECOVERED",
+          "WEAK_UNRECOVERED",
+          "RECOVERED",
+          "RECOVERED_THEN_FAILED",
+          "RECOVERED"
+        ],
+        "timestamp_inequality_ok": true
+      },
+      "group": "TEMPORAL_EVENTS",
+      "passed": true
+    },
+    {
+      "case_id": "CE21_IDENTITY_ACTIVE_1BAR_RANK1_COLLINEARITY",
+      "description": "All 11 single-bar active increments I_{n,t} = (1/n)*(s*ΔC_t/A_t) share exactly 1 linear degree of freedom (n*I_{n,t} constant).",
+      "detail": {
+        "ma_periods": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120,
+          168,
+          300,
+          600
+        ],
+        "max_collinearity_residual": 0.0,
+        "true_linear_dof": 1
+      },
+      "group": "ALGEBRAIC_IDENTITY",
+      "passed": true
+    },
+    {
+      "case_id": "CE22_IDENTITY_SCALE_INVARIANCE_7X",
+      "description": "Exact positive scale invariance (7x OHLC & ATR) for V_n, I_n, R_n (residual <= 1e-12).",
+      "detail": {
+        "max_abs_err": 0.0
+      },
+      "group": "ALGEBRAIC_IDENTITY",
+      "passed": true
+    }
+  ],
+  "discrete_diff_tolerance": 0,
+  "failed_count": 0,
+  "float_tolerance_rule": "|x - y| <= 1e-12 + 1e-12 * |y|",
+  "passed": true,
+  "passed_count": 22,
+  "schema_version": "D13_FSM_INVENTORY_COUNTEREXAMPLES_V1",
+  "total_count": 22,
+  "version": "V1.1",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

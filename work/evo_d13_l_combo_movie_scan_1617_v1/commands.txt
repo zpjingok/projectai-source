@@ -1,0 +1,22 @@
+# Reproducible commands for D13-L-COMBO-MOVIE-SCAN-1617-01 (run from repo root)
+export PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$PWD/work/evo_d13_l_combo_movie_scan_1617_v1/private_local/tmp"
+mkdir -p "$TMPDIR"
+
+# 1. Full 4-TF intake (< 1514764800), vectorized 8-core combo scan, and report build
+.venv/bin/python work/evo_d13_l_combo_movie_scan_1617_v1/src/run_all.py --include-review
+
+# 2. Unit tests (prefix invariance, mirror symmetry, 12-bar refractory, cutoff censoring, ME)
+.venv/bin/pytest -q work/evo_d13_l_combo_movie_scan_1617_v1/tests/test_combo_movie_1617.py
+
+# 3. Full gate verification & 10 core tamper-detection tests
+.venv/bin/python work/evo_d13_l_combo_movie_scan_1617_v1/verify.py
+
+# 4. Fixed-point reseal manifests & REVIEW.zip after verify_report.json & INDEPENDENT_REVIEW_LOCAL.md
+PYTHONPATH="$PWD/work/evo_d13_l_combo_movie_scan_1617_v1/src" .venv/bin/python work/evo_d13_l_combo_movie_scan_1617_v1/src/report_builder.py --include-review
+.venv/bin/python work/evo_d13_l_combo_movie_scan_1617_v1/verify.py
+PYTHONPATH="$PWD/work/evo_d13_l_combo_movie_scan_1617_v1/src" .venv/bin/python work/evo_d13_l_combo_movie_scan_1617_v1/src/report_builder.py --include-review
+.venv/bin/python work/evo_d13_l_combo_movie_scan_1617_v1/verify.py
+
+# 5. Public whitelist check on staged files
+.venv/bin/python scripts/check_d121_public_whitelist.py

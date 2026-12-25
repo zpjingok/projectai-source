@@ -1,0 +1,163 @@
+{
+  "by_symbol_summary": {
+    "CZCE.OI": {
+      "causal_non_primary_events": 1466,
+      "causal_online_waves": 1860,
+      "causal_primary_events": 1860,
+      "posthoc_merged_waves_offline_only": 644,
+      "total_signals": 3326
+    },
+    "CZCE.SA": {
+      "causal_non_primary_events": 714,
+      "causal_online_waves": 856,
+      "causal_primary_events": 856,
+      "posthoc_merged_waves_offline_only": 306,
+      "total_signals": 1570
+    },
+    "DCE.jm": {
+      "causal_non_primary_events": 1313,
+      "causal_online_waves": 1637,
+      "causal_primary_events": 1637,
+      "posthoc_merged_waves_offline_only": 631,
+      "total_signals": 2950
+    },
+    "DCE.lh": {
+      "causal_non_primary_events": 473,
+      "causal_online_waves": 546,
+      "causal_primary_events": 546,
+      "posthoc_merged_waves_offline_only": 199,
+      "total_signals": 1019
+    },
+    "DCE.p": {
+      "causal_non_primary_events": 1417,
+      "causal_online_waves": 1943,
+      "causal_primary_events": 1943,
+      "posthoc_merged_waves_offline_only": 673,
+      "total_signals": 3360
+    },
+    "INE.sc": {
+      "causal_non_primary_events": 2207,
+      "causal_online_waves": 2022,
+      "causal_primary_events": 2022,
+      "posthoc_merged_waves_offline_only": 593,
+      "total_signals": 4229
+    },
+    "SHFE.ni": {
+      "causal_non_primary_events": 1987,
+      "causal_online_waves": 2309,
+      "causal_primary_events": 2309,
+      "posthoc_merged_waves_offline_only": 742,
+      "total_signals": 4296
+    },
+    "SHFE.ru": {
+      "causal_non_primary_events": 1292,
+      "causal_online_waves": 1707,
+      "causal_primary_events": 1707,
+      "posthoc_merged_waves_offline_only": 635,
+      "total_signals": 2999
+    },
+    "SHFE.sn": {
+      "causal_non_primary_events": 1436,
+      "causal_online_waves": 1989,
+      "causal_primary_events": 1989,
+      "posthoc_merged_waves_offline_only": 711,
+      "total_signals": 3425
+    },
+    "SHFE.sp": {
+      "causal_non_primary_events": 743,
+      "causal_online_waves": 1046,
+      "causal_primary_events": 1046,
+      "posthoc_merged_waves_offline_only": 402,
+      "total_signals": 1789
+    }
+  },
+  "causal_non_primary_events": 13048,
+  "causal_primary_events": 15915,
+  "execution_gating_uses_strictly_causal_wave_key": true,
+  "passed": true,
+  "posthoc_groups_merging_multiple_causal_waves": 3287,
+  "posthoc_wave_key_forbidden_in_execution": true,
+  "prefix_invariance_verification": {
+    "future_events_present_in_full": 14597,
+    "mismatches_count": 0,
+    "prefix_events_checked": 14366,
+    "prefix_invariant": true,
+    "split_ts": 1609459200
+  },
+  "sample_wave_assignments_first_5": [
+    {
+      "causal_wave_key": "CW|SHFE.ni|SHFE.ni1605|1|1452807000|W00001",
+      "causal_wave_seq_in_wave": 1,
+      "contract_id": "SHFE.ni1605",
+      "episode_end_ts": 1452864600,
+      "event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1605|30m|1452807000|1",
+      "is_causal_wave_primary": true,
+      "natural_wave_id": "",
+      "primary_event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1605|30m|1452807000|1",
+      "side": 1,
+      "signal_close_ts": 1452807000,
+      "symbol": "SHFE.ni",
+      "timeframe": "30m"
+    },
+    {
+      "causal_wave_key": "CW|SHFE.ni|SHFE.ni1605|1|1452807000|W00001",
+      "causal_wave_seq_in_wave": 2,
+      "contract_id": "SHFE.ni1605",
+      "episode_end_ts": 1452864600,
+      "event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1605|30m|1452808800|1",
+      "is_causal_wave_primary": false,
+      "natural_wave_id": "",
+      "primary_event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1605|30m|1452807000|1",
+      "side": 1,
+      "signal_close_ts": 1452808800,
+      "symbol": "SHFE.ni",
+      "timeframe": "30m"
+    },
+    {
+      "causal_wave_key": "CW|SHFE.ni|SHFE.ni1605|1|1452807000|W00001",
+      "causal_wave_seq_in_wave": 3,
+      "contract_id": "SHFE.ni1605",
+      "episode_end_ts": 1452864600,
+      "event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1605|30m|1452812400|1",
+      "is_causal_wave_primary": false,
+      "natural_wave_id": "",
+      "primary_event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1605|30m|1452807000|1",
+      "side": 1,
+      "signal_close_ts": 1452812400,
+      "symbol": "SHFE.ni",
+      "timeframe": "30m"
+    },
+    {
+      "causal_wave_key": "CW|SHFE.sn|SHFE.sn1605|1|1452814200|W00001",
+      "causal_wave_seq_in_wave": 1,
+      "contract_id": "SHFE.sn1605",
+      "episode_end_ts": 1452871800,
+      "event_uid": "A2_SB1_MainTF|SHFE.sn|SHFE.sn1605|30m|1452814200|1",
+      "is_causal_wave_primary": true,
+      "natural_wave_id": "",
+      "primary_event_uid": "A2_SB1_MainTF|SHFE.sn|SHFE.sn1605|30m|1452814200|1",
+      "side": 1,
+      "signal_close_ts": 1452814200,
+      "symbol": "SHFE.sn",
+      "timeframe": "30m"
+    },
+    {
+      "causal_wave_key": "CW|SHFE.ni|SHFE.ni1605|1|1452807000|W00001",
+      "causal_wave_seq_in_wave": 4,
+      "contract_id": "SHFE.ni1605",
+      "episode_end_ts": 1452864600,
+      "event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1605|30m|1452816000|1",
+      "is_causal_wave_primary": false,
+      "natural_wave_id": "",
+      "primary_event_uid": "A2_SB1_MainTF|SHFE.ni|SHFE.ni1605|30m|1452807000|1",
+      "side": 1,
+      "signal_close_ts": 1452816000,
+      "symbol": "SHFE.ni",
+      "timeframe": "30m"
+    }
+  ],
+  "schema_version": "EV30_CAUSAL_WAVE_MAP_V1",
+  "total_signals_mapped": 28963,
+  "unique_causal_online_waves": 15915,
+  "unique_posthoc_merged_waves_offline_only": 5536
+}

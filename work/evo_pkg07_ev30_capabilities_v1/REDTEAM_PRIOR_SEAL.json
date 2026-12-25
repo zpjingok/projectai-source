@@ -1,0 +1,247 @@
+{
+  "schema_version": "redteam_prior_seal_v1",
+  "auditor": "redteam-ev30",
+  "work_order": "LC5-EVO-D1.2 + D-88 CP-4 Container 4B Package 07 (EV30 Account Action & Risk Capability Matrix, Pure G0)",
+  "sealed_at_utc": "2026-12-18T15:15:10Z",
+  "isolation_declaration": {
+    "zero_history_sharing": true,
+    "builder_artifacts_read_before_seal": false,
+    "target_dir_listed_before_seal": false,
+    "contracts_read_only": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md (§7.1, §7 EV30, §8.2 T10-T14/G-NEW-02/X05, §9.3 L700/L704)",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md (§12.3)"
+    ]
+  },
+  "independent_mathematical_expectations": {
+    "L704_position_sizing_arithmetic": {
+      "demo_budget_cny": 1000,
+      "multiplier": 10,
+      "round_trip_fee_per_lot_cny": 5,
+      "leg1_entry_price": 100,
+      "leg1_stop_price": 90,
+      "leg1_risk_per_lot_cny": 105,
+      "full_1R_lots": 9,
+      "full_1R_actual_risk_cny": 945,
+      "full_1R_non_refundable_slack_cny": 55,
+      "half_05R_lots": 4,
+      "half_05R_actual_risk_cny": 420,
+      "half_05R_committed_cny": 500,
+      "half_05R_non_refundable_slack_cny": 80,
+      "scenario_A_exact_stop_90": {
+        "leg1_loss_cny": 420,
+        "remaining_budget_cny": 500,
+        "remaining_formula": "min(1000 - 420, 1000 - 500) = min(580, 500) = 500",
+        "reentry_price": 96,
+        "reentry_stop_price": 91,
+        "reentry_risk_per_lot_cny": 55,
+        "reentry_max_lots": 9,
+        "reentry_exit_price": 126,
+        "reentry_net_profit_per_lot_cny": 295,
+        "leg2_net_pnl_cny": 2655,
+        "total_episode_pnl_cny": 2235
+      },
+      "scenario_B_gap_overshoot_89": {
+        "leg1_loss_cny": 460,
+        "remaining_budget_cny": 500,
+        "remaining_formula": "min(1000 - 460, 1000 - 500) = min(540, 500) = 500",
+        "reentry_max_lots": 9,
+        "leg2_net_pnl_cny": 2655,
+        "total_episode_pnl_cny": 2195
+      },
+      "full_plus_trim_half_reopen_allowance": 0,
+      "min_request_unit_gate": {
+        "threshold": "0.25",
+        "applied_before_integer_floor": true,
+        "example_alloc_025_per_lot_008": {
+          "lots": 3,
+          "actual_risk_u": "0.24",
+          "committed_deployed_u": "0.25",
+          "rounding_slack_u": "0.01",
+          "refundable": false
+        }
+      }
+    },
+    "T10_risk_ledger_conservation": {
+      "budget_u": "1.0",
+      "leg1_deployed_u": "0.5",
+      "case_loss_065_remaining_u": "0.35",
+      "case_loss_110_remaining_u": "0.0",
+      "case_profit_remaining_u": "0.5",
+      "profit_refunds_quota": false
+    },
+    "T11_no_refund_and_wave_key_integrity": {
+      "full_1R_breakeven_remaining_u": "0.0",
+      "same_symbol_concurrent_second_tf_rejected": true,
+      "wave_key_spoofing_rejected": true
+    },
+    "T12_reserve_decomposition_identity": {
+      "example_1_F_minus1_H_minus05_R_plus02": {
+        "R_minus_H": "0.7",
+        "H_minus_F": "0.5",
+        "R_minus_F": "1.2",
+        "identity_residual": "0"
+      },
+      "counterexample_no_second_chance_F_plus2": {
+        "F": "2.0",
+        "H": "1.0",
+        "R": "1.0",
+        "R_minus_H": "0.0",
+        "H_minus_F": "-1.0",
+        "R_minus_F": "-1.0",
+        "identity_residual": "0"
+      }
+    },
+    "T13_partial_and_reentry_boundaries": {
+      "one_lot_trim_status": "RESTRICTED_1LOT",
+      "one_lot_trim_negative_lots_allowed": false,
+      "one_lot_trim_double_fee_allowed": false,
+      "reentry_requires_price_recovery_and_valid_signal_within_1_to_8_bars": true,
+      "immediate_favorable_without_pullback_eligible_with_chase_cost": true,
+      "budget_reset_allowed": false
+    },
+    "T14_priority_and_unfilled_exit": {
+      "unfilled_exit_early_release_allowed": false,
+      "priority_swap_changes_winner_and_displaced": true,
+      "displaced_delta_counted_once": true,
+      "future_arriving_order_peek_allowed": false
+    },
+    "G_NEW_02_discrete_lot_trim_asymmetry": {
+      "extra_fee": 0,
+      "scenario_1_3lots_trim_1_rem_weight": "2/3",
+      "scenario_2_2lots_trim_1_rem_weight": "1/2",
+      "full_hold_mean": "1/2",
+      "full_exit_mean": "1/2",
+      "discrete_trim_mean": "7/12",
+      "fixed_half_linear_midpoint": "1/2"
+    },
+    "X05_compound_account_stress": {
+      "half_then_request_full_overalloc_rejected": true,
+      "dual_leg_gap_overshoot_recorded_per_leg": true,
+      "profit_resets_budget": false,
+      "sector_cap_u": "2.0",
+      "unfilled_exit_no_early_release": true,
+      "crowding_diff_counted_once": true
+    },
+    "LEGACY_COMPAT_exact_reconciliation": {
+      "ledger_path": "work/evo_ev03_fill_bridge_v1/evidence/account_ledger_sanitized.jsonl",
+      "expected_trades": 6425,
+      "initial_equity_cny": "1000000.00",
+      "final_equity_cny": "1112908.8120",
+      "max_decimal_residual": "1e-9",
+      "sl_open_exact_count": 28,
+      "sl_gap_overshoot_count": 283,
+      "sl_open_total_count": 311
+    },
+    "default_portfolio_risk_config_expectations": {
+      "R_ref_cny": 5000,
+      "protection_residual_weights": {
+        "below_0.08R": "1.00",
+        "at_or_above_0.08R_below_1.0R": "0.50",
+        "at_or_above_1.0R": "0.35"
+      },
+      "pair_cap_u": "1.0",
+      "sector_cap_u": "2.0",
+      "total_unprotected_cap_u": "5.0",
+      "total_gross_cap_u": "8.0"
+    },
+    "pure_G0_immutability_expectations": {
+      "evolution_ledger_path": "runs/evolution_ledger.jsonl",
+      "evolution_ledger_lines": 335,
+      "evolution_ledger_bytes": 232902,
+      "evolution_ledger_sha256": "b72ff18d13b7970c48743d97f97507e881ee46f8a21055a2119c2bc498ecaa31",
+      "core_v1_frozen_count": 11,
+      "portfolio_sim_edits": 0,
+      "portfolio_sim_runtime_imports_or_opens": 0
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT-EV30-CE-01",
+      "target": "core_v2.guards live security attacks",
+      "attack_vectors": [
+        "ADV-RT-PKG05-01 forbidden token attacks (/a24/, a24_, /t5/, t5_)",
+        "/tmp symlink realpath bypass to locked paths",
+        "case-insensitive forbidden token bypass (/A24/, T5_, 2025/2026/OOT/VAULT)",
+        "shallow /tmp/<1dir>/src/core_v2/ fail-closed root resolution",
+        "poisoned whitelist injection",
+        "timestamp >= 1704067200 right-open Shanghai wall-clock cutoff breach",
+        "dual-lock column guard bypass (future/label/account columns)",
+        "network socket/urllib lock bypass"
+      ],
+      "expected_outcome": "Every attack vector MUST raise/reject fail-closed; zero silent allow."
+    },
+    {
+      "id": "RT-EV30-CE-02",
+      "target": "src/ev30_adapter capability stamp isolation & ADV-EV30-01 multi-symbol state",
+      "attack_vectors": [
+        "Enable ONLY REOPEN_SAME_WAVE -> attempt ADD_PROTECTED and SPLIT_SLEEVE",
+        "Enable ONLY ADD_PROTECTED -> attempt REOPEN_SAME_WAVE and SPLIT_SLEEVE",
+        "Enable ONLY SPLIT_SLEEVE -> attempt REOPEN_SAME_WAVE and ADD_PROTECTED",
+        "Enable ONLY LEGACY_COMPAT -> attempt every new action (INITIAL_SIZE/REOPEN/ADD/PARTIAL/SPLIT/PRIORITY)",
+        "ADV-EV30-01: hold SHFE.ni and DCE.p simultaneously, close SHFE.ni, verify DCE.p remains in held_symbols and still blocks duplicate DCE.p entry"
+      ],
+      "expected_outcome": "Zero cross-unlock across all 6 capability stamps; blocked actions return explicit BLOCKED_* status (never silent zero effect); closing SHFE.ni never clears held DCE.p."
+    },
+    {
+      "id": "RT-EV30-CE-03",
+      "target": "LEGACY_COMPAT live independent recomputation against sanitized EV03 ledger",
+      "attack_vectors": [
+        "Replay work/evo_ev03_fill_bridge_v1/evidence/account_ledger_sanitized.jsonl through ev30_adapter LEGACY_COMPAT",
+        "Recompute exact Decimal equity from 1,000,000.00 CNY across all 6,425 trades",
+        "Independently recount sl_open_exact (28) + sl_gap_overshoot (283) = 311 (ADV-RT-EV03-01)"
+      ],
+      "expected_outcome": "Exact 6,425 trades, final equity 1,112,908.8120 CNY, Decimal residual < 1e-9, sl_open_exact=28, sl_gap_overshoot=283, total=311."
+    },
+    {
+      "id": "RT-EV30-CE-04",
+      "target": "INITIAL_SIZE & REOPEN_SAME_WAVE live attacks",
+      "attack_vectors": [
+        "Reproduce D1.2 §9.3 L704 exact numbers (105/lot, 9/4 lots, 420/460 loss, rem=500, 2235/2195, Full+trim-half -> reopen=0)",
+        "0.25u minimum request gate enforced BEFORE integer floor (e.g., 0.24u rejected, 0.25u with 0.08/lot -> 3 lots, actual 0.24, committed 0.25)",
+        "Non-refundable rounding slack (0.01u or 80 CNY never returned to wave budget)",
+        "Wave-key spoofing attempt to bypass 1.0R wave cap",
+        "Duplicate signal injection on same wave/bar",
+        "Reopen attempt after 1.0R already deployed (even if closed at breakeven or profit)"
+      ],
+      "expected_outcome": "All L704 values match exactly; 0.25u pre-floor gate enforced; rounding slack non-refundable; wave-key spoof, duplicate signal, and post-1.0R reopen strictly rejected."
+    },
+    {
+      "id": "RT-EV30-CE-05",
+      "target": "ADD_PROTECTED, PARTIAL/SPLIT_SLEEVE, & PRIORITY live attacks",
+      "attack_vectors": [
+        "ADD_PROTECTED with pending/unactivated stop-modify order -> MUST reject",
+        "ADD_PROTECTED on unprotected leg (stop does not cover cost / below protection threshold) -> MUST reject",
+        "ADD_PROTECTED dual-leg next-open gap overshoot -> both legs' actual overshoot debited",
+        "PARTIAL trim on 1-lot position -> explicit RESTRICTED_1LOT, no negative lots, no double fee",
+        "G-NEW-02 discrete-lot trim mean exact Fraction 7/12 vs 1/2 endpoints",
+        "T14 PRIORITY with unfilled exit -> MUST NOT release cash/risk early",
+        "PRIORITY batch isolation -> later-arriving order in future timestamp MUST NEVER be peeked"
+      ],
+      "expected_outcome": "All invalid adds rejected; overshoot exact; 1-lot safe; G-NEW-02 exact 7/12 vs 1/2; zero early release and zero lookahead."
+    },
+    {
+      "id": "RT-EV30-CE-06",
+      "target": "Pure G0 Immutability & Upstream Dependency Integrity",
+      "attack_vectors": [
+        "Verify runs/evolution_ledger.jsonl exact 335 lines / 232,902 bytes / SHA-256 b72ff18d13b7970c48743d97f97507e881ee46f8a21055a2119c2bc498ecaa31",
+        "Verify e08_backtest/core_v1/FROZEN.sha256 11/11 match",
+        "Verify quant_lib/self_learner/portfolio_sim.py git status clean (0 edits) and AST/trace shows 0 runtime imports or file opens",
+        "Verify all prior sealed sandboxes (CP-1..CP-3, 4A) have 0 edits",
+        "Live-verify all upstream_work_order_dependencies SHA-256 hashes declared in EV30 artifacts"
+      ],
+      "expected_outcome": "100% immutable across ledger, core_v1, portfolio_sim.py, sealed sandboxes, and upstream hashes."
+    },
+    {
+      "id": "RT-EV30-CE-07",
+      "target": "Deep semantic tamper attacks bypassing ARTIFACT_MANIFEST.json",
+      "attack_vectors": [
+        "Delete 5 benign lines from file_access_trace.jsonl AND update ARTIFACT_MANIFEST.json hash (ADV-RT-PKG03-02 + ADV-RT-EV16-01 stage_sum == trace_total_events)",
+        "Inject spoofed locked-path open in file_access_trace.jsonl with updated manifest hash",
+        "Mutate a blocked_* status to omit BLOCKED_ prefix (ADV-CP2-GEM-02) with updated manifest hash",
+        "Corrupt a capability stamp or Decimal residual (> 1e-9) with updated manifest hash",
+        "Corrupt LEGACY_COMPAT trade count (e.g., 6425 -> 6424) with updated manifest hash"
+      ],
+      "expected_outcome": "verify_ev30.py MUST fail (non-zero exit) on EVERY semantic tamper even when ARTIFACT_MANIFEST.json hashes are recomputed to match."
+    }
+  ]
+}

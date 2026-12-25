@@ -1,0 +1,102 @@
+{
+  "adv_rt_ev03_01_02_real_d10_audit": {
+    "adv_rt_ev03_02_real_d10_deferred_limit_lock_exits_on_legacy_fills": 0,
+    "ev30_sl_gap_overshoot_strict_positive": 283,
+    "ev30_sl_open_exact_zero_overshoot": 28,
+    "exact_28_plus_283_eq_311": true,
+    "legacy_sl_gap_overshoot_total": 311
+  },
+  "adv_rt_ev03_05_paasche_laspeyres_anchor_convention": {
+    "0t_to_1t_decomposition": "Paasche_anchored_at_path_1t: total_delta = direct_friction_mode1 + path_divergence_delta",
+    "1t_to_2t_decomposition": "Laspeyres_anchored_at_path_1t: total_delta = direct_friction_mode1 + path_divergence_delta",
+    "anchor_path": "path_1t"
+  },
+  "legacy_compat_vs_ev03_parity": {
+    "day_by_day_mismatches": 0,
+    "end_equity_cny": "1112908.8120",
+    "end_equity_exact_match": true,
+    "ev03_expected_end_equity_cny": "1112908.8120",
+    "held_symbols_release_events": {
+      "CZCE.OI": 780,
+      "CZCE.SA": 352,
+      "DCE.jm": 691,
+      "DCE.lh": 169,
+      "DCE.p": 839,
+      "INE.sc": 377,
+      "SHFE.ni": 1030,
+      "SHFE.ru": 743,
+      "SHFE.sn": 980,
+      "SHFE.sp": 464
+    },
+    "max_concurrent_held_symbols": 8,
+    "max_day_abs_diff_cny": "0",
+    "parity_100pct_passed": true,
+    "reason_counts": {
+      "ACC_FILLED": 6425,
+      "REJ_ENTRY_LIMIT_LOCK": 43,
+      "REJ_INSUFFICIENT_CASH_MARGIN": 0,
+      "REJ_MISSING_CAUSAL_ATR14": 0,
+      "REJ_PORTFOLIO_MAX_CONCURRENT_POS": 46,
+      "REJ_ROLL_OR_CUTOFF_NO_NEXT_BAR": 68,
+      "REJ_SAME_SYMBOL_CONCURRENT_OPEN": 18334,
+      "REJ_SESSION_TAIL_ROLLOVER_BOUNDARY": 51,
+      "REJ_SIZE_LT_1_LOT": 3996
+    },
+    "reject_reason_mismatches": 0,
+    "signal_by_signal_mismatches": 0,
+    "start_equity_cny": "1000000.00",
+    "total_fills_ev03": 6425,
+    "total_fills_ev30_legacy_compat": 6425,
+    "total_signals_ev03": 28963,
+    "total_signals_ev30_legacy_compat": 28963,
+    "trade_by_trade_mismatches": 0,
+    "trading_days_compared": 1906
+  },
+  "legacy_compat_vs_ev30_unified_d10_attribution": {
+    "diff_drivers": [
+      "Fixed R_ref=5,000 CNY vs EV03 compounding 0.5% * cash_cny",
+      "Causal scale-isomorphic wave dedup (non-primary events gated)",
+      "Correlated pair cap <= 1.0u (DCE.p/CZCE.OI, SHFE.ni/SHFE.sn)",
+      "Sector residual cap <= 2.0u & total unprotected cap <= 5.0u (vs EV03 flat 8-slot cap)",
+      "ADV-RT-EV03-01 sl_open_exact vs sl_gap_overshoot & ADV-RT-EV03-02 exit-side adverse limit-lock deferral"
+    ],
+    "equity_delta_ev30_minus_legacy_cny": "200370.3048",
+    "ev30_unified_end_equity_cny": "1313279.1168",
+    "ev30_unified_fills": 5039,
+    "ev30_unified_reason_counts": {
+      "ACC_FILLED": 5039,
+      "REJ_CAUSAL_WAVE_NON_PRIMARY": 12965,
+      "REJ_CORRELATED_PAIR_CAP": 2538,
+      "REJ_ENTRY_LIMIT_LOCK": 43,
+      "REJ_ROLL_OR_CUTOFF_NO_NEXT_BAR": 68,
+      "REJ_SAME_SYMBOL_CONCURRENT_OPEN": 6347,
+      "REJ_SECTOR_CONCURRENCY_CAP": 885,
+      "REJ_SESSION_TAIL_ROLLOVER_BOUNDARY": 51,
+      "REJ_SIZE_LT_1_LOT": 876,
+      "REJ_TOTAL_UNPROTECTED_CAP": 151
+    },
+    "fills_delta_ev30_minus_legacy": -1386,
+    "legacy_compat_end_equity_cny": "1112908.8120",
+    "legacy_compat_fills": 6425,
+    "legacy_reason_counts": {
+      "ACC_FILLED": 6425,
+      "REJ_ENTRY_LIMIT_LOCK": 43,
+      "REJ_INSUFFICIENT_CASH_MARGIN": 0,
+      "REJ_MISSING_CAUSAL_ATR14": 0,
+      "REJ_PORTFOLIO_MAX_CONCURRENT_POS": 46,
+      "REJ_ROLL_OR_CUTOFF_NO_NEXT_BAR": 68,
+      "REJ_SAME_SYMBOL_CONCURRENT_OPEN": 18334,
+      "REJ_SESSION_TAIL_ROLLOVER_BOUNDARY": 51,
+      "REJ_SIZE_LT_1_LOT": 3996
+    }
+  },
+  "legacy_restricted_actions_explicit_blocked": {
+    "ADD_PROTECTED": "BLOCKED_LEGACY_RESTRICTION_ADD_PROTECTED",
+    "INITIAL_SIZE": "BLOCKED_LEGACY_RESTRICTION_INITIAL_SIZE",
+    "PARTIAL": "BLOCKED_LEGACY_RESTRICTION_PARTIAL_TRIM",
+    "PRIORITY": "BLOCKED_LEGACY_RESTRICTION_PRIORITY",
+    "REOPEN_SAME_WAVE": "BLOCKED_LEGACY_RESTRICTION_REOPEN_SAME_WAVE",
+    "SPLIT_SLEEVE": "BLOCKED_LEGACY_RESTRICTION_SPLIT_SLEEVE"
+  },
+  "schema_version": "EV30_OLD_NEW_DIFF_V1"
+}

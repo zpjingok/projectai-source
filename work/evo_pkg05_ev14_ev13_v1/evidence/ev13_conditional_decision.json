@@ -1,0 +1,31 @@
+{
+  "card": "EV13",
+  "conditional_gate_status": "DEFERRED_NO_UPSTREAM_U_POSITIVE",
+  "d1_2_rule": "D1.2 \u00a72.3 L132 & \u00a75 L293: EV13 runs ONLY if at least one of {EV10, EV11, EV14} has a verified positive result AND remaining Package 05 budget > 25% covers 1% x 1.25 estimate.",
+  "decided_at_utc": "2026-12-18T14:47:47Z",
+  "ev13_unlocked": false,
+  "final_status": "DEFERRED_NO_UPSTREAM_U_POSITIVE",
+  "m_U_preserved": 6,
+  "p_value": 1.0,
+  "schema_version": "PKG05_EV13_CONDITIONAL_GATE_V1",
+  "slot_5_preserved_never_shrunk": true,
+  "slot_id": "U_SLOT_05_EV13",
+  "upstream_results": {
+    "EV10": {
+      "p_value": 1.0,
+      "positive": false,
+      "verdict": "P1_CALIBRATION_FAIL_NO_UNBLIND"
+    },
+    "EV11": {
+      "p_value": 0.6890155492225388,
+      "positive": false,
+      "verdict": "G2_SLOT_FAIL"
+    },
+    "EV14": {
+      "p_value": 0.06809659517024148,
+      "positive": false,
+      "verdict": "G2_SLOT_FAIL"
+    }
+  },
+  "verified_upstream_u_positives_count": 0
+}

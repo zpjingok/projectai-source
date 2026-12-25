@@ -1,0 +1,58 @@
+{
+  "indexed_utc": "2026-12-20T12:35:37.713159+00:00",
+  "record": {
+    "commit": "c264fe5ab54d125020e3a882fc8731bb47465103",
+    "components": [
+      "x20_handoff_bridge@c264fe5a",
+      "fill_bridge_g0@787ee7f8",
+      "ev30_capabilities@c264fe5a"
+    ],
+    "dependencies": {
+      "E02": "纳入跨路并集 |D|=8 分母槽位",
+      "E03": "纳入跨路并集 |D|=8 分母槽位 (已停旧配置)",
+      "EV03": "绑定 fill_bridge_g0_sha=46b51ca49d0d",
+      "PKG03.EV10_12": "纳入 m_U 槽位 EV10/EV11/SEC10_3 至并集 |D|",
+      "PKG04.EV16": "纳入 EV16 槽位至并集 |D|",
+      "PKG05.EV14_13": "纳入 EV14/EV13 槽位至并集 |D|",
+      "PKG07.EV30": "绑定 ev30_capability_sha=31c7788cf6bf"
+    },
+    "evidence": {
+      "work/evo_x20_handoff_bridge_v1/ARTIFACT_MANIFEST.json": "599ad2c92308e8afda7530c91c0a4ca17a4757c30b6569c3169b905b02c98723",
+      "work/evo_x20_handoff_bridge_v1/AUTHORIZATION.md": "ac635b74ce617f6a8591c531b51756daefcef0e36c23c07d2c3b59cce1037473",
+      "work/evo_x20_handoff_bridge_v1/BUDGET.json": "fa3b66162c0b81b8cfccb4bfd73ca57bb480ffa1bd85629df89425f0ecc315c3",
+      "work/evo_x20_handoff_bridge_v1/EXPOSURE.json": "bbc9b3b0311d925848ebf7886990ad58107fe0a8ddd64d5e1c602fa16e3c2fa6",
+      "work/evo_x20_handoff_bridge_v1/FOLD_PROOF.json": "0242858c77255946bef293035ccfb7d7cbbb34092cc7427f773c7b20a1207601",
+      "work/evo_x20_handoff_bridge_v1/INDEPENDENT_REVIEW_LOCAL.md": "64322e14a7df3e013738fd0215eaa1e8bfa7a827662827658457659ff7bf815a",
+      "work/evo_x20_handoff_bridge_v1/INPUT_MANIFEST.json": "c155a9458e84447df055c2dcca8991f59bcb61184721849eddb3a570e484e84e",
+      "work/evo_x20_handoff_bridge_v1/PROTOCOL.json": "774f762a71de0dce8248174d01085743cd09a7a4ad6103e9b8b17e49e75ab0bc",
+      "work/evo_x20_handoff_bridge_v1/REDTEAM_PRIOR_SEAL.json": "0c88ebf77c24b44735446a25ecd8dbe87db38ad5c87c80ed7e48d41980e65e1a",
+      "work/evo_x20_handoff_bridge_v1/REPORT.md": "cb7d6458b8aaff7ac3d011a2ad88ca923fac0330036942b315dc7663dc402961",
+      "work/evo_x20_handoff_bridge_v1/X20_SUMMARY.md": "af976c15b39d4f9294070c26f5cd5b171eaddb740fdeae2bd4d3285211afc79a",
+      "work/evo_x20_handoff_bridge_v1/commands.txt": "c49c8fb2cad4155b9d0731a9225ad3ecfbdd603c1a725c0d46e31087c004946a"
+    },
+    "id": "X20",
+    "rationale": "汇总跨路并集 |D|=8 投票源均 0/8 Holm 拒绝 (Track A 禁止对失败 U 模型强跑 G3)；Track B 冻结基线对照 A2_SB1_MainTF 60m 在 P1 校准 2/10 失败 (P1_delta=152/2000, P1_2delta=239/2000，而 MDE sanity=1703/2000)，锁死外折 2020..2023 未揭盲；trial_id 427–428 入账。",
+    "reasons": [
+      "UNDERPOWERED"
+    ],
+    "replay": {
+      "alternatives": "拒绝强制将未过线 U 模型送入 G3，严格降级为单向诊断对照上限供 4D 参考",
+      "authorization": "LC5-EVO-D1.2 / D-88 CP-4 / Container 4C 授权 (见 AUTHORIZATION.md)",
+      "code_version": "c264fe5ab54d125020e3a882fc8731bb47465103 (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_x20.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; max_close_ts = 1703675700; 0 外折 G3 揭盲",
+      "data_version": "冻结 episodes parquet (1088 行, 582 purged outer, SHA12 0c8cc0ca4b0e, 仅本地留存) + 上游 8 源汇总",
+      "dependencies_lock": "UNKNOWN (归档使用 .venv/bin/python3，未存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B 与 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B (见 commands.txt)",
+      "model_versions": "control_baseline=A2_SB1_MainTF_60m; executor_llm=UNKNOWN",
+      "parameters": "|D|=8 Holm FWER<=0.05, Track B A2_SB1_MainTF 60m, 1088 笔段 (见 PROTOCOL.json & X20_SUMMARY.md)",
+      "seeds": "见 PROTOCOL.json fixed_random_seeds (P1 N=2000)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM + 云端 Gemini CP-4 终验签收 (snapshot_registry CP4_4C_X20_HANDOFF_BRIDGE)。",
+    "science": "X20_DIAGNOSTIC_CONTROL_ONLY_P1_UNDERPOWERED (TrackA=0_OF_8_HOLM; TrackB_A2_SB1=P1_CALIBRATION_FAIL_NO_UNBLIND; p=1.0)",
+    "scope": "LC5-EVO-D1.2 / CP-4 / Container 4C (X20 双轨只读交接桥; G3 & 跨路并集 |D|=8)",
+    "verdict": "ACCEPTED_CP4_X20_DIAGNOSTIC_CONTROL_ONLY"
+  },
+  "sha256": "a66c8875a39a514032c3d05937e26e088d04aec92e36be3e2a648b569559f7ff",
+  "version": 1
+}

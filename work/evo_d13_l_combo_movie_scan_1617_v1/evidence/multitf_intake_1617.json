@@ -1,0 +1,113 @@
+{
+  "cross_tf_ohlc_parity": {
+    "5m_to_15m": {
+      "exact_close_rate": 1.0,
+      "exact_ohlc_bars": 11155,
+      "exact_ohlc_rate": 0.999194,
+      "sampled_overlap_bars": 11164
+    },
+    "5m_to_30m": {
+      "exact_close_rate": 1.0,
+      "exact_ohlc_bars": 11632,
+      "exact_ohlc_rate": 0.994868,
+      "sampled_overlap_bars": 11692
+    },
+    "5m_to_60m": {
+      "exact_close_rate": 1.0,
+      "exact_ohlc_bars": 12855,
+      "exact_ohlc_rate": 0.999378,
+      "sampled_overlap_bars": 12863
+    }
+  },
+  "d10_universe": {
+    "active_2016_2017_symbols": [
+      "CZCE.OI",
+      "DCE.jm",
+      "DCE.p",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn"
+    ],
+    "d10_tick_table": {
+      "CZCE.OI": 1.0,
+      "CZCE.SA": 1.0,
+      "DCE.jm": 0.5,
+      "DCE.lh": 5.0,
+      "DCE.p": 2.0,
+      "INE.sc": 0.1,
+      "SHFE.ni": 10.0,
+      "SHFE.ru": 5.0,
+      "SHFE.sn": 10.0,
+      "SHFE.sp": 2.0
+    },
+    "d10_total_symbols": 10,
+    "not_listed_2016_2017_verified_zero": {
+      "CZCE.SA": 0,
+      "DCE.lh": 0,
+      "INE.sc": 0,
+      "SHFE.sp": 0
+    },
+    "transfer_symbols_5_accessed": false
+  },
+  "hard_time_lock": {
+    "cutoff_ts_utc_exclusive": 1514764800,
+    "outer_2020_2026_rows_read": 0,
+    "rows_ge_cutoff_across_all_tfs": 0,
+    "start_ts_utc": 1451606400,
+    "val_2018_2019_rows_read": 0
+  },
+  "schema_version": "D13_L_COMBO_MOVIE_MULTITF_INTAKE_V1",
+  "timeframes": {
+    "15m": {
+      "active_rows": 77131,
+      "fallback_list": [
+        "CZCE.OI605:15m",
+        "CZCE.OI609:15m"
+      ],
+      "main_cont_fallback_segments": 2,
+      "max_close_ts_utc": 1514530800,
+      "single_contract_segments": 40,
+      "total_rows": 85531
+    },
+    "30m": {
+      "active_symbols_1617": [
+        "CZCE.OI",
+        "DCE.jm",
+        "DCE.p",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn"
+      ],
+      "core_30m_active_rows": 40047,
+      "core_ext_bar_id_exact_match": true,
+      "ext_30m_active_rows": 40047,
+      "max_close_ts_cst_naive": 1514559600,
+      "max_close_ts_utc": 1514530800,
+      "observed_30m_total_rows": 68437
+    },
+    "5m": {
+      "active_rows": 231363,
+      "fallback_list": [
+        "CZCE.OI605:5m",
+        "CZCE.OI609:5m",
+        "CZCE.OI701:5m"
+      ],
+      "main_cont_fallback_segments": 3,
+      "max_close_ts_utc": 1514530800,
+      "single_contract_segments": 39,
+      "total_rows": 239523
+    },
+    "60m": {
+      "active_rows": 23650,
+      "fallback_list": [
+        "CZCE.OI605:60m",
+        "CZCE.OI609:60m",
+        "CZCE.OI701:60m"
+      ],
+      "main_cont_fallback_segments": 3,
+      "max_close_ts_utc": 1514530800,
+      "single_contract_segments": 39,
+      "total_rows": 31810
+    }
+  }
+}

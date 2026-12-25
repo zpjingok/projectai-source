@@ -1,0 +1,19 @@
+# Offline Deterministic Replay Commands (run from unpacked archive root or empty copy containing src/)
+# Environment: Python >= 3.9 standard library only (tested on Python 3.9.6; zero external packages, zero network, zero real data)
+
+python3 -B src/run_all.py --pilot-only --out-dir tmp_pilot
+python3 -B src/run_all.py --out-dir tmp_replay_1
+python3 -B src/render_report.py --evidence-dir tmp_replay_1
+python3 -B src/run_all.py --out-dir tmp_replay_2
+python3 -B src/render_report.py --evidence-dir tmp_replay_2
+
+# Deterministic outputs (must match byte-for-byte SHA-256 across tmp_replay_1, tmp_replay_2, and evidence/):
+#   checks.json
+#   results.json
+#   schema_map.json
+#   fixture_truth.json
+#   mutation_diff.json
+#   smoke_trace.jsonl
+#   min_tables.json
+#   REPORT.md
+# Runtime metadata (--meta-out and pilot_timing.json wall/cpu/utc fields) is non-deterministic runtime accounting and isolated outside evidence/.

@@ -1,0 +1,137 @@
+{
+  "group_count": 10,
+  "groups": [
+    {
+      "canonical_target": "CORE.MA_KINEMATICS (exact-int 11-MA + BASE30 raw SMA ATR60/ATR14, zero partial warmup)",
+      "concept": "Rolling SMA & ATR14/ATR60 computation",
+      "group_id": "DUP_01_SMA_ATR_KERNELS",
+      "member_asset_ids": [
+        "LEGACY.BASE30.EXACT_MATH",
+        "LEGACY.BASE30.ME_ENGINE",
+        "LEGACY.POOL30.L2_KINEMATICS",
+        "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL",
+        "LEGACY.SELF_LEARNER.WIDE_CONTEXT_84D",
+        "LEGACY.FSM_08",
+        "LEGACY.FSM_11",
+        "LEGACY.REGIMES.TWIN_MA_FLOOR",
+        "LEGACY.EXITS.MA5_UNIFIED_EXHAUST_FSM",
+        "LEGACY.EXITS.PARABOLIC_DANGER_K"
+      ],
+      "semantic_divergence": "Mixes exact-int SMA ATR60/14 (BASE30/POOL30), Wilder recursive ATR14 with 0..13 partial cumsum (ma_primitives), simple rolling ATR14 with partial-window SMA warmup (wide_context_features), and gap-reset SMA ATR14 (kline_primitives)."
+    },
+    {
+      "canonical_target": "CORE.MA_KINEMATICS (co-publishes slope_atr_raw v_n & velocity_pool30 V_n = n*v_n on shared ATR60_raw + R15-B 9-cell integer signs)",
+      "concept": "Normalized single-MA velocity & acceleration",
+      "group_id": "DUP_02_MA_VELOCITY_SCALING",
+      "member_asset_ids": [
+        "LEGACY.POOL30.L2_KINEMATICS",
+        "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL",
+        "LEGACY.SELF_LEARNER.WIDE_CONTEXT_84D",
+        "LEGACY.FSM_12"
+      ],
+      "semantic_divergence": "POOL30 uses V_n = n*dMA/ATR60_raw; ma_primitives uses sqrt(p)*dMA/ATR14_wilder smoothed by k_sm=0.10p; wide_context_features uses sqrt(p)*(MA[t]-MA[t-h])/(h*ATR14_sma)."
+    },
+    {
+      "canonical_target": "CORE.MA_CONTRIBUTION (exact 1-bar & k-bar telescoping identity on shared A_t + R14 directed trough + R15-A 7-state)",
+      "concept": "SMA window-dropout / deduction contribution & queue exhaustion",
+      "group_id": "DUP_03_WINDOW_ROLLOFF_DEDUCTION",
+      "member_asset_ids": [
+        "LEGACY.FSM_05",
+        "LEGACY.REGIMES.WQP_V1_CORE",
+        "LEGACY.REGIMES.MA_DEDUCTION_CATCHUP",
+        "LEGACY.REGIMES.WAVE1_DEDUCTION",
+        "LEGACY.ENTRIES.SINGLE_MA_SCURVE"
+      ],
+      "semantic_divergence": "WQP checks Q_pre over next 3 drop-outs with strategy veto thresholds; single_ma_scurve uses heuristic echo_bad price check; none decompose exact 1-bar & k-bar active I vs rolloff R = T."
+    },
+    {
+      "canonical_target": "CORE.MA_RELATION (10 authorized adjacent pairs + R16 exact integer G_int + CROSS vs TOUCH_RETURN distinction)",
+      "concept": "Dual-MA spread, opening velocity, and crossing events",
+      "group_id": "DUP_04_MA_PAIR_GAP_AND_CROSS",
+      "member_asset_ids": [
+        "LEGACY.POOL30.L2_KINEMATICS",
+        "LEGACY.FSM_03",
+        "LEGACY.FSM_06",
+        "LEGACY.REGIMES.TWIN_MA_FLOOR",
+        "LEGACY.REGIMES.MA60120_BRIDGE"
+      ],
+      "semantic_divergence": "POOL30 uses exact integer G_ab/O_ab on ATR60_raw; orbit/twin_floor divide by intrinsic_lever_arm*ATR14; puff_shrink divides by sqrt((m-f)/5)*ATR14; none separate CROSS_TO_* vs TOUCH_RETURN_*."
+    },
+    {
+      "canonical_target": "CORE.MA_KINEMATICS + CORE.MA_CONTRIBUTION + CORE.TEMPORAL_EVENTS (objective 5-state weak/recovery lifecycle for blind S dynamics)",
+      "concept": "Single-MA & multi-MA S-curve pullback-resume detection",
+      "group_id": "DUP_05_SINGLE_AND_MULTI_MA_SCURVE",
+      "member_asset_ids": [
+        "LEGACY.FSM_07",
+        "LEGACY.ENTRIES.SINGLE_MA_SCURVE",
+        "LEGACY.REGIMES.IN_TREND_S_FSM",
+        "LEGACY.REGIMES.MULTI_MA_S_V5",
+        "LEGACY.ENTRIES.SCURVE_EVOLVED_V2",
+        "LEGACY.ENTRIES.SCURVE_EVO3_V2",
+        "LEGACY.POOL30.L2_FSM"
+      ],
+      "semantic_divergence": "Seven overlapping implementations with 6..12 hardcoded empirical thresholds, mixed ATR14/ATR60 denominators, and coupled entry/stop-loss/tiering logic."
+    },
+    {
+      "canonical_target": "CORE.TEMPORAL_EVENTS (5-state append-only causal event log supporting all 7 propagation topologies)",
+      "concept": "Multi-layer temporal cascade ordering across MA tiers",
+      "group_id": "DUP_06_SEQUENTIAL_CASCADE_ORDER",
+      "member_asset_ids": [
+        "LEGACY.FSM_02",
+        "LEGACY.REGIMES.MA_CASCADE_V3",
+        "LEGACY.POOL30.L2_FEATURES",
+        "LEGACY.REGIMES.MACRO_SLOW_ARC"
+      ],
+      "semantic_divergence": "seq_arc_cascade_v2 hardcodes 2 branches; ma_cascade_v3 embeds 8-state strategy router; POOL30 T03 returns 0.0 when core NEVER_WEAK."
+    },
+    {
+      "canonical_target": "CORE.PRICE_PATH_MINIMAL (exact-int efficiency_ratio & displacement) + CORE.FAN_STRUCTURE (ribbon spread)",
+      "concept": "Sideways range compression, chop overlap, and breakout",
+      "group_id": "DUP_07_BOX_COMPRESSION_AND_CHOP",
+      "member_asset_ids": [
+        "LEGACY.FSM_09",
+        "LEGACY.REGIMES.CONSOLIDATION_BREAKOUT",
+        "LEGACY.REGIMES.FLOW_FLUENCY"
+      ],
+      "semantic_divergence": "consolidation_breakout uses High-Low (wick-sensitive); box_ma_comp uses body-core + 40-bar ER (float cumsum); flow_fluency uses bar overlap."
+    },
+    {
+      "canonical_target": "H20 Pure-Morphology Source-Prefix Adapter (CONTRACT ONLY in this card; CURRENT_DIRECT_ROUTE = NOT_APPROVED)",
+      "concept": "Manual / triage / shadow sample loading & anchor alignment",
+      "group_id": "DUP_08_SAMPLE_INGEST_AND_ANCHORING",
+      "member_asset_ids": [
+        "LEGACY.SELF_LEARNER.SAMPLE_LOADER",
+        "LEGACY.SELF_LEARNER.SEED_FAST_QUERY",
+        "LEGACY.STRAT_V2.SAMPLE_INTAKE"
+      ],
+      "semantic_divergence": "Three divergent loaders, all performing post-read truncation/stripping or future +2/+200 lookahead and mixing index/contract/live snapshots."
+    },
+    {
+      "canonical_target": "CORE.MA_CONTRIBUTION (exact active I vs rolloff R on pure exact-int SMA separating COUNTERACTED_ACTIVE_POS from PASSIVE_ROLLOFF_ONLY without departing from SMA)",
+      "concept": "Causal EMA introduced alongside SMA to bypass SMA window-dropout lag/echo",
+      "group_id": "DUP_09_EMA_ROLLOFF_WORKAROUNDS",
+      "member_asset_ids": [
+        "LEGACY.REGIMES.MESO_WAVE_EVOLUTION_V1",
+        "LEGACY.REGIMES.ORBIT102035_MA3_PIERCE_V1",
+        "LEGACY.REGIMES.FOREFRONT_MA_SYNC_V1",
+        "LEGACY.REGIMES.MA355060_ORBIT_V1"
+      ],
+      "semantic_divergence": "meso_wave_evolution and orbit102035_ma3_pierce inject recursive EMA5 alongside SMA to bypass SMA5 window-deduction lag; forefront_ma_sync computes echo_uf = v_f - (u/f)*v_u; ma355060_orbit uses 5-bar flat-price deduction Z_hat_N."
+    },
+    {
+      "canonical_target": "DEPRECATE (permanently excluded from CORE.*)",
+      "concept": "Byte-identical duplicated legacy V4.7 84-parameter S-relay and 12-parameter post-scorer files",
+      "group_id": "DUP_10_LEGACY_V4_7_EXACT_COPIES",
+      "member_asset_ids": [
+        "LEGACY.ENTRIES.MA_V4_7_LEGACY_OVERFITTED",
+        "LEGACY.ENTRIES.SCURVE_V4_7_RELAY_V3",
+        "LEGACY.ENTRIES.MA_V4_7_POST_SCORER",
+        "LEGACY.ENTRIES.SCURVE_V1_RELAY_SCORER"
+      ],
+      "semantic_divergence": "Exact duplicate copies across ma_v4_7_rounded_turn_branch_package/ and entries/s_curve/ carrying 84 overfitted parameters."
+    }
+  ],
+  "schema_version": "D13_FSM_INVENTORY_DUP_SEMANTICS_V1",
+  "version": "V1.1",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

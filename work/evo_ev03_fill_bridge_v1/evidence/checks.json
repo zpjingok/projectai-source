@@ -1,0 +1,150 @@
+{
+  "all_checks_passed": true,
+  "ast_static_and_dynamic_audit": {
+    "checked_files": [
+      "src/fill_bridge/__init__.py",
+      "src/fill_bridge/accounting.py",
+      "src/fill_bridge/costs.py",
+      "src/fill_bridge/engine.py",
+      "src/fill_bridge/guards_ext.py",
+      "src/fill_bridge/synthetic_twins.py",
+      "src/fill_bridge_worker.py",
+      "src/package_ev03.py",
+      "src/preregister_ev03.py",
+      "src/render_report.py",
+      "src/run_ev03.py",
+      "src/verify_ev03.py",
+      "tests/__init__.py",
+      "tests/test_ev03_offline.py"
+    ],
+    "files_checked": 14,
+    "passed": true,
+    "violation_count": 0,
+    "violations": []
+  },
+  "audit_trace_reconciliation_adv_rt_ev02_03": {
+    "all_subprocess_lines_distinct_pid": true,
+    "collapsed_runtime_duplicate_opens": 2,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "parent_counts": {
+      "denied_attempts_blocked": 2,
+      "e01_readonly_metadata": 0,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 40,
+      "sentinel_blocked_count": 2,
+      "static_audit_readonly": 8,
+      "subprocess_allowed": 1,
+      "system_runtime": 0,
+      "tmpdir_runtime": 2,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 0,
+      "whitelisted_d10_parquet": 0
+    },
+    "parent_logged_trace_lines": 52,
+    "parent_raw_audit_events": 53,
+    "passed": true,
+    "raw_equals_logged_plus_collapsed": true,
+    "repo_other_allowed": 0,
+    "subprocess_counts": {
+      "denied_attempts_blocked": 0,
+      "e01_readonly_metadata": 0,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 3,
+      "sentinel_blocked_count": 0,
+      "static_audit_readonly": 1,
+      "subprocess_allowed": 0,
+      "system_runtime": 2,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 478,
+      "whitelisted_d10_parquet": 663
+    },
+    "subprocess_lines_with_distinct_pid": 1146,
+    "subprocess_logged_trace_lines": 1146,
+    "subprocess_raw_audit_events": 1147,
+    "total_logged_trace_lines": 1198,
+    "total_raw_audit_events": 1200,
+    "unauthorized_production_opens": 0,
+    "whitelisted_d10_parquet_opens": 663
+  },
+  "core_v2_binding": {
+    "core_v2_version": "core_v2.0.0",
+    "files_verified": 9,
+    "parent_hash_check_passed": true,
+    "worker_hash_check_passed": true
+  },
+  "deterministic_evidence_sha256": {
+    "evidence/FILL_BRIDGE_G0.json": "46b51ca49d0d79b9209d38f0827232f1e327f962c9274602d952433f1ce145c2",
+    "evidence/account_ledger_sanitized.jsonl": "1f78559c24e5c8e44dc6813d1e16acd40cb658caa0646a790da86b6deb3af120",
+    "evidence/cash_equity_conservation.json": "cd0c967a0a14804ee4c497adffe543fe8a4d27afebf2f054abed908c40581a0d",
+    "evidence/fills_diff_audit.json": "7bcf4ce68d98307b2de2a00cdc82011d5e4d7f07da9f4f5f900f8224a7dff8a9",
+    "evidence/friction_monotonicity.json": "22544dd680476183c3d544bacf387a793c2d04f54cdfa6d374ea5224bb3196e8",
+    "evidence/invariants_7_audit.json": "9cde0d7b6fca3c282f3cf005bfc52533b0e47eebc41d5e4a0592e9470e660f3f",
+    "evidence/overshoot_top3_audit.json": "099a1d8ffd8801180f71080aed26d8c712a690ae20c01013dc8cd2f63e93cec4",
+    "evidence/reason_coverage.json": "d742d1470c58e42a5d75e8859e1c52d7b8fbbfa6d250308bbecd90bd4f943bcb"
+  },
+  "dual_run_determinism": {
+    "seq_final_1_eq_seq_final_2_byte_identical": true,
+    "seq_final_1_recorded": true,
+    "seq_final_2_verified": true
+  },
+  "market_read_audit": {
+    "adv_01c_rt_01_pairs_checked": 26443,
+    "adv_01c_rt_01_violations": 0,
+    "adv_02a_rt_03_bars_checked": 870233,
+    "adv_02a_rt_03_missing_meta": 0,
+    "empty_parquet_reads": 0,
+    "max_close_ts_shanghai": 1703862000,
+    "max_open_ts_shanghai": 1703861940,
+    "non_d10_rows_materialized": 0,
+    "parquet_reads_count": 662,
+    "post_2023_rows_materialized": 0,
+    "projected_market_columns": [
+      "close",
+      "datetime",
+      "high",
+      "low",
+      "open"
+    ],
+    "segments_missing_5m_subbar": [
+      "CZCE.OI701|2016-07-13|2016-11-25"
+    ],
+    "segments_processed": 331,
+    "segments_with_5m_subbar": 330,
+    "total_rows_materialized": 18221023,
+    "volume_or_oi_projected": false
+  },
+  "parent_sentinel_probes": {
+    "locked_agents_md": true,
+    "locked_superseded_draft": true
+  },
+  "schema_version": "EV03_CHECKS_V1",
+  "signal_index_audit": {
+    "max_signal_close_ts_shanghai": 1703862000,
+    "outcome_columns_projected": [],
+    "projected_columns": [
+      "event_uid",
+      "pool",
+      "symbol",
+      "contract_id",
+      "segment_key",
+      "timeframe",
+      "side",
+      "fold_year",
+      "bar_idx_strict",
+      "signal_open_ts",
+      "signal_close_ts",
+      "natural_wave_id"
+    ],
+    "signal_alignment_exact": 28963,
+    "signal_alignment_mismatches": 0,
+    "signals_processed_in_mode": 28963,
+    "source_path": "work/e01_data_bridge_v1/d_only_cache/w2_endpoint_and_path_index_D_only.parquet",
+    "total_a2_signals_in_index": 28963
+  }
+}

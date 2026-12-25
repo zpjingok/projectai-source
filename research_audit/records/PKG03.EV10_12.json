@@ -1,0 +1,55 @@
+{
+  "indexed_utc": "2026-12-20T12:35:37.121411+00:00",
+  "record": {
+    "commit": "a136a19501688d7c1077cdb1c3eba55c84519e1f",
+    "components": [
+      "pkg03_u_discovery@a136a195",
+      "u20_mother_pool@a136a195",
+      "core_v2@2.0.0"
+    ],
+    "dependencies": {
+      "EV02": "依赖 core_v2.0.0 因果特征与隔离守卫",
+      "U20": "复用 U20 母基线池、折边界与对照锚"
+    },
+    "evidence": {
+      "work/evo_pkg03_ev10_11_12_v1/ARTIFACT_MANIFEST.json": "7bfe4d40026d9318cd9d4ddc381a7169daf2151085ec74bd8d3bbeccc4c9a65c",
+      "work/evo_pkg03_ev10_11_12_v1/AUTHORIZATION.md": "db9494f49a4c554e733c0b72379283dcf6a6b9d37ae3cd583fd1253aeae8fd34",
+      "work/evo_pkg03_ev10_11_12_v1/BUDGET.json": "6602715af21386a9914f26edfef51a49160584099fd02daffd2928ff4349c893",
+      "work/evo_pkg03_ev10_11_12_v1/EXPOSURE.json": "30a71caac3ac36ecb4826c13712c28d11fa93ee6bc878f8949ceda77596eda7e",
+      "work/evo_pkg03_ev10_11_12_v1/FOLD_PROOF.json": "c81d020d7ef0e8e3199f537bd70b056e1687efdbfe9e608968080fa80ad268a3",
+      "work/evo_pkg03_ev10_11_12_v1/INDEPENDENT_REVIEW_LOCAL.md": "9d237900395d843b46f9b11f0f76831f64dd568fe3d29f5e95233d96c4392469",
+      "work/evo_pkg03_ev10_11_12_v1/INPUT_MANIFEST.json": "55bf4a849047d2350ba46cb3289381e4e637ee60b45ed0355635e5e4d2e98bdf",
+      "work/evo_pkg03_ev10_11_12_v1/PKG03_SUMMARY.md": "7994625b1e7a59e7d5f1b7acbea971f91bf52560db2eacbb55fa6ae831d0a4ae",
+      "work/evo_pkg03_ev10_11_12_v1/PROTOCOL.json": "7cdc2a4cd3efe59b236f212f54cc8994a63abc67e44ea7fc72886de9ae1a8ba6",
+      "work/evo_pkg03_ev10_11_12_v1/REDTEAM_PRIOR_SEAL.json": "30bad13ab959a96301a21abc75a530368f9278f100856321c74b16f17dd001b7",
+      "work/evo_pkg03_ev10_11_12_v1/REPORT.md": "3ab031aab379911fb5779bc5182df0974b5587c2c1d9eedba64b610a6453190d",
+      "work/evo_pkg03_ev10_11_12_v1/commands.txt": "6fc91822f2154b622f2ca986c05dddd5caf9cf7d75a8ae97f8ce354770881cc8"
+    },
+    "id": "PKG03.EV10_12",
+    "rationale": "在 U20 母池上按序检验 EV10/EV11/EV12/SEC10_3：EV10 在 P1 校准失败即停未揭盲，EV11 外折未显著 (Δmacro=+0.002131, Brier=-0.000026, p=0.68902)，EV12 4/4 年份无稳定离散簇回退连续表示，SEC10_3 因预算上限延后；m_U=6 分母不缩水，trial_id 413–420 全额入账。",
+    "reasons": [
+      "UNDERPOWERED",
+      "BUDGET_LIMITED",
+      "INCONCLUSIVE"
+    ],
+    "replay": {
+      "alternatives": "EV12 离散态聚类无稳定家族后回退连续状态表示；SEC10_3 预算不足按 D1.2 §8.3 延后而非强跑",
+      "authorization": "LC5-EVO-D1.2 / CP-3 / Container 3B 授权 (见 AUTHORIZATION.md)",
+      "code_version": "a136a19501688d7c1077cdb1c3eba55c84519e1f (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_pkg03.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; post_2023_rows_materialized = 0; EV10/SEC10_3 未揭盲外折, EV11 外折 2020..2023 计分一次",
+      "data_version": "U20 母池 (D10 <1704067200 60m); 详见 INPUT_MANIFEST.json",
+      "dependencies_lock": "UNKNOWN (归档使用 .venv/bin/python3，未存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B 与 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B (见 commands.txt)",
+      "model_versions": "discovery_suite=PKG03_EV10_EV11_EV12_v1; executor_llm=UNKNOWN",
+      "parameters": "m_U=6, 候选块 0 时钟/品种独热, 预算实耗 217.43 min / 12.558 core-h (见 PROTOCOL.json & BUDGET.json)",
+      "seeds": "ev10_shuffle_seed=20262226, ev12_seed=20262428 (完整表见 PROTOCOL.json fixed_random_seeds)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (0 阻断 + 3 建议 ADV-RT-PKG03-01..03) + 云端 Gemini CP-3 终验签收 (snapshot_registry CP3_3B_PKG03_EV10_11_12)。",
+    "science": "EV10=STOPPED_AT_P1_CALIBRATION_FAIL_NO_UNBLIND(p=1.0); EV11=G2_SLOT_FAIL(p=0.68902); EV12=KNOWLEDGE_ONLY_NO_STABLE_FAMILY; SEC10_3=DEFERRED_BUDGET(p=1.0)",
+    "scope": "LC5-EVO-D1.2 / CP-3 / Container 3B / Package 03 (EV10, EV11, EV12, SEC10_3; m_U=6)",
+    "verdict": "ACCEPTED_CP3_PKG03_NO_PROMOTION"
+  },
+  "sha256": "f78376cf397e204052ed1d7a7d058fbf01f7bfba493bfa5b188dac975f9cc9bf",
+  "version": 1
+}

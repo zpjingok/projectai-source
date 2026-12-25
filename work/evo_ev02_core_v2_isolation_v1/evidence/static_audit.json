@@ -1,0 +1,529 @@
+{
+  "core_v1_imported_in_runtime": false,
+  "core_v1_module_findings": {
+    "baselines.py": {
+      "contains_cut_2026_07": false,
+      "contains_unpinned_cutoff_none": false,
+      "functions": [
+        "_invert_bars_from_anchor",
+        "run_same_env_random_baseline",
+        "run_self_check_a_no_stop_symmetry",
+        "run_self_check_b_shuffled_returns_zero_mean",
+        "run_true_flip_baseline",
+        "shuffle_bars_preserving_increments"
+      ],
+      "imports": [
+        "__future__",
+        "data",
+        "features",
+        "math",
+        "portfolio",
+        "random",
+        "sim",
+        "timeline",
+        "typing"
+      ],
+      "imports_data_adapter": false,
+      "line_count": 424,
+      "sha256": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8"
+    },
+    "data.py": {
+      "contains_cut_2026_07": false,
+      "contains_unpinned_cutoff_none": true,
+      "functions": [
+        "_is_gap",
+        "_is_valid",
+        "ensure_long_mas",
+        "get_symbol_sector",
+        "get_symbol_tick",
+        "load_bars",
+        "load_pair_data",
+        "parse_data_cutoff",
+        "prepare_series"
+      ],
+      "imports": [
+        "__future__",
+        "data_adapter",
+        "pathlib",
+        "re",
+        "sys",
+        "timeline",
+        "typing"
+      ],
+      "imports_data_adapter": true,
+      "line_count": 328,
+      "sha256": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241"
+    },
+    "features.py": {
+      "contains_cut_2026_07": false,
+      "contains_unpinned_cutoff_none": false,
+      "functions": [
+        "check_macro_river_120_168",
+        "check_minimal_3param_5ma",
+        "check_touch_ma_bounded",
+        "check_true_turn_sync",
+        "compute_macro_river_state",
+        "generate_d3_minimal_combo_signals",
+        "signed_dist_ma",
+        "true_local_bend"
+      ],
+      "imports": [
+        "__future__",
+        "data",
+        "timeline",
+        "typing"
+      ],
+      "imports_data_adapter": false,
+      "line_count": 562,
+      "sha256": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61"
+    },
+    "portfolio.py": {
+      "contains_cut_2026_07": true,
+      "contains_unpinned_cutoff_none": false,
+      "functions": [
+        "_close_ts",
+        "compute_comprehensive_metrics",
+        "compute_r_metrics",
+        "filter_portfolio_mode",
+        "filter_risk_budget_portfolio",
+        "filter_trades_by_gate",
+        "filter_unified_multitf_account"
+      ],
+      "imports": [
+        "__future__",
+        "collections",
+        "data",
+        "datetime",
+        "math",
+        "timeline",
+        "typing"
+      ],
+      "imports_data_adapter": false,
+      "line_count": 421,
+      "sha256": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e"
+    },
+    "report.py": {
+      "contains_cut_2026_07": false,
+      "contains_unpinned_cutoff_none": true,
+      "functions": [
+        "_sha256_file",
+        "build_core_manifest",
+        "collect_json_number_tokens",
+        "render_markdown_report",
+        "verify_report_numbers_in_json",
+        "write_json_and_report"
+      ],
+      "imports": [
+        "__future__",
+        "data",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re",
+        "typing"
+      ],
+      "imports_data_adapter": false,
+      "line_count": 255,
+      "sha256": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d"
+    },
+    "sim.py": {
+      "contains_cut_2026_07": false,
+      "contains_unpinned_cutoff_none": false,
+      "functions": [
+        "simulate_exit_x2"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "timeline",
+        "typing"
+      ],
+      "imports_data_adapter": false,
+      "line_count": 285,
+      "sha256": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d"
+    },
+    "timeline.py": {
+      "contains_cut_2026_07": false,
+      "contains_unpinned_cutoff_none": false,
+      "functions": [
+        "bar_close_ts",
+        "build_macro_to_micro_map",
+        "epoch_shanghai_wall_clock",
+        "format_wall_clock_iso",
+        "infer_tf_label",
+        "infer_tf_seconds",
+        "shift_trades_to_bar_close"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "typing"
+      ],
+      "imports_data_adapter": false,
+      "line_count": 224,
+      "sha256": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a"
+    }
+  },
+  "core_v1_spec_audit": {
+    "line_count": 65,
+    "mandated_tests_count": 17,
+    "path": "knowledge/CORE_V1_SPEC.md",
+    "sha256": "39009bcc25d433bc93787a0b9d737acc91c0d889db5b3c17bc7e4a308cc8ef91"
+  },
+  "defect_citations": {
+    "data_adapter_coupling_and_no_locks": {
+      "detail": "Imports research-ui/data_adapter directly; allows data_cutoff=None; no D10 file whitelist, no dual-lock column guard, no audit hook, no network lock.",
+      "file": "e08_backtest/core_v1/data.py",
+      "lines": "31"
+    },
+    "portfolio_cut_2026_07_and_adv_ev30_01": {
+      "detail": "Hardcodes CUT_2026_07 = 1782864000 (2026-07-01 UTC) and lacks explicit per-symbol independent held_symbols release telemetry (ADV-EV30-01).",
+      "file": "e08_backtest/core_v1/portfolio.py",
+      "lines": "21"
+    },
+    "setupclass_2026_leak": {
+      "detail": "TestCoreV1Spec17.setUpClass loads KQ.i@DCE.p 240m/60m with data_cutoff='2026-11-09T15:00:00+08:00' via research-ui/data_adapter.py.",
+      "file": "e08_backtest/core_v1/tests/test_core_v1.py",
+      "lines": "53-64"
+    },
+    "test_02_585m_inference_bug": {
+      "detail": "Computes raw 10th percentile of wall-clock open_ts diffs; equal-trading-minute China futures 240m bars span lunch/session breaks with p10=35100s (585m), failing '585m' != '240m'; ignores parent_available_ts (ADV-01C-RT-01) and explicit bar_minutes (ADV-02A-RT-03).",
+      "file": "e08_backtest/core_v1/timeline.py",
+      "lines": "75-94"
+    },
+    "test_10_empty_min3_on_short_window": {
+      "detail": "Runs strict Min3_5MA check only on short ~16-month DCE.p window from data_adapter where rare deep-fan branch fired 0 times (AssertionError: 0 not greater than 0).",
+      "file": "e08_backtest/core_v1/tests/test_core_v1.py",
+      "lines": "486-509"
+    },
+    "test_14_small_seed_variance": {
+      "detail": "Runs n_seeds=8 on short 16-month single-symbol window (~few dozen trades); high right-skewed runner SE (~0.15-0.22R) caused mean=0.1002 > 0.10.",
+      "file": "e08_backtest/core_v1/tests/test_core_v1.py",
+      "lines": "634-645"
+    }
+  },
+  "frozen_sha256_audit": {
+    "all_match": true,
+    "files": [
+      {
+        "actual_sha256": "f1d3f2bf9e7b48b3d5e8ec33218746af9c8f3b8bed78df5a027a5c7e771f68cf",
+        "expected_sha256": "f1d3f2bf9e7b48b3d5e8ec33218746af9c8f3b8bed78df5a027a5c7e771f68cf",
+        "file": "e08_backtest/core_v1/README.md",
+        "match": true
+      },
+      {
+        "actual_sha256": "6841054e96d54210dfc01d26ea92ffdf51cc8c73850986fe48de45dc69127434",
+        "expected_sha256": "6841054e96d54210dfc01d26ea92ffdf51cc8c73850986fe48de45dc69127434",
+        "file": "e08_backtest/core_v1/__init__.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8",
+        "expected_sha256": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8",
+        "file": "e08_backtest/core_v1/baselines.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241",
+        "expected_sha256": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241",
+        "file": "e08_backtest/core_v1/data.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61",
+        "expected_sha256": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61",
+        "file": "e08_backtest/core_v1/features.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e",
+        "expected_sha256": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e",
+        "file": "e08_backtest/core_v1/portfolio.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d",
+        "expected_sha256": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d",
+        "file": "e08_backtest/core_v1/report.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d",
+        "expected_sha256": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d",
+        "file": "e08_backtest/core_v1/sim.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "f8f4d24b1886ee48256af08b2bb295d23446183ba85d6652fae9088e16c3ffff",
+        "expected_sha256": "f8f4d24b1886ee48256af08b2bb295d23446183ba85d6652fae9088e16c3ffff",
+        "file": "e08_backtest/core_v1/tests/__init__.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "0a80af54272fec0cd0f92759c240fd0a42a709cf0163b2fa3cc5d77b0abfb904",
+        "expected_sha256": "0a80af54272fec0cd0f92759c240fd0a42a709cf0163b2fa3cc5d77b0abfb904",
+        "file": "e08_backtest/core_v1/tests/test_core_v1.py",
+        "match": true
+      },
+      {
+        "actual_sha256": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a",
+        "expected_sha256": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a",
+        "file": "e08_backtest/core_v1/timeline.py",
+        "match": true
+      }
+    ],
+    "matched_files": 11,
+    "total_files": 11
+  },
+  "historical_incident_footnote": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "ev02_new_post_2023_exposure": 0,
+    "incident_id": "INC-E01-S2-01",
+    "retained_permanently": true,
+    "source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-64)",
+    "v1_ruling": "INVALID_STEP2_CORE_V1_SETUPCLASS_2026_LEAK"
+  },
+  "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "legacy_tests_blocked_count": 17,
+  "legacy_tests_count": 17,
+  "legacy_tests_inventory": [
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": true,
+      "contains_t5_symbol_reference": true,
+      "doc_first_line": "Test 1 (防偷看): Across multiple symbols, all 5 fractal pairs, and multiple cutoffs `t`,",
+      "end_lineno": 239,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_01_no_lookahead_truncation_invariance",
+      "reads_tainted_setupclass_attrs": true,
+      "start_lineno": 66,
+      "test_id": "test_01"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 2 (大小周期对齐): Micro bar at `t` never sees an unclosed macro bar; 240m is inferred as 240m.",
+      "end_lineno": 259,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_02_macro_to_micro_causal_alignment_and_240m_inference",
+      "reads_tainted_setupclass_attrs": true,
+      "start_lineno": 241,
+      "test_id": "test_02"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 3 (时间排序): Mixed timeframe signals are sorted by `close_ts = open_ts + tf_sec`, not `open_ts`.",
+      "end_lineno": 301,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_03_mixed_timeframe_sorting_by_bar_close_timestamp",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 261,
+      "test_id": "test_03"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 4 (`touch_ma` 有界): A waterfall bar crashing through MA35 is rejected; exact long/short mirror.",
+      "end_lineno": 350,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_04_touch_ma_bounded_and_long_short_mirror",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 303,
+      "test_id": "test_04"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 5 (带符号距离): Trend-side extension and counter-trend break have opposite signs.",
+      "end_lineno": 366,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_05_signed_dist_ma_opposite_signs",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 352,
+      "test_id": "test_05"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 6 (`turn_sync` 四要素): Missing any 1 of the 4 elements prevents `check_true_turn_sync` from firing.",
+      "end_lineno": 418,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_06_turn_sync_requires_all_four_elements",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 368,
+      "test_id": "test_06"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 7 (同柱先冲高再回撤): Hitting +2R intra-bar arms +0.3R stop and closing below it exits on the SAME bar (`sl_intrabar_retrace`).",
+      "end_lineno": 448,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_07_same_bar_breakeven_arm_and_intrabar_retrace",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 420,
+      "test_id": "test_07"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 8 (跳空穿止损): When open price jumps past `active_sl`, fills at `open` (`sl_gap`), not `sl_p`.",
+      "end_lineno": 470,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_08_gap_stop_fills_at_open_price",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 450,
+      "test_id": "test_08"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": true,
+      "doc_first_line": "Test 9 (按品种 tick_size): Different instruments use their real tick_size; unknown symbol raises KeyError.",
+      "end_lineno": 484,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_09_per_symbol_real_tick_size_no_hardcoded_2",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 472,
+      "test_id": "test_09"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 10 (分支隔离): `Min3_5MA` (`strict_deep_fan=True`) strictly falls in `1.2 < dist_m20 <= 1.75` with zero overlap with `L0_Base`.",
+      "end_lineno": 509,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_10_branch_isolation_strict_min3_5ma_bounds",
+      "reads_tainted_setupclass_attrs": true,
+      "start_lineno": 486,
+      "test_id": "test_10"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 11 (同点反手): True flip enters at the exact same bar and price with `side = -side`.",
+      "end_lineno": 536,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_11_true_flip_same_bar_same_price_opposite_side",
+      "reads_tainted_setupclass_attrs": true,
+      "start_lineno": 511,
+      "test_id": "test_11"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 12 (随机基准): Same env_pool, exact target count per seed, all entries from env_pool,",
+      "end_lineno": 626,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_12_unbiased_random_baseline_shuffle_before_cooldown",
+      "reads_tainted_setupclass_attrs": true,
+      "start_lineno": 538,
+      "test_id": "test_12"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 13 (自检 A): Without stop-loss (`no_stop=True`), long + short at the same bar sum to 0.0R.",
+      "end_lineno": 632,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_13_self_check_a_no_stop_long_plus_short_zero",
+      "reads_tainted_setupclass_attrs": true,
+      "start_lineno": 628,
+      "test_id": "test_13"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 14 (自检 B): Shuffling bar price increments yields mean return near 0R.",
+      "end_lineno": 645,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_14_self_check_b_shuffled_increments_zero_mean",
+      "reads_tainted_setupclass_attrs": true,
+      "start_lineno": 634,
+      "test_id": "test_14"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": true,
+      "contains_t5_symbol_reference": true,
+      "doc_first_line": "Test 15 (共享账户): Simultaneous 15m and 60m signals on the same symbol count once; total exposure <= max_total_r.",
+      "end_lineno": 709,
+      "imports_live_monitor_or_legacy_engine": false,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_15_shared_account_cross_tf_dedup_and_max_total_r",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 647,
+      "test_id": "test_15"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": false,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 16 (与 live_monitor 一致): On the same bars, `core_v1` matches `live_monitor`'s `evaluate_pair_with_run_module` trade-for-trade.",
+      "end_lineno": 770,
+      "imports_live_monitor_or_legacy_engine": true,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_16_live_monitor_trade_for_trade_parity",
+      "reads_tainted_setupclass_attrs": false,
+      "start_lineno": 711,
+      "test_id": "test_16"
+    },
+    {
+      "blocked_by_setupclass_2026": true,
+      "contains_direct_post_2023_literal": true,
+      "contains_t5_symbol_reference": false,
+      "doc_first_line": "Test 17 (报告生成 & 零旧引擎依赖校验): Every number in rendered report exists in result JSON,",
+      "end_lineno": 839,
+      "imports_live_monitor_or_legacy_engine": true,
+      "legacy_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "method_name": "test_17_report_numbers_all_present_in_json_and_engine_parity",
+      "reads_tainted_setupclass_attrs": true,
+      "start_lineno": 772,
+      "test_id": "test_17"
+    }
+  ],
+  "schema_version": "EV02_STATIC_FORENSIC_AUDIT_V1",
+  "setupclass_forensic_finding": {
+    "calls_load_pair_data": true,
+    "class_name": "TestCoreV1Spec17",
+    "decorator_lineno": 53,
+    "end_lineno": 64,
+    "leaked_data_cutoff": "2026-11-09T15:00:00+08:00",
+    "leaked_symbol": "KQ.i@DCE.p",
+    "leaked_timeframes": [
+      "240m",
+      "60m"
+    ],
+    "method_name": "setUpClass",
+    "root_cause": "Class-level @classmethod setUpClass(cls) on L53-64 calls load_pair_data('KQ.i@DCE.p', '240m', '60m', data_cutoff='2026-11-09T15:00:00+08:00') via research-ui/data_adapter.py before ANY test_01..test_17 method executes, poisoning all 17/17 methods with post-2023 (2025-2026) data.",
+    "start_lineno": 54
+  },
+  "test_core_v1_executed": false
+}

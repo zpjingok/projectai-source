@@ -1,0 +1,42 @@
+{
+  "schema_version": "D13_MT1_EXT_V3_MATH_SPEC_LOCK_V2_2",
+  "work_order_id": "D13-MT1-EXT-V3-01",
+  "version": "V2.2",
+  "base_spec_version": "V2.1",
+  "approved_by": "ZPJ",
+  "revisions_over_v2_1": {
+    "R1_conduction_cruise_and_weak_clock": {
+      "weak_clock_edge_rule": "Update tau_weak_a strictly on falling edge (L_act_a: 1 -> 0); remove unlatched (vel_prev > 0 -> vel <= 0) update to prevent passive drop-off glitches from shortening pullback duration.",
+      "cruise_three_way_partition": {
+        "STEADY_CRUISE_AB": "B_cruise and L_act_a == 1 and tau_act_a <= tau_joint (guarantees L_act_a == 1 uninterrupted on [tau_joint, t])",
+        "PULLBACK_IN_CRUISE_AB": "B_cruise and L_act_a == 0; pb_wait_ratio = (t - max(tau_weak_a, tau_joint)) / (0.5 * p_a) >= 0.0",
+        "S_RELAY_AB": "B_cruise and L_act_a == 1 and tau_act_a > tau_joint; relay_lag_ratio = (tau_act_a - max(tau_weak_a, tau_joint)) / (0.5 * p_a) > 0.0"
+      },
+      "ordered_ab_left_censoring": "If either fast line or slow line is laminar_from_ready (left-censored at block start), set lag_ratio = None."
+    },
+    "R2_stage2_s2_g2_random_walk_homogeneity_dual_gate": {
+      "unit_sigma_denominator_gate": "Under unit-variance Gaussian RW (A_t = sigma = 1), Std(z_curv), Std(z_close), Std(z_tw_m3) for all p in MA_PERIODS_11 fall within [0.85, 1.15].",
+      "atr60_ohlc_cross_period_ratio_gate": "Under OHLC Brownian RW with empirical ATR60 denominator, max(Std)/min(Std) across all p in MA_PERIODS_11 <= 1.15 for z_curv, z_close, and z_tw_m3."
+    },
+    "R3_rail_outside_adverse_proximity_guard": {
+      "inside_rail_depth_column": "Keep rho_adv = -dist_adv_a / G === 1 - dist_adv_b / G when rail_open is True; deep-pierce guard remains rho_adv <= 1 - beta (equivalently dist_adv_b >= beta * G > 0).",
+      "outside_rail_proximity_guard": "Replace rho_adv >= -alpha with Brownian-normalized z_adv_a = dist_adv_a / sqrt(psi_close_var(a)) <= z_adv_max (auto-passes when dist_adv_a <= 0; z_adv_max == 0 reduces strictly to dist_adv_a <= 0; eliminates 1/G narrow-rail distortion)."
+    },
+    "R4_verifier_counterexample_completeness": {
+      "added_cases": [
+        "tau_act_b > tau_break long-trend cruise & S-relay trajectory (separate from tau_act_b <= tau_break)",
+        "Pre-anchor weakening -> PULLBACK_IN_CRUISE_AB -> S_RELAY_AB continuous transition (blocking direct jump to STEADY_CRUISE_AB)",
+        "Zero-latency rail_break on sharp drop closing below SMA_b while vel_b > 0",
+        "Narrow-rail vs wide-rail outside adverse proximity z_adv_a invariance",
+        "Same-timestamp HTF/LTF close (tau == htf_close_ts[u_last]) idempotence with has_running_htf == False"
+      ]
+    }
+  },
+  "locked_constants": {
+    "PRICE_SCALE": 10000,
+    "PRE20_CUTOFF_TS": 1577836800,
+    "MA_PERIODS_11": [3, 5, 10, 20, 35, 50, 60, 120, 168, 300, 600],
+    "ETA_MAX_DEFAULT": 0.5,
+    "MAX_SCHEDULED_CLOSURE_SEC": 1382400
+  }
+}

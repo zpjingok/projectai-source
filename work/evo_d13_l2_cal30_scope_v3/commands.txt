@@ -1,0 +1,15 @@
+# D13-L2-CAL30-03-SCOPE V1.0 Exact Reproducible Commands
+# Local full confirmation run (Stage A -> Prior Seal -> 5 locked slots / 14,000 reps -> Packaging)
+.venv/bin/python3 -B work/evo_d13_l2_cal30_scope_v3/src/run_d13_l2_cal30_scope_v3.py
+
+# Pure Python 3 stdlib deterministic offline verification & 22-vector tamper test
+/usr/bin/python3 -I -B work/evo_d13_l2_cal30_scope_v3/verify.py --public
+/usr/bin/python3 -I -B work/evo_d13_l2_cal30_scope_v3/verify.py --tamper-test
+
+# Pure Python 3 stdlib unit tests
+/usr/bin/python3 -I -B -m unittest discover -s work/evo_d13_l2_cal30_scope_v3/tests -v
+
+# Repository whitelist, audit, and diff hygiene checks
+/usr/bin/python3 -B scripts/check_d121_public_whitelist.py
+/usr/bin/python3 -B research_audit/audit.py check
+git diff --check

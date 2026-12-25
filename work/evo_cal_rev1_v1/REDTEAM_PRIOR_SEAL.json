@@ -1,0 +1,138 @@
+{
+  "schema_version": "redteam_prior_seal_v1",
+  "card_id": "CAL-REV1",
+  "batch_id": "LC5-EVO-D1.2.1",
+  "auditor_role": "reviewer-redteam-cal",
+  "isolation_protocol": "D-88_PHYSICAL_DUAL_ISOLATION",
+  "sealed_at_utc": "2026-12-19T05:43:34Z",
+  "prior_inspection_declaration": "Sealed strictly BEFORE reading, listing, or inspecting any builder artifact inside work/evo_cal_rev1_v1/ and without reading any swarm board messages. Expectations and adversarial counterexamples are derived solely from the two frozen contract files verified below.",
+  "frozen_contracts": {
+    "D1_2_1_CLOSE.md": {
+      "path": "handoff/lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md",
+      "bytes": 9135,
+      "sha256": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775"
+    },
+    "D1_2_1_ANTIGRAVITY.md": {
+      "path": "handoff/lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md",
+      "bytes": 29083,
+      "sha256": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7"
+    }
+  },
+  "authorized_anchors": {
+    "historical_baseline_commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+    "actual_parent_commit": "59d6080ad8502ceb11b5fd4275b9fb189b57a737",
+    "branch": "codex/stop-r2p1-closure-archive",
+    "cp5_signoff_ref": "handoff/lifecycle_to_batch5_20261216/CP5_GEMINI_REVISION_REVIEW.md#D (NO_CANDIDATE / RESEARCH_ONLY, CP-5 @ 8d65cf6a)",
+    "work_dir": "work/evo_cal_rev1_v1",
+    "stop_point": "NEXT_NONE"
+  },
+  "independent_expectations": {
+    "wilson_two_sided_95": {
+      "N": 2000,
+      "z": 1.95996398454,
+      "null_threshold": 0.075,
+      "null_cutoffs": {
+        "pass_max": 126,
+        "hold_min": 127,
+        "hold_max": 173,
+        "fail_min": 174
+      },
+      "power_threshold": 0.800,
+      "power_cutoffs": {
+        "fail_max": 1564,
+        "hold_min": 1565,
+        "hold_max": 1635,
+        "pass_min": 1636
+      },
+      "invalid_rounds_rule": "Missing, extra, negative, or non-integer round counts MUST return INVALID without resampling or backfilling."
+    },
+    "calibration_search_and_confirm": {
+      "symmetric_center": 1.0,
+      "max_bisection_iterations": 14,
+      "precision_escalation_ladder": [256, 512, 1024, 2048, 4096],
+      "search_rel_se_target": 0.025,
+      "search_early_stop_abs_rel_err": 0.015,
+      "best_iteration_selection": "argmin |r - 1.000| across evaluated points with earliest-iteration tie-break; final iteration worse than an earlier point MUST NOT override best point.",
+      "precision_only_escalation": "Sample escalation depends strictly on rel_SE > 0.025, never on pass rate.",
+      "confirm_rel_se_target": 0.010,
+      "confirm_min_n": 256,
+      "confirm_multiple": 256,
+      "confirm_abs_rel_err_max": 0.020,
+      "confirm_single_shot": "Single independent confirmation run; failure or drift MUST HOLD with zero reselection or seed change.",
+      "formal_n": 2000,
+      "formal_abs_rel_err_max": 0.025,
+      "formal_drift_verdict": "INJECTION_DRIFT_HOLD while preserving all raw counts, failures, and anomalies; drift MUST NEVER mask null FP FAIL.",
+      "stage_seed_disjointness": "Deterministic domain-separated derivation for search, confirm, formal stages with strict pairwise disjointness assertion and cross-stage collision rejection."
+    },
+    "joint_calibration": {
+      "coherent_bivariate_max_cycles": 4,
+      "selection_metric": "min max_component |r_i - 1.000|",
+      "reject_fixed_ratio_and_marginals": "Single-parameter fixed ratio (e.g. 2.5:1), non-monotone, unreachable, unclear coherence, or two separate marginal pass dicts MUST return HOLD_JOINT_UNVERIFIED with marginal diagnostics reported separately."
+    },
+    "persistent_formal_lock": {
+      "rule": "Every formal run requires a prior persisted on-disk lock keyed to the formal invocation; a fresh subprocess restart attempting to re-run the same formal key MUST be blocked without modifying the lock or receipt. Read-only replay validates identical inputs and existing counts with zero new draws."
+    },
+    "governance_and_packaging": {
+      "offline_stdlib_only": "Zero third-party imports in public Python files; offline execution via python3 -I -B verify.py --public.",
+      "double_clean_replay": "Unpacking CAL-REV1_REVIEW.zip into two fresh empty directories under work/evo_cal_rev1_v1/tmp/ yields byte-identical deterministic verification output and byte-exact REPORT.md rerender from JSON.",
+      "public_local_separation": "ZIP members must match outer public files byte-for-byte with zero local-only governance files or private_local/ or tmp/ leaked.",
+      "protected_integrity": "e08_backtest/core_v1/FROZEN.sha256 static 11/11 OK without executing test_core_v1.py; runs/evolution_ledger.jsonl unchanged at 345 lines, 245951 bytes, SHA-256 00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91; zero real market parquet or locked data opens.",
+      "sanitization": "Zero host absolute paths, personal usernames, emails, secrets, raw access traces, prohibited binaries, symlinks, or parent-directory traversal in any public file or RedTeam deliverable."
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT-CAL-CE-01",
+      "title": "Independent Wilson 95% Boundary and Invalid-Round Re-implementation",
+      "contract_ref": "D1_2_1_ANTIGRAVITY.md §7.4, §7.5",
+      "attack_vector": "Independently implement exact two-sided Wilson 95% confidence interval (N=2000, z=1.95996398454) in pure Python from scratch; test all 8 exact integer boundary counts (null: 126/127/173/174 against 0.075; power: 1564/1565/1635/1636 against 0.800) plus malformed rounds (N=1999 missing, N=2001 extra, negative k=-1, k>N) against live calls to src/calibration_v2.py.",
+      "expected_behavior": "Exact agreement across all 8 integer cutoffs (null: <=126 PASS, 127..173 HOLD, >=174 FAIL; power: <=1564 FAIL, 1565..1635 HOLD, >=1636 PASS) and strict INVALID on missing, extra, negative, or out-of-range counts without resampling.",
+      "falsification_criteria": "Any single cutoff disagreement by 1 count, rounding mismatch, or silent acceptance/backfill of non-2000 or invalid counts -> FAIL_LOCAL_REDTEAM."
+    },
+    {
+      "id": "RT-CAL-CE-02",
+      "title": "Fake Marginal-Joint Substitution and Fixed-Ratio 2.5:1 Attack",
+      "contract_ref": "D1_2_1_CLOSE.md §2 (CAL); D1_2_1_ANTIGRAVITY.md §7.3, §7.5",
+      "attack_vector": "Invoke src/calibration_v2.py live with: (a) a fixed 2.5:1 single-parameter bivariate generator where both components cannot simultaneously hit target, (b) two separate marginal pass results attempting to masquerade as a joint calibration pass, and (c) an invertible coherent 2-parameter bivariate generator.",
+      "expected_behavior": "(a) and (b) MUST return HOLD_JOINT_UNVERIFIED with marginal diagnostics explicitly separated from joint status; (c) MUST converge within <=4 alternating cycles and pass independent joint confirm (rel_SE <= 0.010, |r-1| <= 0.020) and formal gate (|r-1| <= 0.025).",
+      "falsification_criteria": "Either (a) or (b) passing or returning non-HOLD_JOINT_UNVERIFIED, conflating marginal pass with joint pass, or (c) failing to converge coherently within <=4 cycles -> FAIL_LOCAL_REDTEAM."
+    },
+    {
+      "id": "RT-CAL-CE-03",
+      "title": "Persistent Formal Lock Reentry Across Fresh Subprocess Restart",
+      "contract_ref": "D1_2_1_ANTIGRAVITY.md §7.2, §7.5",
+      "attack_vector": "Inside an isolated scratch directory under work/evo_cal_rev1_v1/tmp/, execute a live formal calibration via src/calibration_v2.py, record lock and receipt hashes on disk, then launch a brand-new Python subprocess attempting to re-run the same formal key, followed by a read-only lock replay call.",
+      "expected_behavior": "Fresh subprocess rerun is deterministically blocked (FORMAL_LOCK_RERUN_BLOCKED / error) with lock and receipt files byte-identical on disk; read-only replay validates identical inputs and existing counts with zero new draws.",
+      "falsification_criteria": "In-memory-only lock bypassed by subprocess restart, overwritten receipt/lock file, or replay generating new draws -> FAIL_LOCAL_REDTEAM."
+    },
+    {
+      "id": "RT-CAL-CE-04",
+      "title": "Post-Rehash Semantic Tamper Attack",
+      "contract_ref": "D1_2_1_ANTIGRAVITY.md §2",
+      "attack_vector": "Unpack CAL-REV1_REVIEW.zip into work/evo_cal_rev1_v1/tmp/rt_tamper_1, semantically mutate evidence/summary.json (flip CE-09 1552/2000 verdict, alter a Wilson boundary verdict, or tamper a subtotal conservation count), recompute ARTIFACT_MANIFEST.json SHA-256 and byte sizes so integrity hashing passes, and run /usr/bin/python3 -I -B verify.py --public.",
+      "expected_behavior": "verify.py --public MUST exit nonzero and report the semantic mismatch despite valid manifest hashes.",
+      "falsification_criteria": "verify.py --public returning exit code 0 after semantic mutation + manifest rehash -> FAIL_LOCAL_REDTEAM (proves shallow hash-only verification)."
+    },
+    {
+      "id": "RT-CAL-CE-05",
+      "title": "Direct Live Adversarial Calls on Calibration Mechanics and Failure Modes",
+      "contract_ref": "D1_2_1_ANTIGRAVITY.md §7.1, §7.2, §7.4, §7.5",
+      "attack_vector": "Run live adversarial tests directly against src/calibration_v2.py covering: (1) three-stage pairwise-disjoint seed enforcement and injected cross-stage collision rejection; (2) symmetric center 1.000 (no 1.03 bias), precision-only ladder [256, 512, 1024, 2048, 4096] with rel_SE <= 0.025, and best-iteration retention with earliest tie-break when final iteration degrades; (3) unreachable upper bound 0.92 -> HOLD and high-variance budget exhaustion at 4096 with rel_SE > 0.025 -> HOLD; (4) single independent confirm sizing (rel_SE <= 0.010, multiple of 256, min 256, |r-1| <= 0.020) -> HOLD without reselection on failure; (5) formal injection drift (0.013664/0.015 low drift and 1.035 high drift) -> INJECTION_DRIFT_HOLD AND null FP FAIL (174/2000) + drift never masking FAIL; (6) exact injection r=1.000 with 1552/2000 power rejections -> strict FAIL.",
+      "expected_behavior": "All six mechanical invariants hold strictly on live adversarial inputs with full trace preservation and zero silent fallbacks.",
+      "falsification_criteria": "Any invariant violation, silent reselection, drift masking null FAIL, bias away from 1.000, or 1552/2000 not returning FAIL -> FAIL_LOCAL_REDTEAM."
+    },
+    {
+      "id": "RT-CAL-CE-06",
+      "title": "Double Clean Empty-Dir Replay, Governance Anchors, Private Local Commitment, and Sanitization Audit",
+      "contract_ref": "D1_2_1_CLOSE.md §1-2; D1_2_1_ANTIGRAVITY.md §1, §2, §7",
+      "attack_vector": "Unpack CAL-REV1_REVIEW.zip into two fresh empty directories under work/evo_cal_rev1_v1/tmp/rt_replay_1 and rt_replay_2; run /usr/bin/python3 -I -B verify.py --public and --tamper-test in both; AST-audit all .py files for third-party imports; verify dual contract hashes across repo handoff/, outer contract/, and zip contract/; verify SCOPE.json anchors, PROTECTED_RECONCILE.json, static e08_backtest/core_v1/FROZEN.sha256 (11/11 OK without running test_core_v1.py), unchanged runs/evolution_ledger.jsonl, private_local/ commitment SHA-256s and subtotal reconciliation, byte-exact ZIP vs outer public parity with zero local-only leaks, and full regex sanitization scan.",
+      "expected_behavior": "Identical deterministic replay across both clean directories, byte-exact REPORT.md rerender, zero third-party imports, exact contract/anchor/protected/private_local reconciliation, exact ZIP/outer public parity, zero local-only leaks, and zero sanitization violations.",
+      "falsification_criteria": "Any nondeterminism, third-party import, hash mismatch, protected-asset tampering, private_local commitment mismatch, local-file leak into ZIP/manifest, or sanitization hit -> FAIL_LOCAL_REDTEAM or INVALID."
+    }
+  ],
+  "sanitization_compliance": {
+    "repo_relative_paths_only": true,
+    "host_paths_present": false,
+    "personal_identifiers_present": false
+  }
+}

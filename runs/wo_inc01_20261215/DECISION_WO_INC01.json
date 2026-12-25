@@ -1,0 +1,103 @@
+{
+  "recommended_verdict": "PIPELINE_INVALID",
+  "rationale": "Hard engineering or calibration control gate failed: ['calibration_controls:FAIL']",
+  "auto_execution_authority": false,
+  "route3_open_discovery_not_rejected_disclaimer": true,
+  "immutable_upstream_verdicts": {
+    "batch1_holm90": "INSUFFICIENT_EVIDENCE_STOP",
+    "batch15_r2_stop1r": "STOP_TEST_INVALID"
+  },
+  "gpu_hours_used": 0.0,
+  "failed_hard_gates": [
+    "calibration_controls:FAIL"
+  ],
+  "per_primary_cohort_gates": {
+    "Cohort_D1_MA10_20": {
+      "gate1_main_incremental_pass": false,
+      "gate1_details": {
+        "d_auc": 0.0031614992777747597,
+        "holm_cons_ci_low": -0.008290002876475433,
+        "p_holm_conservative": 0.8050974512743629,
+        "d_top30": 0.0026432712697239125,
+        "top30_cons_ci_low": -0.020262870735636578,
+        "d_stall_l1l2": null,
+        "g1_auc_ok": false,
+        "g1_top_ok": false
+      },
+      "gate2_pretrain_attribution_pass": false,
+      "gate2_details": {
+        "d_auc_pre": 0.004815653093409589,
+        "auc_pre_cons_ci_low": -0.007787246258947431,
+        "d_top30_pre": 0.0018330799407184628,
+        "top30_pre_cons_ci_low": -0.020858635219999186
+      },
+      "gate3_robustness_pass": false,
+      "gate3_details": {
+        "within_sym_year_top30_delta_gt_0": true,
+        "n_eff_sym_ge_80pct_of_T": true,
+        "cross_year_consistency_ge_3_of_n": false,
+        "leave_top1_sym_out_retains_60pct": false
+      },
+      "all_3_gates_pass": false
+    },
+    "Cohort_W2_A2_SB1_MainTF": {
+      "gate1_main_incremental_pass": false,
+      "gate1_details": {
+        "d_auc": -0.0008174382545607095,
+        "holm_cons_ci_low": -0.012610514756892791,
+        "p_holm_conservative": 1.0,
+        "d_top30": -0.0029139878982595846,
+        "top30_cons_ci_low": -0.024708828352535687,
+        "d_stall_l1l2": -0.004045867621854993,
+        "g1_auc_ok": false,
+        "g1_top_ok": false
+      },
+      "gate2_pretrain_attribution_pass": false,
+      "gate2_details": {
+        "d_auc_pre": -0.0047253402768940855,
+        "auc_pre_cons_ci_low": -0.016753567017233063,
+        "d_top30_pre": -0.004909806294368879,
+        "top30_pre_cons_ci_low": -0.027673794653324726
+      },
+      "gate3_robustness_pass": false,
+      "gate3_details": {
+        "within_sym_year_top30_delta_gt_0": false,
+        "n_eff_sym_ge_80pct_of_T": true,
+        "cross_year_consistency_ge_3_of_n": false,
+        "leave_top1_sym_out_retains_60pct": false
+      },
+      "all_3_gates_pass": false
+    },
+    "Cohort_W2_B2_Evo2A_MainTF": {
+      "gate1_main_incremental_pass": false,
+      "gate1_details": {
+        "d_auc": -0.010194805194805201,
+        "holm_cons_ci_low": -0.10655983564458145,
+        "p_holm_conservative": 1.0,
+        "d_top30": -0.046317942723553496,
+        "top30_cons_ci_low": -0.17759512683578105,
+        "d_stall_l1l2": -0.0447310243183493,
+        "g1_auc_ok": false,
+        "g1_top_ok": false
+      },
+      "gate2_pretrain_attribution_pass": false,
+      "gate2_details": {
+        "d_auc_pre": 0.004512987012987024,
+        "auc_pre_cons_ci_low": -0.07577637140540419,
+        "d_top30_pre": -0.008474576271186529,
+        "top30_pre_cons_ci_low": -0.12168816101877836
+      },
+      "gate3_robustness_pass": false,
+      "gate3_details": {
+        "within_sym_year_top30_delta_gt_0": true,
+        "n_eff_sym_ge_80pct_of_T": true,
+        "cross_year_consistency_ge_3_of_n": false,
+        "leave_top1_sym_out_retains_60pct": false
+      },
+      "all_3_gates_pass": false
+    }
+  },
+  "module": "DECISION_WO_INC01",
+  "decided_at_utc": "2026-12-15T15:43:34.435306+00:00",
+  "trial_id": 401
+}

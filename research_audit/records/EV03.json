@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-20T12:35:36.791552+00:00",
+  "record": {
+    "commit": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+    "components": [
+      "fill_bridge_g0@787ee7f8",
+      "core_v2@2.0.0",
+      "d10_clock_bridge@df29943b",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "EV01.01c": "继承 D10 10 品种 60m/5m 盲行情清单与静态成本表",
+      "EV02": "绑定 core_v2.0.0 (9/9 SHA-256 校验) 作为隔离执行核心"
+    },
+    "evidence": {
+      "work/evo_ev03_fill_bridge_v1/ARTIFACT_MANIFEST.json": "6547e3485f1f69822c30759f65154b5c5d50f52d228857fc9c9632ee55ddf5f2",
+      "work/evo_ev03_fill_bridge_v1/AUTHORIZATION.md": "7c17b5564f89bea52a5270aade912069f9f36005a6042976e2f26cbf136df4fa",
+      "work/evo_ev03_fill_bridge_v1/BUDGET.json": "5c5857661899a5fd82ef4e9c7aacdc4d3a3bf3dfe8a12a59418861bb35c77d4f",
+      "work/evo_ev03_fill_bridge_v1/EV03_SUMMARY.md": "31d0b9a8337d688b1ff0f24a0df393d67bc28ecedafcf92f0fd6552ff30d1677",
+      "work/evo_ev03_fill_bridge_v1/EXPOSURE.json": "48abe70a956e265d11aa2a7c8f27d87eb72de487363ff4d5235a003fc7ccf420",
+      "work/evo_ev03_fill_bridge_v1/INDEPENDENT_REVIEW_LOCAL.md": "377447c4a179adaffb5432e101434ef12e5a4c97ecdafd952ef06924055dd961",
+      "work/evo_ev03_fill_bridge_v1/INPUT_MANIFEST.json": "0824964538b1f3d837222e38aeee048fe4ac1e9561b80a13441eaa2e653fdef7",
+      "work/evo_ev03_fill_bridge_v1/PROTOCOL.json": "35446b2aa72ff2ecf75a5f282b70e2704eeb28d1af5dfbba09625f709596ac4a",
+      "work/evo_ev03_fill_bridge_v1/REDTEAM_PRIOR_SEAL.json": "de7193806fe286f551590641eb7b356fe0cb29f95be478f3e939afbe45f98929",
+      "work/evo_ev03_fill_bridge_v1/REPORT.md": "d2b3a61cddedbe945fe3cca3fba4b5e5e42323310d5dff1aba8d325a5eaf706f",
+      "work/evo_ev03_fill_bridge_v1/commands.txt": "ecd08d6fdb2172f1cf76f1e498879cb9c0d640a59fc90203cf8171f0c9aad11c",
+      "work/evo_ev03_fill_bridge_v1/evidence/checks.json": "8d752dba2a95c2107a515ce0667b54f3f543c5517768a6c0777dcac9bc7a42df"
+    },
+    "id": "EV03",
+    "rationale": "在正式 core_v2.0.0 (9/9 SHA-256 校验) 上独立构建并验收 FILL_BRIDGE_G0（替代未复用草案 EV03.02b.draft），验证 28963 信号 / 6425 笔成交 / 5m 子棒穿损与 1t/2t 真实成本精确守恒，解除 E01–E03 期间的成交桥阻塞。",
+    "reasons": [],
+    "replay": {
+      "alternatives": "零读取预签草案 EV03.02b.draft，基于正式 EV02 重建",
+      "authorization": "LC5-EVO-D1.2 / CP-2 / 02b / EV03 正式授权 (见 AUTHORIZATION.md 与 work/LC5_EVO_CHECKPOINT_GATE.md)",
+      "code_version": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev03.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; post_2023_rows_materialized = 0; legacy core_v1 test_core_v1.py 未执行",
+      "data_version": "D10 <1704067200 真实主力单合约 60m+5m parquet + cost_table.json (1.2x 费率, 1t/2t 滑点; 见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件; 输入与核心文件哈希锁定于 INPUT_MANIFEST.json / ARTIFACT_MANIFEST.json)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B (构建与复验见 commands.txt 与 PROTOCOL.json build_parquet_python)",
+      "model_versions": "component=fill_bridge_g0_v1 + core_v2.0.0; executor_llm=UNKNOWN",
+      "parameters": "6425 笔成交账本守恒、5m 子线穿损、1t/2t 双成本档位、单品种单持仓约束 (见 PROTOCOL.json)",
+      "seeds": "synthetic_twins_seed=20260301 (见 PROTOCOL.json fixed_random_seeds)"
+    },
+    "review": "本地零上下文红队 PASS_LOCAL_REDTEAM (0 阻断 + 5 建议 ADV-RT-EV03-01..05; 手算复核 Top-3 极端穿损 0 误差) + 云端 Gemini CP-2 终验签收 (snapshot_registry CP2_02B_EV03_FILL_BRIDGE)。",
+    "science": "NOT_APPLICABLE_G0 (NO_STRATEGY_EVALUATION / CALIBRATION_NOT_RUN)",
+    "scope": "LC5-EVO-D1.2 / CP-2 / 02b / EV03 正式版成交桥 FILL_BRIDGE_G0 (6425 笔守恒, G0)",
+    "verdict": "ACCEPTED_G0_FILL_BRIDGE_6425_CONSERVED"
+  },
+  "sha256": "3e4229934b2a2e34583cb3afe46b3828e715a40e51bb631134eafeecb36c9eb1",
+  "version": 1
+}

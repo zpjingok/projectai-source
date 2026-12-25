@@ -1,0 +1,647 @@
+{
+  "bridge_hash": "10514ca9b0f225b297080bd87306764b52e0df7e1e40364e414efefc3b1b2ec5",
+  "footer_total_rows_incl_2024": 69983,
+  "post_2023_rows_materialized": 0,
+  "pre2024_rows_materialized": 55316,
+  "pushdown_predicate": "[('fold', '<', 2024), ('is_2024_already_viewed', '==', False)]",
+  "schema_version": "E02_STEP3_LEGACY_SCORE_BRIDGE_V1",
+  "source_oof_rel_path": "runs/wo_r2_parsimony_20261215/recompute_evidence_r2p/r2p_oof_predictions.parquet",
+  "views": {
+    "A1_SHORT_TF_10M_15M": {
+      "exact_1to1_oof_match": true,
+      "frozen_legacy_scores_evaluation": {
+        "prob_ElasticNet_Sparse_PureAll": {
+          "auc_degradation_Y60_minus_Y14": -0.055947,
+          "mean_4yr_auc_on_Y14": 0.574381,
+          "mean_4yr_auc_on_Y60": 0.518434,
+          "mean_4yr_brier_on_Y14": 0.244306,
+          "mean_4yr_brier_on_Y60": 0.250977,
+          "yearly_auc_on_Y14": {
+            "2020": 0.59471,
+            "2021": 0.573056,
+            "2022": 0.583109,
+            "2023": 0.546651
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.547321,
+            "2021": 0.518354,
+            "2022": 0.517455,
+            "2023": 0.490607
+          }
+        },
+        "prob_GBDT_Compact_Pure46": {
+          "auc_degradation_Y60_minus_Y14": -0.053309,
+          "mean_4yr_auc_on_Y14": 0.572319,
+          "mean_4yr_auc_on_Y60": 0.519009,
+          "mean_4yr_brier_on_Y14": 0.244749,
+          "mean_4yr_brier_on_Y60": 0.25049,
+          "yearly_auc_on_Y14": {
+            "2020": 0.587854,
+            "2021": 0.569442,
+            "2022": 0.582437,
+            "2023": 0.549541
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.531341,
+            "2021": 0.520706,
+            "2022": 0.527926,
+            "2023": 0.496065
+          }
+        },
+        "prob_GBDT_Full_T624": {
+          "auc_degradation_Y60_minus_Y14": -0.034622,
+          "mean_4yr_auc_on_Y14": 0.568075,
+          "mean_4yr_auc_on_Y60": 0.533453,
+          "mean_4yr_brier_on_Y14": 0.246117,
+          "mean_4yr_brier_on_Y60": 0.249255,
+          "yearly_auc_on_Y14": {
+            "2020": 0.572752,
+            "2021": 0.573059,
+            "2022": 0.564802,
+            "2023": 0.561688
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.545156,
+            "2021": 0.536451,
+            "2022": 0.527153,
+            "2023": 0.525053
+          }
+        },
+        "prob_R_full": {
+          "auc_degradation_Y60_minus_Y14": -0.032214,
+          "mean_4yr_auc_on_Y14": 0.551858,
+          "mean_4yr_auc_on_Y60": 0.519644,
+          "mean_4yr_brier_on_Y14": 0.248445,
+          "mean_4yr_brier_on_Y60": 0.250633,
+          "yearly_auc_on_Y14": {
+            "2020": 0.553064,
+            "2021": 0.558739,
+            "2022": 0.561956,
+            "2023": 0.533674
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.526115,
+            "2021": 0.525009,
+            "2022": 0.52322,
+            "2023": 0.504234
+          }
+        },
+        "prob_R_pure_plus_tf": {
+          "auc_degradation_Y60_minus_Y14": -0.031985,
+          "mean_4yr_auc_on_Y14": 0.553845,
+          "mean_4yr_auc_on_Y60": 0.52186,
+          "mean_4yr_brier_on_Y14": 0.248415,
+          "mean_4yr_brier_on_Y60": 0.250545,
+          "yearly_auc_on_Y14": {
+            "2020": 0.554601,
+            "2021": 0.559131,
+            "2022": 0.564929,
+            "2023": 0.536717
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.528527,
+            "2021": 0.524822,
+            "2022": 0.526021,
+            "2023": 0.508069
+          }
+        },
+        "prob_R_vol_only": {
+          "auc_degradation_Y60_minus_Y14": -0.032622,
+          "mean_4yr_auc_on_Y14": 0.541556,
+          "mean_4yr_auc_on_Y60": 0.508933,
+          "mean_4yr_brier_on_Y14": 0.248428,
+          "mean_4yr_brier_on_Y60": 0.249668,
+          "yearly_auc_on_Y14": {
+            "2020": 0.543502,
+            "2021": 0.552865,
+            "2022": 0.544692,
+            "2023": 0.525164
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.520987,
+            "2021": 0.519085,
+            "2022": 0.50484,
+            "2023": 0.49082
+          }
+        },
+        "prob_TrainOnly_Top5_Pure": {
+          "auc_degradation_Y60_minus_Y14": -0.06428,
+          "mean_4yr_auc_on_Y14": 0.572658,
+          "mean_4yr_auc_on_Y60": 0.508378,
+          "mean_4yr_brier_on_Y14": 0.244947,
+          "mean_4yr_brier_on_Y60": 0.251438,
+          "yearly_auc_on_Y14": {
+            "2020": 0.588658,
+            "2021": 0.578693,
+            "2022": 0.577923,
+            "2023": 0.545357
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.516156,
+            "2021": 0.518889,
+            "2022": 0.506803,
+            "2023": 0.491664
+          }
+        },
+        "prob_TwoStage_BlockStack_Pure11": {
+          "auc_degradation_Y60_minus_Y14": -0.05609,
+          "mean_4yr_auc_on_Y14": 0.575754,
+          "mean_4yr_auc_on_Y60": 0.519663,
+          "mean_4yr_brier_on_Y14": 0.245418,
+          "mean_4yr_brier_on_Y60": 0.254338,
+          "yearly_auc_on_Y14": {
+            "2020": 0.590525,
+            "2021": 0.580557,
+            "2022": 0.57741,
+            "2023": 0.554523
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.527798,
+            "2021": 0.530826,
+            "2022": 0.516874,
+            "2023": 0.503156
+          }
+        }
+      },
+      "label_migration_2x2": {
+        "Y14_0_to_Y60_0": {
+          "raw_count": 13622,
+          "raw_share": 0.306402,
+          "wave_weight_share": 0.431581,
+          "wave_weight_sum": 1244.4538
+        },
+        "Y14_0_to_Y60_1": {
+          "raw_count": 1047,
+          "raw_share": 0.02355,
+          "wave_weight_share": 0.023512,
+          "wave_weight_sum": 67.7976
+        },
+        "Y14_1_to_Y60_0": {
+          "raw_count": 905,
+          "raw_share": 0.020356,
+          "wave_weight_share": 0.02617,
+          "wave_weight_sum": 75.4601
+        },
+        "Y14_1_to_Y60_1": {
+          "raw_count": 28884,
+          "raw_share": 0.649692,
+          "wave_weight_share": 0.518737,
+          "wave_weight_sum": 1495.7669
+        }
+      },
+      "n_common_outer_eval_rows": 44458,
+      "view_key": "A1_SHORT_TF_10M_15M",
+      "y14_obs01b_vs_legacy_y_primary_mismatches": 0,
+      "y14_unweighted_base_rate": 0.670048,
+      "y14_wave_weighted_base_rate": 0.544907,
+      "y60_unweighted_base_rate": 0.673242,
+      "y60_wave_weighted_base_rate": 0.542249,
+      "yearly_base_rates": {
+        "2020": {
+          "n_events": 7287,
+          "y14_wave_weighted_base_rate": 0.511415,
+          "y60_wave_weighted_base_rate": 0.521161
+        },
+        "2021": {
+          "n_events": 12151,
+          "y14_wave_weighted_base_rate": 0.571227,
+          "y60_wave_weighted_base_rate": 0.566354
+        },
+        "2022": {
+          "n_events": 12568,
+          "y14_wave_weighted_base_rate": 0.549094,
+          "y60_wave_weighted_base_rate": 0.545968
+        },
+        "2023": {
+          "n_events": 12452,
+          "y14_wave_weighted_base_rate": 0.541884,
+          "y60_wave_weighted_base_rate": 0.532087
+        }
+      }
+    },
+    "A2_30M_PRIMARY": {
+      "exact_1to1_oof_match": true,
+      "frozen_legacy_scores_evaluation": {
+        "prob_ElasticNet_Sparse_PureAll": {
+          "auc_degradation_Y60_minus_Y14": -0.040198,
+          "mean_4yr_auc_on_Y14": 0.560992,
+          "mean_4yr_auc_on_Y60": 0.520794,
+          "mean_4yr_brier_on_Y14": 0.240512,
+          "mean_4yr_brier_on_Y60": 0.242594,
+          "yearly_auc_on_Y14": {
+            "2020": 0.530204,
+            "2021": 0.564202,
+            "2022": 0.582837,
+            "2023": 0.566726
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.496659,
+            "2021": 0.525531,
+            "2022": 0.543205,
+            "2023": 0.517781
+          }
+        },
+        "prob_GBDT_Compact_Pure46": {
+          "auc_degradation_Y60_minus_Y14": -0.028298,
+          "mean_4yr_auc_on_Y14": 0.556956,
+          "mean_4yr_auc_on_Y60": 0.528658,
+          "mean_4yr_brier_on_Y14": 0.240707,
+          "mean_4yr_brier_on_Y60": 0.243468,
+          "yearly_auc_on_Y14": {
+            "2020": 0.524177,
+            "2021": 0.549638,
+            "2022": 0.558324,
+            "2023": 0.595684
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.512602,
+            "2021": 0.517304,
+            "2022": 0.533695,
+            "2023": 0.55103
+          }
+        },
+        "prob_GBDT_Full_T624": {
+          "auc_degradation_Y60_minus_Y14": -0.008277,
+          "mean_4yr_auc_on_Y14": 0.526949,
+          "mean_4yr_auc_on_Y60": 0.518673,
+          "mean_4yr_brier_on_Y14": 0.243353,
+          "mean_4yr_brier_on_Y60": 0.244057,
+          "yearly_auc_on_Y14": {
+            "2020": 0.458333,
+            "2021": 0.53403,
+            "2022": 0.531875,
+            "2023": 0.583558
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.451978,
+            "2021": 0.518094,
+            "2022": 0.542005,
+            "2023": 0.562613
+          }
+        },
+        "prob_R_full": {
+          "auc_degradation_Y60_minus_Y14": -0.023044,
+          "mean_4yr_auc_on_Y14": 0.5521,
+          "mean_4yr_auc_on_Y60": 0.529055,
+          "mean_4yr_brier_on_Y14": 0.24187,
+          "mean_4yr_brier_on_Y60": 0.243155,
+          "yearly_auc_on_Y14": {
+            "2020": 0.556844,
+            "2021": 0.563526,
+            "2022": 0.542566,
+            "2023": 0.545462
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.527478,
+            "2021": 0.550279,
+            "2022": 0.51995,
+            "2023": 0.518514
+          }
+        },
+        "prob_R_pure_plus_tf": {
+          "auc_degradation_Y60_minus_Y14": -0.022474,
+          "mean_4yr_auc_on_Y14": 0.552178,
+          "mean_4yr_auc_on_Y60": 0.529704,
+          "mean_4yr_brier_on_Y14": 0.241702,
+          "mean_4yr_brier_on_Y60": 0.242382,
+          "yearly_auc_on_Y14": {
+            "2020": 0.547179,
+            "2021": 0.564086,
+            "2022": 0.558299,
+            "2023": 0.539148
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.52001,
+            "2021": 0.553456,
+            "2022": 0.534437,
+            "2023": 0.510913
+          }
+        },
+        "prob_R_vol_only": {
+          "auc_degradation_Y60_minus_Y14": -0.0262,
+          "mean_4yr_auc_on_Y14": 0.559163,
+          "mean_4yr_auc_on_Y60": 0.532963,
+          "mean_4yr_brier_on_Y14": 0.241746,
+          "mean_4yr_brier_on_Y60": 0.242238,
+          "yearly_auc_on_Y14": {
+            "2020": 0.535714,
+            "2021": 0.569399,
+            "2022": 0.57524,
+            "2023": 0.556298
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.498826,
+            "2021": 0.556133,
+            "2022": 0.551981,
+            "2023": 0.52491
+          }
+        },
+        "prob_TrainOnly_Top5_Pure": {
+          "auc_degradation_Y60_minus_Y14": -0.044136,
+          "mean_4yr_auc_on_Y14": 0.574764,
+          "mean_4yr_auc_on_Y60": 0.530628,
+          "mean_4yr_brier_on_Y14": 0.239985,
+          "mean_4yr_brier_on_Y60": 0.243485,
+          "yearly_auc_on_Y14": {
+            "2020": 0.543315,
+            "2021": 0.581288,
+            "2022": 0.598033,
+            "2023": 0.576419
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.503962,
+            "2021": 0.542087,
+            "2022": 0.556794,
+            "2023": 0.519668
+          }
+        },
+        "prob_TwoStage_BlockStack_Pure11": {
+          "auc_degradation_Y60_minus_Y14": -0.034444,
+          "mean_4yr_auc_on_Y14": 0.560418,
+          "mean_4yr_auc_on_Y60": 0.525974,
+          "mean_4yr_brier_on_Y14": 0.244199,
+          "mean_4yr_brier_on_Y60": 0.247212,
+          "yearly_auc_on_Y14": {
+            "2020": 0.532212,
+            "2021": 0.566386,
+            "2022": 0.582499,
+            "2023": 0.560573
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.51663,
+            "2021": 0.540666,
+            "2022": 0.54397,
+            "2023": 0.502629
+          }
+        }
+      },
+      "label_migration_2x2": {
+        "Y14_0_to_Y60_0": {
+          "raw_count": 2717,
+          "raw_share": 0.278667,
+          "wave_weight_share": 0.390505,
+          "wave_weight_sum": 452.6349
+        },
+        "Y14_0_to_Y60_1": {
+          "raw_count": 191,
+          "raw_share": 0.01959,
+          "wave_weight_share": 0.019256,
+          "wave_weight_sum": 22.3199
+        },
+        "Y14_1_to_Y60_0": {
+          "raw_count": 170,
+          "raw_share": 0.017436,
+          "wave_weight_share": 0.019792,
+          "wave_weight_sum": 22.9406
+        },
+        "Y14_1_to_Y60_1": {
+          "raw_count": 6672,
+          "raw_share": 0.684308,
+          "wave_weight_share": 0.570447,
+          "wave_weight_sum": 661.2055
+        }
+      },
+      "n_common_outer_eval_rows": 9750,
+      "view_key": "A2_30M_PRIMARY",
+      "y14_obs01b_vs_legacy_y_primary_mismatches": 0,
+      "y14_unweighted_base_rate": 0.701744,
+      "y14_wave_weighted_base_rate": 0.590239,
+      "y60_unweighted_base_rate": 0.703897,
+      "y60_wave_weighted_base_rate": 0.589703,
+      "yearly_base_rates": {
+        "2020": {
+          "n_events": 1667,
+          "y14_wave_weighted_base_rate": 0.635105,
+          "y60_wave_weighted_base_rate": 0.645992
+        },
+        "2021": {
+          "n_events": 2637,
+          "y14_wave_weighted_base_rate": 0.565895,
+          "y60_wave_weighted_base_rate": 0.559283
+        },
+        "2022": {
+          "n_events": 2806,
+          "y14_wave_weighted_base_rate": 0.594272,
+          "y60_wave_weighted_base_rate": 0.58738
+        },
+        "2023": {
+          "n_events": 2640,
+          "y14_wave_weighted_base_rate": 0.580052,
+          "y60_wave_weighted_base_rate": 0.584631
+        }
+      }
+    },
+    "A2_60M_HOLD_DIAGNOSTIC": {
+      "exact_1to1_oof_match": true,
+      "frozen_legacy_scores_evaluation": {
+        "prob_ElasticNet_Sparse_PureAll": {
+          "auc_degradation_Y60_minus_Y14": -0.057825,
+          "mean_4yr_auc_on_Y14": 0.492366,
+          "mean_4yr_auc_on_Y60": 0.434541,
+          "mean_4yr_brier_on_Y14": 0.2399,
+          "mean_4yr_brier_on_Y60": 0.241404,
+          "yearly_auc_on_Y14": {
+            "2020": 0.379573,
+            "2021": 0.514561,
+            "2022": 0.594428,
+            "2023": 0.480902
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.31822,
+            "2021": 0.445907,
+            "2022": 0.558525,
+            "2023": 0.415513
+          }
+        },
+        "prob_GBDT_Compact_Pure46": {
+          "auc_degradation_Y60_minus_Y14": -0.042304,
+          "mean_4yr_auc_on_Y14": 0.484409,
+          "mean_4yr_auc_on_Y60": 0.442104,
+          "mean_4yr_brier_on_Y14": 0.244234,
+          "mean_4yr_brier_on_Y60": 0.246499,
+          "yearly_auc_on_Y14": {
+            "2020": 0.424978,
+            "2021": 0.518159,
+            "2022": 0.596522,
+            "2023": 0.397977
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.359242,
+            "2021": 0.469404,
+            "2022": 0.566241,
+            "2023": 0.373531
+          }
+        },
+        "prob_GBDT_Full_T624": {
+          "auc_degradation_Y60_minus_Y14": -0.013995,
+          "mean_4yr_auc_on_Y14": 0.502168,
+          "mean_4yr_auc_on_Y60": 0.488173,
+          "mean_4yr_brier_on_Y14": 0.2413,
+          "mean_4yr_brier_on_Y60": 0.241714,
+          "yearly_auc_on_Y14": {
+            "2020": 0.513755,
+            "2021": 0.472089,
+            "2022": 0.448856,
+            "2023": 0.573971
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.47652,
+            "2021": 0.436538,
+            "2022": 0.451559,
+            "2023": 0.588076
+          }
+        },
+        "prob_R_full": {
+          "auc_degradation_Y60_minus_Y14": -0.024925,
+          "mean_4yr_auc_on_Y14": 0.541804,
+          "mean_4yr_auc_on_Y60": 0.51688,
+          "mean_4yr_brier_on_Y14": 0.239872,
+          "mean_4yr_brier_on_Y60": 0.239924,
+          "yearly_auc_on_Y14": {
+            "2020": 0.483861,
+            "2021": 0.576969,
+            "2022": 0.598534,
+            "2023": 0.507854
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.449147,
+            "2021": 0.550729,
+            "2022": 0.608641,
+            "2023": 0.459002
+          }
+        },
+        "prob_R_pure_plus_tf": {
+          "auc_degradation_Y60_minus_Y14": -0.022511,
+          "mean_4yr_auc_on_Y14": 0.548896,
+          "mean_4yr_auc_on_Y60": 0.526385,
+          "mean_4yr_brier_on_Y14": 0.239432,
+          "mean_4yr_brier_on_Y60": 0.239406,
+          "yearly_auc_on_Y14": {
+            "2020": 0.526297,
+            "2021": 0.561873,
+            "2022": 0.605744,
+            "2023": 0.50167
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.540255,
+            "2021": 0.526417,
+            "2022": 0.605673,
+            "2023": 0.433195
+          }
+        },
+        "prob_R_vol_only": {
+          "auc_degradation_Y60_minus_Y14": -0.015486,
+          "mean_4yr_auc_on_Y14": 0.54731,
+          "mean_4yr_auc_on_Y60": 0.531824,
+          "mean_4yr_brier_on_Y14": 0.239101,
+          "mean_4yr_brier_on_Y60": 0.238213,
+          "yearly_auc_on_Y14": {
+            "2020": 0.545191,
+            "2021": 0.5397,
+            "2022": 0.619564,
+            "2023": 0.484783
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.589063,
+            "2021": 0.504797,
+            "2022": 0.614341,
+            "2023": 0.419093
+          }
+        },
+        "prob_TrainOnly_Top5_Pure": {
+          "auc_degradation_Y60_minus_Y14": -0.059033,
+          "mean_4yr_auc_on_Y14": 0.494401,
+          "mean_4yr_auc_on_Y60": 0.435368,
+          "mean_4yr_brier_on_Y14": 0.244352,
+          "mean_4yr_brier_on_Y60": 0.247411,
+          "yearly_auc_on_Y14": {
+            "2020": 0.350961,
+            "2021": 0.536397,
+            "2022": 0.604654,
+            "2023": 0.485593
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.295561,
+            "2021": 0.465713,
+            "2022": 0.566792,
+            "2023": 0.413406
+          }
+        },
+        "prob_TwoStage_BlockStack_Pure11": {
+          "auc_degradation_Y60_minus_Y14": -0.044632,
+          "mean_4yr_auc_on_Y14": 0.504518,
+          "mean_4yr_auc_on_Y60": 0.459886,
+          "mean_4yr_brier_on_Y14": 0.246441,
+          "mean_4yr_brier_on_Y60": 0.247229,
+          "yearly_auc_on_Y14": {
+            "2020": 0.448078,
+            "2021": 0.473545,
+            "2022": 0.643118,
+            "2023": 0.453333
+          },
+          "yearly_auc_on_Y60": {
+            "2020": 0.419832,
+            "2021": 0.436335,
+            "2022": 0.620362,
+            "2023": 0.363014
+          }
+        }
+      },
+      "label_migration_2x2": {
+        "Y14_0_to_Y60_0": {
+          "raw_count": 254,
+          "raw_share": 0.280353,
+          "wave_weight_share": 0.337652,
+          "wave_weight_sum": 43.8947
+        },
+        "Y14_0_to_Y60_1": {
+          "raw_count": 17,
+          "raw_share": 0.018764,
+          "wave_weight_share": 0.02676,
+          "wave_weight_sum": 3.4788
+        },
+        "Y14_1_to_Y60_0": {
+          "raw_count": 10,
+          "raw_share": 0.011038,
+          "wave_weight_share": 0.013116,
+          "wave_weight_sum": 1.7051
+        },
+        "Y14_1_to_Y60_1": {
+          "raw_count": 625,
+          "raw_share": 0.689845,
+          "wave_weight_share": 0.622472,
+          "wave_weight_sum": 80.9214
+        }
+      },
+      "n_common_outer_eval_rows": 906,
+      "view_key": "A2_60M_HOLD_DIAGNOSTIC",
+      "y14_obs01b_vs_legacy_y_primary_mismatches": 0,
+      "y14_unweighted_base_rate": 0.700883,
+      "y14_wave_weighted_base_rate": 0.635588,
+      "y60_unweighted_base_rate": 0.708609,
+      "y60_wave_weighted_base_rate": 0.649232,
+      "yearly_base_rates": {
+        "2020": {
+          "n_events": 150,
+          "y14_wave_weighted_base_rate": 0.688804,
+          "y60_wave_weighted_base_rate": 0.654643
+        },
+        "2021": {
+          "n_events": 218,
+          "y14_wave_weighted_base_rate": 0.622215,
+          "y60_wave_weighted_base_rate": 0.654153
+        },
+        "2022": {
+          "n_events": 251,
+          "y14_wave_weighted_base_rate": 0.589454,
+          "y60_wave_weighted_base_rate": 0.597758
+        },
+        "2023": {
+          "n_events": 287,
+          "y14_wave_weighted_base_rate": 0.664365,
+          "y60_wave_weighted_base_rate": 0.698731
+        }
+      }
+    }
+  }
+}

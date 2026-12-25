@@ -1,0 +1,60 @@
+{
+  "ast_static_zero_imputation_and_zero_legacy_imports": {
+    "import_violations": [],
+    "imputation_violations": [],
+    "n_files_scanned": 7,
+    "passed": true,
+    "zero_forbidden_imports": true,
+    "zero_imputation_calls": true
+  },
+  "audit_hash": "c9bb528c04c79392377695117fa6562bef536d549c49a58330ba509a512e0169",
+  "blind_prefix_atr60_join": {
+    "d_only_a2_a1_atr60_join_rel_path": "work/e02_atr60_denom_v1/d_only_local/d_only_a2_a1_atr60_blind_prefix_join.parquet",
+    "d_only_a2_a1_atr60_join_sha256": "c40462440ba25e87d31d67c214e2d2465cb94038361adb385279ce09fd837e3c",
+    "float32_identity_cross_checks": {
+      "Cohort_W2_A1_SB1_ShortTF": {
+        "all_own_bars_ge_60": true,
+        "max_b_plus_q_vs_R_log_atr14_close_f32_err": 2.3841691376702556e-07,
+        "max_exp_q_vs_K_phys_atr_ratio_14_60_f32_err": 1.1897600327159807e-07,
+        "min_bar_idx_strict": 730,
+        "rows_checked": 70114
+      },
+      "Cohort_W2_A2_SB1_MainTF": {
+        "all_own_bars_ge_60": true,
+        "max_b_plus_q_vs_R_log_atr14_close_f32_err": 2.3841182006378858e-07,
+        "max_exp_q_vs_K_phys_atr_ratio_14_60_f32_err": 1.0148350382266358e-07,
+        "min_bar_idx_strict": 501,
+        "rows_checked": 18056
+      }
+    },
+    "max_integer_tick_rational_atr60_diff": 2.2426505097428162e-13,
+    "segments_read_via_rowgroup_precrop": 323,
+    "total_rows_joined": 88170,
+    "zero_future_y_columns_projected": true
+  },
+  "d_only_cache_verified_files": {
+    "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A1_SB1_ShortTF_features_D_only.npz": "402b884653a8b20c7f5ca88cfb3e184bf2c824d99d8259c68d2157a6e66cd843",
+    "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A1_SB1_ShortTF_meta_D_only.parquet": "7dbfe8ad227950cd8441056b8e673563a296c85457eb1d727a6dee2def3f099c",
+    "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A2_SB1_MainTF_features_D_only.npz": "ff83d2e7edd304f1e0bbedefadab27e7d50f7bcd61a877af000debedb51db118",
+    "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A2_SB1_MainTF_meta_D_only.parquet": "2f2c207b4f54ac3f660ee5e52cf9bb778b9e06c007df61af6eea4c4e2613ae22",
+    "work/e01_data_bridge_v1/d_only_cache/w2_endpoint_and_path_index_D_only.parquet": "d0dd6723f28593730c1a97cbbd0773ca41ecdb3b28281e9f623626cdabcbc429",
+    "work/e01_data_bridge_v1/d_only_cache/w2b_v2_strict_outcomes_A1_D_only.parquet": "256b5dbeb3eaa489634e3368f3702f1fbaafc24a36f95b6ed7cac2e6ec22f481",
+    "work/e01_data_bridge_v1/d_only_cache/w2b_v2_strict_outcomes_A2_D_only.parquet": "602843b51409a3e419d2f0c61db946fce998673c4865e390cace13dbdb8973f7"
+  },
+  "local_cache_mixed_opened_count": 0,
+  "schema_version": "E02_STEP1_D_INPUTS_AND_ISOLATION_AUDIT_V1",
+  "sys_modules_isolation_audit": {
+    "context": "e02_step1_finalize",
+    "data_adapter_in_sys_modules": false,
+    "forbidden_roots_checked": [
+      "e08_backtest",
+      "quant_lib",
+      "data_adapter",
+      "test_core_v1",
+      "live_monitor",
+      "research_ui"
+    ],
+    "loaded_forbidden_modules": [],
+    "passed": true
+  }
+}

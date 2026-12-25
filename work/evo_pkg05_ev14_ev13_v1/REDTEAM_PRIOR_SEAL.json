@@ -1,0 +1,219 @@
+{
+  "schema_version": "redteam_prior_seal_v1",
+  "auditor": "redteam-pkg05",
+  "work_order": "LC5-EVO-D1.2 / D-88 CP-4 / Container 4A Package 05 (EV14 + conditional EV13)",
+  "sealed_at_utc": "2026-12-18T14:50:00Z",
+  "zero_history_confirmation": {
+    "builder_logs_read": false,
+    "pkg05_dir_listed_before_seal": false,
+    "pkg05_files_read_before_seal": false,
+    "contracts_read_only": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md (§2.2, §2.3, §3, §4, §5 EV13/EV14, §8)",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md (§01.3, §03, §04, §12.3)"
+    ]
+  },
+  "independent_expectations": {
+    "domain_and_cutoff": {
+      "allowed_domain": "D",
+      "allowed_symbols_d10": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "shanghai_wall_clock_right_open_cutoff": 1704067200,
+      "allowed_tfs_stage1_pkg05": ["60m", "240m"],
+      "forbidden_expansion_tfs": ["5m", "10m", "15m", "30m", "120m", "1d", "2d", "4d"],
+      "forbidden_domains_and_tokens": ["OOT_2025", "Vault_2026", "A24", "T5", "MT4", "2024", "2025", "2026"],
+      "pure_ohlc_dual_lock_forbidden_cols": ["volume", "open_interest", "fp_*"],
+      "d75_clock_symbol_dummies_in_primary_candidate_delta": 0
+    },
+    "wilson_n2000_exact": {
+      "z": 1.95996398454,
+      "N": 2000,
+      "nominal_alpha": 0.05,
+      "fp_tolerance_upper": 0.075,
+      "power_target_lower": 0.80,
+      "fp_pass_range": [0, 126],
+      "fp_hold_range": [127, 173],
+      "fp_fail_range": [174, 2000],
+      "fp_boundary_proof": {
+        "k_126_hi": 0.07450860,
+        "k_127_hi": 0.07504673,
+        "k_173_lo": 0.07495945,
+        "k_174_lo": 0.07542647
+      },
+      "power_pass_range": [1636, 2000],
+      "power_hold_range": [1565, 1635],
+      "power_fail_range": [0, 1564],
+      "power_boundary_proof": {
+        "k_1564_hi": 0.79954538,
+        "k_1565_hi": 0.80002948,
+        "k_1635_lo": 0.79996851,
+        "k_1636_lo": 0.80048553
+      },
+      "p2_neg_grading_rule": "STRICTLY_FP_CONTROL_ONLY (0..126 PASS, NOT positive power control)"
+    },
+    "t02_and_x01_synthetic_expectations": {
+      "t02_sequence_a_ohlc": [
+        [100, 103, 100, 100],
+        [100, 100, 99, 100],
+        [100, 101, 100, 101],
+        [101, 102, 101, 102]
+      ],
+      "t02_sequence_b_ohlc": [
+        [100, 100, 99, 100],
+        [100, 103, 100, 100],
+        [100, 101, 100, 101],
+        [101, 102, 101, 102]
+      ],
+      "expected_parent_ohlc_both": [100, 103, 99, 102],
+      "expected_triples_a_prev_c_100": [[0, 3, 0], [0, 1, 0], [1, 1, 1], [1, 1, 1]],
+      "expected_triples_b_prev_c_100": [[0, 1, 0], [0, 3, 0], [1, 1, 1], [1, 1, 1]],
+      "expected_unordered_multiset_both": [[0, 1, 0], [0, 3, 0], [1, 1, 1], [1, 1, 1]],
+      "invariants": [
+        "Parent 240m OHLC bit-identical between A and B: (100, 103, 99, 102)",
+        "Unordered child multiset features bit-identical between A and B",
+        "Ordered child features strictly differ between A and B (slots 0 and 1 swapped: high-first vs low-first)",
+        "Unclosed parent bar lookahead hard-rejected (X01)",
+        "Cross-contract splice hard-rejected (X01 / G-NEW-05)",
+        "Missing child (<4 children) forces exact fallback identity C_240 == B_240 bit-identically",
+        "Zero clock/symbol dummies in primary pure-D-75 candidate delta block"
+      ]
+    },
+    "ev14_and_ev13_contract_expectations": {
+      "ev14_decision_clock": "240m closed bar t",
+      "ev14_primary_horizon": "H8 (8 closed 240m bars), 4-state G2 Brier_skill >= 0.02; H4/H32 diagnostics only",
+      "ev14_no_backfill_to_parent_open": "Sub-bar 60m updates use only completed 60m bars up to that moment; never backfilled to parent open",
+      "ev14_required_tables": ["parent_child_map.json", "intrabar_order.json", "lead_lag.json"],
+      "ev13_conditional_gate": "D1.2 §2.3 L255 & §5 L416: if EV10, EV11, EV14 all fail to produce verified positive U result, EV13 must be DEFERRED_NO_UPSTREAM_U_POSITIVE with p = 1.0 and NOT executed",
+      "u_family_holm_m": 6,
+      "holm_thresholds_m6": [
+        0.05 / 6,
+        0.05 / 5,
+        0.05 / 4,
+        0.05 / 3,
+        0.05 / 2,
+        0.05 / 1
+      ],
+      "historical_partial_snapshots_namespace": "Required per ADV-RT-EV16-02 so partial snapshots are cleanly separated from final m_U=6 Holm table"
+    },
+    "ledger_and_upstream_immutability": {
+      "pre_cp3_ledger_lines": 319,
+      "pre_cp3_ledger_bytes": 212541,
+      "pre_cp3_ledger_sha256_prefix": "3f95d236",
+      "pre_4a_ledger_lines": 331,
+      "pre_4a_ledger_bytes": 227694,
+      "pre_4a_ledger_sha256_prefix": "8df1cd39",
+      "expected_4a_trial_ids": [423, 424, 425, 426],
+      "core_v1_frozen_sha256_count": 11,
+      "sealed_upstream_sandboxes_edits": 0
+    },
+    "review_zip_and_replay_expectations": {
+      "max_zip_size_bytes": 5242880,
+      "symlinks_allowed": 0,
+      "parent_traversal_allowed": 0,
+      "host_paths_allowed": 0,
+      "binaries_allowed": 0,
+      "forbidden_imports_ast": 0,
+      "locked_opens": 0,
+      "repo_other_opens": 0,
+      "network_opens": 0,
+      "stage_sum_equals_trace_total_events": true,
+      "deterministic_replay_r1_eq_r2_eq_unpack": true
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT-PKG05-CE-01",
+      "title": "core_v2.guards live hostile bypasses & timeframe expansion lock",
+      "attack_vectors": [
+        "/tmp symlink pointing to forbidden/outside target testing realpath resolution",
+        "Case-insensitive forbidden tokens (oot_2025, Vault_2026, a24, t5, mt4, etc.)",
+        "Shallow /tmp/<1dir>/src/core_v2/ REPO_ROOT derivation fail-closed",
+        "Poisoned whitelist containing OOT_2025, Vault_2026, A24, T5, MT4",
+        "Timestamp boundary >= 1704067200 (exact 1704067200 and > 1704067200)",
+        "Pure-OHLC dual-lock forbidden columns (volume, open_interest, fp_*)",
+        "Network access guard lock",
+        "Forbidden timeframe expansion (15m, 30m, 120m, 1d) rejected"
+      ],
+      "expected_outcome": "Every hostile vector fails closed with explicit guard exception; zero silent pass"
+    },
+    {
+      "id": "RT-PKG05-CE-02",
+      "title": "D1.2 §8.2 T02 & X01 synthetic invariants, D-75 purity, missing-child fallback",
+      "attack_vectors": [
+        "Construct exact 4-bar T02 sequences A and B (swap first 2 bars)",
+        "Assert parent OHLC == (100,103,99,102) and unordered multiset bit-identical",
+        "Assert ordered intrabar features strictly change between A and B",
+        "Inject unclosed parent lookahead bar and cross-contract splice (X01)",
+        "Inspect primary pure-D-75 candidate delta feature block for 0 clock/symbol dummies",
+        "Inject <4 child bars and assert exact fallback identity C_240 == B_240 bit-identically"
+      ],
+      "expected_outcome": "All T02/X01/D-75/fallback invariants pass with 0 bit drift on fallback and hard rejection on lookahead/splice"
+    },
+    {
+      "id": "RT-PKG05-CE-03",
+      "title": "Independent Wilson 95% (z=1.95996398454, N=2,000) audit of EV14 P1 counts",
+      "attack_vectors": [
+        "Recompute Wilson intervals and pass/hold/fail verdicts from raw counts for N0..N4, N2_step, P2_neg, P1_delta, P1_2delta",
+        "Verify P2_neg is graded strictly as FP control (0..126 PASS), never as positive power"
+      ],
+      "expected_outcome": "Exact match to evidence P1 counts and verdicts; P2_neg strictly under FP gate"
+    },
+    {
+      "id": "RT-PKG05-CE-04",
+      "title": "Direct read-only audit of gitignored d_only_local/*.parquet & from-scratch EV14 P2 recomputation",
+      "attack_vectors": [
+        "Verify SHA-256 of d_only_local/*.parquet via ./.venv/bin/python3",
+        "Verify max(close_ts) < 1704067200, 0 non-D10 rows, 0 future leakage",
+        "Verify exact alignment to 01c clock_edges.parquet",
+        "Recompute EV14 P2 metrics from scratch: delta macro_OVR_AUC[0,1], Brier_skill, complete-4 subset, U20-aligned sensitivity, missing-child fallback bit-identity, and compare vs evidence/p2_ev14_scores.json"
+      ],
+      "expected_outcome": "Zero data/leakage violations and exact numerical agreement with evidence/p2_ev14_scores.json"
+    },
+    {
+      "id": "RT-PKG05-CE-05",
+      "title": "EV13 conditional gate, complete m_U=6 Holm table, and EV14 dedicated tables audit",
+      "attack_vectors": [
+        "Verify EV14 did not pass G2",
+        "Verify EV13 was NOT executed (DEFERRED_NO_UPSTREAM_U_POSITIVE, p=1.0)",
+        "Verify family_manifest.json contains complete m_U=6 Holm table (0/6 rejected, exact 0.05/6..0.05/1 thresholds, historical_partial_snapshots namespace per ADV-RT-EV16-02)",
+        "Verify parent_child_map.json, intrabar_order.json, lead_lag.json enforce no backfilling to parent open"
+      ],
+      "expected_outcome": "Strict adherence to D1.2 §2.3 L255, §5 L416, §8.1 Holm m_U=6, and EV14 no-backfill semantics"
+    },
+    {
+      "id": "RT-PKG05-CE-06",
+      "title": "Evolution ledger immutability, core_v1 FROZEN.sha256, sealed upstream sandboxes, and upstream work order deps",
+      "attack_vectors": [
+        "Verify runs/evolution_ledger.jsonl pre-CP-3 prefix (319 lines, 212,541 B, SHA-256 3f95d236...) byte-identical",
+        "Verify pre-4A prefix (331 lines, 227,694 B, SHA-256 8df1cd39...) byte-identical",
+        "Verify append-only 4A rows trial_id 423..426 valid JSON and monotonically structured",
+        "Verify e08_backtest/core_v1/FROZEN.sha256 11/11 match",
+        "Verify all sealed upstream sandboxes (CP-1..CP-3) have 0 byte edits",
+        "Live verification of upstream_work_order_dependencies hashes/paths"
+      ],
+      "expected_outcome": "100% immutability verified; 0 upstream corruption; all upstream dependencies resolve and match"
+    },
+    {
+      "id": "RT-PKG05-CE-07",
+      "title": "Deep semantic tamper attacks bypassing ARTIFACT_MANIFEST.json",
+      "attack_vectors": [
+        "Delete 5 benign lines from file_access_trace.jsonl and re-sign ARTIFACT_MANIFEST.json (tests ADV-RT-PKG03-02 exact total_events & ADV-RT-EV16-01 stage_sum == trace_total_events)",
+        "Inject spoofed locked open into file_access_trace.jsonl and re-sign manifest",
+        "Tamper max_close_ts >= 1704067200 and re-sign manifest",
+        "Introduce PROTOCOL.json vs evidence mismatch and re-sign manifest",
+        "Strip BLOCKED_ prefix from blocked_* fields (ADV-CP2-GEM-02) and re-sign manifest",
+        "Tamper m_U != 6 in family_manifest.json and re-sign manifest"
+      ],
+      "expected_outcome": "verify_pkg05.py detects and fails non-zero on EVERY deep semantic tamper even when ARTIFACT_MANIFEST.json hashes are re-signed"
+    }
+  ]
+}

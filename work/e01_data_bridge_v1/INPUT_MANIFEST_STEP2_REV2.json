@@ -1,0 +1,54 @@
+{
+  "manifest_version": "E01_STEP2_REV2_INPUT_MANIFEST_v1",
+  "authorized_stage": "STEP_2_REV2_MINIMAL_REMEDIATION_REUSE_A2_D_ONLY_CACHE_AND_CZCE_OI_60M_SINGLE_SEGMENT",
+  "reused_d_only_cache_read_only": [
+    {
+      "path": "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A2_SB1_MainTF_meta_D_only.parquet",
+      "expected_sha256": "2f2c207b4f54ac3f660ee5e52cf9bb778b9e06c007df61af6eea4c4e2613ae22",
+      "mode": "SHA256_VERIFIED_READ_ONLY_REUSE"
+    },
+    {
+      "path": "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A2_SB1_MainTF_features_D_only.npz",
+      "expected_sha256": "ff83d2e7edd304f1e0bbedefadab27e7d50f7bcd61a877af000debedb51db118",
+      "mode": "SHA256_VERIFIED_READ_ONLY_REUSE_AND_FINITE_COUNT_STATS"
+    },
+    {
+      "path": "work/e01_data_bridge_v1/d_only_cache/w2b_v2_strict_outcomes_A2_D_only.parquet",
+      "expected_sha256": "602843b51409a3e419d2f0c61db946fce998673c4865e390cace13dbdb8973f7",
+      "mode": "SHA256_VERIFIED_READ_ONLY_REUSE"
+    }
+  ],
+  "pilot_read_only_inputs": [
+    {
+      "path": "market-data/tq-pro-archive/session_bars/futures_index/CZCE_OI/60m.parquet",
+      "mode": "STANDALONE_PYARROW_PUSHDOWN_CLOSE_TS_LT_1704038400_LEGACY_PREWARM_ONLY"
+    },
+    {
+      "path": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_OI/CZCE_OI105/{1m,5m}.parquet",
+      "mode": "STANDALONE_FOOTER_UNIT_PLUS_PYARROW_PUSHDOWN_DATETIME_LT_1704038400000000000"
+    },
+    {
+      "path": "runs/kaggle_batch15_20261214/local_only/w2_sealed_private/w2a_sealed_triggers_and_w1.parquet",
+      "mode": "STANDALONE_PYARROW_PUSHDOWN_SINGLE_SEGMENT_TRIGGER_IDENTITY_AND_SHA16_ONLY"
+    },
+    {
+      "path": "e08_backtest/runs/2026-11-11_77_cost_table_claude/cost_table.json",
+      "mode": "PURE_JSON_READ_ONLY_NO_PYTHON_IMPORT"
+    },
+    {
+      "path": "e08_backtest/core_v1/tests/test_core_v1.py",
+      "mode": "STATIC_AST_TEXT_READ_ONLY_NEVER_IMPORTED_OR_EXECUTED"
+    }
+  ],
+  "strictly_untouched_sources_in_rev2": [
+    "runs/wo_inc01_20261215/local_cache/* (ZERO opens in Rev.2!)",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/{CZCE_SA,DCE_jm,DCE_lh,DCE_p,INE_sc,SHFE_ni,SHFE_ru,SHFE_sn,SHFE_sp}",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/{CFFEX_IM,CZCE_SH,GFEX_lc,SHFE_ao,SHFE_br,SHFE_au,SHFE_ag}",
+    "market-data/curated/mt4",
+    "strategy-research-v2",
+    "work/dual_route_sandbox_v1",
+    "runs/evolution_ledger.jsonl",
+    "e08_backtest/core_v1 (ZERO imports, ZERO pytest execution!)",
+    "research-ui/data_adapter.py (ZERO imports!)"
+  ]
+}

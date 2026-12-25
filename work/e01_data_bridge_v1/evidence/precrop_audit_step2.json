@@ -1,0 +1,355 @@
+{
+  "all_precrop_invariants_passed": true,
+  "audit_hash": "0eb897fa1ff7757bb45549c33e3c8522bf4ec1ed426470f4907b5618444dc707",
+  "authorized_cohort": "Cohort_W2_A2_SB1_MainTF",
+  "authorized_pool": "A2_SB1_MainTF",
+  "cutoff_shanghai_exclusive": 1704067200,
+  "deferred_cohorts_untouched": [
+    "Cohort_W2_A1_SB1_ShortTF",
+    "Cohort_W2_B2_Evo2A_MainTF",
+    "d1"
+  ],
+  "guardrail_2_npz_precrop": {
+    "allowed_keys_extracted": [
+      "K_phys",
+      "R",
+      "S",
+      "T",
+      "W"
+    ],
+    "allowed_payload_bytes_read_total": 45790016,
+    "contiguous_runs_preview": [
+      [
+        0,
+        1285
+      ],
+      [
+        1555,
+        3408
+      ],
+      [
+        3694,
+        5585
+      ],
+      [
+        5836,
+        6125
+      ],
+      [
+        6200,
+        8375
+      ],
+      [
+        8626,
+        11399
+      ],
+      [
+        11908,
+        14732
+      ],
+      [
+        15071,
+        16935
+      ],
+      [
+        17144,
+        19273
+      ],
+      [
+        19633,
+        20606
+      ]
+    ],
+    "excluded_2024_feature_bytes_read": 0,
+    "header_bytes_read_total": 790,
+    "im_bytes_read": 0,
+    "im_member_opens": 0,
+    "members_extracted": [
+      {
+        "central_dir_extra_len": 0,
+        "descr": "<f4",
+        "excluded_rows_bytes_skipped": 120340,
+        "expected_allowed_payload_bytes": 794464,
+        "filename": "R.npy",
+        "header_bytes_read": 158,
+        "input_shape": [
+          20791,
+          11
+        ],
+        "key": "R",
+        "local_extra_len": 20,
+        "output_fortran_order": false,
+        "output_shape": [
+          18056,
+          11
+        ],
+        "payload_bytes_read": 794464,
+        "source_fortran_order": false
+      },
+      {
+        "central_dir_extra_len": 0,
+        "descr": "<f4",
+        "excluded_rows_bytes_skipped": 908020,
+        "expected_allowed_payload_bytes": 5994592,
+        "filename": "S.npy",
+        "header_bytes_read": 158,
+        "input_shape": [
+          20791,
+          83
+        ],
+        "key": "S",
+        "local_extra_len": 20,
+        "output_fortran_order": false,
+        "output_shape": [
+          18056,
+          83
+        ],
+        "payload_bytes_read": 5994592,
+        "source_fortran_order": false
+      },
+      {
+        "central_dir_extra_len": 0,
+        "descr": "<f4",
+        "excluded_rows_bytes_skipped": 2122360,
+        "expected_allowed_payload_bytes": 14011456,
+        "filename": "W.npy",
+        "header_bytes_read": 158,
+        "input_shape": [
+          20791,
+          194
+        ],
+        "key": "W",
+        "local_extra_len": 20,
+        "output_fortran_order": false,
+        "output_shape": [
+          18056,
+          194
+        ],
+        "payload_bytes_read": 14011456,
+        "source_fortran_order": true
+      },
+      {
+        "central_dir_extra_len": 0,
+        "descr": "<f4",
+        "excluded_rows_bytes_skipped": 3675840,
+        "expected_allowed_payload_bytes": 24267264,
+        "filename": "T.npy",
+        "header_bytes_read": 158,
+        "input_shape": [
+          20791,
+          336
+        ],
+        "key": "T",
+        "local_extra_len": 20,
+        "output_fortran_order": false,
+        "output_shape": [
+          18056,
+          336
+        ],
+        "payload_bytes_read": 24267264,
+        "source_fortran_order": false
+      },
+      {
+        "central_dir_extra_len": 0,
+        "descr": "<f4",
+        "excluded_rows_bytes_skipped": 109400,
+        "expected_allowed_payload_bytes": 722240,
+        "filename": "K_phys.npy",
+        "header_bytes_read": 158,
+        "input_shape": [
+          20791,
+          10
+        ],
+        "key": "K_phys",
+        "local_extra_len": 20,
+        "output_fortran_order": false,
+        "output_shape": [
+          18056,
+          10
+        ],
+        "payload_bytes_read": 722240,
+        "source_fortran_order": false
+      }
+    ],
+    "n_allowed_rows_extracted": 18056,
+    "n_contiguous_runs": 10,
+    "output_file_size_bytes": 45791218,
+    "output_npz_header_verification": {
+      "all_allowed_uncompressed_seekable": true,
+      "allowed_keys_found": [
+        "K_phys",
+        "R",
+        "S",
+        "T",
+        "W"
+      ],
+      "forbidden_keys_found": [],
+      "member_count": 5
+    },
+    "output_rel_path": "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A2_SB1_MainTF_features_D_only.npz",
+    "output_sha256": "ff83d2e7edd304f1e0bbedefadab27e7d50f7bcd61a877af000debedb51db118",
+    "reader_overlap_proof": {
+      "forbidden_overlap_count": 0,
+      "n_forbidden_intervals": 1986,
+      "n_seek_reads": 1995,
+      "total_bytes_read": 45790806,
+      "zero_forbidden_overlap": true
+    },
+    "skipped_members": [
+      {
+        "byte_span_blocked": [
+          52726896,
+          63372074
+        ],
+        "bytes_read": 0,
+        "classification": "FORBIDDEN_RETIRED_M3_KEY",
+        "filename": "I_17.npy",
+        "key": "I_17",
+        "member_opened": false
+      },
+      {
+        "byte_span_blocked": [
+          63372074,
+          74017252
+        ],
+        "bytes_read": 0,
+        "classification": "FORBIDDEN_RETIRED_M3_KEY",
+        "filename": "I_43.npy",
+        "key": "I_43",
+        "member_opened": false
+      },
+      {
+        "byte_span_blocked": [
+          74017252,
+          84662430
+        ],
+        "bytes_read": 0,
+        "classification": "FORBIDDEN_RETIRED_M3_KEY",
+        "filename": "I_89.npy",
+        "key": "I_89",
+        "member_opened": false
+      },
+      {
+        "byte_span_blocked": [
+          84662430,
+          95307608
+        ],
+        "bytes_read": 0,
+        "classification": "FORBIDDEN_RETIRED_M3_KEY",
+        "filename": "M_17.npy",
+        "key": "M_17",
+        "member_opened": false
+      },
+      {
+        "byte_span_blocked": [
+          95307608,
+          105952786
+        ],
+        "bytes_read": 0,
+        "classification": "FORBIDDEN_RETIRED_M3_KEY",
+        "filename": "M_43.npy",
+        "key": "M_43",
+        "member_opened": false
+      },
+      {
+        "byte_span_blocked": [
+          105952786,
+          116598570
+        ],
+        "bytes_read": 0,
+        "classification": "FORBIDDEN_RETIRED_M3_KEY",
+        "filename": "M_89.npy",
+        "key": "M_89",
+        "member_opened": false
+      }
+    ],
+    "source_file_size_bytes": 116598570,
+    "source_rel_path": "runs/wo_inc01_20261215/local_cache/Cohort_W2_A2_SB1_MainTF_features_cache.npz",
+    "unlisted_bytes_read": 0
+  },
+  "guardrail_3_meta_precrop": {
+    "kept_counts_by_symbol": {
+      "CZCE.OI": 2187,
+      "CZCE.SA": 951,
+      "DCE.jm": 1891,
+      "DCE.lh": 289,
+      "DCE.p": 2175,
+      "INE.sc": 2773,
+      "SHFE.ni": 2824,
+      "SHFE.ru": 1864,
+      "SHFE.sn": 2129,
+      "SHFE.sp": 973
+    },
+    "kept_counts_by_timeframe": {
+      "30m": 15827,
+      "60m": 2229
+    },
+    "kept_counts_by_year": {
+      "2016": 1363,
+      "2017": 1849,
+      "2018": 1887,
+      "2019": 2198,
+      "2020": 1836,
+      "2021": 2894,
+      "2022": 3102,
+      "2023": 2927
+    },
+    "max_e1_exit_ts_d_only": 1703862000,
+    "max_outcome_end_ts_d_only": 1703861100,
+    "max_signal_close_ts_d_only": 1703689200,
+    "n_excluded_2024_signal": 2735,
+    "n_excluded_cross_2024_outcome_end": 0,
+    "n_excluded_non_d10_symbol": 0,
+    "n_kept_d_h32_mature": 18056,
+    "n_kept_e1_censored_at_2024_cutoff": 7,
+    "n_kept_e1_strict_d_valid": 18009,
+    "output_rel_path": "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A2_SB1_MainTF_meta_D_only.parquet",
+    "output_sha256": "2f2c207b4f54ac3f660ee5e52cf9bb778b9e06c007df61af6eea4c4e2613ae22",
+    "pass1_columns_projected": [
+      "event_uid",
+      "cohort",
+      "symbol",
+      "timeframe",
+      "segment_key",
+      "bar_idx",
+      "side",
+      "signal_open_ts",
+      "signal_close_ts",
+      "win_start_ts",
+      "outcome_end_ts",
+      "e1_exit_ts",
+      "natural_wave_id"
+    ],
+    "pass1_outcome_columns_projected": [],
+    "source_rel_path": "runs/wo_inc01_20261215/local_cache/Cohort_W2_A2_SB1_MainTF_meta.parquet",
+    "source_rows_total": 20791
+  },
+  "outcomes_a2_precrop": {
+    "cross_2024_fields_censored_counts": {
+      "H16": 20,
+      "H32": 34,
+      "H48": 50,
+      "H8": 10,
+      "e1_exit": 32
+    },
+    "max_e1_exit_ts_d_only": 1703862000,
+    "max_h32_end_ts_d_only": 1703861100,
+    "max_signal_close_ts_d_only": 1703862000,
+    "meta_to_outcomes_h32_max_abs_diff": 0.0,
+    "meta_to_outcomes_h32_ts_max_abs_diff": 0,
+    "meta_to_outcomes_join_unmatched": 0,
+    "output_rel_path": "work/e01_data_bridge_v1/d_only_cache/w2b_v2_strict_outcomes_A2_D_only.parquet",
+    "output_sha256": "602843b51409a3e419d2f0c61db946fce998673c4865e390cace13dbdb8973f7",
+    "rows_a2_pre2024_kept": 28963,
+    "source_rel_path": "runs/wo_inc01_20261215/local_cache/w2b_v2_strict_outcomes.parquet"
+  },
+  "schema_version": "E01_STEP2_PRECROP_AUDIT_V1",
+  "timing": {
+    "cpu_sys_seconds": 0.0772,
+    "cpu_user_seconds": 0.726,
+    "ended_at_utc": "2026-12-16T16:20:38.220593+00:00",
+    "peak_rss_bytes": 285048832,
+    "started_at_utc": "2026-12-16T16:20:37.316574+00:00",
+    "wall_seconds": 0.9021
+  }
+}

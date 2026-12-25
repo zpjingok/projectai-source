@@ -1,0 +1,15 @@
+# commands executed (relative to S_Research/ unless noted); all offline, stdlib python3 3.9.6
+date -u; git rev-parse HEAD; git branch --show-current
+shasum -a 256 AGENTS.md handoff/lifecycle_to_batch5_20261216/{EVOLUTION_ADDENDUM_D1_2.md,BLUEPRINT_RC2_1.md,GEMINI_EVO_D1_REPORT.md,EV00_ANTIGRAVITY.md,EV00_GEMINI.md}
+ls -ld work; mkdir work/evo_ev00_sandbox_v1   # exclusive create
+# in work/evo_ev00_sandbox_v1:
+TMPDIR=$PWD/tmp python3 -B src/run_all.py runs/attempt01
+TMPDIR=$PWD/tmp python3 -B src/run_all.py runs/attempt02
+TMPDIR=$PWD/tmp /usr/bin/time -l python3 -B src/run_all.py runs/attempt03_replay_a && python3 -B src/render_report.py runs/attempt03_replay_a
+TMPDIR=$PWD/tmp /usr/bin/time -l python3 -B src/run_all.py runs/attempt03_replay_b && python3 -B src/render_report.py runs/attempt03_replay_b
+python3 -B src/pack.py      # builds pack/ , ARTIFACT_MANIFEST.json, EV00_01A_REVIEW.zip, EV00_01A_SUMMARY.md
+
+# offline replay in an EMPTY dir (reviewer):
+#   unzip EV00_01A_REVIEW.zip -d r && cd r && python3 -B src/run_all.py out && python3 -B src/render_report.py out
+#   then compare sha256 of out/{checks.json,results.json,schema_map.json,fixture_truth.json,mutation_diff.json,smoke_trace.jsonl,min_tables.json,REPORT.md} with evidence/
+#   nondeterministic (metadata only): out/run_meta.json

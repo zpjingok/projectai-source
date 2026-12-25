@@ -1,0 +1,74 @@
+{
+  "all_strictly_pre20": true,
+  "base_spec_version": "V2.1",
+  "card_protocol_hash": "71a55bc5a17363e38660298e9e676755163425b4e6e280e7638804c24f12f18c",
+  "contract_hashes": {
+    "contract/DISCOVERY_INTERFACE_MT1_EXT_V3.json": "e7b3f621e0c57c28a91a00fcd087b78b20eb6ea005fb4d3a754a9c3b1d9ca869",
+    "contract/EXT_V3_ARTIFACTS_SCHEMA.json": "7b02d7338dc23481cea5a1cf0c6048afd3f4238dca345efe0a20648669bdfaa6",
+    "contract/MASTER_MATH_SPEC_V2_2_ADDENDUM.json": "7c8e6c6233ed56a503f8b38b1be98b836e9b5903518ab0098b3c6d161600d3c0",
+    "contract/MT1_SOURCE_BINDING.json": "9a7b461910a2c6aa49d2b977556d02b1d5cc2ccef02f094eb1f078a30ad671de"
+  },
+  "finished_utc": "2026-12-24T01:17:54Z",
+  "forbid_55_pair_parquet_materialization": true,
+  "gate_summary": {
+    "S4-G1_governance_and_pre20_lock": true,
+    "S4-G2_upstream_and_s0_to_s3_zero_pollution": true,
+    "S4-G4_m1_rss_and_whitelist_hygiene": true
+  },
+  "global_max_close_ts": 1577822400,
+  "main_ledger_readonly": {
+    "actual_bytes": 247712,
+    "actual_lines": 347,
+    "actual_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "exists": true,
+    "expected_bytes": 247712,
+    "expected_lines": 347,
+    "expected_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "path": "runs/evolution_ledger.jsonl",
+    "untouched": true
+  },
+  "overall_passed": true,
+  "partition_count": 10,
+  "performance": {
+    "peak_rss_mb": 404.73,
+    "rss_budget_mb": 1200.0,
+    "wallclock_sec": 196.1869,
+    "within_budget": true
+  },
+  "public_hygiene_scan": {
+    "files_scanned": 30,
+    "passed": true,
+    "violations": []
+  },
+  "schema_version": "D13_MT1_EXT_V3_S4_CLOSEOUT_SUMMARY_V2_2",
+  "stage": "S4",
+  "stage0_to_stage3_frozen_conservation": {
+    "file_count": 18,
+    "mismatches": [],
+    "post_all_matched": true,
+    "pre_all_matched": true
+  },
+  "started_utc": "2026-12-24T01:14:38Z",
+  "timeframes_built": [
+    "5m",
+    "15m",
+    "30m",
+    "60m",
+    "240m",
+    "1d",
+    "H4",
+    "D1",
+    "2d",
+    "W1"
+  ],
+  "total_bilateral_rows": 3525012,
+  "upstream_sha256_dual_check": {
+    "all_passed": true,
+    "file_count": 13,
+    "post_all_matched": true,
+    "pre_all_matched": true,
+    "pre_post_identical": true
+  },
+  "version": "V2.2",
+  "work_order_id": "D13-MT1-EXT-V3-01"
+}

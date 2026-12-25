@@ -1,0 +1,60 @@
+{
+  "card": "W20",
+  "role": "reviewer-redteam-w20",
+  "parent": "2f4144a22314b70732cc685ef053332a90a62774",
+  "utc": "2026-12-19T12:01:00.582476+00:00",
+  "basis": "D1_2_1_CLOSE and D1_2_1_ANTIGRAVITY sections 1-4 only. Synthetic controls. One-based indexing.",
+  "oracle_python": "from fractions import Fraction as F\ndef truth(rows, side=1):\n    state='WAIT'; prior=None; run=0; closes=[]; out=[]\n    for k,(o,h,l,c,reset) in enumerate(rows,1):\n        assert l <= min(o,c) <= max(o,c) <= h\n        flags=[]\n        if reset:\n            if state=='ARMED': flags.append('cut')\n            state='WAIT'; prior=None; run=0; closes=[]\n        closes.append(F(c))\n        if len(closes)<35:\n            out.append((k,None,None,None,state,flags)); continue\n        x,y,z=mas=[sum(closes[-p:])/p for p in (10,20,35)]\n        g=side*(x-y); h=side*(y-z)\n        if min(g,h)<=0:\n            if state=='ARMED': flags.append('break')\n            run=0; state='WAIT'; prior=None\n        else:\n            d=g-prior if prior is not None else None\n            if state=='ARMED':\n                if d<0:\n                    flags.append('event'); state='LOCKED'\n            elif state=='WAIT':\n                run=run+1 if d is not None and d>0 else 1\n                if run==3:\n                    flags.append('arm'); state='ARMED'\n            prior=g\n        out.append((k,mas,g,h,state,flags))\n    return out\ndef bars(cs):\n    return [(c,c+1,c-1,c,False) for c in cs]\nfixture=bars([100]*34+[120,140,160,100,80,200,220,80])\n",
+  "tests": [
+    [
+      "Synthetic fixture in oracle",
+      "No geometry before bar 35. For bars 35..42 let d=[20,60,120,120,100,200,320,300]. MA(p)=100+d/p for p=10,20,35. g=d/20, h=3d/140. Arm 37, trigger 39 only.",
+      "Any exact MA, state, trigger or availability mismatch at a bar."
+    ],
+    [
+      "g=[1,2,3,2], h last zero or negative or g last zero",
+      "One break cancellation and no event. Reset instead gives one cut cancellation.",
+      "Any trigger, wrong priority, or waiting carried across reset."
+    ],
+    [
+      "g=[1,2,3,3,4], A doubles on bar four",
+      "Arm 3, wait, no event.",
+      "Normalized ratio or zero triggers or moves arm."
+    ],
+    [
+      "g=[1,2,3,2,0,1,2,3,2] and [1,2,3,3,2,4,5,4]",
+      "Events 4,9 and 5 respectively.",
+      "Duplicate, missing event or stale arm."
+    ],
+    [
+      "Synthetic fixture reflected around last close with high and low exchanged and side reversed. Append high, low and missing tails separately.",
+      "Only direction changes under reflection. Future tails preserve earlier keys and counts.",
+      "Key, state or directional count differs on unchanged prefix."
+    ],
+    [
+      "Same sealed events joined to absent, zero, nonzero position, future-only position",
+      "Unknown, flat, held, unknown. Identical event keys, no multiplicity.",
+      "Unknown merged with flat or join changes event rows."
+    ],
+    [
+      "t0 directed speeds (1,2),(-2,-1),(0,1)",
+      "Both positive, both negative, other.",
+      "Any wrong class."
+    ],
+    [
+      "Edit evidence/summary.json funnel count or conservation subtotal then refresh ARTIFACT_MANIFEST.json. Independently change REPORT.md and refresh manifest.",
+      "Each offline public verification must fail.",
+      "Any successful replay of forgery."
+    ],
+    [
+      "2024 boundary, unknown path, future return column, duplicate key, archive traversal or link",
+      "Reject before illicit access or before acceptance.",
+      "Any prohibited read or accepted injection."
+    ],
+    [
+      "Fold wash, private commitments and temporal joins",
+      "All funnel stages conserved. Training respects horizon plus buffer. Validation H32+4 is diagnostic. Zero cells and waiting balances retained.",
+      "Mismatch with private count, hash, exclusive subtotal, future visibility or time boundary."
+    ]
+  ]
+}

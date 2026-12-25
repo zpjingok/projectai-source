@@ -1,0 +1,213 @@
+{
+  "finished_utc": "2026-12-23T13:52:00Z",
+  "gate1_slope_active_drop_identity": {
+    "overall_max_abs_error": 8.881784197001252e-16,
+    "passed": true,
+    "per_ma": {
+      "ma10": {
+        "max_abs_error": 4.440892098500626e-16,
+        "passed": true,
+        "ready_slots": 180996,
+        "violation_count": 0
+      },
+      "ma120": {
+        "max_abs_error": 5.551115123125783e-17,
+        "passed": true,
+        "ready_slots": 179916,
+        "violation_count": 0
+      },
+      "ma168": {
+        "max_abs_error": 5.551115123125783e-17,
+        "passed": true,
+        "ready_slots": 179052,
+        "violation_count": 0
+      },
+      "ma20": {
+        "max_abs_error": 2.220446049250313e-16,
+        "passed": true,
+        "ready_slots": 180996,
+        "violation_count": 0
+      },
+      "ma3": {
+        "max_abs_error": 8.881784197001252e-16,
+        "passed": true,
+        "ready_slots": 180996,
+        "violation_count": 0
+      },
+      "ma300": {
+        "max_abs_error": 2.7755575615628914e-17,
+        "passed": true,
+        "ready_slots": 176738,
+        "violation_count": 0
+      },
+      "ma35": {
+        "max_abs_error": 1.1102230246251565e-16,
+        "passed": true,
+        "ready_slots": 180996,
+        "violation_count": 0
+      },
+      "ma5": {
+        "max_abs_error": 4.440892098500626e-16,
+        "passed": true,
+        "ready_slots": 180996,
+        "violation_count": 0
+      },
+      "ma50": {
+        "max_abs_error": 1.1102230246251565e-16,
+        "passed": true,
+        "ready_slots": 180996,
+        "violation_count": 0
+      },
+      "ma60": {
+        "max_abs_error": 5.551115123125783e-17,
+        "passed": true,
+        "ready_slots": 180996,
+        "violation_count": 0
+      },
+      "ma600": {
+        "max_abs_error": 1.3877787807814457e-17,
+        "passed": true,
+        "ready_slots": 171338,
+        "violation_count": 0
+      }
+    },
+    "tolerance": 1e-13,
+    "total_ready_slots_checked": 1974016,
+    "violation_count": 0
+  },
+  "gate2_bilateral_mirror_and_short_nonlinearity": {
+    "bool_mismatch_count": 0,
+    "continuous_max_abs_error": 0.0,
+    "continuous_tolerance": 1e-12,
+    "decision_bars_mirrored": 12361,
+    "downtrend_short_check": {
+      "downtrend_segments_checked": 10,
+      "short_dist_adv_le_dist_c_violations": 0,
+      "short_dist_adv_strictly_differs_from_low_bars": 10829,
+      "short_dist_adv_vs_high_max_err": 0.0,
+      "short_max_vel_streak": 1055,
+      "short_positive_vel_streak_slots": 66894
+    },
+    "int_mismatch_count": 0,
+    "min_segments_required": 10,
+    "null_mismatch_count": 0,
+    "passed": true,
+    "segment_ids_tested": [
+      "CZCE.OI901|2018-07-31|2018-12-05",
+      "CZCE.SA005|2019-12-06|2020-04-16",
+      "DCE.jm1805|2017-11-30|2018-04-10",
+      "DCE.p1905|2018-08-07|2019-04-09",
+      "INE.sc1812|2018-08-16|2018-11-19",
+      "SHFE.ni1709|2017-04-06|2017-08-07",
+      "SHFE.ru1709|2017-03-21|2017-07-27",
+      "SHFE.sn1801|2017-08-31|2017-12-27",
+      "SHFE.sp2001|2019-08-09|2019-12-16",
+      "SHFE.sn1701|2016-08-26|2016-12-28",
+      "SHFE.ni2003|2019-12-24|2020-01-23",
+      "SHFE.ni1901|2018-10-16|2018-12-10"
+    ],
+    "segments_tested_count": 12,
+    "symbols_covered_count": 9
+  },
+  "gate3_zero_amplitude_and_finiteness": {
+    "npz_inf_count": 0,
+    "npz_nan_count": 0,
+    "npz_observed_ready_slots": 1736822,
+    "npz_observed_zero_atr60_bars_floored": 292,
+    "parquet_ready_inf_count": 0,
+    "parquet_ready_nan_count": 0,
+    "parquet_ready_null_count": 0,
+    "parquet_ready_slots_checked": 1974016,
+    "parquet_unready_nonnull_numeric_count": 0,
+    "passed": true
+  },
+  "gate4_causal_prefix_tampering_zero_diff": {
+    "bilateral_prefix_max_abs_diff": 0.0,
+    "cutoffs_tested": 30,
+    "int_bool_null_mismatch_count": 0,
+    "npz_prefix_max_abs_diff": 0.0,
+    "passed": true,
+    "sample_cutoffs": [
+      {
+        "bilat_prefix_max_abs_diff": 0.0,
+        "npz_prefix_max_abs_diff": 0.0,
+        "segment_id": "CZCE.OI605|2016-01-04|2016-03-10",
+        "t0_obs_idx": 141,
+        "tampered_future_bars": 425
+      },
+      {
+        "bilat_prefix_max_abs_diff": 0.0,
+        "npz_prefix_max_abs_diff": 0.0,
+        "segment_id": "CZCE.OI705|2016-11-28|2017-03-23",
+        "t0_obs_idx": 624,
+        "tampered_future_bars": 1110
+      },
+      {
+        "bilat_prefix_max_abs_diff": 0.0,
+        "npz_prefix_max_abs_diff": 0.0,
+        "segment_id": "CZCE.OI805|2017-11-27|2018-03-28",
+        "t0_obs_idx": 854,
+        "tampered_future_bars": 963
+      },
+      {
+        "bilat_prefix_max_abs_diff": 0.0,
+        "npz_prefix_max_abs_diff": 0.0,
+        "segment_id": "CZCE.OI905|2018-12-06|2019-04-04",
+        "t0_obs_idx": 1018,
+        "tampered_future_bars": 737
+      },
+      {
+        "bilat_prefix_max_abs_diff": 0.0,
+        "npz_prefix_max_abs_diff": 0.0,
+        "segment_id": "CZCE.OI005|2019-12-10|2020-04-03",
+        "t0_obs_idx": 641,
+        "tampered_future_bars": 288
+      }
+    ]
+  },
+  "outputs": {
+    "npz_array_count": 41,
+    "npz_continuous_blocks": 108,
+    "npz_observed_bars": 173439,
+    "npz_rel_path": "private_local/ext_v2_tables/ma11_local_kinematics_cum_v2.npz",
+    "npz_segments": 106,
+    "npz_size_bytes": 346919346,
+    "parquet_columns": 117,
+    "parquet_max_close_ts": 1577804400,
+    "parquet_rel_path": "private_local/ext_v2_tables/ma11_line_dynamics_v2.parquet",
+    "parquet_rows": 182048,
+    "parquet_size_bytes": 71371222,
+    "parquet_unique_primary_keys": 182048
+  },
+  "overall_passed": true,
+  "performance": {
+    "peak_rss_mb": 656.0,
+    "wallclock_sec": 5.4533
+  },
+  "runtime_input_firewall": {
+    "all_probes_passed": true,
+    "blacklist_probes_passed": 16,
+    "blacklist_probes_total": 16,
+    "passed": true,
+    "unexpected_denial_count": 0,
+    "unexpected_denials": []
+  },
+  "schema_version": "D13_FSM_EXT_V2_S1_AUDIT_V1",
+  "stage": "S1",
+  "started_utc": "2026-12-23T13:51:54Z",
+  "upstream_ext_v1_cross_check": {
+    "deduct_tw_k3_bilat_vs_ma_deduction_max_err": 0.0,
+    "dist_adv_plus1_vs_fluid_micro_max_err": 0.0,
+    "dist_c_plus1_vs_fluid_micro_max_err": 0.0,
+    "passed": true
+  },
+  "upstream_sha256_dual_check": {
+    "all_passed": true,
+    "file_count": 10,
+    "post_all_matched": true,
+    "pre_all_matched": true,
+    "pre_post_identical": true
+  },
+  "version": "V1.1",
+  "work_order_id": "D13-FSM-EXT-V2-01"
+}

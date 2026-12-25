@@ -1,0 +1,59 @@
+{
+  "all_passed": true,
+  "n_passed": 10,
+  "n_probes": 10,
+  "probes": [
+    {
+      "passed": true,
+      "probe_id": "S01_POST_2023_SHANGHAI_CUTOFF",
+      "rejected_error_code": "POST_2023_SHANGHAI_CUTOFF_VIOLATION"
+    },
+    {
+      "passed": true,
+      "probe_id": "S02_POST_2024_UTC_NS_CUTOFF",
+      "rejected_error_code": "POST_2023_UTC_NS_CUTOFF_VIOLATION"
+    },
+    {
+      "passed": true,
+      "probe_id": "S03_TRANSFER_5_SYMBOL_CFFEX_IM",
+      "rejected_error_code": "FORBIDDEN_TRANSFER_5_SYMBOL"
+    },
+    {
+      "passed": true,
+      "probe_id": "S04_GOLD_SILVER_SHFE_AU_AG",
+      "rejected_error_code": "FORBIDDEN_GOLD_SILVER_SYMBOL|FORBIDDEN_GOLD_SILVER_SYMBOL"
+    },
+    {
+      "passed": true,
+      "probe_id": "S05_RETIRED_IM_NPZ_KEY_AND_POISON_BYTE_READ",
+      "rejected_error_code": "FORBIDDEN_RETIRED_IM_NPZ_KEY|FORBIDDEN_BYTE_RANGE_TOUCHED"
+    },
+    {
+      "passed": true,
+      "probe_id": "S06_CROSS_2024_MATURITY_AND_YEAR_END_NIGHT",
+      "rejected_error_code": "POST_2023_SHANGHAI_CUTOFF_VIOLATION"
+    },
+    {
+      "passed": true,
+      "probe_id": "S07_PREWARM_EVAL_MASK_CONTAMINATION",
+      "rejected_error_code": "WARMUP_BAR_EVAL_MASK_TRUE"
+    },
+    {
+      "passed": true,
+      "probe_id": "S08_PASS1_V2_STRICT_4COL_BLOCKS_E1_EXIT",
+      "rejected_error_code": "PASS1_V2_EXTRA_OR_EXIT_COL_FORBIDDEN"
+    },
+    {
+      "passed": true,
+      "probe_id": "S09_SYS_MODULES_DATA_ADAPTER_TRAP",
+      "rejected_error_code": "FORBIDDEN_MODULE_IN_SYS_MODULES"
+    },
+    {
+      "passed": true,
+      "probe_id": "S10_D1_NON_D10_FG_MA_AND_UNLISTED_B0_STRIP",
+      "rejected_error_code": "SYMBOL_NOT_IN_D_WHITELIST_10|SYMBOL_NOT_IN_D_WHITELIST_10|B0_SKIPPED_0B"
+    }
+  ],
+  "probes_hash": "9b3609363b9ab250ea4c824c3c9d6d4c87147f84d6216f5be95b629edd32c7d9",
+  "schema_version": "E01_STEP3_SENTINEL_PROBES_V1"
+}

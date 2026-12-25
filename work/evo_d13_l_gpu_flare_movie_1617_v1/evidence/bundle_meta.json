@@ -1,0 +1,61 @@
+{
+  "asset_ids_randomized": [
+    "ASSET_01",
+    "ASSET_02",
+    "ASSET_03",
+    "ASSET_04",
+    "ASSET_05",
+    "ASSET_06"
+  ],
+  "bundle_bytes": 102994506,
+  "bundle_path_local": "private_local/gpu_flare_movie_1617_bundle.zip",
+  "bundle_sha256": "cb797b57bb6761fd8f2e27555a9cd6911549c369b50fe8a314f1ad736b40456f",
+  "c_ctx_shape": [
+    16761,
+    14
+  ],
+  "cutoff_ts_utc_exclusive": 1514764800,
+  "desensitized_npz_bytes": 103161947,
+  "desensitized_npz_sha256": "3848fd46b00fd9e1f863868bb95945b7faf84fff2488031a79fb3bbc3758ea04",
+  "max_close_ts_utc_verified": 1514392200,
+  "max_fwd_close_ts_utc_verified": 1514530800,
+  "movies_dtype": "float32",
+  "movies_shape": [
+    16761,
+    64,
+    32
+  ],
+  "n_rows": 16761,
+  "row_order_randomly_shuffled": true,
+  "schema_version": "D13_L_GPU_FLARE_MOVIE_BUNDLE_META_V1",
+  "split_counts": {
+    "elig_2016": 8106,
+    "elig_2017": 8547,
+    "embargo_2016_dropped": 108,
+    "inner_2016_train": 6790,
+    "inner_2016_val": 1217,
+    "inner_2017_train": 7166,
+    "inner_2017_val": 1282,
+    "inner_loso_train": 14132,
+    "inner_loso_val": 2515
+  },
+  "split_flag_columns": [
+    "fold_year",
+    "embargo_ok",
+    "inner_val_2016",
+    "inner_val_2017",
+    "inner_val_loso"
+  ],
+  "time_order_rank_removed": true,
+  "uploaded_to_cloud": false,
+  "upstream_npz_sha256_verified": "aa483f78ca8c797e0b6a0a6d00bb9c6f1ed1b40d433311476e4eec598fc43181",
+  "upstream_parquet_sha256": "43549e1049ee98b59fac4357ebec9ca1cc907c47258cc16571b32956bbf36328",
+  "x_tab_shape": [
+    16761,
+    66
+  ],
+  "zip_members": [
+    "desensitized_flare_movies_1617.npz",
+    "run_cloud_gpu.py"
+  ]
+}

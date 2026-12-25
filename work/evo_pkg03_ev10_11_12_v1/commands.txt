@@ -1,0 +1,17 @@
+# Exact Reproduction & Offline Replay Commands (Container 3B / Package 03)
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg03_ev10_11_12_v1/src/preregister_pkg03.py
+OMP_NUM_THREADS=1 /usr/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/build_panel.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/run_p0_pkg03.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/run_p1_pkg03.py --card EV10
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/run_p2_pkg03.py --card EV10
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/score_p2_pkg03.py --card EV10
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/run_p1_pkg03.py --card EV11
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/run_p2_pkg03.py --card EV11
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/score_p2_pkg03.py --card EV11
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg03_ev10_11_12_v1/src/run_ev12_pkg03.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg03_ev10_11_12_v1/src/package_pkg03.py
+# Clean empty /tmp offline replay (pure Python 3.9.6 stdlib):
+/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_pkg03.py verify --bundle-dir .
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_pkg03.py tamper-test --bundle-dir . --tmp-dir /tmp/pkg03_tamper_replay
+/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only

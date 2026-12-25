@@ -1,0 +1,140 @@
+{
+  "audit_summary": {
+    "counts": {
+      "denied_attempts_blocked": 0,
+      "e01_readonly_metadata": 0,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 2,
+      "sentinel_blocked_count": 0,
+      "static_audit_readonly": 0,
+      "subprocess_allowed": 0,
+      "system_runtime": 2,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 479,
+      "whitelisted_d10_parquet": 0
+    },
+    "is_subprocess": false,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "proc_tag": "finalize_ev21",
+    "repo_other_allowed": 0,
+    "total_logged_events": 483,
+    "unauthorized_production_opens": 0
+  },
+  "blocked_domains_and_promotions": [
+    {
+      "item_id": "OUTER_2020_2023_P2_UNBLINDING",
+      "status": "BLOCKED_P1_DUAL_CALIBRATION_FAIL_NO_UNBLIND"
+    },
+    {
+      "item_id": "ROUTE_D_PRODUCTION_PROMOTION",
+      "status": "BLOCKED_CEILING_DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN"
+    },
+    {
+      "item_id": "EV20_EV32_EV22_SLOTS",
+      "status": "BLOCKED_STOPPED_BY_EV16_RISK_GATE"
+    },
+    {
+      "item_id": "SEC10_6_3_AND_SEC10_6_4_IN_PKG06",
+      "status": "BLOCKED_DEFERRED_PREREQ_D1_2_SEC8_3_L632"
+    },
+    {
+      "item_id": "OOT_2025_VAULT_2026_T5_MT4_H20",
+      "status": "BLOCKED_HARD_CUTOFF_LT_1704067200_AND_D10_WHITELIST"
+    }
+  ],
+  "card_id": "EV21",
+  "dual_p1_overall_verdict": "CALIBRATION_FAIL",
+  "ev21_final_status": "EV21_P1_CALIBRATION_FAIL_NO_UNBLIND",
+  "ev21_slot_p_value": 1.0,
+  "ev21_slot_status": "STOPPED_AT_P1_CALIBRATION_FAIL_NO_UNBLIND",
+  "evidence_hashes": {
+    "action_family_manifest_sha256": "4c3e9d4253858b1b1408afe29d8b3882ec521b9fe2db8c328be5c27b77326782",
+    "ev21_tables_sha256": "de8910c8be8ee0c5d97d7df5044333a764db9510d28d01e03077b43375b26ad0",
+    "p0_blind_precheck_sha256": "3d7b7a1fd3cc2d58254bd2f40876b0a74a1d68e033cfefa690b9cbcb0131b271",
+    "p1_calibration_ev21_sha256": "d1f2a3ee4f7c3258d9b4e39039f8624860df8b19b62d9db5c391b6430d7d1290",
+    "panel_manifest_sha256": "8a7fe3dd0ea32a2e705743739d6fde8cbdea64bef3fb64800e20b430ba173272"
+  },
+  "gate": "G4",
+  "generated_at_utc": "2026-12-18T16:02:58Z",
+  "highest_legal_verdict_ceiling": "DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN",
+  "historical_incident_footnote": {
+    "ev21_new_post_2023_exposure": 0,
+    "incident_id": "INC-E01-S2-01",
+    "symbol": "DCE.p"
+  },
+  "inherited_x20_promotion_eligibility": "DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION",
+  "m_action": 12,
+  "next_authority": "NEXT_NONE (pending local RedTeam & Cloud Gemini CP-4 review)",
+  "outer_2020_2023_unblinded": false,
+  "p1_diagnosis_explanation": "Dual P1 hard gate stopped before outer 2020..2023 unblinding (outer_2020_2023_unblinded=False). Suite 1 (Sequential False-Exit Gate, N=2000) verdict=CALIBRATION_PASS (hits: N0=91, N1=66, N2_slow_start=0, P1_exhaustion=1776). Suite 2 (Full-Pipeline Control-N3_v3 G4 at delta=0.02 R_ref, m_action=12) verdict=CALIBRATION_FAIL: at train empirical paired dispersion sigma=0.6765 R_ref and DEFF_sync30d=1.0000 on N_outer=582 episodes, projected MDE(80%, alpha/12) is 0.0976 R_ref (4.9x target delta=0.02); observed Suite 2 power is P1_delta=33/2000 and P1_2delta=154/2000 (< 1,636 threshold), while informational MDE_sanity (target=0.1317 R_ref) cleared 1821/2000, proving the harness is valid and the stop is genuine finite-sample underpower at delta=0.02 R_ref.",
+  "p2_iut_summary": {
+    "outer_2020_2023_unblinded": false,
+    "p_slot_iut": 1.0,
+    "seven_comparators_status": "LOCKED_BY_P1_STOP",
+    "status": "BLOCKED_P1_DUAL_CALIBRATION_FAIL_ZERO_OUTER_UNBLINDING"
+  },
+  "p2_unblinding_authorized": false,
+  "peak_rss_mib": 138.56,
+  "per_item_gate_checks": [
+    {
+      "detail": "m_action=12, alpha/12=0.004167",
+      "gate_id": "GATE_01_ACTION_FAMILY_M12_PREFROZEN",
+      "passed": true
+    },
+    {
+      "detail": "DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN",
+      "gate_id": "GATE_02_CEILING_INHERITANCE_LOCKED",
+      "passed": true
+    },
+    {
+      "detail": "1088/1088 EV03 E1 parity",
+      "gate_id": "GATE_03_EV03_FILL_BRIDGE_100PCT_PARITY",
+      "passed": true
+    },
+    {
+      "detail": "582 purged outer (min yr 130 >= 30)",
+      "gate_id": "GATE_04_OUTER_G4_CAPACITY_MET",
+      "passed": true
+    },
+    {
+      "detail": "overall=CALIBRATION_FAIL, outer_unblinded=False",
+      "gate_id": "GATE_05_DUAL_P1_HARD_GATE_ENFORCED",
+      "passed": true
+    },
+    {
+      "detail": "MDE_sanity=1821/2000",
+      "gate_id": "GATE_06_SUITE2_MDE_SANITY_VALID",
+      "passed": true
+    },
+    {
+      "detail": "6 dedicated EV21 tables + §10.7 efficiency table sealed",
+      "gate_id": "GATE_07_SIX_DEDICATED_PLUS_SEC10_7_TABLES",
+      "passed": true
+    },
+    {
+      "detail": "SEC10_6_3 & SEC10_6_4 retained at p=1.0 in m_action=12 & ledger 431/432",
+      "gate_id": "GATE_08_SEC10_6_3_4_DEFERRED_ACCOUNTED",
+      "passed": true
+    }
+  ],
+  "protocol_id": "LC5-EVO-D1.2-CP4-4D-PKG06-EV21-EXIT-V1",
+  "route_d_production_promotion_claimed": false,
+  "schema_version": "EV21_FINAL_DECISION_V1",
+  "sec10_6_3_4_status": "DEFERRED_PREREQ_AND_P1_STOP_D1_2_SEC8_3_L632",
+  "suite_1_sequential_verdict": "CALIBRATION_PASS",
+  "suite_2_g4_n3_v3_verdict": "CALIBRATION_FAIL",
+  "train_inner_oof_best_simple_arm": "A32_be_prot",
+  "train_inner_oof_c_ev21_fallback_to_e1": false,
+  "train_inner_oof_c_ev21_selected_kappa": 0.2,
+  "upstream_bindings": {
+    "ev30_capability_sha": "31c7788cf6bf6899d8f76cf9eb70253e077b29109c27bd475530a05e61a57bd7",
+    "fill_bridge_g0_sha": "46b51ca49d0d79b9209d38f0827232f1e327f962c9274602d952433f1ce145c2",
+    "x20_frozen_episodes_parquet_sha256": "0c8cc0ca4b0e0f5f11117d623f4a6edb9d977ab0c2bddf97ec8f7e9306d5ddb4"
+  },
+  "wall_seconds": 1.1049,
+  "work_order": "LC5-EVO-D1.2 / D-88 CP-4 / Container 4D / Package 06 / EV21 (Fixed-Entry Adaptive Exit vs Hold · G4 · m_action = 12)"
+}

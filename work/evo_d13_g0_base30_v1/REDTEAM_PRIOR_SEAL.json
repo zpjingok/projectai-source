@@ -1,0 +1,57 @@
+{
+  "work_order": "D13-G0-BASE30-01",
+  "auditor": "Swarm-R1",
+  "sealed_at_utc": "2026-12-20T18:59:30.206252Z",
+  "frozen_contract_sha256": {
+    "contract/EVOLUTION_ADDENDUM_D1_3.md": "40f61cc11bc8b7db45834b541eea2fb324bdde01b93566ae392cab1d34407447",
+    "contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+    "contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7"
+  },
+  "counterexamples": [
+    {
+      "id": "CE_R1_01_30M_TO_60M_CONSERVATION",
+      "hypothesis_tested": "Within-session 30m-to-60m re-aggregation from observed_bars.parquet strictly conserves 01c active 60m bars (107,685 unique (symbol, close_ts) keys, 0 duplicates, 0 unexplained diffs) across 331 main segments while isolating odd session/segment tail buckets.",
+      "construction": "Independently group observed_bars.parquet by (symbol, contract, segment_id) and within-session bar pairs without importing src/, re-aggregate 30m OHLC to 60m (open=first, high=max, low=min, close=last, close_ts=second close_ts), isolate single-bar tail buckets at session/segment ends, and reconcile active 2016-2023 (symbol, close_ts) keys and counts against 01c 107,685 active bars, 331 main segments, and active 30m<->60m bridge.",
+      "expected_outcome": "Exact 331 main segments; exactly 107,685 unique re-aggregated active 60m (symbol, close_ts) keys with 0 duplicates and 0 unexplained OHLC/timestamp diffs vs 01c; every unpaired 30m bar attributed to a valid within-session/segment tail bucket; exact 30m<->60m bridge conservation.",
+      "falsification_criterion": "Any duplicate (symbol, close_ts) key, active key count != 107,685, main segment count != 331, any cross-session or cross-contract merge into a 60m bar, any unexplained diff vs 01c, or broken 30m<->60m bridge conservation triggers REDTEAM_FAIL."
+    },
+    {
+      "id": "CE_R1_02_11MA_CRITICAL_BOUNDARIES_AND_WARMUP",
+      "hypothesis_tested": "Complete 11 arithmetic MAs (MA3,5,10,20,35,50,60,120,168,300,600) obey exact causal own-contract streak recursion at critical boundaries N, N+31, N+32, N+33, enforce <2016-01-01 own_pre_main warmup isolation, prevent MA300-solo substitution for MA300+MA600 dual-line, and flag <60% coverage layers as HOLD.",
+      "construction": "Independently compute causal valid-bar streak counts on observed_bars.parquet resetting strictly on contract/segment breaks, permitting <1451606400 own_pre_main bars solely for causal warmup while verifying zero decision_base rows outside [1451606400, 1704067200). Evaluate N-1/N/N+31/N+32/N+33 readiness for all 11 MAs, check MA300-solo vs MA300+MA600 separation, verify <60% HOLD flags, and reconcile PRIMARY vs SENSITIVITY 2016 counts, ma_availability.parquet, and relay_events.parquet.",
+      "expected_outcome": "Zero decision_base rows with close_ts < 1451606400 or >= 1704067200; 100% exact readiness match at N, N+31, N+32, N+33 across all 11 MAs; zero MA300-solo misclassifications as dual-line MA300+MA600; exact match on <60% HOLD flags, relay_events counts, and PRIMARY vs SENSITIVITY 2016 reconciliation.",
+      "falsification_criterion": "Any decision_base bar outside [1451606400, 1704067200), any off-by-one readiness discrepancy at N/N+31/N+32/N+33, any MA300-solo substitution into MA300+MA600, any cross-contract/index warmup borrowing, or mismatch in HOLD flags or relay counts triggers REDTEAM_FAIL."
+    },
+    {
+      "id": "CE_R1_03_ME_DEAD_WATER_AND_SCALE_ISOLATION",
+      "hypothesis_tested": "ME dual-scale metrics (k=5, B=80, r>=2, 0..2 narrow >=0.90, net_disp <= 4 tick, ME_bg >= 0.60, median_ratio <= 0.50) isolate 2-tick zero-displacement dead water, separate ATR14_safe (a=2, b=0.25) from raw Cost/ATR14 and raw ATR60, defer 100% of me_pullback_quiet to Step 1B, and keep src/ free of L-Stage2/wave/impulse/pullback-start definitions.",
+      "construction": "Independently recompute r=(H-L)/tick, local window k=5 [t-4,t], background window B=80 [t-84,t-5], ME_local, ME_bg, 0..2 tick share, net displacement in ticks, median amplitude ratio, raw ATR14, ATR14_safe floor max(2*tick, 0.25*prelock_ATR14), raw Cost/ATR14, and raw ATR60 from observed_bars.parquet and compare against me_raw_metrics.parquet and me_state_evidence.parquet; test 2-tick zero-disp dead-water behavior; assert 100% of rows have me_pullback_quiet == 'UNKNOWN_DEFERRED_TO_STEP_1B'; run AST audit over src/ for prohibited wave/impulse/pullback-start/L-Stage2 definitions.",
+      "expected_outcome": "Exact match on ME dual-scale metrics, ATR14_safe floor hits, raw Cost/ATR14 (strictly raw ATR14), and raw ATR60; 2-tick zero-disp windows classified as dormant dead water rather than active; 100% of rows set me_pullback_quiet == 'UNKNOWN_DEFERRED_TO_STEP_1B'; AST audit finds zero L-Stage2/wave/impulse/pullback-start formulas in src/.",
+      "falsification_criterion": "Any contamination of raw Cost/ATR14 or ATR60 by ATR14_safe, any row with me_pullback_quiet != 'UNKNOWN_DEFERRED_TO_STEP_1B', any formula mismatch in ME dual-scale metrics or 2-tick dead-water classification, or any AST hit for L-Stage2/wave/impulse/pullback-start logic in src/ triggers REDTEAM_FAIL."
+    },
+    {
+      "id": "CE_R1_04_DUAL_CALENDAR_SYNC_BLOCKS",
+      "hypothesis_tested": "Dual-calendar sync time blocks across 3/5/10/20/30 windows for natural days and trading days plus sync_30d_compat accurately preserve G, G-1, N_concentration, and mandatory disclaimer tags without leaking into bar eligibility or signal features.",
+      "construction": "Independently reconstruct block identifiers for windows {3, 5, 10, 20, 30} on natural-day and trading-day calendars plus sync_30d_compat directly from decision_base.parquet timestamps/trading-day keys; recompute G, G-1, block size distributions, N_concentration, and disclaimer tags and reconcile against time_block_skeleton.parquet and evidence/summary.json.",
+      "expected_outcome": "Exact match of G, G-1, N_concentration, block membership counts, and disclaimer tags across all 11 sync-block definitions (5 natural, 5 trading, 1 sync_30d_compat).",
+      "falsification_criterion": "Any mismatch in G, G-1, N_concentration, block assignment counts, or missing disclaimer tag across time_block_skeleton.parquet and evidence/summary.json triggers REDTEAM_FAIL."
+    },
+    {
+      "id": "CE_R1_05_INDEX_ONLY_MATURITY_ZERO_PRICE",
+      "hypothesis_tested": "H4/H8/H16/H32 (+4) maturity bounds are derived strictly from bar indices, timestamps, segment/contract continuity, and fold boundaries with zero access to OHLC/price/ATR/MA/ME/outcome data, and short horizons are never retroactively pruned due to H32 incompleteness.",
+      "construction": "Drop all price/OHLC columns from observed_bars.parquet before independently recomputing H4/H8/H16/H32 and +4 buffer maturity flags and fold isolation; compare row-for-row against maturity parquet and evidence/summary.json; run Python AST audit on src/maturity_index.py to verify zero references to price, OHLC, ATR, MA, ME, return, MFE, MAE, or outcome fields.",
+      "expected_outcome": "100% row-for-row and summary match for H4/H8/H16/H32 (+4) maturity flags and counts; monotonic short-window preservation (H32 <= H16 <= H8 <= H4); zero price/indicator/outcome variable accesses in src/maturity_index.py AST.",
+      "falsification_criterion": "Any discrepancy in H4/H8/H16/H32 (+4) maturity counts, any non-monotonic truncation of short horizons by H32, or any AST evidence that src/maturity_index.py touches price/OHLC/ATR/MA/ME/outcome data triggers REDTEAM_FAIL."
+    },
+    {
+      "id": "CE_R1_06_PARQUET_AND_LEDGER_INTEGRITY",
+      "hypothesis_tested": "All 10 private parquet tables reconcile exactly on row counts, key uniqueness, null counts, physical_file_sha256, and logical canonical_sha256 against evidence/audit.json and evidence/summary.json, while maintaining real_y=0, scientific_tickets=0, strategy_candidates=0, and immutable 345-line evolution_ledger.jsonl.",
+      "construction": "Independently read all 10 tables in private_local/tables/*.parquet, verify row/key/null reconciliation against audit.json and summary.json, recompute physical_file_sha256 and deterministic logical canonical_sha256 on at least decision_base.parquet, contract_segments.parquet, and observed_bars.parquet, and check runs/evolution_ledger.jsonl line count (345) and frozen SHA-256.",
+      "expected_outcome": "Exact 10/10 table reconciliation on rows, keys, nulls, physical_file_sha256, and canonical_sha256; real_y=0, scientific_tickets=0, strategy_candidates=0; evolution_ledger.jsonl unchanged at 345 lines with frozen SHA-256.",
+      "falsification_criterion": "Any hash mismatch (physical or logical canonical_sha256), any row/key/null discrepancy across the 10 tables, any non-zero real_y/scientific_tickets/strategy_candidates, or any ledger tampering triggers REDTEAM_FAIL."
+    }
+  ],
+  "prior_seal_payload_sha256": "f9095240439df354631869c03776da204812b9e4ba56005a8d88b6f43f5f01d5",
+  "first_opened_utc": "2026-12-20T18:59:43.681144Z",
+  "final_verdict": "REDTEAM_PASS"
+}

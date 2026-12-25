@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-20T12:35:38.647715+00:00",
+  "record": {
+    "commit": "6a360726b33ec302f9646d757896b2e456adfd81",
+    "components": [
+      "cal_v2_tool@6a360726",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "CAL-REV1.v1": "基于 v1 (3a002529) 修复 4 项阻断缺陷",
+      "P55": "继承 CP-5 封板基线 8d65cf6a"
+    },
+    "evidence": {
+      "work/evo_cal_rev1_v2/ARTIFACT_MANIFEST.json": "b57e93ff5f144a6a046447087d072a3a9c611014a7a9b361004c988651c75f55",
+      "work/evo_cal_rev1_v2/DELIVERY.json": "693c7bf66f07c52eccfbaac1d48314a2da823fdacea2b909f654d5fa2e2ba788",
+      "work/evo_cal_rev1_v2/INDEPENDENT_REVIEW_LOCAL.md": "1ff31207af6f961d37782d94c3eee330402ea22cc137f71fd0f210bad22dc0a4",
+      "work/evo_cal_rev1_v2/REDTEAM_PRIOR_SEAL.json": "b0ae68f713461ef831efd2098734dc2b36b6d560354d7fe3287948990244fafe",
+      "work/evo_cal_rev1_v2/REPORT.md": "2403ef346606020e83b37776f5503b315c74c5e7ac59953d6eb3e9c9ead794ca",
+      "work/evo_cal_rev1_v2/SCOPE.json": "c0692349b081c611cfd3ec361ffece2dc399254d97424e33e9a1e6489cf94750",
+      "work/evo_cal_rev1_v2/commands.txt": "503dbc21596836f4ca5095a9b1b4a87b8b416cab8708776e7e5ef6b2ff34d925",
+      "work/evo_cal_rev1_v2/contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+      "work/evo_cal_rev1_v2/contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_cal_rev1_v2/evidence/audit.json": "64c10d9eabede8f01ba294b1fe9990bd77948be62aa278bc05417a42080b34e9",
+      "work/evo_cal_rev1_v2/evidence/checks.json": "c5672ea3beffb02564e9bf2d46d7a292fd32840ff1968ebd7ae16fba0adc2d61",
+      "work/evo_cal_rev1_v2/evidence/summary.json": "e95d853caff084991b9bf4d2e28de5d485cbf9b5808a65eb3e05795341f72e9d"
+    },
+    "id": "CAL-REV1.v2",
+    "rationale": "在 CAL-REV1.v1 基础上完成 4 项阻断修复 (RT-R1-CE-01..07 本地通过)，但云端复验指出 receipt 规范化哈希等 5 项云端/Codex 阻断 (BLK-CAL-CLOUD-01..05)，随后由 CAL-REV1.v3 (R2) 修复并正式通过。",
+    "reasons": [
+      "IMPLEMENTATION_ERROR"
+    ],
+    "replay": {
+      "alternatives": "云端复验发现 receipt 规范化哈希问题后转入 CAL-REV1.v3 (R2)",
+      "authorization": "LC5-EVO-D1.2.1 双合同 + ZPJ 书面 Option-1 重锚批准 (见 DELIVERY.json)",
+      "code_version": "6a360726b33ec302f9646d757896b2e456adfd81 (后于 03ccc056 剥离私有本地文件; 父提交 30dd85d2)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test (完整命令见 commands.txt)",
+      "data_cutoff": "N/A_SYNTHETIC_ONLY (实际父提交 30dd85d2)",
+      "data_version": "NA (纯 S 域合成工具卡, 0 真实行情读取)",
+      "dependencies_lock": "NA (Python 3.9.6 纯标准库, 0 第三方依赖)",
+      "environment": "macOS Darwin arm64; Python 3.9.6 (/usr/bin/python3 -I -B, 见 SCOPE.json & PROTOCOL.json)",
+      "model_versions": "tool=cal_rev1_r1_v2; executor_llm=UNKNOWN",
+      "parameters": "RT-R1-CE-01..07、双目录沙箱重放 (见 SCOPE.json & REPORT.md)",
+      "seeds": "seed_disjointness_all_ok=true (见 evidence/checks.json)"
+    },
+    "review": "本地红队 PASS_LOCAL_REDTEAM (经 ZPJ 书面 Option-1 重锚至 30dd85d2), 云端复验驳回并进入 R2; 本地协议文件 11 项受 .gitignore 仅存本机。",
+    "science": "SYNTHETIC_TOOL_ONLY_0_SCIENCE_VOTES",
+    "scope": "LC5-EVO-D1.2.1 / CAL-REV1-R1 4 项阻断返修版合成校准工具 (已被 R2 替代)",
+    "verdict": "SUPERSEDED"
+  },
+  "sha256": "3bef6ce3d8037be75b077e0cb563a7533e70fde0e71fb990a9b082c1d2e19aa1",
+  "version": 1
+}

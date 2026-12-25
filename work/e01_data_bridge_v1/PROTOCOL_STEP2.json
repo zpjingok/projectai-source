@@ -1,0 +1,190 @@
+{
+  "protocol_version": "E01_STEP2_LC5_RC2_v1.0",
+  "work_order_id": "E01",
+  "authorized_steps": [
+    "STEP_1",
+    "STEP_2"
+  ],
+  "active_step": "STEP_2",
+  "unapproved_steps": [
+    "STEP_3"
+  ],
+  "design_version": "LC5-RC2",
+  "design_doc": "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2.md",
+  "work_order_doc": "handoff/lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md",
+  "work_order_doc_sha256": "6456f73c79dd93e77ebccb4a02fe523f40e961ea8604473b9a3a8a0f6a2812dd",
+  "review_doc": "handoff/lifecycle_to_batch5_20261216/E01_GEMINI.md",
+  "review_doc_sha256": "a169b65f16974c8578283b3c88a2aefbf3ecb88b88cd1e8262177b380296861f",
+  "step1_acceptance": {
+    "verdict": "ACCEPT_E01_STEP1_PLAN",
+    "review_branch": "ag/e01-step1-data-bridge-review",
+    "step1_commit": "f7c0b5457bf23f87caa6c888359bd053461b6db2",
+    "step1_zip_sha256": "5c1b7bb956d8f21799b4ab9ba682550207fc0b80b618a23df62239f27f2bc090",
+    "step1_files_preserved_untouched": true
+  },
+  "parent_acceptance": {
+    "work_order": "E00",
+    "verdict": "INTERFACE_PASS / CALIBRATION_NOT_RUN / ACCEPTED(E00_S_ENGINEERING_ONLY)",
+    "review_branch": "ag/e00-dual-route-sandbox-review",
+    "e00_commit": "fa3750341a8508a51f09ceaf10db0d74fcc85825",
+    "draft_review_commit": "141efba11eb07362c140b05e16af57d11c9761b8",
+    "e00_zip_sha256": "e71ebb627637593a1d53890cc6412efba098e8030f497fe70553c1b839c6fa77"
+  },
+  "baseline_code": {
+    "git_branch": "codex/stop-r2p1-closure-archive",
+    "git_commit": "3d64a8eccf6dbdfad169c245aec92fabe2cb5b93",
+    "ledger_readonly_prefix_lines": 317,
+    "ledger_readonly_max_trial": 408,
+    "ledger_readonly_prefix_sha256": "ce12cc2e1a53a0119f61d2c5b5e6afa1f60b939db8579c73586cff5e81659563"
+  },
+  "authorization": {
+    "issuer": "ZPJ",
+    "issued_date": "2026-12-16",
+    "executor": "Antigravity",
+    "independent_reviewer": "Gemini",
+    "writable_root": "work/e01_data_bridge_v1",
+    "plan_a_authorized_cohort_only": "Cohort_W2_A2_SB1_MainTF",
+    "plan_a_deferred_cohorts_step3": [
+      "Cohort_W2_A1_SB1_ShortTF",
+      "Cohort_W2_B2_Evo2A_MainTF",
+      "d1"
+    ],
+    "plan_b_c_authorized_symbol_only": "CZCE.OI",
+    "plan_b_c_authorized_timeframe_only": "60m",
+    "plan_b_c_authorized_segments_max": 1,
+    "stop_after_step2": true
+  },
+  "gemini_step2_guardrails": {
+    "guardrail_1_obs01b_exact_atr60_rational": "Pass exact Fraction(sum_tr_60_ticks, 60) * tick_fraction directly; forbid float64 /60.0 pre-rounding conversion.",
+    "guardrail_2_zip_lfh_and_whitelist_only": "Parse 30-byte ZIP Local File Header at zi.header_offset for local fname_len & extra_len, assert \\x93NUMPY magic, extract ONLY {R,S,W,T,K_phys}, 0 bytes read from I_*/M_*/B0 and 2024 feature rows.",
+    "guardrail_3_meta_min_col_projection": "Construct idx_D by projecting ONLY identity + timestamp columns intersected with table schema; NEVER project outcome columns (y_primary, net_advance_h32, forensic_class_strict) before filtering out >= 1704067200 rows."
+  },
+  "domain_contract": {
+    "allowed_domain": "D_STEP2_MINIMAL_PILOT_A2_PRECROP_AND_CZCE_OI_60M_SINGLE_SEGMENT",
+    "domestic_allowed_10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "step2_active_pilot_symbols": [
+      "CZCE.OI"
+    ],
+    "forbidden_transfer_5": [
+      "CFFEX.IM",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ],
+    "forbidden_gold_silver_2": [
+      "SHFE.au",
+      "SHFE.ag"
+    ],
+    "forbidden_npz_keys": [
+      "I_17",
+      "I_43",
+      "I_89",
+      "M_17",
+      "M_43",
+      "M_89"
+    ],
+    "allowed_npz_keys": [
+      "R",
+      "S",
+      "W",
+      "T",
+      "K_phys"
+    ],
+    "clock_name": "PROJECT_SHANGHAI_WALL_SEC",
+    "d_cutoff_shanghai_sec": 1704067200,
+    "d_cutoff_utc_sec": 1704038400,
+    "d_cutoff_utc_ns": 1704038400000000000,
+    "shanghai_utc_offset_sec": 28800,
+    "max_post_2023_rows_materialized": 0,
+    "max_im_bytes_read": 0,
+    "max_2024_feature_bytes_read": 0,
+    "d_only_cache_excluded_from_zip_and_git": true
+  },
+  "hard_constraints": {
+    "hc1_preload_physical_isolation": true,
+    "hc2_dual_prewarm_separation": [
+      "STRICT_SINGLE_CONTRACT_OWN_BARS",
+      "LEGACY_RATIO_ANCHORED_PREWARM"
+    ],
+    "hc3_obs01_rational_boundary_audit": {
+      "float64_tol": 1e-10,
+      "legacy_float32_tol": 1e-6,
+      "narrow_boundary_band": 1e-11,
+      "obs01b_exact_atr60_rational": true
+    },
+    "hc4_obs02_cross_arch_compare": {
+      "discrete_exact_match": true,
+      "continuous_atol": 1e-10,
+      "continuous_rtol": 1e-10
+    },
+    "hc5_fill_bridge_g0_separated": true,
+    "hc5_core_v1_allowed_safe_tests_12": [
+      "test_02_macro_to_micro_causal_alignment_and_240m_inference",
+      "test_03_mixed_timeframe_sorting_by_bar_close_timestamp",
+      "test_04_touch_ma_bounded_and_long_short_mirror",
+      "test_05_signed_dist_ma_opposite_signs",
+      "test_06_turn_sync_requires_all_four_elements",
+      "test_07_same_bar_breakeven_arm_and_intrabar_retrace",
+      "test_08_gap_stop_fills_at_open_price",
+      "test_10_branch_isolation_strict_min3_5ma_bounds",
+      "test_11_true_flip_same_bar_same_price_opposite_side",
+      "test_12_unbiased_random_baseline_shuffle_before_cooldown",
+      "test_13_self_check_a_no_stop_long_plus_short_zero",
+      "test_14_self_check_b_shuffled_increments_zero_mean"
+    ],
+    "hc5_core_v1_blocked_tests_5": [
+      "test_01_no_lookahead_truncation_invariance",
+      "test_09_per_symbol_real_tick_size_no_hardcoded_2",
+      "test_15_shared_account_cross_tf_dedup_and_max_total_r",
+      "test_16_live_monitor_trade_for_trade_parity",
+      "test_17_report_numbers_all_present_in_json_and_engine_parity"
+    ]
+  },
+  "budget_tier_m": {
+    "total_wall_clock_min_cap": 240,
+    "total_cpu_cores_cap": 4,
+    "total_cpu_core_hours_cap": 16.0,
+    "builder_wall_clock_min_cap": 192,
+    "builder_cpu_core_hours_cap": 12.8,
+    "reviewer_reserved_wall_clock_min": 48,
+    "reviewer_reserved_cpu_core_hours": 3.2,
+    "peak_ram_gib_cap": 8.0,
+    "temp_disk_gib_cap": 10.0,
+    "retained_bundle_gib_cap": 1.0,
+    "gpu_hours_cap": 0.0
+  },
+  "highest_allowed_verdict_step2": {
+    "engineering": "E01_PILOT_PASS",
+    "calibration": "CALIBRATION_NOT_RUN",
+    "fill_bridge_g0": "PARTIAL_12_OF_17_SYNTHETIC_DIAG_ONLY_NOT_SIGNED",
+    "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  "replay_nondeterministic_exclude_fields": [
+    "captured_at_utc",
+    "started_at_utc",
+    "ended_at_utc",
+    "wall_seconds",
+    "cpu_user_seconds",
+    "cpu_sys_seconds",
+    "cpu_total_seconds",
+    "peak_rss_bytes",
+    "peak_rss_mib",
+    "elapsed_ms",
+    "elapsed_seconds",
+    "host_platform",
+    "python_version",
+    "generated_at_utc"
+  ]
+}

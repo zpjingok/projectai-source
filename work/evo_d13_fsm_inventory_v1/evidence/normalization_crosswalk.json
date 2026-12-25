@@ -1,0 +1,92 @@
+{
+  "core_canonical_denominator": {
+    "authorized_adjacent_pairs": [
+      "3-5",
+      "5-10",
+      "10-20",
+      "20-35",
+      "35-50",
+      "50-60",
+      "60-120",
+      "120-168",
+      "168-300",
+      "300-600"
+    ],
+    "integer_sign_and_cross_rule": "All zero-cross, slope signs, acceleration signs, contribution numerators, and pair crosses use arbitrary-precision exact integer arithmetic.",
+    "ma_spectrum": [
+      3,
+      5,
+      10,
+      20,
+      35,
+      50,
+      60,
+      120,
+      168,
+      300,
+      600
+    ],
+    "primary_volatility_unit": "ATR60_raw = SMA(TR, 60) over exact integer OHLC (PRICE_SCALE=10000)",
+    "secondary_isolated_cost_unit": "ATR14_raw = SMA(TR, 14) (cost/ATR14 only; ATR14_safe strictly isolated to limit-lock floor)"
+  },
+  "legacy_dialects": [
+    {
+      "atr_definition": "Simple 60-bar mean of TR (ATR60_raw) and 14-bar mean of TR (ATR14_raw); gap_break resets streak",
+      "conversion_to_core": "Exact identity: v_n = V_n / n; V_n == velocity_pool30; G_{a,b} & O_{a,b} identical.",
+      "dialect_id": "BASE30_POOL30_EXACT_INT",
+      "gap_formula": "G_{a,b}(t) = s*(MA_a(t) - MA_b(t)) / ATR60_raw(t); O_{a,b}(t) = a * s * d(MA_a - MA_b) / ATR60_raw(t)",
+      "price_representation": "Exact int64 scaled by PRICE_SCALE=10000",
+      "representative_assets": [
+        "LEGACY.BASE30.EXACT_MATH",
+        "LEGACY.BASE30.ME_ENGINE",
+        "LEGACY.POOL30.L2_KINEMATICS"
+      ],
+      "velocity_formula": "V_n(t) = n * s * (MA_n(t) - MA_n(t-1)) / ATR60_raw(t) = s*(C_t - C_{t-n}) / ATR60_raw(t)"
+    },
+    {
+      "atr_definition": "Wilder recursive EMA-like ATR14 ((atr[i-1]*13 + tr[i])/14) with partial cumsum on bars 0..13",
+      "conversion_to_core": "Incompatible denominator (Wilder ATR14 vs SMA ATR60_raw) & scaling (sqrt(p) vs 1 and n). Approximate bridge: v_tilde ≈ sqrt(p) * v_n * (ATR60_raw / ATR14_wilder). Do NOT mix directly.",
+      "dialect_id": "MA_PRIMITIVES_WILDER_SQRT_P",
+      "gap_formula": "g = s*(MA_f - MA_m) / ATR14_wilder (or divided by intrinsic_lever_arm / sqrt((m-f)/5))",
+      "price_representation": "Float64 origin-shifted by p0 = C[0]",
+      "representative_assets": [
+        "LEGACY.REGIMES.MA_PRIMITIVES_KERNEL",
+        "LEGACY.FSM_01",
+        "LEGACY.FSM_02",
+        "LEGACY.FSM_05",
+        "LEGACY.FSM_07",
+        "LEGACY.FSM_12"
+      ],
+      "velocity_formula": "v_p = dMA_p / max(ATR14_wilder, 1e-12); v_tilde = sqrt(p) * v_p; v_bar = SMA_{k_sm}(v_tilde)"
+    },
+    {
+      "atr_definition": "Simple rolling mean ATR14 (primary) and ATR60 (f17 only), with partial-window warmup mean(x[:i+1]) and nanmedian fallback",
+      "conversion_to_core": "Replace MA250 with 300/600 crosswalk and replace partial warmup with explicit UNKNOWN_* when building H20 adapter.",
+      "dialect_id": "WIDE_CONTEXT_84D_PARTIAL_WARMUP",
+      "gap_formula": "s*(MA_a - MA_b) / ATR14[t] over legacy spectrum including MA250 (missing MA300/600)",
+      "price_representation": "Float64 origin-shifted by c0 = C[0]",
+      "representative_assets": [
+        "LEGACY.SELF_LEARNER.WIDE_CONTEXT_84D"
+      ],
+      "velocity_formula": "sqrt(p) * (MA_p[k] - MA_p[k-h]) / (h * ATR14[t])"
+    },
+    {
+      "atr_definition": "Simple 14-bar rolling mean of TR (with gap reset only in kline_primitives)",
+      "conversion_to_core": "Migrate denominators to ATR60_raw via CORE.MA_KINEMATICS / CORE.MA_RELATION.",
+      "dialect_id": "LOCAL_SIMPLE_ATR14_DUPLICATES",
+      "gap_formula": "s*(MA_a - MA_b) / ATR14_sma",
+      "price_representation": "Float64 origin-shifted by p0 = C[0]",
+      "representative_assets": [
+        "LEGACY.FSM_08",
+        "LEGACY.FSM_11",
+        "LEGACY.REGIMES.TWIN_MA_FLOOR",
+        "LEGACY.EXITS.MA5_UNIFIED_EXHAUST_FSM",
+        "LEGACY.EXITS.PARABOLIC_DANGER_K"
+      ],
+      "velocity_formula": "1-bar or 3-bar dMA / ATR14_sma"
+    }
+  ],
+  "schema_version": "D13_FSM_INVENTORY_NORM_CROSSWALK_V1",
+  "version": "V1.1",
+  "work_order": "D13-FSM-INVENTORY-01"
+}

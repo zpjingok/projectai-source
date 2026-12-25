@@ -1,6 +1,46 @@
+**2026-12-20 · [LC5 D1.3 设计稿](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_3.md)**　[评议纪要](../shotcut/conversations/2026-12-20_lc5_d1_3_design.md) · 五周期平权、11 线接力、ME 四态与单向成交约束、Stage2 首题及分块校准。`GOV-D13-DESIGN-01` 云端 `DESIGN_REVIEW_PASS`，§11 拆分 1A 公共底座与 1B 候选。W23-P2 继续封锁，`DESIGN_ONLY / NOT_ISSUED / NEXT_NONE`。
+
+**LC5-EVO-D1.2.1 / CAL-REV1 封板**　[work/evo_cal_rev1_v3/](../work/evo_cal_rev1_v3/) · `af9fe598dd0a12981cbe676f371bca7131bb6cab` · `CAL-REV1-R2_REVIEW.zip` SHA-256 `b27e04a4c428ea7b0c828fe7b7858713e9ae9d596f2f8ebf6a5300ff71aef550`。本地零上下文红队与云端 Gemini 真实 Linux `/tmp` 双目录独验通过，`ACCEPTED(CAL-REV1-R2)`。仅合成校准工具层有效，下游科学卡未获批准。状态 `NEXT_NONE`。
+
+CAL 前序索引　[RC2.1](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变D1.2](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md) · [D-88关口](../work/LC5_EVO_CHECKPOINT_GATE.md) · [D1.2.1设计收口](lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md) · [E01](../shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md) · [E02](../shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md) · [E03](../shotcut/conversations/2026-12-17_e03_world_first_passage_closure_archive.md) · [EV00](lifecycle_to_batch5_20261216/EV00_CLOSE.md)
+
 **2026-12-19 · LC5 蓝图补充**　[ME v1 动态市场交易资格](lifecycle_to_batch5_20261216/MARKET_ELIGIBILITY_V1.md) · [决定、Gemini 会审与签单检查表](../shotcut/conversations/2026-12-19_market_eligibility.md)。设计已纳入，未签发。
 
-2026-12-13：[Foundation r3 amendment及Muse复验提示词](kaggle_foundation_r3/README.md)；Holm主修复完成，max-T经验6%条件未满足，待独立复验。
+**2026-12-19 · LC5-EVO-D1.2.1 设计收口，未签发**　[局部修订](lifecycle_to_batch5_20261216/D1_2_1_CLOSE.md) · [Antigravity 分单及首单模板](lifecycle_to_batch5_20261216/D1_2_1_ANTIGRAVITY.md) · [Gemini 同步与完工复验](lifecycle_to_batch5_20261216/D1_2_1_GEMINI.md) · [给 Gemini 的单文件快照](archive/20261219-0457_lc5_evo_d1_2_1/GEMINI_SYNC_PACKET.md)。W20 仅盘点首次缩口。H20、W23 和校准各自签发。旧 CP-5 会审要求已处理，以下条目为历史。
+
+**2026-12-19 · CP-5 后续修订**　[云端 Gemini 会审委托与证据单文件](lifecycle_to_batch5_20261216/CP5_GEMINI_REVISION_REVIEW.md) · 仅供 ZPJ 转交，未签发。
+
+**2026-12-17 · EV00（`LC5-EVO-D1.2 / 01a_rev2`）纯合成接口终验封板（`CLOSED / ACCEPT_INTERFACE_ONLY`）、`D-86` 代决扩围至 `D1.2` 与 `01b / EV01` 单品种盲检草案**　[EV00 封板归档](../shotcut/conversations/2026-12-17_ev00_01a_rev2_closure_archive.md) · [EV00 封板卡](lifecycle_to_batch5_20261216/EV00_CLOSE.md) · [只读 01a_rev2 报告](../work/evo_ev00_sandbox_v2/evidence/REPORT.md) · [现行决定 D-86](../knowledge/DECISIONS_ACTIVE.md) · [01b 施工令草案](lifecycle_to_batch5_20261216/EV01_01B_ANTIGRAVITY.md) · [01b 独立验收单草案](lifecycle_to_batch5_20261216/EV01_01B_GEMINI.md)。云端 Gemini 独立双次重放签收 `ACCEPT_INTERFACE_ONLY`（`codex/stop-r2p1-closure-archive @ 161900c5`，`EV00_01A_REV2_REVIEW.zip` SHA-256 `5f011649...`；`51/51` ID、`265/265` 子项、`16/16` 三视图、`40/40` 接线且 `26/40` 惩罚翻列、`10/10` 接线变异、`12/12` `N=2000` Wilson 判界及 `REV2-CE-01..07` 全部通过；`runs/evolution_ledger.jsonl` 保持 `319` 行只读不变，`ADV-EV30-01` 转入 `EV30+`）；包 `01`（`M`：`240 min / 16 核时`）扣 `01a`（`32.52 min / <=0.835 核时`）后余 `207.48 min / >=15.165 核时`；ZPJ 明文扩围 **`D-86`** 授权云端 Gemini 后续代表 ZPJ 在 `< 2024` `S/D` 域纯 CPU 范围内决定并直接签发 `LC5-EVO-D1.2` 分步工单；`01b / EV01`（`CZCE.OI 60m` `< 1704067200` 零结局前缀盲检）纯文档草案已备妥，待云端 Gemini 会审并代决勾选签发（本轮 `0` 读取 `D` 域行情）。
+
+**2026-12-17 · E03（路径 1A · `WORLD_CLOSE` 四态首达与联合非劣效终审）整单终验封板（`CLOSED / ACCEPT_E03_COMPLETE / STOP_CONFIG`）、`E04` 暂缓搁置**　[E03 封板归档](../shotcut/conversations/2026-12-17_e03_world_first_passage_closure_archive.md) · [E03 封板卡](lifecycle_to_batch5_20261216/E03_CLOSE.md) · [只读 Step 3 报告](../work/e03_world_first_passage_v1/REPORT_STEP3.md)。云端 Gemini 终验签收 `ACCEPT_E03_COMPLETE`（`ag/e03-step3-unblind-closure-review @ 271e8a54`，`E03_STEP3_REVIEW.zip` SHA-256 `6461fc9e...`；`15 × N=2,000` 校准 `CALIBRATION_PASS`，`A2 30m` 主检 `WORLD_CLOSE 0t H32` `ΔAUC = -0.01423`、`1s UB = +0.00988 < +0.010`、`p_one = 0.8698`，Gate 4 早破 `+6.04pp` 与 Gate 5 `r_clip -0.2208 A` 双恶化，判 **`STOP_CONFIG`** 并固化 `KF-35`，正式关闭 `X20`）；`runs/evolution_ledger.jsonl` 严格只增 1 行至 `319` 行（前 `318` 行 `c979ba65...` 守恒，`trial_id = 410`）；窄池旧线 **`E04` 显式标为 `PARKED / DEFERRED_BY_ZPJ_ROADMAP_PIVOT`**（暂不拟稿、不开工）；`FILL_BRIDGE_G0` 持续未签收硬阻塞（禁开 `A31–A35 / V41`），永久继承 `INC-E01-S2-01`；下一步待 ZPJ 本人单独转发授权 S 域新主线 **`LC5-EVO-D1.2` `01a / EV00`**。
+
+**2026-12-17 · LC5-EVO-D1.2 设计修订，工单内逐步推进**　[总册 §8.4](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md) · [Gemini 对 D1.1 的差异复验原文](lifecycle_to_batch5_20261216/GEMINI_EVO_D1_1_REPORT.md) · [给 Antigravity 的 01a 草案](lifecycle_to_batch5_20261216/EV00_ANTIGRAVITY.md) · [当前 Gemini 单文件验收包](archive/20261217-0505_lc5_evo_d1_2_workflow/GEMINI_EV00_PACKET.md) · [本地复验指令](lifecycle_to_batch5_20261216/EV00_GEMINI.md) · [纪要](../shotcut/conversations/2026-12-17_lc5_evo_d1_2.md)。已签范围内的小步由独立核验放行，无须每步云端签字或 ZPJ 转发。01a 现有草案仅授权 S 域合成，未扩至 01b。E03 与成交桥状态未改。
+
+**2026-12-17 · LC5-EVO-D1.1 含 §10 合并设计待签，未施工**　[给 Gemini 的单文件差异复验包](archive/20261217-0410_lc5_evo_d1_1/GEMINI_PACKET_D1_1.md) · [总册与工单](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_1.md) · [首轮会审原文](lifecycle_to_batch5_20261216/GEMINI_EVO_D1_REPORT.md) · [复验指令](lifecycle_to_batch5_20261216/GEMINI_EVOLUTION_REVIEW_D1_1.md) · [纪要](../shotcut/conversations/2026-12-17_lc5_evo_d1_1.md)。24 个问题归入 8+4 个包与 6 项父单挂接。新增局部均线、长短尺度冲突、15m 择时和同风险胜率与效率验收。首步仅提议 01a 合成验收，E03、成交桥及所有签发状态不变。
+
+**2026-12-17 · E02（路径 1A · ATR60 慢尺度分母归因）整单终验封板、D-86 委托 Gemini 代决机制与 E03（四态首达路径先后验真）草案**　[E02 封板归档](../shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md) · [只读 Step 3 报告](../work/e02_atr60_denom_v1/REPORT_STEP3.md) · [现行决定 D-86](../knowledge/DECISIONS_ACTIVE.md) · [E03 施工令草案](lifecycle_to_batch5_20261216/E03_ANTIGRAVITY.md) · [E03 独立验收单草案](lifecycle_to_batch5_20261216/E03_GEMINI.md)。云端 Gemini 终验签收 `ACCEPT_E02_COMPLETE`（`ag/e02-step3-unblind-closure-review @ 04f6061d`，`E02_STEP3_REVIEW.zip` SHA-256 `239e4653...`；`N=2,000` 条件零校准 `CALIBRATION_PASS`，`A2 30m` 主检 `Train Y60 -> Eval Y60` `ΔAUC = -0.00472`、`p_one = 0.6866`、右尾 Top 10% 大波召回损 `-9.76pp / -12.72pp`，按 `S2-G1` `294 波/年` 契约记统计 `HOLD_UNDERPOWERED_AT_1DELTA_294W` 并固化 `KF-34` 排除直入 `X20`）；`runs/evolution_ledger.jsonl` 严格只增 1 行至 `318` 行（前 `317` 行 `ce12cc2e...` 守恒，`trial_id = 409`）；`FILL_BRIDGE_G0` 持续未签收硬阻塞（禁开 `A31–A35 / V41`），永久继承 `INC-E01-S2-01`；ZPJ 正式立规 **`D-86`** 委托云端 Gemini 在 `< 2024` D 域 `LC5-RC2.1` 内直接代为裁决并签发分步/下一单开工令（转发即生效，`>= 2024` 锁区/实盘/删档仍保留 ZPJ 本人确认）；`E03` 纯文档草案待云端 Gemini 会审并代决签发 `Step 1`。
+
+**2026-12-16 · LC5-EVO-D1 设计会审草案，未签发**　[给 Gemini 的单文件会审包](archive/20261216-2313_lc5_evo_d1/GEMINI_PACKET_D1.md) · [24 张增量单](lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1.md) · [会审指令](lifecycle_to_batch5_20261216/GEMINI_EVOLUTION_REVIEW_D1.md) · [交接记录](../shotcut/conversations/2026-12-16_lc5_evo_d1.md)。原 RC2.1 的 37 单保持。E02 已由 Gemini 终验签收 `ACCEPT_E02_COMPLETE`（`04f6061d`）并封板归档。未授权增量工程、调序或解锁成交桥。
+
+**2026-12-16 · E01 全量 D 域数据桥终验封板与 E02（路径 1A）草案**　[E01 封板归档](../shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md) · [只读 Step 3 报告](../work/e01_data_bridge_v1/REPORT_STEP3.md) · [E02 施工令草案](lifecycle_to_batch5_20261216/E02_ANTIGRAVITY.md) · [E02 独立验收单草案](lifecycle_to_batch5_20261216/E02_GEMINI.md)。Gemini 终验签收 `ACCEPT_E01_DATA_BRIDGE`（`ag/e01-step3-closure-review @ 127101bd`，`E01_REVIEW.zip` SHA-256 `30070669...`；`105,690/105,690` `sha16`、`0.0` `float64` 误差、`OBS-01b` 捕获 `109` 笔真实边界翻转）；`FILL_BRIDGE_G0` 维持未签收（禁开 `A31–A35 / V41`），永久保留 `INC-E01-S2-01` 台账脚注；ZPJ 拍板 `E02-G1` 采用路径 1A（只读复用 `d_only_cache`、18 个 `<60%` `HOLD` 槽位禁插值填零），`E02` 草案待 Gemini 审查，尚未签发施工。
+
+**2026-12-16 · 形态锚前置补充约定 Rev.1.1（`H20` 有条件几何豁免与盲 `Y` 三层自动分桶）**　[补充约定 Rev.1.1](lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [备案纪要](../shotcut/conversations/2026-12-16_pattern_anchor_pregate_rev1_1.md) · [原 v1](lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE.md)。D 域统计池锁定 `< 2024-01-01`，`A24`（`2024`）保持 100% 零触碰纯盲区；备案未来 `H20` 仅提取 `<2024` 与 `2025–2026` `<=t` 无量纲纯几何模板（物理跳过 `2024`、剥离 `>t` 结局、登记 `EXPOSURE_H20_ANCHOR_WINDOWS.json` 远期挖除）及环境/结构/触发三层盲 `Y` 自动分桶规则（本轮 0 读取 `strategy-research-v2/`）。
+
+**2026-12-16 · 形态类工单通用前置补充约定（v1）**　[样本锚自动对质规范](lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE.md) · [纪要](../shotcut/conversations/2026-12-16_pattern_anchor_pregate_addendum.md)。`H20–H21`、`W21–W26` 跑未来结局 `Y` 与 `G1–G5` 前必过 `<= t` 机器自动锚对质（零人工翻图找 Bug）；看 `Y` 后几何收紧全额记账且上限 ≤2 次；仅用 `< 2024-01-01` 折内冻结锚。不影响 E00 与 E01。
+
+**2026-12-16 · E00（WO-00 Rev.2）工程签收封板与 E01 草案**　[封板归档](../shotcut/conversations/2026-12-16_e00_engineering_closure_archive.md) · [只读沙盒报告](../work/dual_route_sandbox_v1/REPORT.md) · [E01 施工令草案](lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md) · [E01 独立验收单草案](lifecycle_to_batch5_20261216/E01_GEMINI.md)。Gemini 跨平台 `FULL_REPLAY` 通过（`ACCEPT_E00_ENGINEERING`），ZPJ 签收 `INTERFACE_PASS / CALIBRATION_NOT_RUN / ACCEPTED(E00_S_ENGINEERING_ONLY)`（`ag/e00-dual-route-sandbox-review @ fa375034`，`E00_REVIEW.zip` SHA-256 `e71ebb62...`）；`OBS-01/OBS-02` 转入 E01 固化；E01 草案待审未签发，零 D 域读取。
+
+**2026-12-16 · LC5-RC2.1 当前整合设计**　[施工蓝图](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [W22 目标与验收](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md#w22) · [局部变更](../shotcut/conversations/2026-12-16_w22_shape_requirements.md)。T 原题、M 路径反解、S 形态寿命分别签收。E01 条款与 RC2 一致。
+
+**2026-12-16 · LC5-RC2 冻结基线与 E00 签发依据**　[冻结蓝图](lifecycle_to_batch5_20261216/BLUEPRINT_RC2.md) · [收口决定与复算](lifecycle_to_batch5_20261216/RC2_DECISIONS.md) · [Gemini 原始复函](lifecycle_to_batch5_20261216/GEMINI_RC1_REPORT.md) · [Antigravity E00 施工令](lifecycle_to_batch5_20261216/E00_ANTIGRAVITY.md) · [Gemini E00 验收单](lifecycle_to_batch5_20261216/E00_GEMINI.md) · [交接纪要](../shotcut/conversations/2026-12-16_lc5_rc2_decisions.md)。E00 已工程签收封板，E01 草案待审未签发。
+
+**2026-12-16 · 当前到 Batch 5 全案设计 LC5-RC1**　[施工蓝图与 37 单依赖表](lifecycle_to_batch5_20261216/BLUEPRINT.md) · [Gemini 独立交叉会审指令](lifecycle_to_batch5_20261216/GEMINI_REVIEW.md) · [交接纪要](../shotcut/conversations/2026-12-16_lifecycle_blueprint.md) · [变更前 NOW 快照](archive/20261216-0147_lifecycle_review/NOW.md)。历史稿已由 Gemini 会审，后续按 RC2 执行。
+
+[Batch 1 续跑与阶段验收](kaggle_batch1_20261213/README.md)
+
+2026-12-13：[Kaggle管线smoke测速](kaggle_smoke_20261213/README.md)完成；审计真实FAIL保留，5457行工程耗时补齐，正式候选暂停等复验与预算。
+
+2026-12-13：[Foundation r3正式闭环](kaggle_foundation_r3/README.md)；独立复验确认Holm主修复PASS，max-T实现PASS，经验条件未满足但不阻塞主门禁；训练前待补5457行耗时，GPU继续暂停。
 
 2026-12-13：[Foundation v2 条件项修复与冻结协议](kaggle_foundation_v2/README.md)，v1复验CONDITIONAL PASS条件项已处理，等待v2独立复验。
 
@@ -119,3 +159,6 @@
 - 2026-11-17：[前向账本诊断与趋势量化几何完整答复归档](../claude_session_logs/forward_diagnostic_20261117_claude/conversation_archive.md)。含两次正式答复全文、公式及研究步骤；几何指标尚未回测验证。
 2026-11-20：虚拟持仓独立策略总览与默认详情收益率对齐主离场扣2跳；当前实现、测试和待验项见[研究台开发指南](../research-ui/CLAUDE.md)“账本收益率对齐”。
 
+
+
+**蓝图补充提案**　[自然行情结构与生命周期自主发现 L](lifecycle_to_batch5_20261216/LIFECYCLE_DISCOVERY_L.md) · 训练段回溯、相似反例及逐棒前向验证，仅设计讨论，未签发。

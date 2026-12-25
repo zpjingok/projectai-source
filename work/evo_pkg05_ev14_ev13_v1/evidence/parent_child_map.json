@@ -1,0 +1,206 @@
+{
+  "block_8_240m_straddling_fold": 35,
+  "block_8_240m_unique": 3880,
+  "checks": {
+    "atr60_pure_vs_numpy_max_rel_err": 4.135336666994879e-15,
+    "child_close_after_parent_close": 0,
+    "children_gt_4": 0,
+    "clock_edges_60m_ts_mismatch": 0,
+    "clock_edges_parent_close_mismatch": 0,
+    "clock_edges_rows_compared": 268460,
+    "clock_edges_unclosed_parent_intercepted": 219134,
+    "cross_contract_children": 0,
+    "mirror_fp_state_mismatch": 0,
+    "mirror_symmetry_max_abs_err": 8.881784197001252e-16,
+    "parent_child_ohlc_max_abs_err": 0.0,
+    "parent_child_ts_mismatch": 0,
+    "prefix_truncation_tamper_max_abs_err": 0.0,
+    "spot_checks": 10
+  },
+  "definition": "240m parent = 240 consecutive 1m rows from trading-session start (E01/01c/U20 session-bar algorithm); 60m child = 60-row bucket of the same session; children of parent k = 60m buckets 4k..4k+3 of the same session and SAME contract file; < 4 children only at session tails (never fabricated)",
+  "eligible_complete_4_children_total": 20538,
+  "eligible_parents_total": 31006,
+  "eligible_rows_total_both_sides": 62012,
+  "max_close_ts_lt_cutoff": true,
+  "max_close_ts_shanghai": 1703862000,
+  "per_symbol": {
+    "CZCE.OI": {
+      "children_60m_total": 22717,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 22717,
+      "eligible_child_count_hist": {
+        "1": 1,
+        "2": 896,
+        "3": 895,
+        "4": 1904
+      },
+      "eligible_complete_4_children": 1904,
+      "eligible_parents": 3696,
+      "parents_240m_total": 6939,
+      "rej_insufficient_atr60_warmup": 80,
+      "rej_outside_dominant_window": 0,
+      "segments": 25
+    },
+    "CZCE.SA": {
+      "children_60m_total": 10536,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 10536,
+      "eligible_child_count_hist": {
+        "2": 871,
+        "4": 957
+      },
+      "eligible_complete_4_children": 957,
+      "eligible_parents": 1828,
+      "parents_240m_total": 3454,
+      "rej_insufficient_atr60_warmup": 60,
+      "rej_outside_dominant_window": 0,
+      "segments": 13
+    },
+    "DCE.jm": {
+      "children_60m_total": 22631,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 22631,
+      "eligible_child_count_hist": {
+        "1": 1,
+        "2": 1063,
+        "3": 738,
+        "4": 1914
+      },
+      "eligible_complete_4_children": 1914,
+      "eligible_parents": 3716,
+      "parents_240m_total": 7001,
+      "rej_insufficient_atr60_warmup": 60,
+      "rej_outside_dominant_window": 0,
+      "segments": 25
+    },
+    "DCE.lh": {
+      "children_60m_total": 6196,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 6196,
+      "eligible_child_count_hist": {
+        "4": 646
+      },
+      "eligible_complete_4_children": 646,
+      "eligible_parents": 646,
+      "parents_240m_total": 1549,
+      "rej_insufficient_atr60_warmup": 77,
+      "rej_outside_dominant_window": 0,
+      "segments": 13
+    },
+    "DCE.p": {
+      "children_60m_total": 22537,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 22537,
+      "eligible_child_count_hist": {
+        "1": 1,
+        "2": 1063,
+        "3": 738,
+        "4": 1914
+      },
+      "eligible_complete_4_children": 1914,
+      "eligible_parents": 3716,
+      "parents_240m_total": 6975,
+      "rej_insufficient_atr60_warmup": 60,
+      "rej_outside_dominant_window": 0,
+      "segments": 25
+    },
+    "INE.sc": {
+      "children_60m_total": 54216,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 54216,
+      "eligible_child_count_hist": {
+        "2": 1283,
+        "4": 2652
+      },
+      "eligible_complete_4_children": 2652,
+      "eligible_parents": 3935,
+      "parents_240m_total": 16174,
+      "rej_insufficient_atr60_warmup": 58,
+      "rej_outside_dominant_window": 0,
+      "segments": 63
+    },
+    "SHFE.ni": {
+      "children_60m_total": 47471,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 47471,
+      "eligible_child_count_hist": {
+        "3": 1,
+        "4": 3715
+      },
+      "eligible_complete_4_children": 3715,
+      "eligible_parents": 3716,
+      "parents_240m_total": 11910,
+      "rej_insufficient_atr60_warmup": 60,
+      "rej_outside_dominant_window": 0,
+      "segments": 62
+    },
+    "SHFE.ru": {
+      "children_60m_total": 21180,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 21180,
+      "eligible_child_count_hist": {
+        "1": 1,
+        "2": 1801,
+        "4": 1914
+      },
+      "eligible_complete_4_children": 1914,
+      "eligible_parents": 3716,
+      "parents_240m_total": 6995,
+      "rej_insufficient_atr60_warmup": 60,
+      "rej_outside_dominant_window": 0,
+      "segments": 25
+    },
+    "SHFE.sn": {
+      "children_60m_total": 44808,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 44808,
+      "eligible_child_count_hist": {
+        "3": 1,
+        "4": 3715
+      },
+      "eligible_complete_4_children": 3715,
+      "eligible_parents": 3716,
+      "parents_240m_total": 11238,
+      "rej_insufficient_atr60_warmup": 60,
+      "rej_outside_dominant_window": 0,
+      "segments": 57
+    },
+    "SHFE.sp": {
+      "children_60m_total": 16168,
+      "clock_edges_parent_close_mismatch": 0,
+      "clock_edges_rows_compared": 16168,
+      "eligible_child_count_hist": {
+        "1": 1,
+        "2": 1113,
+        "4": 1207
+      },
+      "eligible_complete_4_children": 1207,
+      "eligible_parents": 2321,
+      "parents_240m_total": 5329,
+      "rej_insufficient_atr60_warmup": 60,
+      "rej_outside_dominant_window": 0,
+      "segments": 23
+    }
+  },
+  "per_year_complete_4_children": {
+    "2016": 1684,
+    "2017": 1940,
+    "2018": 2261,
+    "2019": 2652,
+    "2020": 2699,
+    "2021": 3068,
+    "2022": 3117,
+    "2023": 3117
+  },
+  "per_year_eligible_parents": {
+    "2016": 2506,
+    "2017": 2892,
+    "2018": 3369,
+    "2019": 4069,
+    "2020": 3919,
+    "2021": 4720,
+    "2022": 4762,
+    "2023": 4769
+  },
+  "schema_version": "PKG05_PARENT_CHILD_MAP_V1"
+}

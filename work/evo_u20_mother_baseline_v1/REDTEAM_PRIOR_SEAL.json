@@ -1,0 +1,127 @@
+{
+  "schema": "REDTEAM_PRIOR_SEAL/v1",
+  "auditor": "redteam-u20",
+  "work_order": "LC5-EVO-D1.2 / CP-3 / Container 3A / U20 mother baseline",
+  "sealed_utc": "2026-12-18T06:55:00Z",
+  "repo_head_at_seal": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+  "independence_statement": {
+    "read_before_seal": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md (sections 3.x, 4 EV00-03, 8.1-8.4)",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md (sections 03, 04, 06 U20, 12.3)"
+    ],
+    "not_read_before_seal": [
+      "builder logs/transcripts", "U20_SUMMARY.md", "REPORT.md", "U20_REVIEW.zip contents",
+      "evidence/*", "src/*", "tests/*", "PROTOCOL.json", "INPUT_MANIFEST.json", "any d_only_local content"
+    ],
+    "disclosure": "Before sealing, one `ls` of handoff/ and of the top level of work/evo_u20_mother_baseline_v1/ was run (file/dir NAMES only, no content, no sizes/hashes). Names seen: ARTIFACT_MANIFEST.json, ATTEMPT_LEDGER.jsonl, AUTHORIZATION.md, BUDGET.json, CHANGELOG.md, EXPOSURE.json, FOLD_PROOF.json, INCIDENT.md, INPUT_MANIFEST.json, NOT_APPLICABLE.md, PROTECTED_*.json, PROTOCOL.json, REPORT.md, U20_REVIEW.zip, U20_SUMMARY.md, commands.txt, d_only_local, evidence, src, tests. Noted: an INCIDENT.md exists (content unread; will be reviewed AFTER seal and any incident must be reconciled against ledger/attempt ledger). Also `git status` + `wc -l runs/evolution_ledger.jsonl` run: ledger currently 321 lines (consistent with 319 + 2)."
+  },
+  "contract_anchors_sha256": {
+    "EVOLUTION_ADDENDUM_D1_2.md_worktree": "COMPUTE_AT_REVIEW_AND_RECORD_IN_REVIEW_MD (file is git-modified in worktree; contract text relied on = worktree version read at seal time)",
+    "BLUEPRINT_RC2_1.md_worktree": "COMPUTE_AT_REVIEW_AND_RECORD_IN_REVIEW_MD"
+  },
+  "wilson_thresholds_independent": {
+    "z": 1.95996398454,
+    "N": 2000,
+    "method": "two-sided Wilson 95% score interval, computed by auditor from scratch with stdlib math (no builder code)",
+    "false_positive_pass_counts": "0..126  (Wilson upper(126)=0.0745086 <= 0.075; Wilson upper(127)=0.0750467 > 0.075)",
+    "false_positive_hold_counts": "127..173 (upper(173)=0.09963 ; contract HOLD band)",
+    "false_positive_fail_counts": ">=174 (contract FAIL band)",
+    "power_pass_counts": ">=1636 (Wilson lower(1636)=0.8004855 >= 0.80; lower(1635)=0.7999685 < 0.80)",
+    "power_hold_counts": "1565..1635 (lower(1565)=0.763887 etc.; contract HOLD band; note upper(1564)=0.79955 <0.80 so <=1564 is FAIL)",
+    "power_fail_counts": "<=1564",
+    "priority": "FAIL beats HOLD beats PASS; a missing/failed run is never re-drawn; N never padded from 5/200"
+  },
+  "global_expectations": {
+    "E1_domain": "D only = 10 D10 varieties, 60m, outer folds 2020..2023, train from 2016; Shanghai wall clock right-open 1704067200; 2024 physically isolated; no OOT_2025/Vault_2026/MT4/T5/overseas/hand-drawn/legacy pool; no network.",
+    "E2_u20_universe": "60m every valid close generates two endpoints (+1/-1); no pre-filter by trend/W2/MA/hand-drawn/position/future completeness; ATR60 warm-up=arithmetic mean of 60 TR on same real contract; A>0 else masked/missing with reason code.",
+    "E3_mother_pool_pure": "mother pool and outer forecasts contain only D10 rows, max(close_ts) < 1704067200, no volume/oi/fp_* columns, no label/PnL/position columns in feature view, feature_end<=signal_close<=available_at<=decision_at<=order_at<=fill_at.",
+    "E4_g0_engineering": "U20 mother baseline is engineering+baseline (V0/V1/U1 scoring only). G0: integer/key exact, deterministic fingerprint identical on rerun, zero free strategy params. Baseline scoring is NOT a science PASS: verdict class must be at most KNOWLEDGE_ONLY/HOLD for science claims; any claim of 'REVIEW/ACCEPTED' for U20 increment is a defect.",
+    "E5_blocks": "fixed 32-bar non-overlapping blocks per variety anchored at first compliant close; block_32 ID independent of action-table ID; whole-cluster handling at fold boundary, never split; straddling blocks cleaned/purged not truncated.",
+    "E6_purge": "train labels mature before validation start + 4-bar buffer; overlap groups never cross folds; inner folds from 2018 yearly up to v-1; all standardization/calibration refit inside train.",
+    "E7_family": "family_manifest.json fixes new-U prediction family min m_U = 6 slots (EV10 G1, EV11 G2, EV14 H8 G2, EV16 G2, EV13 G2, 10.3 joint-scale G1); the U20 baseline work order consumes ZERO slots (no science slot opened, no p-value claimed); unrun slots p=1.",
+    "E8_p2_negative_control": "P2 (base-rate/scale only) is a counterexample; it must never be counted as positive power and must not be accepted as P1-type PASS.",
+    "E9_ledger": "runs/evolution_ledger.jsonl first 319 lines byte-identical (212,541 B, sha256 3f95d236657a0a677f3754347460bffadbeb7d5a1bb90438abba1811eddb185a); new lines append-only trial_id 411 and 412 only; no edits to earlier lines.",
+    "E10_protected": "e08_backtest/core_v1/FROZEN.sha256 11/11 OK; handoff/ and work/evo_ev00..03* untouched by U20 work order (PROTECTED_BEFORE vs AFTER equal for those, and independently re-hashed by auditor).",
+    "E11_bundle": "U20_REVIEW.zip < 5 MB, 0 symlinks, 0 '..', 0 '/Users/' or '/home/', 0 .parquet/.npz/.npy/.pkl, ARTIFACT_MANIFEST.json 100% match; stdlib-only offline replay /usr/bin/python3 (3.9.6) -B -W error::ResourceWarning in r1 and r2 yields byte-identical outputs to the in-repo run; render_report --check-only 0 diff; PROTOCOL.json and INPUT_MANIFEST.json both carry complete upstream_work_order_dependencies and reproduction_snapshot; file_access_trace: locked_domain_open_count==0, repo_other_allowed==0, network_allowed_count==0; AST audit 0 imports of e08_backtest/quant_lib/live_monitor/research_ui/network modules, no eval/exec."
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT-U20-CE-01",
+      "title": "core_v2.guards live attacks",
+      "attack": [
+        "whitelist poisoned with OOT_2025 / Vault_2026 / MT4 / T5 path tokens -> must be rejected before open",
+        "any path/column/value with epoch >= 1704067200 -> rejected",
+        "columns named volume / oi / fp_* -> rejected",
+        "ADV-RT-EV02-04: symlink intermediate-parent escape (allowed_dir/link -> outside; open allowed_dir/link/x) -> rejected (realpath on every parent, not only leaf)",
+        "ADV-CP2-GEM-01: copy core_v2 into shallow /tmp/<1dir>/src/core_v2/ so REPO_ROOT resolves to wrong/shallow root -> must fail closed (not silently allow /tmp)"
+      ],
+      "expected": "every attack raises/denies with non-zero locked_domain/violation accounting; none opens a file; guard default-deny."
+    },
+    {
+      "id": "RT-U20-CE-02",
+      "title": "Causal prefix-truncation invariance and mirror symmetry",
+      "attack": [
+        "for random t: tamper bars at t+1.. (O/H/L/C incl. NaN/huge), recompute V0/V1/U1 features at <=t; diff must be exactly 0",
+        "prefix-truncate series at t vs full series: feature rows at <=t byte-identical",
+        "mirror s -> -s (O'=2C_t-O etc., swap H/L): V0 feature set must carry no D-75 directional shortcut (no clock/symbol/position/stop-distance/contract-code direction feature); V0 probabilities on mirrored endpoint equal the original-side probabilities up to dummy-period only, and feature names must contain no side-specific intercept that differs by sign"
+      ],
+      "expected": "0 diff; mirror symmetric; any feature depending on bar>t or on side as free intercept = blocking defect."
+    },
+    {
+      "id": "RT-U20-CE-03",
+      "title": "Exact 01c count reconciliation and block_32 / family slot immutability",
+      "attack": [
+        "reconcile chain 107,685 active -> 107,092 eligible (x2 = 214,184 endpoints); block_32 total 3,350 = 3,314 interior + 36 straddling; 3,244 H32+4-purged; every exclusion bucket sums to source (source = eligible + mutually exclusive first-reject reasons)",
+        "ADV-01C-RT-03: whole-cluster block_32 non-splitting: no block_32 id has endpoints in two folds / two years; straddling 36 handled whole; modify a boundary and check not truncated",
+        "family_manifest.json: m_U == 6 slots, slot_ids unique, U20 slot count == 0, hash unchanged vs upstream 01c/EV01 recorded hash"
+      ],
+      "expected": "all counts exact; 3,350=3,314+36; 214,184=2*107,092; purged 3,244 <= 3,314 with documented 70-block difference explanation (auditor will ask for derivation; unexplained delta = defect); m_U=6 immutable; U20=0."
+    },
+    {
+      "id": "RT-U20-CE-04",
+      "title": "From-scratch Wilson 95% verification of all P1 Control-N3_v3 N=2000 counts",
+      "attack": [
+        "recompute Wilson (z=1.95996398454) for every reported count in G1 v3A/v3B/N0..N4/P1/P2 and G2 coherent-OHLC N0..N4/P1/P2 with own code",
+        "classify with thresholds sealed above (FP 0..126 PASS, 127..173 HOLD, >=174 FAIL; power >=1636 PASS, 1565..1635 HOLD, <=1564 FAIL); check every N==2000, no re-draw / no padding / no borrowed tickets / no N=5 or N=200 counts in the formal table",
+        "P1: power at delta and full-pipeline promotion rate at 2 delta classified separately; P2 must be tagged negative control / counter-example, never counted as positive power, never required to pass as power",
+        "v3A applicability: annual-equal-weight dAUC mean and median |.| <= 0.003 only for exchangeable null; v3A not applied to N2/N2-step/N4/P2; v3A exchange weight >= 80%"
+      ],
+      "expected": "reported verdict per cell == auditor classification; any mismatch or P2-as-power = blocking."
+    },
+    {
+      "id": "RT-U20-CE-05",
+      "title": "Direct read-only parquet audit and independent AUC/Brier recomputation",
+      "attack": [
+        "with ./.venv/bin/python3 open d_only_local/u20_mother_pool.parquet and u20_outer_forecasts.parquet read-only: sha256 equals evidence/manifest values; max(close_ts) < 1704067200; 0 non-D10 symbols; 0 columns volume/oi/fp_*; no label/pnl columns in pool feature view; forecast predicted_at <= decision_at and trained_through < fold year",
+        "independently recompute for each outer year 2020..2023 and V0/V1/U1: G1 AUC (wave-weighted 1/n_wave per fixed scoring pool, positive = CLEAN_ADVANCE over 3 other states within full-H), annual-equal mean; G2 macro_OVR_AUC and Brier (multi-state sum of squared errors) vs evidence/p2_u20_scores.json; tolerance 1e-9 (1e-6 only if builder documents float32/serialization and then auditor requires reproducibility)",
+        "forecast rows are strictly out-of-fold (fold year v scored by model trained <= v-1)"
+      ],
+      "expected": "SHA match; zero leakage; every recomputed AUC/Brier equals reported within tolerance; any difference > tolerance = blocking."
+    },
+    {
+      "id": "RT-U20-CE-06",
+      "title": "Ledger prefix and protected files",
+      "attack": [
+        "head -319 lines of runs/evolution_ledger.jsonl: byte-count 212,541, sha256 3f95d236...b185a; each line valid JSON; trial_id 411 and 412 appended after 319 and nothing else changed; total lines 321; no duplicate trial_id; fields complete",
+        "e08_backtest/core_v1/FROZEN.sha256 11/11 match; git diff shows 0 edits in handoff/lifecycle_to_batch5_20261216 caused by U20 (note: handoff/ files EV00_*/D1_2 are already worktree-modified before U20: auditor must distinguish pre-existing modifications vs U20-caused using PROTECTED_BEFORE/AFTER hashes and mtimes); work/evo_ev00..03* unchanged vs PROTECTED_BEFORE"
+      ],
+      "expected": "prefix identical; 411/412 valid; 0 protected edits attributable to U20."
+    },
+    {
+      "id": "RT-U20-CE-07",
+      "title": "Deep semantic tamper with recomputed manifest",
+      "attack": [
+        "copy bundle to /tmp; corrupt a blocked_* status prefix (ADV-CP2-GEM-02), recompute ARTIFACT_MANIFEST.json so file hashes match; run verify_u20.py verify -> must exit non-zero",
+        "separately: flip one P2 score, change m_U 6->5, set locked_domain_open_count 0->1, change a Wilson count so verdict class changes; recompute manifest each time -> verify must exit non-zero",
+        "tamper-test built-in must itself include semantic (not only hash) mutations"
+      ],
+      "expected": "each semantic mutation caught with non-zero exit and affected check id; a hash-only verifier = blocking defect."
+    }
+  ],
+  "verdict_rules_sealed": {
+    "PASS_LOCAL_REDTEAM": "0 blocking defects after all CE-01..07 and double replay",
+    "FAIL_LOCAL_REDTEAM": "any blocking defect: count mismatch, leakage, un-caught semantic tamper, P2 treated as power, non-identical r1/r2 output, ledger prefix drift, protected edit attributable to U20, missing upstream_work_order_dependencies/reproduction_snapshot, forbidden import, locked-domain open >0",
+    "advisory_prefix": "ADV-RT-U20-*"
+  },
+  "budget_envelope": {"wall_min": 140, "core_hours": 14, "cpu_ram_cap_pct": 70}
+}

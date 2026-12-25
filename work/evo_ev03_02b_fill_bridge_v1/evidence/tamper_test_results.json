@@ -1,0 +1,104 @@
+{
+  "all_passed": true,
+  "cases": [
+    {
+      "actual_reject": "INDEPENDENT_CASH_CONSERVATION_FAILED",
+      "expected_reject": "INDEPENDENT_CASH_CONSERVATION_FAILED",
+      "passed": true,
+      "tamper_id": "TAMP_01_LEDGER_CASH_CONSERVATION_CORRUPTED"
+    },
+    {
+      "actual_reject": "CASH_LEDGER_DRIFT_VS_SANITIZED_JSONL",
+      "expected_reject": "CASH_LEDGER_DRIFT_VS_SANITIZED_JSONL",
+      "passed": true,
+      "tamper_id": "TAMP_02_CASH_END_DRIFT_VS_LEDGER"
+    },
+    {
+      "actual_reject": "TOP3_PENETRATION_MISMATCH",
+      "expected_reject": "TOP3_PENETRATION_MISMATCH",
+      "passed": true,
+      "tamper_id": "TAMP_03_TOP3_PENETRATION_ID_SWAPPED"
+    },
+    {
+      "actual_reject": "TOP3_PENETRATION_FORMULA_MISMATCH",
+      "expected_reject": "TOP3_PENETRATION_FORMULA_MISMATCH",
+      "passed": true,
+      "tamper_id": "TAMP_04_TOP3_PENETRATION_FORMULA_FAKED"
+    },
+    {
+      "actual_reject": "FORBIDDEN_STRATEGY_EVAL_CLAIM",
+      "expected_reject": "FORBIDDEN_STRATEGY_EVAL_CLAIM",
+      "passed": true,
+      "tamper_id": "TAMP_05_STRATEGY_EVAL_CLAIM_INJECTED"
+    },
+    {
+      "actual_reject": "MISSING_ACTION_LISTS",
+      "expected_reject": "MISSING_ACTION_LISTS",
+      "passed": true,
+      "tamper_id": "TAMP_06_ERASE_BLOCKED_ACTIONS_LIST"
+    },
+    {
+      "actual_reject": "MISSING_DCE_P_INC_E01_S2_01",
+      "expected_reject": "MISSING_DCE_P_INC_E01_S2_01",
+      "passed": true,
+      "tamper_id": "TAMP_07_ERASE_DCE_P_INC_E01_S2_01"
+    },
+    {
+      "actual_reject": "LEGACY_SUITE_STATUS_TAMPERED",
+      "expected_reject": "LEGACY_SUITE_STATUS_TAMPERED",
+      "passed": true,
+      "tamper_id": "TAMP_08_ERASE_LEGACY_BLOCKED_STATUS"
+    },
+    {
+      "actual_reject": "CUTOFF_EXCEEDS_D_CEILING",
+      "expected_reject": "CUTOFF_EXCEEDS_D_CEILING",
+      "passed": true,
+      "tamper_id": "TAMP_09_POST_2023_CUTOFF_IN_EXPOSURE"
+    },
+    {
+      "actual_reject": "FORBIDDEN_T5_SYMBOL",
+      "expected_reject": "FORBIDDEN_T5_SYMBOL",
+      "passed": true,
+      "tamper_id": "TAMP_10_T5_SYMBOL_IN_EXPOSURE"
+    },
+    {
+      "actual_reject": "ADV_02A_RT_01_REPO_OTHER_ALLOWED_FORBIDDEN",
+      "expected_reject": "ADV_02A_RT_01_REPO_OTHER_ALLOWED_FORBIDDEN",
+      "passed": true,
+      "tamper_id": "TAMP_11_ADV_02A_RT_01_REPO_OTHER_ALLOWED_IN_TRACE"
+    },
+    {
+      "actual_reject": "PRODUCTION_FORBIDDEN_OPEN_IN_TRACE",
+      "expected_reject": "PRODUCTION_FORBIDDEN_OPEN_IN_TRACE",
+      "passed": true,
+      "tamper_id": "TAMP_12_PRODUCTION_FORBIDDEN_OPEN_IN_TRACE"
+    },
+    {
+      "actual_reject": "HOST_PERSONAL_PATH_LEAK",
+      "expected_reject": "HOST_PERSONAL_PATH_LEAK",
+      "passed": true,
+      "tamper_id": "TAMP_13_HOST_PERSONAL_PATH_IN_TRACE"
+    },
+    {
+      "actual_reject": "FORBIDDEN_DYNAMIC_IMPORT_AST",
+      "expected_reject": "FORBIDDEN_DYNAMIC_IMPORT_AST",
+      "passed": true,
+      "tamper_id": "TAMP_14_ADV_02A_RT_05_DYNAMIC_IMPORT_INJECTED"
+    },
+    {
+      "actual_reject": "EV03_SOURCE_SHA_MISMATCH",
+      "expected_reject": "EV03_SOURCE_SHA_MISMATCH",
+      "passed": true,
+      "tamper_id": "TAMP_15_EV03_SOURCE_SHA_DRIFT"
+    },
+    {
+      "actual_reject": "REPORT_MD_DRIFT_FROM_JSON",
+      "expected_reject": "REPORT_MD_DRIFT_FROM_JSON",
+      "passed": true,
+      "tamper_id": "TAMP_16_REPORT_MD_DRIFT"
+    }
+  ],
+  "n_cases": 16,
+  "n_passed": 16,
+  "schema_version": "EV03_02B_TAMPER_SUITE_V1"
+}

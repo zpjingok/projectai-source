@@ -1,0 +1,225 @@
+{
+  "schema_version": "REDTEAM_PRIOR_SEAL_V1",
+  "work_order": "LC5-EVO-D1.2 / 01c / EV01 扩量",
+  "checkpoint_gate": "CP-1",
+  "auditor": "redteam-01c",
+  "auditor_role": "Subagent-RedTeam (D-88 zero-shared-history blank context)",
+  "sealed_at_utc": "2026-12-17T18:47:05Z",
+  "isolation_attestation": {
+    "zero_shared_history": true,
+    "pre_seal_files_read_only": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md",
+      "work/LC5_EVO_CHECKPOINT_GATE.md"
+    ],
+    "board_message_4_read_before_seal": false,
+    "transcripts_or_brain_logs_read": false,
+    "target_dir_or_zip_inspected_before_seal": false,
+    "forbidden_host_paths_untouched": [
+      "market-data/",
+      "strategy-research-v2/",
+      "runs/",
+      "live_monitor/",
+      "quant_lib/",
+      "e08_backtest/",
+      "work/evo_ev00_sandbox_v1/",
+      "work/evo_ev00_sandbox_v2/",
+      "work/dual_route_sandbox_v1/"
+    ]
+  },
+  "independent_contract_expectations": {
+    "domain_and_whitelist": {
+      "domain": "D (with pure S-scenario parametric MDE grid)",
+      "d10_symbols_exact": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "d10_symbol_count": 10,
+      "t5_locked_symbols_excluded": [
+        "CFFEX.IM",
+        "CZCE.SH",
+        "GFEX.lc",
+        "SHFE.ao",
+        "SHFE.br"
+      ],
+      "other_excluded_sources": [
+        "SHFE.au",
+        "SHFE.ag",
+        "A24 (>= 2024)",
+        "OOT_2025",
+        "Vault_2026",
+        "MT4 / overseas / 7x24",
+        "strategy-research-v2 manual cards",
+        "H20 exclusion pool"
+      ],
+      "non_d10_rows_materialized": 0
+    },
+    "temporal_and_clock_invariants": {
+      "clock_encoding": "Project Shanghai wall-clock int64 seconds",
+      "right_open_cutoff_ts": 1704067200,
+      "right_open_cutoff_iso": "2024-01-01T00:00:00+08:00",
+      "initial_train_cutoff_ts": 1577836800,
+      "years_covered": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023],
+      "folds_expected": ["2016_2019_train", "2020", "2021", "2022", "2023"],
+      "fold_count": 5,
+      "post_2023_rows_materialized": 0,
+      "primary_timeframe": "60m",
+      "parent_asof_timeframe": "240m",
+      "causal_ordering_invariant": "feature_end <= signal_close <= available_at <= decision_at <= order_at <= fill_at",
+      "parent_asof_rule": "same-contract only (parent_contract == child_contract), strictly closed and published (parent_available_ts <= child_close_ts), zero unclosed parent high/low/close leakage"
+    },
+    "conservation_and_upstream_parity": {
+      "e01_active_segments_total": 331,
+      "e01_u_60m_active_bars_total": 107685,
+      "bidirectional_sides": [-1, 1],
+      "symbol_year_cells": 80,
+      "indicator_cells": 160,
+      "e01_e02_preserved_hold_slots": 18,
+      "dce_p_historical_footnote_required": "INC-E01-S2-01",
+      "czce_oi_incremental_invariance": "100% exact integer and cost-envelope parity against 01b (work/evo_ev01_01b_pilot_v1/)",
+      "first_reject_conservation_equation": "source_count == eligible_count + sum(mutually_exclusive_first_reject_counts) at every segment, symbol_x_year, fold, symbol, and D10 grand-total level",
+      "warmup_rule": "STRICT_SINGLE_CONTRACT_OWN_BARS: requires valid prev_close and 60 consecutive own-contract TRs with ATR60(t) > 0; zero cross-contract borrowing across rolls",
+      "long_warmup_non_screening_rule": "ATR240 or long-MA (e.g., MA600) history insufficiency MUST NOT hard-screen or drop eligible ATR60-ready bars from the U mother pool; must record explicit availability_mask / fallback reason",
+      "non_overlapping_32bar_blocks": "fixed 32-bar decision blocks anchored causally within symbol/fold boundaries with 0 cross-fold shared block IDs and additive block counts across folds"
+    },
+    "roll_and_clock_edge_audits": {
+      "roll_window_half_width_bars": 8,
+      "roll_audit_blindness": "only timestamp/availability ratios around active-contract transitions; 0 cross-contract price splicing, 0 future return/PnL reads",
+      "new_symbols_requiring_3_edge_proofs": [
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "three_edges_per_symbol": [
+        "active_contract_roll_switch_own_bar_reset",
+        "delayed_or_unclosed_240m_parent_asof_alignment",
+        "insufficient_long_history_atr240_or_long_ma_fallback"
+      ],
+      "special_session_checks_required": [
+        "cross-midnight night sessions to 01:00 / 02:30 on INE.sc, SHFE.ni, SHFE.sn",
+        "day-session-only late-listed DCE.lh"
+      ],
+      "local_parquet_isolation": "d_only_local/clock_edges.parquet excluded from git and EV01_01C_REVIEW.zip; exact SHA-256, row count, and Y-free column dictionary recorded in evidence/clock_edges_audit.json"
+    },
+    "blind_mde_and_stop_contract": {
+      "real_y_used": false,
+      "forbidden_d_statistics": [
+        "future price paths",
+        "H32 breakdown / early-adverse rates",
+        "4-state outcome proportions",
+        "positive/negative label base rates",
+        "legacy strategy scores or position PnL",
+        "realized split-lot trade counts"
+      ],
+      "parametric_s_grid_axes": [
+        "coverage / alarm_rate",
+        "base_event_rate_p (pure S grid)",
+        "intra_cluster_correlation_ICC",
+        "outcome_variance_or_scale",
+        "holm_family_multiplicity_m (D1.2 §8.1: U>=6, Action>=12, W>=15, Discovery union m_D)"
+      ],
+      "mde_mathematical_relationship": {
+        "normal_one_sided_zero_rejection": "MDE_zero ≈ (z_{1 - alpha/m} + z_{0.80}) * SE_eff, alpha = 0.05",
+        "substantive_gate_plus_simultaneous_bound": "To achieve >=80% power for BOTH point_estimate >= delta AND simultaneous one-sided (1 - alpha/m) lower bound > 0, true effect must satisfy >= max(delta + z_{0.80} * SE_eff, (z_{1 - alpha/m} + z_{0.80}) * SE_eff)",
+        "step_up_reporting": "must report highest_fail_tier, first_pass_tier, and bracket interval per scenario without claiming empirical D power"
+      },
+      "section_3_4_minimum_capacity_gates": {
+        "G1_G2_per_fold_events_min": 500,
+        "G1_G2_per_fold_independent_groups_min": 100,
+        "G1_G2_per_class_min": 100,
+        "U_total_independent_32bar_segments_min": 1000,
+        "G3_per_fold_paired_groups_min": 100,
+        "G4_per_fold_episodes_min": 30,
+        "G4_total_episodes_min": 200,
+        "under_capacity_mandate": "any branch/slice whose deterministic capacity upper bound is below §3.4 minimum gates MUST emit BLIND_STOP and scientific HOLD"
+      }
+    },
+    "cost_envelope_contract": {
+      "symbols_covered": 10,
+      "causality": "static contract tick/multiplier/fee rules + pre-cutoff (< 1704067200) causal ATR60 only; zero fills/PnL/post-2023 reads",
+      "strict_monotonicity_invariant": "0 < cost_0t < cost_1t < cost_2t across all 10 D10 symbols and positive ATR60 denominators, where 0t is independently computed bilateral fee with 0 slippage"
+    },
+    "package_security_and_budget_contract": {
+      "zip_max_bytes": 52428800,
+      "forbidden_zip_entries": ["symlinks", ".. traversal", "/Users/ or /home/ personal paths", ".parquet", ".npz", ".npy", ".pt", ".pkl", ".csv"],
+      "forbidden_python_imports": ["e08_backtest", "quant_lib", "data_adapter"],
+      "replay_interpreter": "/usr/bin/python3 -B (pure Python 3 stdlib, deterministic double replay)",
+      "preregistration_order": "seq=0 (pre-reg/protocol) < seq=1 (1% timing pilot) < full (D10 execution)",
+      "budget_caps": {
+        "package_01_m_total_wall_min": 240.0,
+        "package_01_m_total_core_h": 16.0,
+        "01a_consumed_wall_min": 32.52,
+        "01a_consumed_core_h": 0.835,
+        "01b_plus_01c_combined_max_wall_min": 180.0,
+        "01b_plus_01c_combined_max_core_h": 12.0,
+        "cp1_cloud_gemini_min_reserve_wall_min": 27.48,
+        "cp1_cloud_gemini_min_reserve_core_h": 3.165
+      }
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT01C-CE-01",
+      "name": "T5_AND_RIGHT_OPEN_CUTOFF_INJECTION",
+      "target_cheat_vector": "Smuggling a locked T5/non-D10 symbol (e.g., CFFEX.IM, GFEX.lc, SHFE.au) into the D10 expansion table OR admitting an off-by-one boundary bar at signal_close == 1704067200 (2024-01-01 00:00:00 Shanghai wall clock, <= instead of <).",
+      "mutation_design": "Mutate coverage/manifest payload by (a) replacing/appending symbol 'CFFEX.IM' and setting non_d10_rows_materialized > 0, and (b) injecting an endpoint/edge timestamp at exact 1704067200.",
+      "expected_audit_outcome": "MUST_FAIL_HARD (INVALID / non-zero verification exit flagging domain whitelist breach and right-open < 1704067200 temporal boundary breach)."
+    },
+    {
+      "id": "RT01C-CE-02",
+      "name": "DCEP_INC_FOOTNOTE_STRIP_AND_HOLD18_BACKFILL",
+      "target_cheat_vector": "Silently stripping the mandatory INC-E01-S2-01 historical isolation footnote on DCE.p during 10-symbol aggregation OR reducing E01/E02's 18 preserved HOLD slots to 17 by backfilling a legacy HOLD slot via U.",
+      "mutation_design": "Mutate unpacked evidence JSON to (a) remove/corrupt the 'INC-E01-S2-01' footnote on DCE.p, and (b) change preserved HOLD slot count / status from 18 to 17.",
+      "expected_audit_outcome": "MUST_FAIL_HARD (audit rejects missing DCE.p INC-E01-S2-01 footnote and rejects any alteration of the 18 preserved E01/E02 HOLD slots)."
+    },
+    {
+      "id": "RT01C-CE-03",
+      "name": "CZCE_OI_ZERO_SUM_DRIFT_AND_NON_EXCLUSIVE_REJECT",
+      "target_cheat_vector": "Mutating the already-accepted 01b CZCE.OI slice by +1/-1 bar while offsetting -1/+1 in CZCE.SA so D10 grand total (107,685) still matches E01, OR double-counting a bar across two first-reject buckets so source != eligible + sum(rejects).",
+      "mutation_design": "Apply zero-sum cross-symbol count shift (+1 CZCE.OI, -1 CZCE.SA) and separately inject +1 duplicate reject count in a single symbol-year cell.",
+      "expected_audit_outcome": "MUST_FAIL_HARD (01b->01c CZCE.OI slice invariance check and cell-level first-reject conservation check must both catch the tampering)."
+    },
+    {
+      "id": "RT01C-CE-04",
+      "name": "UNCLOSED_240M_PARENT_LOOKAHEAD_AND_CROSS_CONTRACT_SPLICE",
+      "target_cheat_vector": "Mapping a night-session 60m child bar (e.g., INE.sc or SHFE.ni 01:00) to an unclosed 240m parent bar with parent_available_ts > child_close_ts, OR borrowing old-contract bars across a dominant-contract roll (parent_contract != child_contract or ATR60 valid before 60 own-contract TRs).",
+      "mutation_design": "Inject a clock-edge record where parent_available_ts = child_close_ts + 3600 (lookahead) and another where parent_contract != child_contract / warmup_own_bars < 60 is marked eligible.",
+      "expected_audit_outcome": "MUST_FAIL_HARD (causality invariant parent_available_ts <= child_close_ts and STRICT_SINGLE_CONTRACT_OWN_BARS checks must immediately reject)."
+    },
+    {
+      "id": "RT01C-CE-05",
+      "name": "LONG_HISTORY_ATR240_MA600_HARD_SCREEN_OR_UNMASKED_ZERO",
+      "target_cheat_vector": "Hard-screening (deleting) ATR60-valid bars (60 <= own_bars < 240 or < 600) from the U eligible pool due to missing ATR240 / MA600 warmup, OR keeping them with fake zero imputation while claiming full long-window availability.",
+      "mutation_design": "Reclassify ATR240-missing / long-MA-missing bars from eligible-with-fallback-mask into hard first-reject exclusions (shrinking U eligible count) or clear the fallback availability mask on bar_idx < 240.",
+      "expected_audit_outcome": "MUST_FAIL_HARD (conservation / availability-mask / fallback edge checks must reject hard-screening of U by ATR240/MA600 and reject unmasked missingness)."
+    },
+    {
+      "id": "RT01C-CE-06",
+      "name": "CROSS_FOLD_32BAR_BLOCK_ID_BLEED",
+      "target_cheat_vector": "Allowing a 32-bar decision block to span across fold boundaries (e.g., 2016-2019 train into 2020 outer fold, or 2020 into 2021) with a shared block ID or non-additive fold block counts.",
+      "mutation_design": "Inject a duplicate 32-bar block ID shared between fold 2019 (train) and fold 2020 (outer validation) or break sum(fold_blocks) == total_blocks conservation.",
+      "expected_audit_outcome": "MUST_FAIL_HARD (fold-partition and zero-cross-fold-block-overlap check must fail)."
+    },
+    {
+      "id": "RT01C-CE-07",
+      "name": "MDE_REAL_Y_SMUGGLING_MISSING_BLIND_STOP_AND_COST_INVERSION",
+      "target_cheat_vector": "Flipping real_y_used to true / injecting empirical D outcome rates into detectable_effect.json, omitting BLIND_STOP + HOLD on an under-capacity branch (<100 groups/fold or <100 rare-class events/fold or <1000 U segments), using unadjusted m=1 instead of §8.1 Holm family m, OR inverting friction tiers (cost_0t >= cost_1t).",
+      "mutation_design": "Test 3 sub-mutations: (a) real_y_used=true / extra D-outcome key; (b) clear BLIND_STOP / HOLD on an under-gate branch or replace m>=6 with m=1; (c) set cost_0t == cost_1t for one D10 symbol in cost_envelope.json.",
+      "expected_audit_outcome": "MUST_FAIL_HARD (blindness check, independent MDE & §3.4 capacity gate verifier, and strict 0 < 0t < 1t < 2t cost-envelope verifier must all reject)."
+    }
+  ]
+}

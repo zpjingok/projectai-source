@@ -1,0 +1,21 @@
+# D13-FSM-EXT-BLIND-01 (V1.1 FINAL_ISSUED) Reproducible Commands (zero host paths)
+
+# 1. Pure Python 3.9+ stdlib offline public verification, 38-vector tamper suite & unit tests
+/usr/bin/python3 -I -B work/evo_d13_fsm_ext_blind_v1/verify.py --public
+/usr/bin/python3 -I -B work/evo_d13_fsm_ext_blind_v1/verify.py --tamper-test
+/usr/bin/python3 -I -B -m unittest discover -s work/evo_d13_fsm_ext_blind_v1/tests -v
+
+# 2. Local full private 5-table Parquet + upstream 16-table verification (requires local private_local/)
+.venv/bin/python3 -B work/evo_d13_fsm_ext_blind_v1/verify.py --local
+
+# 3. Full local deterministic rebuild from read-only frozen CORE_V1 private_local/
+.venv/bin/python3 -B work/evo_d13_fsm_ext_blind_v1/src/build_ext_tables.py
+/usr/bin/python3 -I -B work/evo_d13_fsm_ext_blind_v1/src/x01_x21_acceptance.py
+/usr/bin/python3 -I -B work/evo_d13_fsm_ext_blind_v1/src/render/render_report.py
+/usr/bin/python3 -I -B work/evo_d13_fsm_ext_blind_v1/src/render/package_bundle.py
+
+# 4. Repository-level governance & public whitelist gates (run from repository root)
+python3 -B scripts/check_d121_public_whitelist.py
+python3 -B research_audit/audit.py check
+git diff --check
+git diff --cached --check

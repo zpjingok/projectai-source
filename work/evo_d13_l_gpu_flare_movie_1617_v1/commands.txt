@@ -1,0 +1,6 @@
+PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/work/evo_d13_l_gpu_flare_movie_1617_v1/private_local/tmp" .venv/bin/python work/evo_d13_l_gpu_flare_movie_1617_v1/src/data_and_bundle.py
+PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/work/evo_d13_l_gpu_flare_movie_1617_v1/private_local/tmp" .venv/bin/python work/evo_d13_l_gpu_flare_movie_1617_v1/src/run_experiments.py
+PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/work/evo_d13_l_gpu_flare_movie_1617_v1/private_local/tmp" .venv/bin/python work/evo_d13_l_gpu_flare_movie_1617_v1/src/report_builder.py
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/pytest -q work/evo_d13_l_gpu_flare_movie_1617_v1/tests/test_gpu_flare_movie_1617.py
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python work/evo_d13_l_gpu_flare_movie_1617_v1/verify.py --local --public --tamper-test
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python work/evo_d13_l_gpu_flare_movie_1617_v1/verify.py --public

@@ -1,0 +1,88 @@
+{
+  "frozen_cardinalities": {
+    "all_strictly_pre20": true,
+    "bilateral_rows": 182048,
+    "decision_bars": 91024,
+    "max_close_ts": 1577804400,
+    "observed_bars": 173439,
+    "pre20_cutoff_ts": 1577836800,
+    "segments": 106
+  },
+  "main_ledger_baseline": {
+    "actual_bytes": 247712,
+    "actual_lines": 347,
+    "actual_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "expected_bytes": 247712,
+    "expected_lines": 347,
+    "expected_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "path": "runs/evolution_ledger.jsonl",
+    "untouched": true
+  },
+  "schema_version": "D13_FSM_EXT_V2_UPSTREAM_BINDING_V1",
+  "upstream_core_protocol_hash": "09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d",
+  "upstream_ext_v1_protocol_hash": "829b2b7df54608ac7b6863c826964b4da92671638e1db41e25b0f95cd48b9c47",
+  "upstream_files_10": {
+    "work/evo_d13_fsm_core_s_blind_v1/private_local/core_tables/bar_index.parquet": {
+      "actual_sha256": "57656feb2d86f18c13b8d4c55a40125bf92d8c8a82291377c233513b1765701d",
+      "expected_sha256": "57656feb2d86f18c13b8d4c55a40125bf92d8c8a82291377c233513b1765701d",
+      "matched": true,
+      "size_bytes": 2332517
+    },
+    "work/evo_d13_fsm_core_s_blind_v1/private_local/core_tables/continuous_features.parquet": {
+      "actual_sha256": "00d17d89c3a8d82d6ddd7bb0a704cf8b50e3f426ac88960025a1191429749161",
+      "expected_sha256": "00d17d89c3a8d82d6ddd7bb0a704cf8b50e3f426ac88960025a1191429749161",
+      "matched": true,
+      "size_bytes": 101583707
+    },
+    "work/evo_d13_fsm_core_s_blind_v1/private_local/pre20_snapshot/decision_base.parquet": {
+      "actual_sha256": "6530481af0c4a70c81be971f264ed7368c9d0f847aa7701b429612bafbc02ea0",
+      "expected_sha256": "6530481af0c4a70c81be971f264ed7368c9d0f847aa7701b429612bafbc02ea0",
+      "matched": true,
+      "size_bytes": 1431488
+    },
+    "work/evo_d13_fsm_core_s_blind_v1/private_local/pre20_snapshot/observed_bars.parquet": {
+      "actual_sha256": "e713ffacac54140674a9e6b4cd4e6084895daeab19878fb06564840149736d13",
+      "expected_sha256": "e713ffacac54140674a9e6b4cd4e6084895daeab19878fb06564840149736d13",
+      "matched": true,
+      "size_bytes": 2191135
+    },
+    "work/evo_d13_fsm_ext_blind_v1/contract/DISCOVERY_INTERFACE_V2.json": {
+      "actual_sha256": "d182561d6287e93882f3c8d05ae0631de0423a28ddadadfbd8eed9d2e2ebe3c8",
+      "expected_sha256": "d182561d6287e93882f3c8d05ae0631de0423a28ddadadfbd8eed9d2e2ebe3c8",
+      "matched": true,
+      "size_bytes": 181378
+    },
+    "work/evo_d13_fsm_ext_blind_v1/contract/EXT_TABLE_SCHEMAS.json": {
+      "actual_sha256": "ae16477d578393f8b2a97283c89bba22de1d92e7a8453a716b4b951998527144",
+      "expected_sha256": "ae16477d578393f8b2a97283c89bba22de1d92e7a8453a716b4b951998527144",
+      "matched": true,
+      "size_bytes": 34490
+    },
+    "work/evo_d13_fsm_ext_blind_v1/private_local/ext_tables/fluid_micro_derived_v1.parquet": {
+      "actual_sha256": "6601f65fa87b4ddab1d39309c0edbbfbc82a278e6826ab6a95ab369ba6937119",
+      "expected_sha256": "6601f65fa87b4ddab1d39309c0edbbfbc82a278e6826ab6a95ab369ba6937119",
+      "matched": true,
+      "size_bytes": 29915323
+    },
+    "work/evo_d13_fsm_ext_blind_v1/private_local/ext_tables/ma_deduction_projection_v1.parquet": {
+      "actual_sha256": "0345243b47bcb5f478357087a36dcc7bac2279524b8c128db88810d2c7204953",
+      "expected_sha256": "0345243b47bcb5f478357087a36dcc7bac2279524b8c128db88810d2c7204953",
+      "matched": true,
+      "size_bytes": 47250215
+    },
+    "work/evo_d13_fsm_ext_blind_v1/private_local/ext_tables/price_path_extended_v1.parquet": {
+      "actual_sha256": "1ae6d884a1859da7609f37b756b84e51f9cd5ab4fe6949db7bfc0209cfa321be",
+      "expected_sha256": "1ae6d884a1859da7609f37b756b84e51f9cd5ab4fe6949db7bfc0209cfa321be",
+      "matched": true,
+      "size_bytes": 17735459
+    },
+    "work/evo_d13_fsm_ext_blind_v1/private_local/ext_tables/unified_event_stream_ext_v1.parquet": {
+      "actual_sha256": "3c209bfa3aac30a2c8af13c91dbf29c0a7adfd562f06a007f28c6242cbc5f01d",
+      "expected_sha256": "3c209bfa3aac30a2c8af13c91dbf29c0a7adfd562f06a007f28c6242cbc5f01d",
+      "matched": true,
+      "size_bytes": 8459308
+    }
+  },
+  "version": "V1.1",
+  "work_order_id": "D13-FSM-EXT-V2-01"
+}

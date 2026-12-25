@@ -1,0 +1,8 @@
+# Local build command (run from repo root):
+PYTHONDONTWRITEBYTECODE=1 TMPDIR=work/evo_w23_census_v1/tmp .venv/bin/python3 -B work/evo_w23_census_v1/src/run_w23_census.py
+# Offline public verification (pure stdlib Python 3.9+, run inside extracted review directory):
+python3 -I -B verify.py --public
+# Offline adversarial tamper test (pure stdlib Python 3.9+):
+python3 -I -B verify.py --tamper-test
+# Offline unit tests (pure stdlib Python 3.9+):
+python3 -I -B -m unittest discover -s tests -v

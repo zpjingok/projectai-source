@@ -1,0 +1,118 @@
+{
+  "schema_version": "cal_rev1_scope_v1",
+  "card_id": "CAL-REV1",
+  "work_order": "LC5-EVO-D1.2.1 / CAL-REV1",
+  "card_type": "S_SYNTHETIC_TOOL_REMEDIATION",
+  "scientific_votes": 0,
+  "stop_point": "NEXT_NONE",
+  "branch": "codex/stop-r2p1-closure-archive",
+  "historical_baseline_commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+  "actual_parent_commit": "59d6080ad8502ceb11b5fd4275b9fb189b57a737",
+  "parent_delta_disclosure": {
+    "from_commit": "8d65cf6abfd56ed9935862685aeca8825870b1b9",
+    "to_commit": "59d6080ad8502ceb11b5fd4275b9fb189b57a737",
+    "changed_file_count": 32,
+    "historical_scientific_packages_touched": 0,
+    "evolution_ledger_touched": 0,
+    "core_v1_touched": 0,
+    "summary": "32-file governance, research_audit, and D1.2.1 contract sync commit directly on top of 8d65cf6a; zero touches to historical scientific packages, runs/evolution_ledger.jsonl, or e08_backtest/core_v1/."
+  },
+  "dual_contracts": {
+    "D1_2_1_CLOSE.md": {
+      "relpath": "contract/D1_2_1_CLOSE.md",
+      "bytes": 9135,
+      "sha256": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775"
+    },
+    "D1_2_1_ANTIGRAVITY.md": {
+      "relpath": "contract/D1_2_1_ANTIGRAVITY.md",
+      "bytes": 29083,
+      "sha256": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7"
+    }
+  },
+  "cp5_signoff_ref": "handoff/lifecycle_to_batch5_20261216/CP5_GEMINI_REVISION_REVIEW.md §D (NO_CANDIDATE / RESEARCH_ONLY, CP-5 @ 8d65cf6abfd56ed9935862685aeca8825870b1b9)",
+  "exclusive_write_dir": "work/evo_cal_rev1_v1/",
+  "approved_scope": {
+    "applicable_clauses": [
+      "D1_2_1_CLOSE.md",
+      "D1_2_1_ANTIGRAVITY.md §1",
+      "D1_2_1_ANTIGRAVITY.md §2",
+      "D1_2_1_ANTIGRAVITY.md §7.1",
+      "D1_2_1_ANTIGRAVITY.md §7.2",
+      "D1_2_1_ANTIGRAVITY.md §7.3",
+      "D1_2_1_ANTIGRAVITY.md §7.4",
+      "D1_2_1_ANTIGRAVITY.md §7.5"
+    ],
+    "other_cards_in_contract_status": {
+      "W20": "NOT_ISSUED_FOR_THIS_CARD",
+      "H20-A": "NOT_ISSUED_FOR_THIS_CARD",
+      "H20-B": "NOT_ISSUED_FOR_THIS_CARD",
+      "W23-G0": "NOT_ISSUED_FOR_THIS_CARD",
+      "V43-REV1": "NOT_ISSUED_FOR_THIS_CARD",
+      "EV10R": "RESERVED_UNAUTHORIZED"
+    }
+  },
+  "permissions": {
+    "real_market_data_read": false,
+    "parquet_read": false,
+    "real_feature_matrices_read": false,
+    "hand_drawn_samples_read": false,
+    "a24_t5_oot_vault_read": false,
+    "historical_engine_exec": false,
+    "historical_engine_import": false,
+    "historical_engine_static_text_read": true,
+    "main_ledger_write": false,
+    "core_v1_test_exec": false,
+    "core_v1_static_hash_check": true,
+    "network_access": false,
+    "gpu_access": false,
+    "live_trading": false,
+    "main_branch_merge": false,
+    "third_party_python_imports": false,
+    "auto_advance_next_card": false
+  },
+  "inputs_version_and_cutoff": {
+    "market_data_cutoff": "N/A_SYNTHETIC_ONLY",
+    "static_text_references": [
+      {
+        "relpath": "work/evo_pkg03_ev10_11_12_v1/src/pkg03_p1_engine.py",
+        "bytes": 29719,
+        "sha256": "916730cbf4f8363f20fc628d2fc59533e10b1b7441adc0ab3947421f5766aa24"
+      },
+      {
+        "relpath": "work/evo_pkg04_ev16_shock_v1/src/ev16_p1_engine.py",
+        "bytes": 20017,
+        "sha256": "285f5e31c76d024a4779fa48bf4cb6a4f8465e00e67bbd80aed2048a020fd2b4"
+      },
+      {
+        "relpath": "work/evo_pkg05_ev14_ev13_v1/src/ev14_p1_engine.py",
+        "bytes": 20134,
+        "sha256": "033d13450307c27a8743a38932d82a8b82f159f0e87fcd0f84d6374ef7d2c088"
+      }
+    ],
+    "protected_locks_verified_static": {
+      "core_v1_frozen_sha256": "d38c22d0c89a88e6bd9775afae8cf9d06427c605ac5de89caa0c0868bb4b633b",
+      "core_v1_entries": 11,
+      "evolution_ledger_lines": 345,
+      "evolution_ledger_bytes": 245951,
+      "evolution_ledger_sha256": "00ce1ee77e2371af7705bce054d9d19b365a71e6f112e39bcb26b2d33d290c91"
+    }
+  },
+  "budget": {
+    "total_wall_min_cap": 60.0,
+    "total_core_h_cap": 2.0,
+    "builder_wall_min_cap": 45.0,
+    "builder_core_h_cap": 1.5,
+    "redteam_reserve_min_fraction": 0.20,
+    "max_cpu_cores": 2,
+    "max_ram_gib": 4.0,
+    "max_tmp_gib": 2.0,
+    "max_retained_gib": 0.25,
+    "gpu": 0
+  },
+  "dependencies": {
+    "python_version": "3.9.6",
+    "stdlib_only": true,
+    "isolated_flags": ["-I", "-B"],
+    "forbidden_packages": ["numpy", "scipy", "pandas", "pyarrow", "sklearn", "torch"]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-20T12:35:36.327576+00:00",
+  "record": {
+    "commit": "9d260d7298781255184d320e781ac062ed0e3711",
+    "components": [
+      "core_v2_draft@9d260d72",
+      "d10_clock_bridge@df29943b",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "E01": "继承 legacy core_v1 SetupClass 2026 越界阻断与只读桥边界",
+      "EV01.01c": "继承 D10 <1704067200 时钟截点与 10 品种范围"
+    },
+    "evidence": {
+      "work/evo_ev02_02a_core_v2_v1/ARTIFACT_MANIFEST.json": "141d6076f5390a8782cbc6153dc1d6bb26d6670b4b3fc226639f8bea287cd13a",
+      "work/evo_ev02_02a_core_v2_v1/AUTHORIZATION.md": "f3e02d6b3a43bafdc4847063ea031083ca7d93fa8a07ce00cc940bf1df739c84",
+      "work/evo_ev02_02a_core_v2_v1/BUDGET.json": "87787439bd276a761d43669eca298b413b647544a52f7f2cac298880c13ba6a6",
+      "work/evo_ev02_02a_core_v2_v1/EV02_02A_SUMMARY.md": "2fbdc02dc2fa1b97a1781adb892d0884d8a5f61e886887f686cda50acddd0d0f",
+      "work/evo_ev02_02a_core_v2_v1/EXPOSURE.json": "d7f789b4fc664c48c0d979bf9e99ab42dd806f6eaf7528fb118d659956c25b11",
+      "work/evo_ev02_02a_core_v2_v1/INDEPENDENT_REVIEW_LOCAL.md": "c71d58a18052524f001192238e70eecf6b0e7b9123abf88192e6116c349c0289",
+      "work/evo_ev02_02a_core_v2_v1/INPUT_MANIFEST.json": "6ef83404d4add897f3101abbb4d090a8ebe5e6fbb9b8560fd88b88a4b8ddf7fa",
+      "work/evo_ev02_02a_core_v2_v1/PROTOCOL.json": "45c6808af1582d9acd7a6d7d4be34a7f14d6c4fae1441a06f4b55f536a5931b0",
+      "work/evo_ev02_02a_core_v2_v1/commands.txt": "c733c306e4cfc99476ad4a67f5f4c2dc55bc8cb151e973b3b50faef82db072c2",
+      "work/evo_ev02_02a_core_v2_v1/evidence/checks.json": "e5da53a2d21498440c5f337538ae956ff73e47cb2650db8d5d7853b4eca5df6e",
+      "work/evo_pkg13_ev37_master_archive_v1/evidence/snapshot_registry.json": "0c6757c23ca4dac28f7b91b0de32ac5315e5d9d01488e0c34e343c64afd34807"
+    },
+    "id": "EV02.02a.draft",
+    "rationale": "CP-2 正式隔离工单签发前形成的 02a 草案目录，虽经本地红队初审，但按 EV37 snapshot_registry 正式归类为 BLOCKED_SUPERSEDED_PRE_ORDER_DRAFT_ZERO_REUSE_UNOPENED，由正式独立施工目录 EV02 (work/evo_ev02_core_v2_isolation_v1) 替代。",
+    "reasons": [
+      "DESIGN_ERROR"
+    ],
+    "replay": {
+      "alternatives": "未直接复用该草案，由正式工单 EV02 独立重建并隔离验收",
+      "authorization": "预签草案登记 (见 AUTHORIZATION.md)，后被正式 CP-2 封板替代",
+      "code_version": "9d260d7298781255184d320e781ac062ed0e3711 (预签草案提交，后续由 787ee7f8 正式版替代)",
+      "commands": "PYTHONPATH=src /usr/bin/python3 -B -m unittest discover -s tests -v ; PYTHONPATH=src /usr/bin/python3 -B src/verify_02a.py verify --bundle-dir .",
+      "data_cutoff": "Shanghai < 1704067200; max_timestamp_shanghai_accessed = 1703862000; post_2023_rows_materialized = 0",
+      "data_version": "合成哨兵夹具 + D10 <1704067200 局部夹具 (见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档未存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; commands.txt 使用 /usr/bin/python3 -B",
+      "model_versions": "rule_spec=core_v2_pre_order_draft; executor_llm=UNKNOWN",
+      "parameters": "legacy core_v1 17 项阻断状态 + core_v2 隔离断言 (见 PROTOCOL.json)",
+      "seeds": "n_seeds=32 (见 PROTOCOL.json)"
+    },
+    "review": "原目录本地红队 PASS_LOCAL_REDTEAM (附 5 项建议 ADV-02A-RT-01..05)，随后在正式提交 787ee7f8 与 EV37 中封存替代、零复用。",
+    "science": "NOT_APPLICABLE_G0 (SUPERSEDED_PRE_ORDER_DRAFT)",
+    "scope": "LC5-EVO-D1.2 / CP-2 / 02a 预签草案 (core_v2 隔离与资格修复旧目录，已封存禁复用)",
+    "verdict": "SUPERSEDED"
+  },
+  "sha256": "c53113b7087598dd4fc87b212ceeb92651f22432bcabc15fe6c45d112f866149",
+  "version": 1
+}

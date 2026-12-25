@@ -1,0 +1,500 @@
+{
+ "classification": "PIPELINE_PILOT_NOT_CANDIDATE",
+ "formal_candidate_registered": false,
+ "source_path": [
+  "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/kaggle_seq/wo04/train_kernel.py"
+ ],
+ "source_sha_actual": "1f8e22098e69c03e12b63f4b34d50ed20ccb68c782b0a409936c9e30c7f18c43",
+ "source_sha_manifest": "1f8e22098e69c03e12b63f4b34d50ed20ccb68c782b0a409936c9e30c7f18c43",
+ "source_sha_match": true,
+ "pilot_script_sha_actual": "21ef32c176fbdedb063db06e7af34ef73bbb7b0da044857b96c144922940f99d",
+ "pilot_script_sha_match": true,
+ "protected_AST_claim": [
+  "EncoderWO04",
+  "horizons",
+  "mirror_transform",
+  "vicreg",
+  "TensorStore",
+  "masked_view",
+  "save_weights",
+  "train_one"
+ ],
+ "protected_names": [
+  "EncoderWO04",
+  "horizons",
+  "mirror_transform",
+  "vicreg",
+  "TensorStore",
+  "masked_view",
+  "save_weights",
+  "train_one"
+ ],
+ "ast_compare": {
+  "EncoderWO04": true,
+  "horizons": true,
+  "mirror_transform": true,
+  "vicreg": true,
+  "TensorStore": true,
+  "masked_view": true,
+  "save_weights": true,
+  "train_one": true
+ },
+ "wrapper_lines": 327,
+ "scan_SHFE\\.": 0,
+ "scan_DCE\\.": 0,
+ "scan_CZCE\\.": 0,
+ "scan_CFFEX\\.": 0,
+ "scan_INE\\.": 0,
+ "scan_access_token": 0,
+ "scan_api[_-]?key": 0,
+ "scan_labels\\.py": 0,
+ "scan_live_signal": 0,
+ "kernel_meta": {
+  "id": "pjingz/pipeline-smoke-20261213",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+   "pjingz/pattern-tensors-2016-2021-v3"
+  ],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf"
+ },
+ "mount": {
+  "npz_count": 279,
+  "dataset_bytes": 352013828,
+  "npz_fingerprint": "cbbd4ed1256feb559932147ba553d612a96c7e6dcaba1324dfddf2ee99085f1d",
+  "manifest_sha256": "53a0bea3e3519c1933968e37878adcd8040698dab4e44d03ac7ee6d9955f7969",
+  "train_cutoff_epoch_exclusive": 1640995200,
+  "gpu_count": 2,
+  "gpus": [
+   {
+    "index": 0,
+    "name": "Tesla T4",
+    "total_bytes": 15636037632
+   },
+   {
+    "index": 1,
+    "name": "Tesla T4",
+    "total_bytes": 15636037632
+   }
+  ],
+  "mount": "/kaggle/input/datasets/pjingz/pattern-tensors-2016-2021-v3",
+  "classification": "PIPELINE_PILOT_NOT_CANDIDATE"
+ },
+ "completion": {
+  "status": "COMPLETE",
+  "classification": "PIPELINE_PILOT_NOT_CANDIDATE",
+  "wall_seconds": 78.92569724799998,
+  "utc_completed": "2026-12-13T10:32:10.510839+00:00",
+  "formal_candidate": false
+ },
+ "status_history": [
+  {
+   "utc": "2026-12-13T10:31:27.419712+00:00",
+   "status": "KernelWorkerStatus.RUNNING",
+   "failure_message": ""
+  },
+  {
+   "utc": "2026-12-13T10:31:59.615239+00:00",
+   "status": "KernelWorkerStatus.RUNNING",
+   "failure_message": ""
+  },
+  {
+   "utc": "2026-12-13T10:32:31.478074+00:00",
+   "status": "KernelWorkerStatus.COMPLETE",
+   "failure_message": ""
+  }
+ ],
+ "gpu_0_env": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "numpy": "2.1.3",
+  "torch": "2.11.0+cu130",
+  "cudnn": 92700,
+  "gpu_name": "Tesla T4"
+ },
+ "gpu_0_env_full_keys": [
+  "python",
+  "platform",
+  "numpy",
+  "torch",
+  "cuda_runtime",
+  "cudnn",
+  "gpu_index",
+  "gpu_name",
+  "gpu_total_bytes"
+ ],
+ "gpu_0_metrics": [
+  {
+   "arm": "B2-P",
+   "seed": 17,
+   "channels": 5,
+   "parameters": 108165,
+   "train_period": "2016-2021 (tensor package boundary)",
+   "train_cutoff_epoch_exclusive": 1640995200,
+   "input_npz_count": 279,
+   "input_npz_fingerprint": "cbbd4ed1256feb559932147ba553d612a96c7e6dcaba1324dfddf2ee99085f1d",
+   "epochs": [
+    {
+     "epoch": 0,
+     "seconds": 7.509484939999993,
+     "loss": 19.38304589589437,
+     "recon": 0.266376826663812,
+     "vicreg": 38.233337847391766,
+     "steps": 30,
+     "mean_step_seconds": 0.25031616466666645,
+     "samples_per_second": 1022.7066252029806
+    },
+    {
+     "epoch": 1,
+     "seconds": 3.051937129999999,
+     "loss": 14.085512701670329,
+     "recon": 0.271702083448569,
+     "vicreg": 27.627621142069497,
+     "steps": 30,
+     "mean_step_seconds": 0.10173123766666663,
+     "samples_per_second": 2516.4345374309864
+    }
+   ],
+   "weights": "B2-P_seed17.safetensors",
+   "pilot_classification": "PIPELINE_PILOT_NOT_CANDIDATE",
+   "optimizer_updates": 60,
+   "pilot_batch": 256,
+   "pilot_steps_per_epoch": 30,
+   "store_load_seconds": 5.621273833999993,
+   "train_and_output_seconds": 15.786331423000007,
+   "worker_total_seconds": 22.17035407100002,
+   "cuda_peak_allocated_bytes": 1034933760,
+   "cuda_peak_reserved_bytes": 1390411776
+  }
+ ],
+ "gpu_1_env": {
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "numpy": "2.1.3",
+  "torch": "2.11.0+cu130",
+  "cudnn": 92700,
+  "gpu_name": "Tesla T4"
+ },
+ "gpu_1_env_full_keys": [
+  "python",
+  "platform",
+  "numpy",
+  "torch",
+  "cuda_runtime",
+  "cudnn",
+  "gpu_index",
+  "gpu_name",
+  "gpu_total_bytes"
+ ],
+ "gpu_1_metrics": [
+  {
+   "arm": "B2-M",
+   "seed": 17,
+   "channels": 33,
+   "parameters": 113569,
+   "train_period": "2016-2021 (tensor package boundary)",
+   "train_cutoff_epoch_exclusive": 1640995200,
+   "input_npz_count": 279,
+   "input_npz_fingerprint": "cbbd4ed1256feb559932147ba553d612a96c7e6dcaba1324dfddf2ee99085f1d",
+   "epochs": [
+    {
+     "epoch": 0,
+     "seconds": 22.533991758999974,
+     "loss": 19.408984756469728,
+     "recon": 1.6517478664716085,
+     "vicreg": 35.5144734064738,
+     "steps": 30,
+     "mean_step_seconds": 0.7511330586333325,
+     "samples_per_second": 340.818443626733
+    },
+    {
+     "epoch": 1,
+     "seconds": 17.515545422000002,
+     "loss": 15.028963565826416,
+     "recon": 1.1660024682680765,
+     "vicreg": 27.7259220123291,
+     "steps": 30,
+     "mean_step_seconds": 0.5838515140666668,
+     "samples_per_second": 438.4676477361482
+    }
+   ],
+   "weights": "B2-M_seed17.safetensors",
+   "pilot_classification": "PIPELINE_PILOT_NOT_CANDIDATE",
+   "optimizer_updates": 60,
+   "pilot_batch": 256,
+   "pilot_steps_per_epoch": 30,
+   "store_load_seconds": 6.255633589000013,
+   "train_and_output_seconds": 44.54405792,
+   "worker_total_seconds": 51.52914769499998,
+   "cuda_peak_allocated_bytes": 1154763776,
+   "cuda_peak_reserved_bytes": 1650458624
+  }
+ ],
+ "download_manifest_entries": 14,
+ "download_total_recomputed": 3268189,
+ "download_hash_bad": [],
+ "weights_bytes": 890440,
+ "gpu_0_audit_exit": "1",
+ "gpu_0_audit": {
+  "B2-P_seed17": {
+   "1_train_cutoff_epoch_exclusive": 1640995200,
+   "1_local_manifest_check": "manifest boundary ok; files=279; manifest_fp=cbbd4ed1256feb55",
+   "2_future_perturbation_max_diff": 0.0,
+   "2b_suffix_perturbation_prefix_max_diff": 0.0,
+   "3_mirror_shape_max_diff": 0.0,
+   "3_mirror_dir_max_diff": 0.0,
+   "4_scale_max_diff": 0.0,
+   "5_anchor_max_abs_diff": 2.384185791015625e-06,
+   "6_all_masked_finite": true,
+   "downstream": {
+    "task1_direction": {
+     "2022": {
+      "n": 930,
+      "n_cohort": 930,
+      "coverage": 1.0,
+      "positive_rate": 0.4806451612903226,
+      "auc": 0.5114844303639168,
+      "pr_auc": 0.5019467636922731,
+      "brier": 0.2646811008453369,
+      "brier_skill_score": -0.05664414429152309
+     },
+     "2023": {
+      "n": 930,
+      "n_cohort": 930,
+      "coverage": 1.0,
+      "positive_rate": 0.46881720430107526,
+      "auc": 0.4909371169631913,
+      "pr_auc": 0.46998573118141385,
+      "brier": 0.2663933038711548,
+      "brier_skill_score": -0.06246748385767065
+     }
+    },
+    "task2_barrier": {
+     "2022": {
+      "n": 908,
+      "n_cohort": 930,
+      "coverage": 0.9763440860215054,
+      "positive_rate": 0.3634361233480176,
+      "auc": 0.5388749082520708,
+      "pr_auc": 0.39601874160578865,
+      "brier": 0.24158991873264313,
+      "brier_skill_score": -0.042591475801494916
+     },
+     "2023": {
+      "n": 899,
+      "n_cohort": 930,
+      "coverage": 0.9666666666666667,
+      "positive_rate": 0.3492769744160178,
+      "auc": 0.49952365398225274,
+      "pr_auc": 0.34850993871360436,
+      "brier": 0.2480519562959671,
+      "brier_skill_score": -0.08605002665462047
+     }
+    },
+    "effective_rank_2022_shape": 12.438316875619051,
+    "task3_proxy_knn_label_agreement": {
+     "2022": 0.492258064516129,
+     "2023": 0.5049462365591398
+    },
+    "task3_note": "proxy only, history-only library (<=2021); hand-sample same-family retrieval pending sample library export"
+   },
+   "7_effective_rank_2022_shape": 12.438316875619051,
+   "8_seeds_for_arm": 1,
+   "gate_status": "FAIL",
+   "gate_failures": [
+    "7 effective_rank=12.438316875619051 below 45 (collapse)",
+    "8 seeds=1 below 3"
+   ]
+  }
+ },
+ "gpu_1_audit_exit": "1",
+ "gpu_1_audit": {
+  "B2-M_seed17": {
+   "1_train_cutoff_epoch_exclusive": 1640995200,
+   "1_local_manifest_check": "manifest boundary ok; files=279; manifest_fp=cbbd4ed1256feb55",
+   "2_future_perturbation_max_diff": 0.0,
+   "2b_suffix_perturbation_prefix_max_diff": 0.0,
+   "3_mirror_shape_max_diff": 0.0,
+   "3_mirror_dir_max_diff": 0.0,
+   "4_scale_max_diff": 0.0,
+   "5_anchor_max_abs_diff": 2.6226043701171875e-06,
+   "6_all_masked_finite": true,
+   "downstream": {
+    "task1_direction": {
+     "2022": {
+      "n": 930,
+      "n_cohort": 930,
+      "coverage": 1.0,
+      "positive_rate": 0.4806451612903226,
+      "auc": 0.4933928050356413,
+      "pr_auc": 0.48202827481274335,
+      "brier": 0.27412843704223633,
+      "brier_skill_score": -0.09435923781246269
+     },
+     "2023": {
+      "n": 930,
+      "n_cohort": 930,
+      "coverage": 1.0,
+      "positive_rate": 0.46881720430107526,
+      "auc": 0.5262740036400104,
+      "pr_auc": 0.4860241468305284,
+      "brier": 0.26479092240333557,
+      "brier_skill_score": -0.056076639262276906
+     }
+    },
+    "task2_barrier": {
+     "2022": {
+      "n": 908,
+      "n_cohort": 930,
+      "coverage": 0.9763440860215054,
+      "positive_rate": 0.3634361233480176,
+      "auc": 0.4798049701163888,
+      "pr_auc": 0.3472517071619913,
+      "brier": 0.26715490221977234,
+      "brier_skill_score": -0.1529182394450701
+     },
+     "2023": {
+      "n": 899,
+      "n_cohort": 930,
+      "coverage": 0.9666666666666667,
+      "positive_rate": 0.3492769744160178,
+      "auc": 0.5194131417061354,
+      "pr_auc": 0.37684683934967694,
+      "brier": 0.25005194544792175,
+      "brier_skill_score": -0.09480661259017986
+     }
+    },
+    "effective_rank_2022_shape": 21.702074721511387,
+    "task3_proxy_knn_label_agreement": {
+     "2022": 0.4944086021505376,
+     "2023": 0.5010752688172043
+    },
+    "task3_note": "proxy only, history-only library (<=2021); hand-sample same-family retrieval pending sample library export"
+   },
+   "7_effective_rank_2022_shape": 21.702074721511387,
+   "8_seeds_for_arm": 1,
+   "gate_status": "FAIL",
+   "gate_failures": [
+    "7 effective_rank=21.702074721511387 below 45 (collapse)",
+    "8 seeds=1 below 3"
+   ]
+  }
+ },
+ "serialization_claim": [
+  {
+   "gpu": 0,
+   "source_file": "download/pilot_outputs/gpu_0/B2-P_seed17.safetensors",
+   "source_sha256": "4a024c0f9aabc53b92f3f61ed5572507ce91ac34f197784176a3c4e7b3bb0285",
+   "audit_file": "audit_inputs/gpu_0/B2-P_seed17.pt",
+   "tensor_count": 22,
+   "all_tensor_payloads_bit_exact": true,
+   "reason": "local safetensors dependency absent; no installation allowed; serialization-only conversion, no weights changed"
+  },
+  {
+   "gpu": 1,
+   "source_file": "download/pilot_outputs/gpu_1/B2-M_seed17.safetensors",
+   "source_sha256": "a866c6352f8eb244845ee9884af4489051505baa1e9bd99b1df91d6eebd87c1b",
+   "audit_file": "audit_inputs/gpu_1/B2-M_seed17.pt",
+   "tensor_count": 22,
+   "all_tensor_payloads_bit_exact": true,
+   "reason": "local safetensors dependency absent; no installation allowed; serialization-only conversion, no weights changed"
+  }
+ ],
+ "gpu_0_tensor_compare": {
+  "tensors": 22,
+  "mismatch": [],
+  "pt_keys": 22
+ },
+ "gpu_1_tensor_compare": {
+  "tensors": 22,
+  "mismatch": [],
+  "pt_keys": 22
+ },
+ "quota_before_raw": [
+  {
+   "resource": "GPU",
+   "used": "0.04h",
+   "remaining": "29.96h",
+   "total": "30.00h",
+   "refreshAt": "2026-12-19T00:00:00+00:00"
+  },
+  {
+   "resource": "TPU",
+   "used": "0.00h",
+   "remaining": "20.00h",
+   "total": "20.00h",
+   "refreshAt": "2026-12-19T00:00:00+00:00"
+  }
+ ],
+ "quota_after": {
+  "checked_at_utc": "2026-12-13T10:33:24.717188+00:00",
+  "quota_used_seconds": 246.57,
+  "quota_reserved_seconds": 0.0,
+  "quota_total_seconds": 108000.0
+ },
+ "summary_budget_claim": [
+  {
+   "workload": "B2-P",
+   "channels": 5,
+   "single_seconds": 488.3099407999998,
+   "epoch600_seconds": 61.03874259999998,
+   "180_worker_hours": 24.415497039999988,
+   "180_ideal_dual_quota_hours": 12.207748519999994,
+   "90_B2_worker_hours": 12.207748519999994,
+   "90_B2_ideal_dual_quota_hours": 6.103874259999997
+  },
+  {
+   "workload": "B2-M",
+   "channels": 33,
+   "single_seconds": 2802.487267520001,
+   "epoch600_seconds": 350.3109084400001,
+   "180_worker_hours": 140.12436337600005,
+   "180_ideal_dual_quota_hours": 70.06218168800002,
+   "90_B2_worker_hours": 70.06218168800002,
+   "90_B2_ideal_dual_quota_hours": 35.03109084400001
+  }
+ ],
+ "quota_delta_claim": 91.394,
+ "gate_benchmark": {
+  "classification": "PIPELINE_TIMING_ONLY_NOT_CANDIDATE",
+  "event_rows": 5457,
+  "comparisons": 90,
+  "draws": 20000,
+  "predictors": 61,
+  "probabilities": "synthetic, never trained; statistical outputs discarded",
+  "metadata": "actual pinned OOF event labels/folds/wave groups; no raw market reads",
+  "matrix_seconds": 1.271545291878283,
+  "engine_ci_p_holm_diagnostic_rw_seconds": 95.9464362077415,
+  "total_seconds": 97.21798149961978,
+  "matrix_sha256": "090559136eda361629f44d43a17f9bac858b24a03dec27cc957900ec1f0da3c4",
+  "valid_draws": 20000,
+  "no_promotion_or_selection": true
+ },
+ "gate_script_flags": {
+  "synthetic": true,
+  "5457|event": true,
+  "20000|draws": true,
+  "train|fit\\(": true
+ },
+ "verification": {
+  "checks": {
+   "source_hash_unchanged": true,
+   "pilot_script_hash": true,
+   "protected_AST_unchanged": true,
+   "private_internet_off": true,
+   "only_approved_dataset": true,
+   "mount_count_bytes_fingerprint": true,
+   "dual_T4": true,
+   "complete_non_candidate": true,
+   "bounded_workers_cutoff": true,
+   "serialization_bit_exact": true,
+   "audit_hard_fail_both": true,
+   "5457_gate_benchmark": true,
+   "no_remaining_quota_reservation": true,
+   "uploaded_code_secret_symbol_scan": true
+  },
+  "passed": 14,
+  "total": 14,
+  "note": "artifact assertions, not new unit tests; audit gates intentionally FAIL"
+ }
+}

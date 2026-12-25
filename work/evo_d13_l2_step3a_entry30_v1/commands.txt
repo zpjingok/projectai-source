@@ -1,0 +1,8 @@
+# D13-L2-STEP3A-ENTRY30-01 (V1.0) deterministic commands
+.venv/bin/python3 -B work/evo_d13_l2_step3a_entry30_v1/src/run_d13_l2_step3a_entry30_v1.py --stage-a-only
+.venv/bin/python3 -B work/evo_d13_l2_step3a_entry30_v1/src/run_d13_l2_step3a_entry30_v1.py --run-stage-b
+/usr/bin/python3 -I -B -m unittest discover -s work/evo_d13_l2_step3a_entry30_v1/tests -v
+/usr/bin/python3 -I -B work/evo_d13_l2_step3a_entry30_v1/verify.py --public
+/usr/bin/python3 -I -B work/evo_d13_l2_step3a_entry30_v1/verify.py --tamper-test
+/usr/bin/python3 -B scripts/check_d121_public_whitelist.py
+/usr/bin/python3 -B research_audit/audit.py check

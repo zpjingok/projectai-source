@@ -1,0 +1,132 @@
+{
+  "card_protocol_hash": "3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde",
+  "private_artifacts": {
+    "private_local/ext_v2_tables/adj10_pair_dynamics_v2.parquet": {
+      "kind": "parquet",
+      "sha256": "e11490d7ca766d11e77d5f2cb9b57d54a33ff92a72c0726dad9233a1ad935bb1",
+      "size_bytes": 2911121
+    },
+    "private_local/ext_v2_tables/ma11_line_dynamics_v2.parquet": {
+      "kind": "parquet",
+      "sha256": "005f7900515b631c9610737ca79964d58e4aa23820319d9acb0e11979e3fdf30",
+      "size_bytes": 71371222
+    },
+    "private_local/ext_v2_tables/ma11_local_kinematics_cum_v2.npz": {
+      "kind": "npz",
+      "sha256": "1cd53a381ae175c24c474116350c78e909d3a889391fb512a87bec006c2043bc",
+      "size_bytes": 346919346
+    },
+    "private_local/ext_v2_tables/pair55_clocks_v2.npz": {
+      "kind": "npz",
+      "sha256": "5b4aa6297c54f32415a3626616228d3b96e7cc82d1c98a952aeb7d47ca821aa9",
+      "size_bytes": 17346059
+    }
+  },
+  "public_file_count": 25,
+  "public_files": {
+    "REPORT.md": {
+      "sha256": "650192eccd4c5565798c8a146b40c57498d461738c917be219d79fc530b60d0e",
+      "size_bytes": 2484
+    },
+    "SCOPE.json": {
+      "sha256": "f1ba11c99e17bc316cda833abf31cffebcc9340823513506bafcee078155dab6",
+      "size_bytes": 1685
+    },
+    "commands.txt": {
+      "sha256": "d0530a258bcbfca66992996252e0e41ff5175fa1e6ab70cf435ace0e9d542e6b",
+      "size_bytes": 548
+    },
+    "contract/DISCOVERY_INTERFACE_EXT_V2.json": {
+      "sha256": "eb9b80cd945c42e5587b5f1974291fafa345013d36d85811bfd3bbac8857d5a2",
+      "size_bytes": 55336
+    },
+    "contract/EXT_V2_ARTIFACTS_SCHEMA.json": {
+      "sha256": "5f49201d8bce1497609b88ec3fcec2b75b4148136d7bdf5b1d00c7384eb005d9",
+      "size_bytes": 23122
+    },
+    "contract/UPSTREAM_BINDING_EXT_V2.json": {
+      "sha256": "e06f469e9385a3328eace2107726ec500755b0b73d50721fa13dbad1b35ab48e",
+      "size_bytes": 4308
+    },
+    "evidence/s0_upstream_binding_receipt.json": {
+      "semantic_sha256": "4d064a7b76e63e104796319705afb913b30c2ea5794afc65cfbfa09a24d5596e",
+      "sha256": "e51a02693cfdd45a6a47f0d56bb1f4636072f48f78fde00cca7db5a3a3e3a885",
+      "size_bytes": 23640
+    },
+    "evidence/s1_ma11_dynamics_audit.json": {
+      "sha256": "bc7e23dd10d694619261ec9872ab146d609fafc47aba7a1c0d9d96209c807c25",
+      "size_bytes": 6380
+    },
+    "evidence/s2_pair55_audit.json": {
+      "sha256": "72dc1beee32e1807401f41c8bdc6bff3306527e4a1c8b8734e86eace214fe6ec",
+      "size_bytes": 6513
+    },
+    "evidence/s3_parametric_engine_audit.json": {
+      "sha256": "1ca8fbc971821ded78dbf4d60b3ae6303c17c34c248cb8540d75f4503647dd5f",
+      "size_bytes": 15845
+    },
+    "evidence/s4_closeout_summary.json": {
+      "sha256": "a3dea9dd5ee1fadba5c3e1b31ff2fa4bbc560501d80191761c29a0d780da2a80",
+      "size_bytes": 3622
+    },
+    "src/__init__.py": {
+      "sha256": "30ba7ffa8f55b05d494f037c24ce711508097be4e213ee10eaf9fc3692f2dc56",
+      "size_bytes": 113
+    },
+    "src/binding_v2.py": {
+      "sha256": "91ccd0bbfc9813f9a94d9b7bb700d121da1f475416fceb2099c6b08b72019a2d",
+      "size_bytes": 26534
+    },
+    "src/contracts_v2.py": {
+      "sha256": "dad582933ae1a2ee5d379cafd06dc0ba2583e973e01eed77a533557c8eda5d6e",
+      "size_bytes": 34850
+    },
+    "src/ma11_line_dynamics_v2.py": {
+      "sha256": "0454b92fba63d3265eff25e543b64869bb3e22c0fa1b0a69a4efc77272997bef",
+      "size_bytes": 59790
+    },
+    "src/pair55_and_adj10_v2.py": {
+      "sha256": "3059e7771d36523c7f483504e666ddcad0fc6f6d5a0361b72a046da19f13f5bc",
+      "size_bytes": 41114
+    },
+    "src/parametric_cascade_engine_v2.py": {
+      "sha256": "191a201846bc727720068c59e99b34ade4a100e2fd2ccfa3a37e3442f0274f5d",
+      "size_bytes": 84399
+    },
+    "src/run_stage.py": {
+      "sha256": "21c8bdb746cc900888095c256831347c0259a0ad55848b6c4cf8cd3d543934ed",
+      "size_bytes": 28260
+    },
+    "src/segment_stream_loader.py": {
+      "sha256": "5b9b0d0b4cb1ea17981cabb1a4a80ec2d8b8821ecedc2e368f22c94f7bbaa369",
+      "size_bytes": 41179
+    },
+    "tests/test_s0_firewall_and_stream.py": {
+      "sha256": "f41c80c7769352f42a76c323f611fc8364382dc0fc94f470692ea3c772f23cd0",
+      "size_bytes": 20326
+    },
+    "tests/test_s1_ma11_dynamics.py": {
+      "sha256": "afef301838ed7e476c26af5e552bec96841450d03f70c6f7e8e42f5357c4c069",
+      "size_bytes": 15875
+    },
+    "tests/test_s2_pair55_conduction.py": {
+      "sha256": "4915d62f050938e3b1c59471400952f6477c7c9a0593e5b86f19786507b2437b",
+      "size_bytes": 16172
+    },
+    "tests/test_s3_parametric_engine.py": {
+      "sha256": "777a0c2f1478a281c59d2b41a29ea73ce41fdbfe52383afd8dc84a54affc0d75",
+      "size_bytes": 10056
+    },
+    "tests/test_s4_contracts_and_verify.py": {
+      "sha256": "7357f57f621951c61fc706e50b73e42396cd5c68566914fd5aada7a3d2ec82a6",
+      "size_bytes": 4744
+    },
+    "verify.py": {
+      "sha256": "23273ba7d92cfdebcdb47b396ccedadbcb19e6b6d80dd20c6d460bcb1a73be00",
+      "size_bytes": 15874
+    }
+  },
+  "schema_version": "D13_FSM_EXT_V2_ARTIFACT_MANIFEST_V1",
+  "version": "V1.1",
+  "work_order_id": "D13-FSM-EXT-V2-01"
+}

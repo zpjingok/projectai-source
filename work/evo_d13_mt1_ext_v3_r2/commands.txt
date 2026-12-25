@@ -1,0 +1,5 @@
+# D13-MT1-EXT-V3-02 (V2.3) canonical seal execution order
+.venv/bin/python -m pytest -v work/evo_d13_mt1_ext_v3_r2/tests/
+.venv/bin/python work/evo_d13_mt1_ext_v3_r2/src/run_stage.py --stage S4
+.venv/bin/python work/evo_d13_mt1_ext_v3_r2/verify.py --local --tamper-test
+.venv/bin/python -B research_audit/audit.py check

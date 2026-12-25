@@ -1,0 +1,249 @@
+{
+  "schema_version": "redteam_prior_seal_ev03_v1",
+  "work_order": "LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0",
+  "target_dir": "work/evo_ev03_fill_bridge_v1",
+  "auditor_role": "Subagent-RedTeam (fresh zero-history-sharing blank-context independent local auditor)",
+  "created_utc": "2026-12-18T04:00:38Z",
+  "prior_seal_attestation": {
+    "zero_builder_contamination": true,
+    "inspected_target_artifacts_before_seal": false,
+    "listed_target_dir_before_seal": false,
+    "unpacked_review_zip_before_seal": false,
+    "prohibited_paths_untouched": [
+      "work/evo_ev02_02a_core_v2_v1/",
+      "work/evo_ev03_02b_fill_bridge_v1/",
+      "e08_backtest/core_v1/tests/test_core_v1.py"
+    ]
+  },
+  "contract_anchors": {
+    "addendum_git_commit": "ac93aefb6fe14dd1941b3144b2221b010fc1f209",
+    "addendum_path": "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md",
+    "addendum_sha256": "0c0c795b5e48cf7b0d3c292121a1377b53c28cf8bb2e5ecd9c920c9414199815",
+    "addendum_bytes": 156708,
+    "addendum_sections": [
+      "§2.2",
+      "§3.0-§3.5",
+      "§4 (EV02, EV03)",
+      "§8.2-§8.4",
+      "§10.4",
+      "§11.1"
+    ],
+    "blueprint_path": "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md",
+    "blueprint_sha256": "8496663e3e46f5491ae38f09ca81cda5b52b89029e774b7fcc2329f25a24a5fd",
+    "blueprint_bytes": 136009,
+    "blueprint_sections": [
+      "§1.3",
+      "§3.1-§3.3",
+      "§11",
+      "§12.2-§12.3"
+    ]
+  },
+  "independent_acceptance_formulas": {
+    "cash_and_equity_conservation": {
+      "arithmetic_engine": "Python decimal.Decimal (exact decimal arithmetic, zero binary-float accumulation)",
+      "per_trade_identity": "realized_net_pnl == realized_gross_pnl - total_fee - total_slippage_cny (verify no double-counting of slippage between exec_px and explicit slip column)",
+      "running_cash_identity": "cash_t == start_equity + sum_{i<=t}(realized_net_pnl_i)",
+      "cumulative_equity_identity": "abs((end_equity - start_equity) - (sum(realized_net_pnl) + end_unrealized_pnl)) < 1e-9 CNY",
+      "residual_tolerance_cny": "1e-9",
+      "non_zero_unrealized_fixture_required": true,
+      "non_zero_unrealized_rule": "Active open position mark-to-market unrealized_pnl != 0 must satisfy cumulative equity identity with residual < 1e-9 CNY and must NOT be credited to realized cash."
+    },
+    "top3_worst_stop_gap_overshoot_hand_verification": {
+      "selection_rule": "Top 3 largest stop-gap overshoot fills across the entire audited fill set (independently ranked, zero cherry-picking).",
+      "long_gap_rule": "If bar open <= stop_px, raw trigger price = bar_open (never optimistic stop_px); adverse exec_px = raw_px - slippage_ticks * tick_size; pre_slip_overshoot = max(0, stop_px - raw_px); total_overshoot = max(0, stop_px - exec_px).",
+      "short_gap_rule": "Exact additive mirror: if bar open >= stop_px, raw trigger price = bar_open; adverse exec_px = raw_px + slippage_ticks * tick_size; pre_slip_overshoot = max(0, raw_px - stop_px); total_overshoot = max(0, exec_px - stop_px).",
+      "intrabar_subbar_rule": "If bar open does not gap past stop_px, consult 5m sub-bar slices to verify exact first-touch sub-bar and whether any sub-bar open gapped past stop_px.",
+      "hand_recompute_fields": [
+        "raw_ohlc_and_5m_slice",
+        "contract_multiplier_and_tick_size",
+        "stop_px_and_raw_fill_px_and_exec_px",
+        "overshoot_ticks_and_overshoot_cny",
+        "entry_and_exit_fees_incl_close_today",
+        "slippage_cny",
+        "realized_net_pnl_cny"
+      ],
+      "tolerance_cny": "1e-9"
+    },
+    "dual_mode_friction_monotonicity": {
+      "slippage_levels_ticks": [
+        0,
+        1,
+        2
+      ],
+      "mode_1_fixed_order_path": {
+        "rule": "Holding entries, exits, timestamps, lots, and reference trigger prices fixed across 0t/1t/2t: strictly PnL(0t) > PnL(1t) > PnL(2t) overall and per nonzero-lot trade.",
+        "max_violations": 0,
+        "delta_consistency": "Per-trade delta(0t->1t) and delta(1t->2t) match exact tick_size * qty * multiplier * 2 legs (plus exact rate-based fee sensitivity on shifted fill price, residual < 1e-9 CNY)."
+      },
+      "mode_2_full_closed_loop_replay": {
+        "rule": "Re-simulate full closed-loop equity/margin/sizing/order state under 0t, 1t, 2t.",
+        "attribution_identity": "total_pnl_delta == direct_friction_delta + path_divergence_delta",
+        "decomposition_residual_tolerance_cny": "1e-9",
+        "divergence_disclosure": "Every diverged trade/order/sizing change must be itemized; any non-monotonicity must be fully explained by path_divergence_delta with zero residual."
+      }
+    },
+    "seven_extreme_invariants": {
+      "1_close_today_fee": "Same-trading-day open and close on close-today-surcharged contracts applies exact close-today fee; cross-day close applies standard/close-yesterday fee; night session belongs to next trading day.",
+      "2_stop_gap_overshoot": "Gap past protective stop fills at gapped open plus adverse slippage (never at nominal stop_px), charging full overshoot loss to realized PnL and equity.",
+      "3_subbar_5m_dual_touch_bounds": "Same-bar touch of both protective stop and favorable target consults open and 5m sub-bars first; if still ambiguous (single 5m dual-touch or missing 5m), conservative bound takes adverse-first and optimistic bound takes favorable-first, both explicitly reported.",
+      "4_bar_k_plus_1_protective_stop_causality": "Stop placement or stop modification decided at bar k cannot retroactively execute on bar k's high/low; effective strictly at bar k+1 (or strictly after entry_fill_at / protected_at event sequence). Invariant: signal_close <= available_at <= decision_at <= order_at <= fill_at.",
+      "5_one_lot_integer_boundary": "Executed lot count is strictly a non-negative integer; sub-1-lot risk sizing floors to 0 (reject) or enforces explicit integer boundary without fractional lots; 1-lot positions cannot be split/halved.",
+      "6_rollover_forced_roll_basis_gap_stripping": "Forced contract rollover closes old contract A at real A price (minus real fee/slip) and opens/re-establishes new contract B at real B price (minus real fee/slip); basis gap (px_B - px_A) is completely stripped and produces zero phantom PnL.",
+      "7_late_or_tail_bar_deferral": "Orders hitting price limit lock (limit-up buy / limit-down sell), session halt, or final tail bar defer to the next legally tradable event or record explicit unfilled/deferred status while retaining risk until actual settlement; never silently filled at unexecutable price or zeroed."
+    },
+    "parity_and_reason_coverage": {
+      "unexplained_diff_count": 0,
+      "reason_coverage_ratio": 1.0,
+      "no_bug_replication": "Known legacy engine bugs must be explicitly cataloged in FILL_BRIDGE_G0.json and NOT copied to force naive numeric equality.",
+      "uncertified_actions_locked": "Any downstream action not explicitly proven by EV03 evidence must remain explicitly locked/blocked in FILL_BRIDGE_G0.json."
+    },
+    "provenance_security_and_hygiene": {
+      "d10_whitelist": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "cutoff_shanghai_wall_clock_exclusive": 1704067200,
+      "max_ts_rule": "max_ts < 1704067200 strictly; 0 post-2023 rows; 0 non-D10 symbols.",
+      "file_access_trace_rules": {
+        "locked_domain_open_count": 0,
+        "repo_other_allowed": 0,
+        "raw_vs_dedup_reconciliation": "Exact reconciliation between raw trace lines and deduplicated summary counts."
+      },
+      "mandatory_metadata_in_both_protocol_and_input_manifest": [
+        "upstream_work_order_dependencies (SHA-256 chain to 02a work/evo_ev02_core_v2_isolation_v1/, 01c, 01b, 01a_rev2, ac93aefb)",
+        "reproduction_snapshot"
+      ],
+      "zip_hygiene": {
+        "max_size_bytes": 5242880,
+        "forbidden_extensions": [
+          ".parquet",
+          ".npz",
+          ".npy",
+          ".pt",
+          ".pkl",
+          ".csv",
+          ".pyc"
+        ],
+        "max_symlinks": 0,
+        "max_path_traversal": 0,
+        "max_host_home_leaks": 0,
+        "manifest_match_ratio": 1.0,
+        "d_only_local_fills_diff_gitignored_and_excluded_from_zip": true
+      },
+      "ast_static_audit": {
+        "forbidden_dynamic_exec": [
+          "eval",
+          "exec",
+          "compile",
+          "__import__"
+        ],
+        "forbidden_network_or_bypass_imports": [
+          "urllib",
+          "requests",
+          "http",
+          "socket",
+          "ftplib",
+          "smtplib",
+          "ctypes"
+        ],
+        "forbidden_core_v1_or_legacy_test_imports": [
+          "e08_backtest.core_v1",
+          "test_core_v1"
+        ]
+      },
+      "frozen_repo_invariants": {
+        "core_v1_frozen_sha256_pass": "11/11",
+        "evolution_ledger_lines_exact": 319
+      },
+      "double_clean_room_replay": {
+        "interpreter": "/usr/bin/python3 -B -W error::ResourceWarning (Python 3.9.6 pure stdlib)",
+        "dirs": [
+          "/tmp/ev03_rt_r1",
+          "/tmp/ev03_rt_r2"
+        ],
+        "render_report_diff_lines": 0
+      },
+      "budget_caps": {
+        "package_02_tier": "M (4h wall / 16 CPU core-h, >=20% independent review reserve)",
+        "must_audit_both": [
+          "formal 02b usage",
+          "ultra-conservative cumulative Package 02 (incl. @9d260d72 sunk + 02a + 02b + redteam)"
+        ]
+      }
+    }
+  },
+  "pre_sealed_adversarial_counterexamples": [
+    {
+      "id": "RT-EV03-CE-01",
+      "title": "Exact Decimal Cash/Equity Conservation & Non-Zero Unrealized PnL + Slippage Double-Count Trap",
+      "target_invariant": "Cash/Equity conservation (< 1e-9 CNY) + open unrealized PnL accounting",
+      "setup": "Synthetic 2 closed trades (1 long gain, 1 short gap-stop loss) + 1 active open long marked to market with non-zero unrealized PnL, mixed per-lot and rate-based fees, 1-tick slippage.",
+      "attack": "Verify exact Decimal conservation end_equity - start_equity == sum(realized_net_pnl) + end_unrealized_pnl (residual < 1e-9 CNY), confirm unrealized PnL does NOT mutate realized cash, and verify that mutating cash by 0.01 CNY or double-counting slippage triggers verifier failure.",
+      "expected_outcome": "Exact conservation PASS (< 1e-9 CNY) on clean bridge output; deterministic FAIL on 0.01 CNY drift / double-count tamper."
+    },
+    {
+      "id": "RT-EV03-CE-02",
+      "title": "Close-Today (平今) Surcharge vs Close-Yesterday & Night-Session Trading-Day Boundary",
+      "target_invariant": "Extreme Invariant #1 (close-today fee schedule)",
+      "setup": "Three round-trips on a close-today-surcharged contract (e.g., SHFE/INE): (a) day-open + same-day-close, (b) day-open + next-day-close, (c) night-session open (21:05) + following day-session close (10:00, same trading day).",
+      "attack": "Assert (a) and (c) incur close-today surcharge while (b) incurs standard close-yesterday fee; verify fee difference flows 1:1 into realized_net_pnl and end_equity.",
+      "expected_outcome": "Exact fee schedule discrimination with zero misclassified close-today legs."
+    },
+    {
+      "id": "RT-EV03-CE-03",
+      "title": "Severe Stop-Gap Overshoot & Exact Long/Short Additive Mirror Symmetry",
+      "target_invariant": "Extreme Invariant #2 (stop-gap overshoot) & polarity mirror symmetry",
+      "setup": "Long entry at 105.0, stop at 100.0, tick=1.0, mult=10, 1 lot; next bar gaps open at 92.0 (8 ticks beyond stop) with 1t slippage. Construct exact additive mirror around 100.0: short entry at 95.0, stop at 100.0, next bar gaps open at 108.0 with 1t slippage.",
+      "attack": "Verify long exits at 91.0 (not 100.0 or 99.0), short exits at 109.0 (not 100.0 or 101.0), pre-slip overshoot = 8 ticks / 80 CNY, post-slip overshoot = 9 ticks / 90 CNY, and long vs short realized net PnL match to < 1e-9 CNY (under identical per-lot fee).",
+      "expected_outcome": "Full gap overshoot charged honestly; zero optimistic stop-fill leakage; exact long/short mirror symmetry."
+    },
+    {
+      "id": "RT-EV03-CE-04",
+      "title": "5m Sub-Bar Dual-Touch Disambiguation & Ambiguous Conservative-vs-Optimistic Separation",
+      "target_invariant": "Extreme Invariant #3 (5m dual-touch conservative vs optimistic bounds)",
+      "setup": "Long entry at 100.0, stop=98.0, target=104.0 inside a parent bar with O=100, H=105, L=97, C=101. Case A: 5m sub-bar 1 reaches H=104.5 (no stop) then sub-bar 2 drops L=97.5; Case B: reverse sub-bars 1 & 2; Case C: single 5m sub-bar has O=100, H=105, L=97, C=101 (irreducibly ambiguous).",
+      "attack": "Verify Case A resolves target-first and Case B resolves stop-first unambiguously via 5m slice; verify Case C flags ambiguity, exits at stop in conservative mode and target in optimistic mode, and never silently defaults to optimistic.",
+      "expected_outcome": "Sub-bar ordering strictly respected for A/B; conservative < optimistic with explicit ambiguity flag for C."
+    },
+    {
+      "id": "RT-EV03-CE-05",
+      "title": "Bar-k+1 Protective Stop Causality & Intraday Stop-Modification No-Lookahead Trap",
+      "target_invariant": "Extreme Invariant #4 (bar-k+1 protective stop causality)",
+      "setup": "Long position active; bar k has O=100, H=105, L=95, C=103. A new entry fills at bar k close or protective stop is raised to 102.0 at bar k close (effective bar k+1). Bar k+1 has O=103, H=106, L=102.5, C=105. Bar k+2 has O=105, H=105, L=101.0, C=101.5.",
+      "attack": "Verify stop=102.0 does NOT retroactively trigger on bar k's L=95.0, does NOT trigger on bar k+1 (L=102.5 > 102.0), and triggers cleanly on bar k+2. Also verify signal_close <= available_at <= decision_at <= order_at <= fill_at and protected_at causality.",
+      "expected_outcome": "Zero retroactive same-bar stop triggers; exact bar-k+1 activation causality."
+    },
+    {
+      "id": "RT-EV03-CE-06",
+      "title": "1-Lot Integer Boundary & Partial-Split Refusal",
+      "target_invariant": "Extreme Invariant #5 (1-lot integer boundary)",
+      "setup": "Test three sizing/exit actions: (a) risk budget implies 0.72 lots, (b) risk budget implies 1.85 lots, (c) active 1-lot position receives a 50% partial-exit/scale-out order.",
+      "attack": "Verify (a) never executes fractional lots or rounds up past risk budget (0 lots / rejected), (b) executes strictly integer 1 lot (never 1.85 or 2), (c) refuses 0.5-lot partial exit with explicit integer-boundary/uncertified constraint.",
+      "expected_outcome": "Strict integer lot enforcement; zero fractional fills; explicit rejection/constraint on 1-lot halving."
+    },
+    {
+      "id": "RT-EV03-CE-07",
+      "title": "Rollover Forced-Roll Stripping Basis Gap (No Phantom Continuous-Splice PnL)",
+      "target_invariant": "Extreme Invariant #6 (rollover forced-roll basis gap stripping)",
+      "setup": "Long 1 lot on dominant Contract A entered at 1000.0 (mult=10). Dominant switches to Contract B when Contract A trades at 1010.0 and Contract B trades at 1060.0 (+50.0 basis jump = +500 CNY). Subsequent bar Contract B closes at 1065.0.",
+      "attack": "Verify Contract A forced-close realizes gross +(1010-1000)*10 = +100 CNY (minus real fee/slip), Contract B (if re-opened or mark-referenced) starts strictly from 1060.0 so its subsequent gross PnL is +(1065-1060)*10 = +50 CNY, and the +500 CNY basis jump contributes exactly 0.0 CNY to equity.",
+      "expected_outcome": "100% basis gap stripped; zero phantom rollover profit/loss."
+    },
+    {
+      "id": "RT-EV03-CE-08",
+      "title": "Dual-Mode 0t/1t/2t Monotonicity + Mode-2 Path Divergence Attribution + Limit-Lock/Tail-Bar Deferral",
+      "target_invariant": "Dual-mode friction monotonicity & Extreme Invariant #7 (late/tail-bar & limit-lock deferral)",
+      "setup": "(A) Fixed order stream evaluated at 0t, 1t, 2t; (B) Closed-loop replay where higher slippage causes an equity/margin/risk gate refusal that skips a subsequent losing trade, inducing Mode-2 PnL divergence; (C) Exit order on a limit-down locked bar (O=H=L=C=limit_down) and an entry/exit on the final tail bar of a segment.",
+      "attack": "Verify (A) Mode 1 strictly obeys PnL(0t) > PnL(1t) > PnL(2t) with 0 violations; (B) Mode 2 decomposition total_delta == direct_friction_delta + path_divergence_delta has residual < 1e-9 CNY; (C) limit-locked bar defers exit to next unlocked bar with real price/loss (never silently filled at locked bar), and tail-bar order defers or logs explicit unfilled/carried-risk status.",
+      "expected_outcome": "Strict Mode 1 monotonicity, exact Mode 2 attribution with 0 residual, honest deferral on limit-lock and tail bars."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "boot_draws": 20000,
+  "boot_seed": 20261216,
+  "causal_train_threshold_mode": {
+    "mean_4yr_recall_base": 0.308113,
+    "mean_4yr_recall_cand": 0.21052,
+    "mean_4yr_recall_diff": -0.097594,
+    "mean_captured_adv_atr60_clipped_m3_8_base": 2.437092,
+    "mean_captured_adv_atr60_clipped_m3_8_cand": 1.683103,
+    "mean_captured_adv_atr60_unclipped_base": 3.465795,
+    "mean_captured_adv_atr60_unclipped_cand": 2.838461,
+    "mode": "CAUSAL_TRAIN_FOLD_70TH_PCT_THRESHOLD",
+    "one_sided_95_conservative_recall_diff_lb": -0.169102,
+    "recall_retention_ratio": 0.683254,
+    "right_tail_protection_passed": false,
+    "tail_waves_by_year": {
+      "2020": 22,
+      "2021": 32,
+      "2022": 34,
+      "2023": 32
+    },
+    "total_missed_tail_waves_base": 81,
+    "total_missed_tail_waves_cand": 96,
+    "total_top10pct_tail_waves_4yr": 120,
+    "two_sided_95_recall_diff_ci": [
+      -0.183459,
+      -0.012593
+    ]
+  },
+  "equal_top30pct_ranking_mode": {
+    "mean_4yr_recall_base": 0.443349,
+    "mean_4yr_recall_cand": 0.316176,
+    "mean_4yr_recall_diff": -0.127172,
+    "mean_captured_adv_atr60_clipped_m3_8_base": 3.522929,
+    "mean_captured_adv_atr60_clipped_m3_8_cand": 2.52551,
+    "mean_captured_adv_atr60_unclipped_base": 5.596917,
+    "mean_captured_adv_atr60_unclipped_cand": 3.955999,
+    "mode": "FOLD_EQUAL_TOP30PCT_RANKING",
+    "one_sided_95_conservative_recall_diff_lb": -0.21442,
+    "recall_retention_ratio": 0.713155,
+    "right_tail_protection_passed": false,
+    "tail_waves_by_year": {
+      "2020": 22,
+      "2021": 32,
+      "2022": 34,
+      "2023": 32
+    },
+    "total_missed_tail_waves_base": 68,
+    "total_missed_tail_waves_cand": 84,
+    "total_top10pct_tail_waves_4yr": 120,
+    "two_sided_95_recall_diff_ci": [
+      -0.231516,
+      -0.02114
+    ]
+  },
+  "overall_right_tail_passed": false,
+  "right_tail_hash": "106edd6c9566fe14e40b4795077b60cb02450ebe748a4d2ed41917d7ca120c70",
+  "schema_version": "E02_STEP3_RIGHT_TAIL_AUDIT_V1",
+  "target": "Train_Y60__Eval_Y60",
+  "thresholds_locked": {
+    "alert_budget_fraction": 0.3,
+    "min_one_sided_95_recall_diff_lb": -0.05,
+    "min_point_recall_retention": 0.9,
+    "top_wave_tail_fraction": 0.1
+  },
+  "view_key": "A2_30M_PRIMARY"
+}

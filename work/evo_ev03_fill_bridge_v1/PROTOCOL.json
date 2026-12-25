@@ -1,0 +1,366 @@
+{
+  "authorized_symbols_d10": [
+    "CZCE.OI",
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "budget_contract": {
+    "builder_ev03_hard_cap_core_h": 1.0,
+    "builder_ev03_hard_cap_wall_min": 35.0,
+    "builder_ev03_target_wall_min": 25.0,
+    "cloud_gemini_min_reserve_core_h": 4.0,
+    "cloud_gemini_min_reserve_wall_min": 60.0,
+    "formal_02a_completed_core_h_ceiling": 1.4071,
+    "formal_02a_completed_wall_min": 42.2133,
+    "formal_02b_sub_cap_core_h": 7.0,
+    "formal_02b_sub_cap_wall_min": 105.0,
+    "max_sanitized_ledger_mb": 1.5,
+    "max_zip_mb": 5.0,
+    "package_id": "02",
+    "package_tier": "M",
+    "package_total_core_h": 16.0,
+    "package_total_wall_min": 240.0,
+    "prior_pre_order_draft_sunk_commit": "9d260d7298781255184d320e781ac062ed0e3711",
+    "prior_pre_order_draft_sunk_core_h_ceiling": 0.5202,
+    "prior_pre_order_draft_sunk_wall_min": 87.85
+  },
+  "card": "EV03",
+  "ceiling_self_report": {
+    "calibration": "CALIBRATION_NOT_RUN",
+    "engineering": "FILL_BRIDGE_G0_PASS_PENDING_REVIEW",
+    "next_authority": "NEXT_NONE",
+    "strategy_evaluation": "NO_STRATEGY_EVALUATION"
+  },
+  "checkpoint": "CP-2",
+  "clock_cutoff_contract": {
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "d_cutoff_shanghai_max_inclusive": 1704067199,
+    "d_cutoff_utc_exclusive": 1704038400,
+    "d_cutoff_utc_ns_exclusive": 1704038400000000000,
+    "reject_none_cutoff": true,
+    "reject_post_2023_pre_materialization": true
+  },
+  "exclusive_sandbox_dir": "work/evo_ev03_fill_bridge_v1",
+  "fill_bridge_g0_engineering_specification": {
+    "account_start_equity_cny": "1000000.00",
+    "accounting_precision": "decimal.Decimal exact conservation residual < 1e-9 CNY + float64 Kahan cross-check",
+    "baseline_signal_pool": "A2_SB1_MainTF (< 1704067200, D10 10 symbols, 30m/60m/240m, 28,963 frozen signals; ZERO tuning)",
+    "dual_touch_arbitration_rule": "5m_subbar_chronological_walk_conservative_sl_first_primary_plus_optimistic_tp_first_bound",
+    "entry_rule": "next_bar_open_same_contract_within_dom_window",
+    "fee_safety_buffer_mult": "1.2",
+    "hold_bars_max": 48,
+    "lot_sizing_rule": "integer_floor_with_conservative_max_intraday_overnight_fee_reject_lt_1_lot",
+    "margin_rate_conservative": "0.15",
+    "max_concurrent_total_positions": 8,
+    "max_positions_per_symbol": 1,
+    "protective_breakeven_rule": "armed_at_bar_k_close_when_mfe_ge_1p0R_effective_strictly_bar_k_plus_1_onward",
+    "provisional_3rd_fee_symbols": [
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p"
+    ],
+    "risk_budget_fraction": "0.005",
+    "rollover_settlement_rule": "hard_forced_close_on_old_contract_last_dom_bar_zero_cross_contract_stitching",
+    "stop_rule": "causal_atr14_x_1p5_quantized_to_tick_min_2_ticks",
+    "take_profit_rule": "fixed_2p0R_target_from_entry_open"
+  },
+  "forbidden_symbols_t5": [
+    "CFFEX.IM",
+    "CZCE.SH",
+    "GFEX.lc",
+    "SHFE.ao",
+    "SHFE.br"
+  ],
+  "gate": "G0",
+  "legacy_core_v1_status": {
+    "historical_incident_footnote": {
+      "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+      "incident_id": "INC-E01-S2-01",
+      "new_post_2023_exposure": 0
+    },
+    "suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "test_core_v1_py_executed": false
+  },
+  "protocol_id": "LC5-EVO-D1.2-CP2-02B-EV03-FILL-BRIDGE-G0-V1",
+  "registered_at_utc": "2026-12-18T03:53:15Z",
+  "registered_before_first_data_read": true,
+  "reproduction_snapshot": {
+    "build_parquet_python": {
+      "executable": "./.venv/bin/python3 -B",
+      "key_libraries": {
+        "numpy": "2.5.4",
+        "pandas": "2.3.3",
+        "pyarrow": "25.0.1"
+      },
+      "version": "3.12.10"
+    },
+    "exact_offline_replay_commands": [
+      "/usr/bin/python3 -B -m unittest discover -s tests -t . -v",
+      "/usr/bin/python3 -B src/verify_ev03.py verify --bundle-dir .",
+      "/usr/bin/python3 -B src/verify_ev03.py tamper-test --bundle-dir . --tmp-dir /tmp/ev03_tamper_replay",
+      "/usr/bin/python3 -B src/render_report.py --bundle-dir . --check-only"
+    ],
+    "fixed_random_seeds": {
+      "decimal_precision": 28,
+      "pilot_deterministic_slice_rule": "first_4_segments_covering_3_symbols_and_1pct_signals",
+      "synthetic_twins_seed": 20260301
+    },
+    "offline_replay_python": {
+      "executable": "/usr/bin/python3 -B",
+      "stdlib_only": true,
+      "third_party_dependencies": [],
+      "version": "3.9.6"
+    }
+  },
+  "schema_version": "LC5_EVO_D1_2_EV03_PROTOCOL_V1",
+  "seven_mandatory_invariants": {
+    "a_dual_mode_friction_monotonicity": "Mode 1 fixed-path strict PnL(0t)>PnL(1t)>PnL(2t) + Mode 2 full closed-loop dynamic equity-linked 0t/1t/2t replay with path divergence decomposition.",
+    "b_close_today_vs_overnight_fees": "Exchange settlement-day classification (bar-session transition), 1.2x buffer check, 3RD provisional fee tags, ADV-02B-RT-02 max-fee pre-trade sizing.",
+    "c_stop_gap_overshoot": "Strict fill at actual gap open + slippage (NEVER idealized stop); top-3 worst overshoot fills exported with complete OHLC + 5m sub-bar + step-by-step arithmetic.",
+    "d_same_bar_dual_touch_5m": "Chronological 5m sub-bar walk with conservative SL-first primary AND optimistic TP-first upper bound whenever ambiguous or 5m missing (incl. CZCE.OI701).",
+    "e_intraday_protective_stop_ordering": "Modification decided at bar k close takes effect strictly bar k+1 onward (zero retroactive immunity on bar k).",
+    "f_one_lot_integer_boundary": "Integer floor / reject < 1 lot / indivisible 1-lot handling on real data + synthetic twin.",
+    "g_late_fill_tail_bar_and_rollover": "Hard forced rollover settlement on OLD contract stripping basis gap (0 cross-contract stitching), limit-lock & tail-bar deferral/rejection rules."
+  },
+  "upstream_advisories_absorbed": {
+    "ADV-01C-RT-01": "Asserts BOTH parent_240m_close_ts <= close_ts AND parent_240m_available_ts <= close_ts with causal fallback.",
+    "ADV-02A-RT-01": "Strict explicit repo allowlist in parent & subprocess sys.addaudithook (repo_other_allowed == 0, locked_domain_open_count == 0).",
+    "ADV-02A-RT-02": "Forbidden outcome blacklist explicitly includes bare 'label', 'target', 'outcome' plus outcome prefixes; signal-identity index projects ONLY 12 pure identity/clock columns (0 outcome columns materialized).",
+    "ADV-02A-RT-03": "Explicit bar_minutes, open_ts, close_ts, available_ts, tf_label metadata on every bar.",
+    "ADV-02A-RT-05": "AST audit checks static + dynamic (__import__, importlib.import_module, eval, exec, compile, getattr bypasses) + runtime network audit hook.",
+    "ADV-02B-RT-02": "Pre-trade lot sizing risk denominator uses conservative max(fee_intraday, fee_overnight) * fee_buffer_mult; documents DCE.lh intraday (49.536 CNY) > overnight (33.024 CNY) asymmetry.",
+    "ADV-CP1-GEM-01": "Dual-lock Parquet column whitelist + forbidden outcome blacklist + < 1704067200 PyArrow pushdown.",
+    "ADV-EV30-01": "Per-symbol independent release of held_symbols in account-layer concurrent position book.",
+    "ADV-RT-EV02-01": "Exact 1-to-1 metric/cap denominator pairing in BUDGET.json, REPORT.md, and EV03_SUMMARY.md; records both formal Package 02 (02a+02b) and cumulative-including-@9d260d72-sunk.",
+    "ADV-RT-EV02-03": "Reconciles raw audit events vs deduplicated trace lines side-by-side.",
+    "ADV-RT-EV02-04": "Symlink validation walks ALL intermediate path components from repo root to leaf before resolve()."
+  },
+  "upstream_work_order_dependencies": {
+    "01a_rev2_EV00": {
+      "artifact_manifest": {
+        "path": "work/evo_ev00_sandbox_v2/pack01/ARTIFACT_MANIFEST.json",
+        "sha256": "4f5278276f3faf4d51b2a30a173228fd69d0311074f654fd7923333965a16afb",
+        "size_bytes": 6936
+      },
+      "commit_sha": "161900c5dbdd7d720db636d33b6de5c28fc71814",
+      "review_zip": {
+        "path": "work/evo_ev00_sandbox_v2/EV00_01A_REV2_REVIEW.zip",
+        "sha256": "5f011649bb72d362c7d1ec9c13bc9312bd86e7b414039072ad71d00c4c688f5e",
+        "size_bytes": 90917
+      },
+      "status": "ACCEPT_INTERFACE_ONLY (ADV-EV30-01 recorded)"
+    },
+    "01b_EV01": {
+      "artifact_manifest": {
+        "path": "work/evo_ev01_01b_pilot_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "14d8231e138dce337ddc4e881558fbfad7d41de0f416a58371f18bae9bfc0260",
+        "size_bytes": 4858
+      },
+      "commit_sha": "5fd654fc80e99e40b8a78670613e6efed08e4142",
+      "review_zip": {
+        "path": "work/evo_ev01_01b_pilot_v1/EV01_01B_REVIEW.zip",
+        "sha256": "04b1222a85c1cce7f0e53e6e1734baf07ff2a5dfbe9e3331b3f34d4b76c52f8c",
+        "size_bytes": 91075
+      },
+      "status": "PASS_LOCAL_REDTEAM / ACCEPT_EV01_01B_PILOT"
+    },
+    "01c_EV01": {
+      "artifact_manifest": {
+        "path": "work/evo_ev01_01c_d10_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "b8139fc0937a2362626ed55485a7351ce84a1c5c2c6576da5842fec12dfdffdb",
+        "size_bytes": 4875
+      },
+      "commit_sha": "df29943beeeaf802469b59fcaa1273bd23842a56",
+      "cost_envelope": {
+        "path": "work/evo_ev01_01c_d10_v1/evidence/cost_envelope.json",
+        "sha256": "9a3839320dcf43a38680c443caef215214acfe8b092a32ae2118668553e20517",
+        "size_bytes": 147176
+      },
+      "independent_review_local_md": {
+        "path": "work/evo_ev01_01c_d10_v1/INDEPENDENT_REVIEW_LOCAL.md",
+        "sha256": "79490acadc0a14f9d064ca7f32c81776790ea119d868b51cad4a7d2d21c02ac2",
+        "size_bytes": 17690
+      },
+      "input_manifest": {
+        "path": "work/evo_ev01_01c_d10_v1/INPUT_MANIFEST.json",
+        "sha256": "bd00078fe8d5e56a2d0b27796b0c0d7bf118cac1695a318cb864bc5efdcaa806",
+        "size_bytes": 181311
+      },
+      "review_zip": {
+        "path": "work/evo_ev01_01c_d10_v1/EV01_01C_REVIEW.zip",
+        "sha256": "23e51bd7222b240d11d9d2bf848079d16471695ca3f00caadba3c4d0633aad90",
+        "size_bytes": 261680
+      },
+      "roll_window_audit": {
+        "path": "work/evo_ev01_01c_d10_v1/evidence/roll_window_audit.json",
+        "sha256": "740a906f530f700ac826443d5c1aff2d81d70523b3729fad42fc25db4aa370d2",
+        "size_bytes": 184141
+      },
+      "status": "PASS_LOCAL_REDTEAM / ACCEPTED_BY_CLOUD_GEMINI",
+      "summary_md": {
+        "path": "work/evo_ev01_01c_d10_v1/EV01_01C_SUMMARY.md",
+        "sha256": "78a167ba3a658c5364eadd32260865fe59296f4b8970439a53ca70d54efc5a66",
+        "size_bytes": 3992
+      }
+    },
+    "02a_EV02": {
+      "artifact_manifest": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "86332783584257555ad32827b0a605651b7b7cb60f7303d3352a32b6a4212442",
+        "size_bytes": 7151
+      },
+      "budget_json": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/BUDGET.json",
+        "sha256": "5ef28cc67457e098d6bfa3f38a67b0ad710260a46c42d1ace33ca068ee777f40",
+        "size_bytes": 1613
+      },
+      "core_v2_source_sha256": {
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/__init__.py": "9f3905b4a2c06d9fd5c803bc0f47550f6f5dd93147cb8a1d086245426768b670",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/baselines.py": "f87122ba55d483089e82ad59686492ccf69638990c337df960798040ab4da01a",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/data.py": "4af9ad17748fd8dd78c004e3960bd294318d9c22546c509451399d3f62fb4e38",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/features.py": "05d65d62897030f9bc07bd0d8c343cb885e9169ced40c8c783f027f9799a0713",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/guards.py": "8e30cd374b2173f37fe32d4df4116e3c2dacbfbf65887e4e8aca6ca7be980d03",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/portfolio.py": "976754256db91d21352797e6d788221fb616ca0ee3194b297bad6f791c4b9eb5",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/report.py": "cdbd25a1e8b01680b69b1c67c5e500ac7f03b449e847d9d04fc3b9d4675bd6bd",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/sim.py": "7c17c4b0060cd81dbc08570c31a9c15833ea40df68b084b2570690d0b9d002bd",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/timeline.py": "a0ad6683be669247b0fe46ddec7b6219b1519480e36a254849ece9ca413c559a"
+      },
+      "core_v2_version": "core_v2.0.0",
+      "independent_review_local_md": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/INDEPENDENT_REVIEW_LOCAL.md",
+        "sha256": "389cc37085dcce1383161f12ba69fa9274da984309fb504648e737afcf153dd8",
+        "size_bytes": 18055
+      },
+      "local_redteam_verdict": "PASS_LOCAL_REDTEAM (17/17, 0 locked-domain opens)",
+      "redteam_prior_seal": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/REDTEAM_PRIOR_SEAL.json",
+        "sha256": "120a7c4b0926875a9eeb5884d25b3ec4853f14d51f4aa7c8a53d940f698e1073",
+        "size_bytes": 14031
+      },
+      "review_zip": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/EV02_REVIEW.zip",
+        "sha256": "b1e60f2c0db42598e375af87b9dc609cade7f8b3b964c5141c9647ac2f522afd",
+        "size_bytes": 180435
+      },
+      "sandbox_dir": "work/evo_ev02_core_v2_isolation_v1",
+      "summary_md": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/EV02_SUMMARY.md",
+        "sha256": "f946603e4202ff5882383ee107522cb6a02aaa1968d5a7ddb44dc9865a91dc24",
+        "size_bytes": 4511
+      }
+    },
+    "CP1_cloud_gemini_acceptance": {
+      "sealed_commit_sha": "df29943beeeaf802469b59fcaa1273bd23842a56",
+      "unlocks": "CP-2 / Package 02 (02a EV02 -> 02b EV03)",
+      "verdict": "ACCEPT_EV01_PACKAGE_01_BLIND_G0"
+    },
+    "baseline_anchor": {
+      "agents_md": {
+        "path": "AGENTS.md",
+        "sha256": "e503801f407dbdce365ef2af61ad904080b3c111f2f56de709fb4d2f73352be2",
+        "size_bytes": 8034
+      },
+      "branch": "origin/codex/stop-r2p1-closure-archive",
+      "commit_sha": "ac93aefb6fe14dd1941b3144b2221b010fc1f209"
+    },
+    "core_v1_frozen_reference_static_only": {
+      "core_v1_spec_md": {
+        "path": "knowledge/CORE_V1_SPEC.md",
+        "sha256": "39009bcc25d433bc93787a0b9d737acc91c0d889db5b3c17bc7e4a308cc8ef91",
+        "size_bytes": 6387
+      },
+      "frozen_11_files_sha256": {
+        "e08_backtest/core_v1/README.md": "f1d3f2bf9e7b48b3d5e8ec33218746af9c8f3b8bed78df5a027a5c7e771f68cf",
+        "e08_backtest/core_v1/__init__.py": "6841054e96d54210dfc01d26ea92ffdf51cc8c73850986fe48de45dc69127434",
+        "e08_backtest/core_v1/baselines.py": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8",
+        "e08_backtest/core_v1/data.py": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241",
+        "e08_backtest/core_v1/features.py": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61",
+        "e08_backtest/core_v1/portfolio.py": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e",
+        "e08_backtest/core_v1/report.py": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d",
+        "e08_backtest/core_v1/sim.py": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d",
+        "e08_backtest/core_v1/tests/__init__.py": "f8f4d24b1886ee48256af08b2bb295d23446183ba85d6652fae9088e16c3ffff",
+        "e08_backtest/core_v1/tests/test_core_v1.py": "0a80af54272fec0cd0f92759c240fd0a42a709cf0163b2fa3cc5d77b0abfb904",
+        "e08_backtest/core_v1/timeline.py": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a"
+      },
+      "frozen_md_file": {
+        "path": "e08_backtest/core_v1/FROZEN.md",
+        "sha256": "26d2025a7eeb4aa82ad0d0562014c5ecbdf63d3461de88115e04645d3a356cf6",
+        "size_bytes": 1751
+      },
+      "frozen_sha256_file": {
+        "path": "e08_backtest/core_v1/FROZEN.sha256",
+        "sha256": "d38c22d0c89a88e6bd9775afae8cf9d06427c605ac5de89caa0c0868bb4b633b",
+        "size_bytes": 863
+      },
+      "runtime_import_forbidden": true,
+      "test_core_v1_execution_forbidden": true
+    },
+    "e01_data_bridge_readonly_artifacts": {
+      "artifact_manifest_step3": {
+        "path": "work/e01_data_bridge_v1/ARTIFACT_MANIFEST_STEP3.json",
+        "sha256": "a26b5477827a3cfab17f84b99f556951142edbc9743cadc950e0fb73e45c706b",
+        "size_bytes": 7088
+      },
+      "capacity_json": {
+        "path": "work/e01_data_bridge_v1/evidence/capacity.json",
+        "sha256": "887318f48798090b0e5a36229b8610650f0a3bfb0322bece98b0ce928407d66b",
+        "size_bytes": 2334
+      },
+      "cost_table_json": {
+        "path": "e08_backtest/runs/2026-11-11_77_cost_table_claude/cost_table.json",
+        "sha256": "5007268568fb6648898d83aa9009142a9c3d8f8fd99810141f93e474ced14af9",
+        "size_bytes": 9551
+      },
+      "data_access_log_step3": {
+        "path": "work/e01_data_bridge_v1/data_access_log_step3.jsonl",
+        "sha256": "c6be62d019e50aa62bc36495e3a4d992c79086ba412f35ced562905479beab41",
+        "size_bytes": 648359
+      },
+      "endpoint_index_summary": {
+        "path": "work/e01_data_bridge_v1/evidence/endpoint_index_summary.json",
+        "sha256": "cb5efa78b2e383d4defc03bb49a6ee636e81ef2e540271827d54556513549c15",
+        "size_bytes": 2297
+      },
+      "fill_bridge_g0_audit": {
+        "path": "work/e01_data_bridge_v1/evidence/fill_bridge_g0_audit.json",
+        "sha256": "13df1b0f5732692c721f16f78ad5ae16219a6f9224d0bbb87eefd439e53d7b19",
+        "size_bytes": 6916
+      },
+      "protocol_step3": {
+        "path": "work/e01_data_bridge_v1/PROTOCOL_STEP3.json",
+        "sha256": "a1af2d52df996efa56272580d99e686e36dd480bc388cf621f77ca990246fb05",
+        "size_bytes": 3554
+      },
+      "results_step3": {
+        "path": "work/e01_data_bridge_v1/results_step3.json",
+        "sha256": "b4bc6b4044fa586482ba2e698de251bc0a8841c6e8eb4edf326eba43dc8e57d0",
+        "size_bytes": 1906
+      },
+      "w2_endpoint_and_path_index_d_only": {
+        "path": "work/e01_data_bridge_v1/d_only_cache/w2_endpoint_and_path_index_D_only.parquet",
+        "sha256": "d0dd6723f28593730c1a97cbbd0773ca41ecdb3b28281e9f623626cdabcbc429",
+        "size_bytes": 3118078
+      },
+      "work_order": "E01 (ACCEPT_E01_DATA_BRIDGE @ 127101bd)"
+    },
+    "superseded_pre_order_drafts_strictly_unused": {
+      "commit_sha": "9d260d7298781255184d320e781ac062ed0e3711",
+      "dirs": [
+        "work/evo_ev02_02a_core_v2_v1",
+        "work/evo_ev03_02b_fill_bridge_v1"
+      ],
+      "status": "SUPERSEDED_PRE_ORDER_DRAFT (READ_FORBIDDEN / IMPORT_FORBIDDEN / ZERO_REUSE)",
+      "sunk_cost_core_hours_ceiling": 0.5202,
+      "sunk_cost_wall_minutes": 87.85
+    }
+  },
+  "work_order": "02b"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "D13_MT1_EXT_V3_MATH_SPEC_ADDENDUM_V2_3",
+  "work_order_id": "D13-MT1-EXT-V3-02",
+  "version": "V2.3",
+  "base_spec_version": "V2.2",
+  "predecessor_work_order_id": "D13-MT1-EXT-V3-01",
+  "predecessor_commit": "722c856747fe53b97c83f1e96c9849c0a70c9872",
+  "core_math_conservation": {
+    "stage1_htf_bridge_formulas_unchanged": true,
+    "stage2_ma11_closed_form_variances_and_latch_unchanged": true,
+    "stage3_bcruise_8state_coil_and_rail_r3_unchanged": true
+  },
+  "v2_3_decoupling_upgrades": {
+    "U1_canonical_session_elapsed_8plus4_spectrum": {
+      "domestic_tfs_8": ["5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d"],
+      "external_oilusd_tfs_4": ["H4", "D1", "2d", "W1"],
+      "single_step_derived_from_same_contract_5m": ["10m", "15m", "30m", "60m", "120m", "240m"],
+      "raw_tq_wallclock_deprecated": ["30m", "60m", "240m"],
+      "forbid_chained_resampling": true,
+      "forbid_index_substitution_for_single_contract": true,
+      "pure_ohlc_carry_flat_suppression_zero_volume": true
+    },
+    "U2_zero_fixed_tf_pair_materialization_and_dynamic_pyramid_bridge": {
+      "forbid_fixed_tf_pair_materialization": true,
+      "forbid_55_pair_parquet_materialization": true,
+      "removed_fixed_pair_columns_count": 15,
+      "audit_only_completeness_columns": ["bar_minutes", "bar_fill_ratio"],
+      "htf_anchor_cache_tfs_11": ["10m", "15m", "30m", "60m", "120m", "240m", "1d", "H4", "D1", "2d", "W1"],
+      "htf_anchor_cache_forbid_c_roll11_matrix": true,
+      "htf_anchor_cache_max_total_mb": 120.0,
+      "dynamic_bridge_api": "src/mt1_htf_bridge.py:eval_dynamic_htf_bridge",
+      "tamper_probes_total": 7
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# D13-FSM-CORE-S-BLIND-01 (V1.0) Reproducible Commands (zero host paths)
+
+# 1. Pure Python 3.9+ stdlib offline public verification & 24-family tamper test (works in blank /tmp or unpacked REVIEW.zip)
+/usr/bin/python3 -I -B work/evo_d13_fsm_core_s_blind_v1/verify.py --public
+/usr/bin/python3 -I -B work/evo_d13_fsm_core_s_blind_v1/verify.py --tamper-test
+/usr/bin/python3 -I -B -m unittest discover -s work/evo_d13_fsm_core_s_blind_v1/tests -v
+
+# 2. Local full private Parquet & E09 streaming reference verification (requires local private_local/)
+.venv/bin/python3 -B work/evo_d13_fsm_core_s_blind_v1/verify.py --local
+
+# 3. Full staged local rebuild from read-only BASE30 9 authorized tables (Stage A -> Stage B -> Stage C -> Report -> Package)
+.venv/bin/python3 -B work/evo_d13_fsm_core_s_blind_v1/src/snapshot_builder.py
+.venv/bin/python3 -B work/evo_d13_fsm_core_s_blind_v1/src/stage_b_acceptance.py
+.venv/bin/python3 -B work/evo_d13_fsm_core_s_blind_v1/src/stage_c_blind_census.py
+/usr/bin/python3 -I -B work/evo_d13_fsm_core_s_blind_v1/src/render_report.py
+/usr/bin/python3 -I -B work/evo_d13_fsm_core_s_blind_v1/src/package_bundle.py
+
+# 4. Repository-level governance & public whitelist gates (run from repository root)
+python3 -B scripts/check_d121_public_whitelist.py
+python3 -B research_audit/audit.py check
+git diff --check
+git diff --cached --check

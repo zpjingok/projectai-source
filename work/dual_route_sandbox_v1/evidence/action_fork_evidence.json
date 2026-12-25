@@ -1,0 +1,81 @@
+{
+  "loss_3000_case": {
+    "order_l2_2000_admitted": true,
+    "remaining_risk_cap_rmb": 2000.0,
+    "settlement_l1": {
+      "cum_realized_loss_abs_rmb": 3000.0,
+      "cum_realized_profit_rmb": 0.0,
+      "equity_rmb": 997000.0,
+      "event": "SETTLE_EXIT",
+      "order_id": "ORD_L1",
+      "realized_net_pnl_rmb": -3000.0,
+      "remaining_risk_cap_rmb": 2000.0
+    }
+  },
+  "loss_5000_zero_cap_case": {
+    "order_l3_refusal": {
+      "admitted": false,
+      "cum_realized_loss_abs_rmb": 5000.0,
+      "cum_realized_profit_rmb": 0.0,
+      "max_new_risk_rmb": 0.0,
+      "order_id": "ORD_L3",
+      "reason": "ZERO_RISK_REMAINING_REFUSED",
+      "requested_risk_rmb": 1000.0
+    },
+    "remaining_risk_cap_rmb": 0.0,
+    "settlement_l2": {
+      "cum_realized_loss_abs_rmb": 5000.0,
+      "cum_realized_profit_rmb": 0.0,
+      "equity_rmb": 995000.0,
+      "event": "SETTLE_EXIT",
+      "order_id": "ORD_L2",
+      "realized_net_pnl_rmb": -2000.0,
+      "remaining_risk_cap_rmb": 0.0
+    }
+  },
+  "neg_codes": [
+    "world_dict:FORBIDDEN_ACCOUNT_FIELD_IN_WORLD_LAYER",
+    "u_enum:FORBIDDEN_ACCOUNT_FIELD_IN_WORLD_LAYER",
+    "world_snap:ACTION_SNAPSHOT_PASSED_TO_WORLD_SCORER",
+    "bridge:MISSING_FILL_BRIDGE_G0_SHA",
+    "shallow:FORK_CONTAMINATED_ROOT",
+    "profit_scale:RISK_BUDGET_EXCEEDED_NO_PROFIT_SCALING",
+    "r_ref_drift:R_REF_DENOMINATOR_DRIFT"
+  ],
+  "paired_delta_r_case": {
+    "candidate_arm": "CAND",
+    "candidate_equity_rmb": 1002500.0,
+    "control_arm": "CTRL",
+    "control_equity_rmb": 1000000.0,
+    "delta_r": 0.5,
+    "equity_diff_rmb": 2500.0,
+    "r_ref_rmb": 5000.0,
+    "snapshot_id": "SNAP_001"
+  },
+  "profit_leg_case": {
+    "first_order": {
+      "admitted": true,
+      "max_new_risk_rmb_after": 0.0,
+      "max_new_risk_rmb_before": 5000.0,
+      "order_id": "ORD_WIN_1",
+      "reason": "ADMITTED",
+      "requested_risk_rmb": 5000.0
+    },
+    "reentry_6000_rejected": true,
+    "remaining_risk_cap_after_8000_profit": 5000.0,
+    "settlement": {
+      "cum_realized_loss_abs_rmb": 0.0,
+      "cum_realized_profit_rmb": 8000.0,
+      "equity_rmb": 1008000.0,
+      "event": "SETTLE_EXIT",
+      "order_id": "ORD_WIN_1",
+      "realized_net_pnl_rmb": 8000.0,
+      "remaining_risk_cap_rmb": 5000.0
+    }
+  },
+  "profit_scaling_reentry_rejected": true,
+  "root_pre_fork_fp": "89b7d1d4c8156c4359cebd05b911979deb5eefaa8192b3e8f5867a834375119a",
+  "root_unchanged_after_arm_mutation": true,
+  "sibling_unchanged_after_arm_mutation": true,
+  "zero_remaining_risk_refused": true
+}

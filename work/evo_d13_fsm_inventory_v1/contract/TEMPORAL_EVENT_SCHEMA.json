@@ -1,0 +1,240 @@
+{
+  "schema_version": "D13_FSM_CORE_TEMPORAL_EVENT_SCHEMA_V1",
+  "work_order": "D13-FSM-INVENTORY-01",
+  "version": "V1.0",
+  "layer": "LAYER_C_NEWLY_CONFIRMED_EVENTS",
+  "causal_invariants": {
+    "timestamp_inequality": "event_time <= observed_at <= confirmed_at <= available_at",
+    "realtime_query_lock": "At any decision clock tau, queries MUST strictly filter confirmed_at <= tau AND available_at <= tau.",
+    "append_only_no_overwrite": true,
+    "roundtrip_reentry_allowed": true,
+    "touch_return_excluded_from_cross_count": true,
+    "initial_zero_side_emits_no_cross": true,
+    "supported_propagation_topologies_7": [
+      "MODE_1_FAST_LEAD_OUTWARD",
+      "MODE_2_MID_OUTWARD_DOME_CAP",
+      "MODE_3_NESTED_SUB_ARC_IN_MACRO_ARC",
+      "MODE_4_SAME_BAR_MULTI_LAYER_RECOVERY",
+      "MODE_5_FAST_S_UNDER_MID_NEVER_WEAK",
+      "MODE_6_INVERTED_ORDER_CONDUCTION",
+      "MODE_7_RECOVER_THEN_FAIL_ROUNDTRIP"
+    ]
+  },
+  "event_types": [
+    {
+      "event_type": "VELOCITY_ZERO_CROSS_POS",
+      "emitter_module": "CORE.MA_KINEMATICS",
+      "trigger_condition": "Exact integer D_{n,t} > 0 after previous nonzero D_n < 0 (compatible with - -> + and - -> 0...0 -> +)."
+    },
+    {
+      "event_type": "VELOCITY_ZERO_CROSS_NEG",
+      "emitter_module": "CORE.MA_KINEMATICS",
+      "trigger_condition": "Exact integer D_{n,t} < 0 after previous nonzero D_n > 0."
+    },
+    {
+      "event_type": "CROSS_TO_ORDERED",
+      "emitter_module": "CORE.MA_RELATION",
+      "trigger_condition": "previous_nonzero_side == -1 AND G_int(t) > 0 (increments cross_count)."
+    },
+    {
+      "event_type": "CROSS_TO_INVERTED",
+      "emitter_module": "CORE.MA_RELATION",
+      "trigger_condition": "previous_nonzero_side == +1 AND G_int(t) < 0 (increments cross_count)."
+    },
+    {
+      "event_type": "TOUCH_RETURN_ORDERED",
+      "emitter_module": "CORE.MA_RELATION",
+      "trigger_condition": "previous_nonzero_side == +1 AND G_int(t-1) == 0 AND G_int(t) > 0 (increments touch_return_count ONLY; NEVER cross_count)."
+    },
+    {
+      "event_type": "TOUCH_RETURN_INVERTED",
+      "emitter_module": "CORE.MA_RELATION",
+      "trigger_condition": "previous_nonzero_side == -1 AND G_int(t-1) == 0 AND G_int(t) < 0 (increments touch_return_count ONLY; NEVER cross_count)."
+    },
+    {
+      "event_type": "WEAKEN_START",
+      "emitter_module": "CORE.TEMPORAL_EVENTS",
+      "trigger_condition": "Per-MA transition NEVER_WEAK -> WEAK_UNRECOVERED when exact integer D_{n,t} <= 0."
+    },
+    {
+      "event_type": "RECOVER_CONFIRMED",
+      "emitter_module": "CORE.TEMPORAL_EVENTS",
+      "trigger_condition": "Per-MA transition WEAK_UNRECOVERED or RECOVERED_THEN_FAILED -> RECOVERED when exact integer D_{n,t} > 0."
+    },
+    {
+      "event_type": "RECOVERY_FAILED",
+      "emitter_module": "CORE.TEMPORAL_EVENTS",
+      "trigger_condition": "Per-MA transition RECOVERED -> RECOVERED_THEN_FAILED when exact integer D_{n,t} <= 0 (append-only; preserves prior events)."
+    }
+  ],
+  "fields": [
+    {
+      "name": "event_seq_id",
+      "dtype": "int64",
+      "nullable": false,
+      "unit": "monotonic_id",
+      "direction_behavior": "INVARIANT",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["segment_event_log"],
+      "min_history": 1,
+      "availability_rule": "Strictly increasing per-segment append-only event index; prior events immutable.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": []
+    },
+    {
+      "name": "emitter_module",
+      "dtype": "string",
+      "nullable": false,
+      "unit": "core_module_id",
+      "direction_behavior": "INVARIANT",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["MODULE_NAMESPACE"],
+      "min_history": 1,
+      "availability_rule": "One of CORE.MA_KINEMATICS | CORE.MA_RELATION | CORE.TEMPORAL_EVENTS.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": []
+    },
+    {
+      "name": "event_type",
+      "dtype": "string",
+      "nullable": false,
+      "unit": "enum_event_type",
+      "direction_behavior": "EXACT_ADDITIVE_MIRROR_INVARIANT_UNDER_S",
+      "scale_behavior": "SCALE_INVARIANT_0",
+      "source_fields": ["CORE.MA_KINEMATICS", "CORE.MA_RELATION", "CORE.TEMPORAL_EVENTS"],
+      "min_history": "n + 1 or b + 1",
+      "availability_rule": "Emitted solely at confirmed_at bar; never back-dated onto past bars.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": ["ma_periods", "authorized_pairs_10", "weaken_threshold_int=0"]
+    },
+    {
+      "name": "subject_id",
+      "dtype": "string",
+      "nullable": false,
+      "unit": "ma_or_pair_key",
+      "direction_behavior": "INVARIANT",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["ma_periods", "authorized_pairs_10"],
+      "min_history": 1,
+      "availability_rule": "e.g. MA_20 or PAIR_20_35.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": ["ma_periods", "authorized_pairs_10"]
+    },
+    {
+      "name": "direction_s",
+      "dtype": "int8",
+      "nullable": false,
+      "unit": "sign_in_neg1_pos1",
+      "direction_behavior": "SIGN_FLIP_PAIR",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["causal_context.direction_s"],
+      "min_history": 1,
+      "availability_rule": "Evaluated direction s in {+1, -1}.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": []
+    },
+    {
+      "name": "event_time",
+      "dtype": "int64",
+      "nullable": false,
+      "unit": "epoch_seconds_shanghai_wall",
+      "direction_behavior": "INVARIANT",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["observed_bars.close_ts"],
+      "min_history": 1,
+      "availability_rule": "Timestamp when underlying condition occurred; must satisfy event_time <= observed_at.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": []
+    },
+    {
+      "name": "observed_at",
+      "dtype": "int64",
+      "nullable": false,
+      "unit": "epoch_seconds_shanghai_wall",
+      "direction_behavior": "INVARIANT",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["observed_bars.close_ts"],
+      "min_history": 1,
+      "availability_rule": "Timestamp when bar closing revealed condition; event_time <= observed_at <= confirmed_at.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": []
+    },
+    {
+      "name": "confirmed_at",
+      "dtype": "int64",
+      "nullable": false,
+      "unit": "epoch_seconds_shanghai_wall",
+      "direction_behavior": "INVARIANT",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["observed_bars.close_ts"],
+      "min_history": 1,
+      "availability_rule": "Timestamp when confirmation delay completes; observed_at <= confirmed_at <= available_at.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": []
+    },
+    {
+      "name": "available_at",
+      "dtype": "int64",
+      "nullable": false,
+      "unit": "epoch_seconds_shanghai_wall",
+      "direction_behavior": "INVARIANT",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["observed_bars.available_at"],
+      "min_history": 1,
+      "availability_rule": "Earliest legal query clock tau; strictly >= confirmed_at.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": []
+    },
+    {
+      "name": "roundtrip_cycle_index",
+      "dtype": "int32",
+      "nullable": false,
+      "unit": "count",
+      "direction_behavior": "EXACT_ADDITIVE_MIRROR_INVARIANT_UNDER_S",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["CORE.TEMPORAL_EVENTS"],
+      "min_history": 1,
+      "availability_rule": "Increments monotonically on each WEAKEN_START / RECOVERY_FAILED -> RECOVER_CONFIRMED roundtrip within segment.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": []
+    },
+    {
+      "name": "previous_nonzero_side",
+      "dtype": "int8",
+      "nullable": true,
+      "unit": "sign_in_neg1_0_pos1",
+      "direction_behavior": "EXACT_ADDITIVE_MIRROR_INVARIANT_UNDER_S",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["CORE.MA_RELATION"],
+      "min_history": "b",
+      "availability_rule": "Populated for CROSS_TO_* and TOUCH_RETURN_* events; null for non-relation events.",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": ["authorized_pairs_10"]
+    },
+    {
+      "name": "touch_duration_before_event",
+      "dtype": "int32",
+      "nullable": true,
+      "unit": "bars",
+      "direction_behavior": "EXACT_ADDITIVE_MIRROR_INVARIANT_UNDER_S",
+      "scale_behavior": "INVARIANT",
+      "source_fields": ["CORE.MA_RELATION"],
+      "min_history": "b",
+      "availability_rule": "Number of consecutive exact G_int==0 bars immediately preceding CROSS_TO_* or TOUCH_RETURN_* (>= 0).",
+      "unknown_reason": "NONE",
+      "definition_version": "CORE_TEMPORAL_EVENT_V1",
+      "parameter_dependencies": ["authorized_pairs_10"]
+    }
+  ]
+}

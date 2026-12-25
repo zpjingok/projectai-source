@@ -1,6 +1,6 @@
 # 现行有效决定（`knowledge/DECISIONS_ACTIVE.md` · 上限 40 条 / 8 KB）
 
-> 按需查阅，非每次必读；历史与已被取代决定见归档 [`knowledge/archive/DECISIONS_archive_20261203.md`](archive/DECISIONS_archive_20261203.md)。更新日期：`2026-12-03`。
+> 按需查阅，非每次必读；历史与已被取代决定见归档 [`knowledge/archive/DECISIONS_archive_20261203.md`](archive/DECISIONS_archive_20261203.md)。更新日期：`2026-12-17`。
 
 ## 一、目标、范围与底线
 1. **D-01/D-03（目标与样本定位）**：以扣真实成本后的账户长期稳盈利为目标；ZPJ 的样本（`STR-V2-*`）是假说先验而非标准答案，允许数学检验与推翻。
@@ -37,3 +37,6 @@
 26. **D-54（样本全局编号）**：旧样本不改名，新样本全局唯一 `S-xxxx`，引用一律写全称 `STR-V2-xxxx/S-xxxx`。
 27. **D-80（脚本命名规范）**：`quant_lib/` 与 `live_monitor/` 新建模块/单测严禁裸用 `v1.py / v2.py`，必须带简明英文标识 `<slug>_vN.py`。
 28. **D-83（宪法 v2 三层瘦身与 Phase 0 红队口径 · 2026-12-03 新增）**：开工只读三件套 `AGENTS.md + NOW.md + KNOWN_FACTS.md <= 15 KB`，历史归档只 `grep` 不加载；Phase 0 全程严守 `Val_Look=0, MT4_Look=0`、执行扣摩擦去重叠自标注、低维马氏距离孪生 + 10 图视觉快检及 `Lift_min` 状态组合体检。
+29. **D-84（Stop-INC01 退役 Batch 1 `M3` 与 3 路独立边界 · 2026-12-15）**：`codex/wo-inc01-zero-gpu`（`558d1b44`）只读冻结，永汰 Batch 1 `M3` 编码器（0 GPU 扩训、0 进路线 2/蒸馏）；路线 1（`W1` 白盒）独立演进，路线 2 在 `W2-B v2`（`LE_2023_STRICT`）仅用 0 GPU 简约因果特征治理 `A2` 高维稀释；路线 3 全棒发现与 `W1` 解耦，0 GPU 挂起待具备平移不变+去捷径新目标审批；`OOT_2025`、`Vault_2026` 与 `T5` 继续物理封存。
+30. **D-85（Stop-R2P1 封板、`ATR60+NoStall` 升级与路线 3 修订门 · 2026-12-16）**：`codex/wo-r2-parsimony-zero-gpu`（`d8fce05b`）只读封板，全局账本前 317 行（`trial 1..408`，SHA256 `ce12cc2e…`）为只读基线；路线 2 挂 `HOLD_PENDING_ATR60_AND_N3V3_FIX`，蒸馏前必切慢 `ATR60` 非对称推进 + `NoStall` 联合目标、以双尺度 `R_pure_2scale` 作基线并升级 `Control-N3_v3`（禁丝带重切片、对称折内筛选）；路线 3 Stage 0 补 4 项修订（`ATR60` 预热与奇通道、右锚因果重采样、相干 `OHLC-IAAFT`、全棒基准 `U`），维持 0 GPU 与 2025/2026 及 `T5` 锁定。
+31. **D-86（LC5-RC2.1 与 LC5-EVO-D1.2 `< 2024` S/D 域纯 CPU 工单委托 · 2026-12-17 修订）**：在 `LC5-RC2/RC2.1` 及 `LC5-EVO-D1.2` 的 `< 2024-01-01`（`< 1704067200`）`S/D` 域纯 CPU 研究范围内，ZPJ 委托独立审查员 Gemini 完成逐单会审或复验并裁决下一张合格工单。授权主体将工单范围、步骤、数据、资源、前件和停工条件记录在案后，执行方可在该工单内逐步推进。每步封存证据，由未参与该步实现者独立核验，合格才进入工单内已获授权的下一步。工单内每小步不要求 Gemini 云端签字，也不要求 ZPJ 人工转发。整单完成后仍须独立验收，下一工单另作裁决和授权。已有仅覆盖单步的授权不得自动扩围。原委托所列的 `REVISE`、`HOLD/BLIND_STOP/STOP_CONFIG`、科学单单行只增 `evolution_ledger.jsonl` 等范围边界继续有效。触碰 `>= 2024` 锁区（`A24/2025/2026` 含新开手绘卡）或 `T5`/外盘、正式立项替换公共核心（`core_v2` 制度许可）、开 GPU/付费外传、改 `live_monitor` 实盘、合入主干或删档，仍须 ZPJ 本人确认（`AGENTS.md` #8/#10）。

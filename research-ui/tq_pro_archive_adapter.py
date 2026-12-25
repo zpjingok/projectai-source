@@ -4,13 +4,13 @@ Design guarantees:
 1. Single source of truth on disk: reads futures weighted indices (`futures_index`),
    specific futures contracts (`futures_contracts`), main continuous (`futures_main_cont`),
    and spot indices (`spot_indices`) directly from `market-data/tq-pro-archive/`.
-2. Unified equal-trading-minute `session_bars` for 10m / 30m / 60m / 120m / 240m across
+2. Unified equal-trading-minute `session_bars` for 10m / 15m / 30m / 60m / 120m / 240m across
    all symbols (both indices and specific contracts), sharing the exact same bucketing rule
    (`session_bars_core.py`) as offline `pro_daily_sync.py` and intraday `live_collector.py`.
-3. Anti-contamination intraday live merge: for 10m/30m/60m/120m/240m, never merges legacy
+3. Anti-contamination intraday live merge: for 10m/15m/30m/60m/120m/240m, never merges legacy
    native-clock live JSONs; if the live file lacks `tq_pro_session_bars_from_1m`, automatically
    synthesizes aligned session bars on the fly from live `1m.json`.
-4. Tail-slice fast path for large `1m`/`3m`/`5m`/`15m` Parquets (~900k rows -> <50ms load).
+4. Tail-slice fast path for large `1m`/`3m`/`5m` Parquets (~900k rows -> <50ms load).
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ from session_bars_core import (
 )
 
 PRO_ARCHIVE_REL = Path("market-data") / "tq-pro-archive"
-SESSION_TFS = set(SESSION_BAR_TF_TO_MIN.keys())  # {"10m", "30m", "60m", "120m", "240m"}
+SESSION_TFS = set(SESSION_BAR_TF_TO_MIN.keys())  # {"10m", "15m", "30m", "60m", "120m", "240m"}
 SESSION_ALIAS_MAP = {"s30m": "30m", "s60m": "60m", "s120m": "120m", "s240m": "240m"}
 BASE_PRO_TFS = ("1m", "3m", "5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d")
 
@@ -98,6 +98,11 @@ PRODUCT_CN_NAMES: dict[str, str] = {
     "SSE.000905": "中证500指数",
     "SSE.000016": "上证50指数",
     "SZSE.399006": "创业板指",
+}
+
+# Weighted indices kept visible in Workbench even outside index_scope.json (read-only from tq-pro-archive)
+EXTRA_VISIBLE_WEIGHTED_INDICES: set[str] = {
+    "KQ.i@CZCE.CF",
 }
 
 _CATALOG_LOCK = threading.RLock()
@@ -240,6 +245,8 @@ def resolve_pro_archive_source(
             raw_file = raw_dir / f"{tf}.parquet"
             if raw_file.is_file():
                 return {"path": raw_file, "series_kind": "market_index", "mode": "raw_parquet", "canonical_tf": tf}
+            if tf == "3m" and (raw_dir / "1m.parquet").is_file():
+                return {"path": raw_dir / "1m.parquet", "series_kind": "market_index", "mode": "synth_3m_from_1m", "canonical_tf": tf}
     return None
 
 
@@ -382,7 +389,7 @@ def load_pro_archive_rows(
 def load_live_bars_unified(project: Path, symbol: str, frequency: str) -> tuple[list[dict[str, Any]], list[Path]]:
     """Load intraday live bars aligned strictly with `tq-pro-archive` cutting semantics.
 
-    For 10m/30m/60m/120m/240m:
+    For 10m/15m/30m/60m/120m/240m:
       - Accepts `<tf>.json` ONLY when `aggregation_policy == 'tq_pro_session_bars_from_1m'`.
       - Otherwise synthesizes aligned session bars on the fly from live `1m.json` so legacy
         native-clock live JSONs can never contaminate equal-minute session bars.
@@ -495,10 +502,11 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
                 if not sym_p:
                     continue
                 scope_names[sym_p] = p.get("name") or sym_p
+                if p.get("series_kind") == "futures_contract":
+                    # Keep archived specific contracts visible in Workbench even when collection is stopped (enabled: false).
+                    scope_contracts.add(sym_p)
                 if p.get("enabled", True):
                     allowed_scope_syms.add(sym_p)
-                    if p.get("series_kind") == "futures_contract":
-                        scope_contracts.add(sym_p)
         except Exception:
             pass
 
@@ -559,7 +567,7 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
             continue
         exch, prod = d.name.split("_", 1)
         sym = f"KQ.i@{exch}.{prod}"
-        if allowed_scope_syms and sym not in allowed_scope_syms:
+        if allowed_scope_syms and sym not in allowed_scope_syms and sym not in EXTRA_VISIBLE_WEIGHTED_INDICES:
             continue
         has_1m = (d / "1m.parquet").is_file()
         has_5m = (d / "5m.parquet").is_file()
@@ -578,8 +586,8 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
         items.append(it)
         seen_syms.add(sym)
 
-    # 2. Specific futures contracts: show only enabled base contracts from index_scope.json
-    #    (all 37 products & historical contracts remain synced in background and queryable on demand).
+    # 2. Specific futures contracts: show all archived contracts declared in index_scope.json
+    #    (including contracts with enabled=false whose collection was stopped, without resuming downloads).
     sync_contracts = sync_data.get("futures_contracts") or {}
     candidate_contracts: set[str] = set(scope_contracts)
     if not allowed_scope_syms:
@@ -596,6 +604,7 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
             continue
         prod_dir_name, c_dir_name = parsed
         raw_c_dir = _resolve_contract_subdir(contracts_root / prod_dir_name, c_dir_name)
+        sb_c_dir = _resolve_contract_subdir(root / "session_bars" / "futures_contracts" / prod_dir_name, c_dir_name)
         if raw_c_dir is None:
             continue
         has_1m = (raw_c_dir / "1m.parquet").is_file()
@@ -603,7 +612,7 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
         tfs = []
         for tf in BASE_PRO_TFS:
             if tf in SESSION_TFS:
-                if has_1m or has_5m:
+                if (sb_c_dir is not None and (sb_c_dir / f"{tf}.parquet").is_file()) or has_1m or has_5m:
                     tfs.append(tf)
             elif (raw_c_dir / f"{tf}.parquet").is_file() or (tf == "3m" and has_1m):
                 tfs.append(tf)
@@ -624,7 +633,7 @@ def pro_archive_contracts(project: Path) -> list[dict[str, Any]]:
             if sym in seen_syms or (allowed_scope_syms and sym not in allowed_scope_syms):
                 continue
             has_1m = (d / "1m.parquet").is_file()
-            tfs = [tf for tf in BASE_PRO_TFS if (d / f"{tf}.parquet").is_file() or (tf in SESSION_TFS and has_1m)]
+            tfs = [tf for tf in BASE_PRO_TFS if (d / f"{tf}.parquet").is_file() or ((tf in SESSION_TFS or tf == "3m") and has_1m)]
             if not tfs:
                 continue
             items.append(_build_item(sym, "market_index", tfs, oi_sem="not_applicable"))

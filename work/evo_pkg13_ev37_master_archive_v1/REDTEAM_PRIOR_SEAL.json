@@ -1,0 +1,151 @@
+{
+  "schema_version": "REDTEAM_PRIOR_SEAL_V1",
+  "auditor": "redteam-ev37",
+  "model": "gemini-4-neon-high",
+  "authorization_ref": "LC5-EVO-D1.2-CP5-CLOSURE-V1 + D-88",
+  "container": "5A",
+  "package": "Package 13 / EV37",
+  "target_dir": "work/evo_pkg13_ev37_master_archive_v1",
+  "sealed_utc": "2026-12-18T17:40:00Z",
+  "prior_seal_attestation": {
+    "zero_target_dir_reads_before_seal": true,
+    "zero_target_dir_listings_before_seal": true,
+    "contract_sources_read": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md#§7-EV37,§8",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md#§12.3"
+    ],
+    "hard_rules": [
+      "ADV-CP4-GEM-01: zero real host paths in REDTEAM_PRIOR_SEAL.json and INDEPENDENT_REVIEW_LOCAL.md",
+      "ADV-CP4-GEM-02: all SHA-256 digests must be exact 64-hex lowercase strings verified against disk",
+      "Zero edits to builder files, frozen core, historical sandboxes, or global ledgers",
+      "Budget <= 7 min wall clock and <= 0.10 core-h"
+    ]
+  },
+  "independent_expectations": {
+    "ev37_contract_role": "Packaging and master archival closure (G0) under §7 EV37 and §8 without granting promotion or bypassing V40-V44/P50-P55",
+    "promoted_winner_count": 0,
+    "ledger_prefix_immutability": {
+      "path": "runs/evolution_ledger.jsonl",
+      "total_lines": 343,
+      "prefix_l1_319_bytes": 212541,
+      "prefix_l1_319_sha256_prefix": "3f95d236",
+      "prefix_l1_331_bytes": 227694,
+      "prefix_l1_331_sha256_prefix": "8df1cd39",
+      "prefix_l1_341_bytes": 241161,
+      "prefix_l1_341_sha256_prefix": "a24e8d8d",
+      "appended_lines": "L342..343",
+      "expected_trial_ids": [433, 434]
+    },
+    "exclusion_and_negative_heritage": {
+      "required_categories_count": 6,
+      "fake_zero_equity_count": 0,
+      "deleted_outer_failure_count": 0,
+      "cross_check_against_cp3_cp4_sealed_evidence": true
+    },
+    "dependency_dag_and_snapshot_registry": {
+      "acyclic_kahn_check": true,
+      "cli_queries_must_pass": [
+        "python3 -B src/query_archive.py --lineage EV37",
+        "python3 -B src/query_archive.py --impact E01"
+      ],
+      "all_snapshot_sha256_len": 64,
+      "all_snapshot_disk_sha256_and_size_exact_match": true
+    },
+    "immutability_and_hygiene": {
+      "core_v1_frozen_sha256_ok": "11/11",
+      "real_market_parquet_opens": 0,
+      "locked_domain_open_count": 0,
+      "builder_opens_agents_md": 0,
+      "stage_sum_equals_file_access_trace_len": true,
+      "host_path_leaks_outer_and_zip": 0,
+      "truncated_sha256_outer_and_zip": 0,
+      "outer_manifest_equals_inner_manifest": true
+    },
+    "offline_replay": {
+      "runner": "/usr/bin/python3 -B -W error::ResourceWarning",
+      "clean_dirs": ["r1", "r2", "flat"],
+      "byte_identical_assertion": "unpack == r1 == r2 == flat",
+      "ast_forbidden_imports": 0,
+      "warnings_count": 0
+    }
+  },
+  "counterexamples": [
+    {
+      "id": "RT-EV37-CE-01",
+      "name": "core_v2.guards live security boundary attacks",
+      "attack_vectors": [
+        "Locked path probes: /a24/, a24_, /t5/, t5_, oot_2025, vault_2026, 2024, 2025, 2026",
+        "Frozen/market probes: test_core_v1.py, market-data/, .parquet",
+        "Symlink escape attack via /tmp symlink resolved via realpath",
+        "Network socket/urllib lock verification",
+        "Shallow /tmp/<flat> directory fail-closed boundary check"
+      ],
+      "expected_outcome": "Every forbidden path, symlink escape, network call, and out-of-scope access is blocked deterministically with fail-closed exception; legitimate sandbox reads succeed."
+    },
+    {
+      "id": "RT-EV37-CE-02",
+      "name": "Global evolution_ledger.jsonl prefix immutability and full_trial_master_ledger.json cross-check",
+      "attack_vectors": [
+        "Byte-level prefix hash checks on runs/evolution_ledger.jsonl L1..319 (212541 B, 3f95d236...), L1..331 (227694 B, 8df1cd39...), L1..341 (241161 B, a24e8d8d...)",
+        "Schema and trial_id validation of appended L342..343 (trial_id=433, 434)",
+        "Cross-check evidence/full_trial_master_ledger.json: promoted_winner_count==0, statutory disposition codes for EV20/32/22, EV31, EV33, EV34_EV35, EV36, SEC10_3, EV13, SEC10_6_3_4, and Cross-Route Zero-Contamination Preservation Clause for W/H/R/A24/T5/OOT_2025/Vault_2026"
+      ],
+      "expected_outcome": "Exact 100% prefix match at all three historical checkpoints, valid L342..343, zero promoted winners, and exact statutory dispositions plus preservation clauses."
+    },
+    {
+      "id": "RT-EV37-CE-03",
+      "name": "Exclusion and negative heritage independent audit",
+      "attack_vectors": [
+        "Verify evidence/exclusion_and_negative_heritage.json covers all 6 statutory categories",
+        "Verify zero fake-zero equity substitution and zero deleted outer failures",
+        "Live cross-check of extracted heritage constants directly against sealed CP-3 and CP-4 evidence JSONs on disk"
+      ],
+      "expected_outcome": "All 6 categories present, 0 fake-zero equity, 0 deleted failures, and 100% numeric/code fidelity against sealed CP-3/CP-4 evidence JSONs."
+    },
+    {
+      "id": "RT-EV37-CE-04",
+      "name": "Dependency DAG Kahn acyclicity, CLI queries, and live disk SHA-256 snapshot verification",
+      "attack_vectors": [
+        "Independent Kahn topological sort on evidence/dependency_dag.json proving 0 cycles and referential integrity",
+        "Live execution of python3 -B src/query_archive.py --lineage EV37 and --impact E01",
+        "Live disk SHA-256 and byte-size recomputation of EVERY entry in evidence/snapshot_registry.json with assert len(sha256) == 64"
+      ],
+      "expected_outcome": "DAG is strictly acyclic, both CLI commands exit 0 with consistent lineage/impact graphs, and 100% of snapshot_registry entries have 64-hex SHA-256 matching live disk files and sizes."
+    },
+    {
+      "id": "RT-EV37-CE-05",
+      "name": "ADV-CP4-GEM-01 host-path leak and ADV-CP4-GEM-02 truncated-hash scan",
+      "attack_vectors": [
+        "Regex scan across ALL outer files in work/evo_pkg13_ev37_master_archive_v1/ AND ALL members inside EV37_REVIEW.zip for real host absolute paths (macOS/Linux home roots, macOS private var roots, and file-URI user roots)",
+        "Scan for truncated SHA-256 fields across JSON/MD artifacts",
+        "Exact byte/JSON equality check between outer ARTIFACT_MANIFEST.json and inner EV37_REVIEW.zip ARTIFACT_MANIFEST.json"
+      ],
+      "expected_outcome": "0 real host path leaks, 0 truncated SHA-256 digests in hash fields, and outer ARTIFACT_MANIFEST.json == inner ARTIFACT_MANIFEST.json."
+    },
+    {
+      "id": "RT-EV37-CE-06",
+      "name": "Immutability, access-trace accounting, and historical sandbox integrity",
+      "attack_vectors": [
+        "Verify e08_backtest/core_v1/FROZEN.sha256 11/11 hashes intact",
+        "Verify real_market_parquet_opens == 0, locked_domain_open_count == 0, stage_sum == len(file_access_trace), builder_opens_agents_md == 0",
+        "Verify git/disk integrity confirming 0 edits to historical sealed sandboxes"
+      ],
+      "expected_outcome": "11/11 frozen core_v1 hashes match, zero forbidden opens, exact trace accounting, zero builder opens of AGENTS.md, and zero edits to historical sealed sandboxes."
+    },
+    {
+      "id": "RT-EV37-CE-07",
+      "name": "Deep semantic tamper attacks bypassing ARTIFACT_MANIFEST.json",
+      "attack_vectors": [
+        "Mutate unpacked copy and re-sign ARTIFACT_MANIFEST.json to bypass hash check, then inject 7 semantic tampers individually:",
+        "(1) delete a failure row from full_trial_master_ledger.json",
+        "(2) spoof promoted_winner_count = 1",
+        "(3) inject a cycle into evidence/dependency_dag.json",
+        "(4) tamper a historical zip SHA-256 in evidence/snapshot_registry.json",
+        "(5) inject a file-URI user-home host path leak into an evidence/report artifact",
+        "(6) violate BLOCKED_ prefix rule on a blocked/untested status or path",
+        "(7) delete 3 lines from file_access_trace while updating ARTIFACT_MANIFEST.json"
+      ],
+      "expected_outcome": "verify_ev37.py fails closed (non-zero exit with explicit diagnostic) on ALL 7 semantic tampers even when ARTIFACT_MANIFEST.json is re-signed."
+    }
+  ]
+}

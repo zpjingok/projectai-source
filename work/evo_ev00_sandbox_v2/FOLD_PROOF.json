@@ -1,0 +1,14 @@
+{
+  "domain": "S",
+  "clock_invariant": "feature_end <= signal_close <= available_at <= decision_at <= order_at <= fill_at (ties broken strictly by monotonic intra-second event sequence seq)",
+  "prefix_rule": "close_at = t_open + period <= t; unclosed higher-timeframe parent bars (published_at > t) and incomplete child groups are rejected",
+  "synthetic_fold_isolation": {
+    "smoke_wiring_folds": {
+      "train": [2016],
+      "valid": [2017]
+    },
+    "donor_constraint": "v3A permutes equal-length blocks strictly within the same fold; cross-fold donors, unequal blocks, and non-bijective maps raise explicit Reject codes",
+    "oof_wave_and_sync_isolation": "Same natural wave across timeframes (T06: OOF_SAME_WAVE_LEAK), overlapping dependency/maturity intervals + 4-bar buffer across train/valid boundary (G-NEW-04: CROSS_FOLD_OVERLAP_PURGE), and multi-symbol joint calendar shock blocks (B1000 -> 1 draw) are strictly enforced in src/ev00/iface.py"
+  },
+  "real_folds_status": "NOT_RUN_IN_EV00_SYNTHETIC_ONLY"
+}

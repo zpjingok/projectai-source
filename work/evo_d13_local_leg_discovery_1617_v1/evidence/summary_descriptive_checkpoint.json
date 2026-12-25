@@ -1,0 +1,119 @@
+{
+  "cutoff_ts_utc_exclusive": 1514764800,
+  "data_domain": "STRICT_2016_2017_ONLY",
+  "elapsed_sec": 78.83,
+  "execution_stage_status": {
+    "budget_audit_sec92": "COMPLETE_CANNOT_PROVE_SUFFICIENT_REMAINING_BUDGET",
+    "stage_a_local_legs": "COMPLETE",
+    "stage_b_macro_reconstruction": "COMPLETE",
+    "stage_c_causal_pool_blind": "COMPLETE_OUTCOME_BLIND",
+    "stage_d_11ma_profiling_blind": "COMPLETE_OUTCOME_BLIND",
+    "stage_e_matched_counterexamples": "PAUSED_PENDING_ZPJ_BUDGET_RULING",
+    "stage_f_cpu_discovery_240": "PAUSED_PENDING_ZPJ_BUDGET_RULING",
+    "stage_g_predictive_stability": "PAUSED_PENDING_ZPJ_BUDGET_RULING"
+  },
+  "headline_verdicts_descriptive_only": {
+    "BACKGROUND_INCREMENT_VERDICT": "PAUSED_PENDING_BUDGET_RULING",
+    "CAUSAL_REMAINING_SPACE_VERDICT": "COMPLETE_DESCRIPTIVE",
+    "DISCOVERY_CANDIDATE_COUNT": 0,
+    "ENGINEERING_VERDICT_STAGES_A_TO_D": "PASS",
+    "INTERACTION_INCREMENT_VERDICT": "PAUSED_PENDING_BUDGET_RULING",
+    "LOCAL_LEG_INVENTORY_VERDICT": "COMPLETE_DESCRIPTIVE",
+    "MACRO_RECONSTRUCTION_VERDICT": "NOT_ESTABLISHED",
+    "MA_ORDERED_INCREMENT_VERDICT": "PAUSED_PENDING_BUDGET_RULING",
+    "MA_UNORDERED_INCREMENT_VERDICT": "PAUSED_PENDING_BUDGET_RULING",
+    "PRICE_INCREMENT_VERDICT": "PAUSED_PENDING_BUDGET_RULING"
+  },
+  "immutable_locks": {
+    "2018_2019": "LOCKED",
+    "2020_2023": "LOCKED",
+    "2024_2026": "LOCKED",
+    "FORMAL_PREDICTIVE_EDGE": "NOT_ESTABLISHED",
+    "GPU_HOURS": 0,
+    "NEW_OUTER_TICKETS": 0,
+    "NEXT_EXECUTION": "NOT_ISSUED",
+    "TRADING_PROFITABILITY": "NOT_TESTED"
+  },
+  "parent_commit": "b146332868d492f271ca39134f8e15c8a37b44a7",
+  "schema_version": "D13_LOCAL_LEG_DESCRIPTIVE_CHECKPOINT_V1",
+  "stage_c_blind_census": {
+    "by_tf": {
+      "15m": {
+        "t0_all_bars_directed_slots": 153422,
+        "t0_uncensored_by_horizon": {
+          "h16": 152078,
+          "h32": 150734,
+          "h64": 148074,
+          "h8": 152750
+        },
+        "t1_price_dir_confirm_count": 22252,
+        "t1_uncensored_h32_count": 21864,
+        "t1_w1m_count": 8986,
+        "t1_w1s_count": 17298,
+        "t2_local_struct_confirm_count": 8941,
+        "t2_uncensored_h32_count": 8795,
+        "t2_w1m_count": 4218,
+        "t2_w1s_count": 8068
+      },
+      "30m": {
+        "t0_all_bars_directed_slots": 79374,
+        "t0_uncensored_by_horizon": {
+          "h16": 78030,
+          "h32": 76698,
+          "h64": 74074,
+          "h8": 78702
+        },
+        "t1_price_dir_confirm_count": 11584,
+        "t1_uncensored_h32_count": 11177,
+        "t1_w1m_count": 4756,
+        "t1_w1s_count": 8974,
+        "t2_local_struct_confirm_count": 4662,
+        "t2_uncensored_h32_count": 4499,
+        "t2_w1m_count": 2231,
+        "t2_w1s_count": 4213
+      },
+      "5m": {
+        "t0_all_bars_directed_slots": 461748,
+        "t0_uncensored_by_horizon": {
+          "h16": 460372,
+          "h32": 458996,
+          "h64": 456244,
+          "h8": 461060
+        },
+        "t1_price_dir_confirm_count": 71392,
+        "t1_uncensored_h32_count": 70989,
+        "t1_w1m_count": 27607,
+        "t1_w1s_count": 56062,
+        "t2_local_struct_confirm_count": 28174,
+        "t2_uncensored_h32_count": 28008,
+        "t2_w1m_count": 12802,
+        "t2_w1s_count": 25508
+      },
+      "60m": {
+        "t0_all_bars_directed_slots": 46340,
+        "t0_uncensored_by_horizon": {
+          "h16": 44998,
+          "h32": 43686,
+          "h64": 41062,
+          "h8": 45668
+        },
+        "t1_price_dir_confirm_count": 6789,
+        "t1_uncensored_h32_count": 6396,
+        "t1_w1m_count": 2814,
+        "t1_w1s_count": 5257,
+        "t2_local_struct_confirm_count": 2770,
+        "t2_uncensored_h32_count": 2601,
+        "t2_w1m_count": 1338,
+        "t2_w1s_count": 2516
+      }
+    },
+    "outcome_columns_populated": false,
+    "outcome_pause_reason": "PAUSED_PENDING_ZPJ_BUDGET_RULING_PER_SEC_9_2",
+    "schema_version": "D13_LOCAL_LEG_STAGE_C_BLIND_POOL_CENSUS_V1",
+    "total_pool_b_directed_rows": 740884,
+    "version": "V1.0",
+    "work_order": "D13-LOCAL-LEG-DISCOVERY-1617-01"
+  },
+  "version": "V1.0",
+  "work_order": "D13-LOCAL-LEG-DISCOVERY-1617-01"
+}

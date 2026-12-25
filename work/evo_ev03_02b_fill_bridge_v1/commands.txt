@@ -1,0 +1,5 @@
+# LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0 Cloud & RedTeam Offline Replay Commands (Pure Python >= 3.9 stdlib, zero real data or 3rd-party packages required)
+PYTHONPATH=src /usr/bin/python3 -B -m unittest discover -s tests -v
+PYTHONPATH=src /usr/bin/python3 -B src/verify_02b.py verify --bundle-dir .
+PYTHONPATH=src /usr/bin/python3 -B src/verify_02b.py tamper-test --bundle-dir . --tmp-dir tmp/tamper_replay
+mkdir -p tmp && PYTHONPATH=src /usr/bin/python3 -B src/render_report.py --bundle-dir . --stdout > tmp/REPORT_REPLAY.md && diff -u evidence/REPORT.md tmp/REPORT_REPLAY.md && rm -rf tmp

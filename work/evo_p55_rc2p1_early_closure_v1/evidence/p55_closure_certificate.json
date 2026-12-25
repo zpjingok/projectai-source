@@ -1,0 +1,246 @@
+{
+  "a24_2024_opens": 0,
+  "auto_unblind_2025_permitted": false,
+  "blocked_post_closure_actions": [
+    {
+      "action": "AUTO_UNBLIND_OOT_2025",
+      "status": "BLOCKED_BY_P55_EARLY_CLOSURE"
+    },
+    {
+      "action": "SHADOW_DEPLOYMENT",
+      "status": "BLOCKED_BY_P55_EARLY_CLOSURE"
+    },
+    {
+      "action": "PRODUCTION_CONFIG_CHANGE",
+      "status": "BLOCKED_BY_P55_EARLY_CLOSURE"
+    }
+  ],
+  "certified_reusable_engineering_assets": [
+    {
+      "asset_id": "EV00_01A_REV2",
+      "capability": "Pure-stdlib synthetic contract & interface testbed",
+      "checkpoint": "CP-1",
+      "sandbox_dir": "work/evo_ev00_sandbox_v2"
+    },
+    {
+      "asset_id": "EV01_01B_AND_01C",
+      "capability": "D10 blind capacity/MDE audit & pre-2024 clock-edge manifest",
+      "checkpoint": "CP-1",
+      "sandbox_dir": "work/evo_ev01_01c_d10_v1"
+    },
+    {
+      "asset_id": "EV02_CORE_V2",
+      "capability": "Hardened core_v2 17/17 runtime + AST isolation guards (Four Hard Locks)",
+      "checkpoint": "CP-2",
+      "sandbox_dir": "work/evo_ev02_core_v2_isolation_v1"
+    },
+    {
+      "asset_id": "EV03_FILL_BRIDGE_G0",
+      "capability": "Executable fill bridge conserving 6,425 fills to 0 residual",
+      "checkpoint": "CP-2",
+      "sandbox_dir": "work/evo_ev03_fill_bridge_v1"
+    },
+    {
+      "asset_id": "EV30_CAPABILITY_MATRIX",
+      "capability": "6/6 action-layer capability stamps certified for future W/H/R action protocols",
+      "checkpoint": "CP-4",
+      "sandbox_dir": "work/evo_pkg07_ev30_capabilities_v1"
+    },
+    {
+      "artifact_manifest_sha256": "e9d0c46cdaa537393fc074b1a26ce8761b3a9e14ea2a46ddd3a587644a1d06a4",
+      "asset_id": "EV37_MASTER_ARCHIVE_DAG_REGISTRY",
+      "capability": "29-card full-trial master ledger, 6-category exclusion ledger, 31-node/82-edge Kahn-acyclic DAG, 15-sandbox live snapshot registry",
+      "checkpoint": "CP-5 (5A)",
+      "review_zip_sha256": "5ba83dd1c31d74b3273f835723d7e1a1208b213c330740c9d182ffba514d57bf",
+      "sandbox_dir": "work/evo_pkg13_ev37_master_archive_v1"
+    },
+    {
+      "asset_id": "V43_WRC_HANSEN_SPA_ADAPTER",
+      "audit_json_sha256": "d7358c2371865c30bef06bdd57c55a6bbb1e0ed805aea49691397b01d1a3eb7f",
+      "capability": "Pure-stdlib Politis-Romano (1994) Stationary Block Bootstrap + WRC + Hansen (2005) SPA_l/SPA_c/SPA_u + EV37 survivor-bias lock (4/4 synthetic benchmarks S1..S4 certified)",
+      "checkpoint": "CP-5 (5B)",
+      "sandbox_dir": "work/evo_p55_rc2p1_early_closure_v1"
+    }
+  ],
+  "final_closure_verdict": "NO_CANDIDATE / RESEARCH_ONLY",
+  "generated_at_utc": "2026-12-18T17:52:04Z",
+  "oot_2025_opens": 0,
+  "outer_2020_2023_unblinded_in_5b": false,
+  "production_config_change_permitted": false,
+  "promoted_winner_count": 0,
+  "protocol_id": "LC5-EVO-D1.2-CP5-5B-P55-EARLY-CLOSURE-V1",
+  "real_market_parquet_opens": 0,
+  "schema_version": "P55_EARLY_CLOSURE_CERTIFICATE_V1",
+  "shadow_deployment_permitted": false,
+  "t5_opens": 0,
+  "untouched_sealed_assets_and_recommended_next_routes": {
+    "cross_route_zero_contamination_verified": true,
+    "recommended_next_stage_routes": [
+      {
+        "cards": "W20-W25 / D1.2 §10.4-10.5",
+        "contamination_status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER",
+        "rationale": "Structural wave-landmark geometry using continuous features (DC-WR-03) and explicit >= 42% post-impulse sweep physics (DC-WR-02), pre-powered against DC-WR-01 MDE bounds.",
+        "route_id": "W_ROUTE"
+      },
+      {
+        "cards": "H20-H21 / EV17",
+        "contamination_status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER",
+        "rationale": "Cross-market / MT4 exogenous hypothesis route reusing core_v2 isolation and V43 SPA harness under a separate written work order.",
+        "route_id": "H_ROUTE"
+      },
+      {
+        "cards": "R20-R22",
+        "contamination_status": "UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER",
+        "rationale": "Risk/sizing & structural stop route only after a pre-powered structural edge exists; reuses EV03/EV30 bridges directly (DC-WR-04).",
+        "route_id": "R_ROUTE"
+      }
+    ],
+    "untouched_sealed_domains": [
+      {
+        "domain": "A24 (2024 Holdout Domain)",
+        "opens_in_lc5_evo": 0,
+        "status": "SEALED_UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "domain": "T5 (5 Reserved Symbols)",
+        "opens_in_lc5_evo": 0,
+        "status": "SEALED_UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "domain": "OOT_2025 (2025 Out-of-Time Vault)",
+        "opens_in_lc5_evo": 0,
+        "status": "SEALED_UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      },
+      {
+        "domain": "Vault_2026 (2026 Final Vault)",
+        "opens_in_lc5_evo": 0,
+        "status": "SEALED_UNTOUCHED_ELIGIBLE_FOR_FUTURE_WORK_ORDER"
+      }
+    ]
+  },
+  "upstream_5a_anchors": {
+    "dependency_dag_sha256": "ef1776e559d742c4df03964ce189923ec7fb55721f39e3aeefb2998f51d71029",
+    "exclusion_and_negative_heritage_sha256": "53f88bf6f5423fe1a9654fead12d4003f9d83e6df6af01b9a0f76e18bb2b99a0",
+    "full_trial_master_ledger_sha256": "3730fdf96bf20a17e2a85f6ec21a5e4fddeb021b55b608dc3ae51196c64a1672",
+    "snapshot_registry_sha256": "0c6757c23ca4dac28f7b91b0de32ac5315e5d9d01488e0c34e343c64afd34807",
+    "v43_synthetic_audit_sha256": "d7358c2371865c30bef06bdd57c55a6bbb1e0ed805aea49691397b01d1a3eb7f",
+    "validation_gate_disposition_sha256": "0c83cdeb736f01adce5d978d495e99ed737a091fb47c85d78e6233cacdc6b19d"
+  },
+  "vault_2026_opens": 0,
+  "verified_scientific_negative_results_and_power_bounds": {
+    "card_level_quantitative_findings": {
+      "EV10": {
+        "lesson": "At m_U=6 Holm/Bonferroni, 4x8 ordered-path G1 calibration failed power gate (1,552/2,000 nominal, 732/2,000 full < 1,636/2,000); stopped at P1 with 0 outer unblinding.",
+        "p1_delta_full_promotion_of_2000": 732,
+        "p1_verdict": "CALIBRATION_FAIL",
+        "p2_unblinding_authorized": false
+      },
+      "EV11": {
+        "lesson": "Pace/speed features over 118,542 outer 60m endpoints yielded p=0.689016 (no G2 lift over U20_V1).",
+        "outer_scorable_endpoints": 118542,
+        "slot_p_value": 0.6890155492225388
+      },
+      "EV12": {
+        "lesson": "4/4 rolling folds failed discrete cluster stability and fell back to continuous representation; avoid hard discrete regime labels on raw 60m OHLC.",
+        "no_stable_family_fallback_folds": 4,
+        "total_folds_audited": 4
+      },
+      "EV14": {
+        "lesson": "240m-parent/60m-child H8 G2 achieved the lowest p-value in m_U=6 (p=0.068097) but still missed Bonf alpha/6=0.008333 and Brier/AUC deltas; EV13 deferred with 0 upstream U winners.",
+        "outer_h8_scorable_endpoints": 35688,
+        "slot_p_value": 0.06809659517024148
+      },
+      "EV16": {
+        "d8_diag_mean_4yr_ap_over_pi": 1.119641,
+        "lesson": "Across 2,447 outer 60m big shock bars, 1,021 (41.72%) suffered D8_entry >= 1.5 ATR60 adverse sweep; pure OHLC shock classifier failed G2 (p=0.445878, AP/pi=1.1196 < 1.25), triggering statutory stop on EV20/EV32/EV22.",
+        "outer_big_bars_scorable": 2447,
+        "outer_d8_entry_ge_1p5_count": 1021,
+        "outer_d8_entry_ge_1p5_sweep_rate": 0.417246,
+        "slot_p_value": 0.44587770611469424
+      },
+      "EV21": {
+        "g4_mde_80pct_m12_sync30d_r_ref": 0.09758,
+        "lesson": "Sequential false-exit Suite 1 passed, but finite-sample G4 Suite 2 at m_action=12 requires MDE=0.0976 R_ref (4.9x delta=0.02); P1 stopped cleanly with 0 outer unblinding.",
+        "outer_2020_2023_unblinded": false
+      },
+      "U20": {
+        "brier_skill_U1_vs_V1": -7.222396502615247e-05,
+        "delta_auc_U1_vs_V1": -0.00026032723974134253,
+        "lesson": "Pure 60m OHLC unconditional mother anchor U1 adds -0.000260 AUC over V1 (null directional lift)."
+      },
+      "X20": {
+        "g3_mde_80pct_sync30d_atr60": 0.490882,
+        "lesson": "With 582 purged outer episodes (2020..2023) at sigma=4.15 ATR60 and DEFF_sync=1.364, 80%-power G3 MDE is 0.4909 ATR60 (~9.8x delta=0.05); Track B stopped at P1 with 0 outer unblinding.",
+        "outer_2020_2023_unblinded": false
+      }
+    },
+    "design_constraints_for_future_routes": [
+      {
+        "constraint_id": "DC-WR-01_STATISTICAL_POWER_AND_SAMPLE_SIZE",
+        "derived_from": [
+          "EV10",
+          "X20",
+          "EV21"
+        ],
+        "design_rule_for_W_R": "Future W/R work orders MUST either target larger structural effect sizes (>= 0.10 R_ref / >= 0.50 ATR60), increase non-overlapping episode density via multi-horizon/structural triggers, or pre-specify tighter single-hypothesis families (smaller m) before committing compute.",
+        "quantitative_anchor": "X20 582 episodes -> G3 MDE=0.4909 ATR60 (9.8x delta=0.05); EV21 m_action=12 -> G4 MDE=0.0976 R_ref (4.9x delta=0.02)."
+      },
+      {
+        "constraint_id": "DC-WR-02_POST_SHOCK_SWEEP_PHYSICS",
+        "derived_from": [
+          "EV16"
+        ],
+        "design_rule_for_W_R": "W-route structural entries and R-route stops must treat ~42% immediate post-impulse adverse sweep as baseline physics rather than relying on naive OHLC shock-bar filters; structural wave/location context (W20-W25) is required before risk-gated entry delay or dynamic sizing.",
+        "quantitative_anchor": "1,021 / 2,447 (41.72%) of 60m shock bars sweep >= 1.5 ATR60 against entry within 8 bars; pure OHLC shock features cannot discriminate sweep risk (p=0.4459, AP/pi=1.12)."
+      },
+      {
+        "constraint_id": "DC-WR-03_NO_DISCRETE_OHLC_CLUSTERING_OR_RAW_PACE",
+        "derived_from": [
+          "U20",
+          "EV11",
+          "EV12"
+        ],
+        "design_rule_for_W_R": "Do not build discrete unsupervised OHLC regime buckets or unconditional 60m speed/order predictors; represent wave geometry continuously with explicit structural landmarks (W route) and verify cross-scale context (EV14 p=0.0681 hint) only under pre-powered protocols.",
+        "quantitative_anchor": "U20 dAUC=-0.000260; EV11 p=0.689016; EV12 4/4 folds unstable clustering."
+      },
+      {
+        "constraint_id": "DC-WR-04_REUSE_CERTIFIED_G0_INFRASTRUCTURE",
+        "derived_from": [
+          "E01",
+          "EV01_01C",
+          "EV02",
+          "EV03",
+          "EV30"
+        ],
+        "design_rule_for_W_R": "Future W/H/R routes reuse certified G0 infrastructure (E01/EV02/EV03/EV30) directly without re-implementing fill accounting or isolation guards, while preserving A24/T5/OOT_2025/Vault_2026 zero-contamination.",
+        "quantitative_anchor": "core_v2 17/17 isolated; FILL_BRIDGE_G0 6,425 fills conserved to 0 residual; EV30 6/6 action capability stamps certified."
+      }
+    ],
+    "family_summary": {
+      "action_family_m12": {
+        "m": 12,
+        "n_rejected": 0,
+        "verdict": "0/12_NO_PROMOTED_WINNER"
+      },
+      "discovery_union_D_m8": {
+        "m": 8,
+        "n_rejected": 0,
+        "verdict": "0/8_NO_PROMOTED_WINNER"
+      },
+      "pure_u_m6": {
+        "m": 6,
+        "n_rejected": 0,
+        "verdict": "0/6_NO_PROMOTED_WINNER"
+      }
+    },
+    "sample_power_bounds": {
+      "EV21_G4_mde_80pct_m12_sync30d_r_ref": 0.09758,
+      "EV21_G4_mde_80pct_single_sync30d_r_ref": 0.069724,
+      "EV21_m_action": 12,
+      "X20_G3_delta_target_atr60": 0.05,
+      "X20_G3_mde_80pct_sync30d_atr60": 0.490882,
+      "X20_outer_purged_episodes_2020_2023": 582
+    }
+  },
+  "work_order_id": "LC5-EVO-D1.2-CP5-CLOSURE-V1 / Container 5B / V40-V43 & P55 Early Closure"
+}

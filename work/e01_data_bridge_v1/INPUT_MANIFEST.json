@@ -1,0 +1,28 @@
+{
+  "manifest_version": "E01_STEP1_INPUT_MANIFEST_v1",
+  "authorized_stage": "STEP_1_METADATA_HEADER_AND_STATIC_AUDIT_ONLY",
+  "data_payload_rows_allowed": 0,
+  "metadata_only_targets": {
+    "local_cache_dir": "runs/wo_inc01_20261215/local_cache",
+    "local_cache_parquet_mode": "PYARROW_FOOTER_SCHEMA_AND_ROWGROUP_STATS_ONLY",
+    "local_cache_npz_mode": "ZIP_CENTRAL_DIRECTORY_AND_ALLOWED_NPY_HEADER_ONLY_ZERO_IM_OPEN",
+    "tq_archive_root": "market-data/tq-pro-archive",
+    "tq_archive_mode": "WHITELISTED_10_SYMBOLS_FILE_LIST_AND_PARQUET_FOOTER_ONLY",
+    "cont_quotes_dir": "market-data/tq-pro-archive/manifests/cont_quotes",
+    "cont_quotes_mode": "WHITELISTED_10_SYMBOLS_DATE_RANGE_METADATA_ONLY_NO_OHLC",
+    "core_v1_tests_dir": "e08_backtest/core_v1/tests",
+    "core_v1_tests_mode": "STATIC_AST_READ_ONLY_NO_EXECUTION"
+  },
+  "strictly_untouched_sources": [
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/CFFEX_IM",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_SH",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/GFEX_lc",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ao",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_br",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_au",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ag",
+    "market-data/curated/mt4",
+    "strategy-research-v2",
+    "runs/wo_inc01_20261215/local_cache/*.npz::I_17,I_43,I_89,M_17,M_43,M_89"
+  ]
+}

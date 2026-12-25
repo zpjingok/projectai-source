@@ -1,0 +1,1279 @@
+{
+  "core_v1_to_core_v2_module_changes": [
+    {
+      "change": "Default-deny InputManifestGuard, D10 whitelist, cutoff!=None & <1704067200 lock, ADV-CP1-GEM-01 dual-lock raw Parquet reader, runtime zero-network & parent+child sys.addaudithook trace",
+      "impact": "Eliminates setUpClass 2026 leak, T5 access, outcome-column injection, and network exposure",
+      "module": "guard.py (NEW)"
+    },
+    {
+      "change": "Fixed infer_tf_label '585m'->'240m' on equal-trading-min session bars; preserved explicit bar_close_ts & enforced ADV-01C-RT-01 parent_available_ts <= micro_close_ts",
+      "impact": "Resolves active core_v1 test_02 defect while strengthening causal alignment",
+      "module": "timeline.py"
+    },
+    {
+      "change": "Removed research-ui/data_adapter.py import; routed all Parquet reads through guard.py; restricted universe to approved D10 with exact tick & multiplier; added pure-stdlib E01 session-bar aggregator",
+      "impact": "Zero legacy imports, zero T5 contamination, 10/10 exact cost_table.json parity",
+      "module": "data.py"
+    },
+    {
+      "change": "Removed hardcoded CUT_2026_07; added SymbolRiskBook absorbing ADV-EV30-01 independent per-symbol held_symbols release",
+      "impact": "Zero hardcoded 2026 constants; multi-symbol concurrent close releases symbol immediately",
+      "module": "portfolio.py"
+    },
+    {
+      "change": "Tightened Self-Check B from (n_seeds=8, tol=0.10) to (n_seeds=32, |mean_x2|<=0.05, |z_x2|<=2.5, |mean_nostop|<=1e-12) with fast bit-exact windowed antithetic simulator",
+      "impact": "Resolves active core_v1 test_14 0.1002 finite-sample noise WITHOUT loosening tolerance",
+      "module": "baselines.py"
+    },
+    {
+      "change": "CORE_VERSION='core_v2.0.0', build_core_manifest rejects cutoff=None & >=1704067200, removed data_adapter.py SHA256 coupling",
+      "impact": "100% self-contained manifest & JSON-backed Markdown report verification",
+      "module": "report.py"
+    }
+  ],
+  "core_version": "core_v2.0.0",
+  "deep_analyses": {
+    "test_02_root_cause_and_fix": {
+      "adv_01c_rt_01_late_publication_intercepted_bars": 3,
+      "core_v1_bug_mechanism": "Equal-trading-minute 240m session bars on 23:00-night CN futures (345 trading min/day = 240m [21:00->11:15] + 105m remainder [11:15->15:00]) have open-to-open diffs alternating between 51,300s (855m) and 35,100s (585m). Every diff crosses a non-trading break, so core_v1's 10th-percentile open-diff lands at 35,100s (585m), exceeding +/-25% of 14,400s (240m) and falling through to f'{sec//60}m' = '585m'.",
+      "real_d10_by_symbol": {
+        "CZCE.OI": {
+          "causal_breaches": 0,
+          "core_v1_naive_label": "615m",
+          "core_v2_60m_label": "60m",
+          "core_v2_timestamp_only_label": "240m",
+          "core_v2_with_metadata_label": "240m",
+          "micro_bars_checked": 12367,
+          "n_240m_bars": 3775,
+          "n_60m_bars": 12371,
+          "p10_open_diff_min": 615,
+          "passed": true
+        },
+        "DCE.lh": {
+          "causal_breaches": 0,
+          "core_v1_naive_label": "1d",
+          "core_v2_60m_label": "60m",
+          "core_v2_timestamp_only_label": "1d",
+          "core_v2_with_metadata_label": "240m",
+          "micro_bars_checked": 2884,
+          "n_240m_bars": 722,
+          "n_60m_bars": 2888,
+          "p10_open_diff_min": 1440,
+          "passed": true
+        },
+        "DCE.p": {
+          "causal_breaches": 0,
+          "core_v1_naive_label": "615m",
+          "core_v2_60m_label": "60m",
+          "core_v2_timestamp_only_label": "240m",
+          "core_v2_with_metadata_label": "240m",
+          "micro_bars_checked": 12200,
+          "n_240m_bars": 3775,
+          "n_60m_bars": 12204,
+          "p10_open_diff_min": 615,
+          "passed": true
+        },
+        "INE.sc": {
+          "causal_breaches": 0,
+          "core_v1_naive_label": "240m",
+          "core_v2_60m_label": "60m",
+          "core_v2_timestamp_only_label": "240m",
+          "core_v2_with_metadata_label": "240m",
+          "micro_bars_checked": 13420,
+          "n_240m_bars": 4007,
+          "n_60m_bars": 13424,
+          "p10_open_diff_min": 240,
+          "passed": true
+        },
+        "SHFE.ni": {
+          "causal_breaches": 0,
+          "core_v1_naive_label": "720m",
+          "core_v2_60m_label": "60m",
+          "core_v2_timestamp_only_label": "240m",
+          "core_v2_with_metadata_label": "240m",
+          "micro_bars_checked": 15095,
+          "n_240m_bars": 3775,
+          "n_60m_bars": 15099,
+          "p10_open_diff_min": 720,
+          "passed": true
+        }
+      },
+      "real_single_contract_1m_to_240m": {
+        "CZCE.OI305": {
+          "core_v1_naive_label": "585m",
+          "core_v2_timestamp_only_label": "240m",
+          "core_v2_with_metadata_label": "240m",
+          "n_240m_bars": 295,
+          "symbol": "CZCE.OI"
+        },
+        "DCE.p2309": {
+          "core_v1_naive_label": "585m",
+          "core_v2_timestamp_only_label": "240m",
+          "core_v2_with_metadata_label": "240m",
+          "n_240m_bars": 290,
+          "symbol": "DCE.p"
+        }
+      },
+      "synthetic_overnight_240m_core_v2": "240m",
+      "synthetic_session_240m_core_v1_naive": "585m",
+      "synthetic_session_240m_core_v2": "240m"
+    },
+    "test_10_branch_isolation": {
+      "core_v1_failure_root_cause": "Min3_5MA is a rare deep-fan branch (1.2 < dist_m20 <= 1.75) firing ~1-4 times per 2,000+ 60m bars. On data_adapter's short 16-month default window (2025-07-01..2026-11-09) on a single symbol DCE.p, Min3_5MA had 0 hits, causing `AssertionError: 0 not greater than 0`.",
+      "real_d10_pre2024_multiyear": {
+        "CZCE.OI": {
+          "entry_idx_overlap": 0,
+          "l0_base_count": 87,
+          "l0_base_dist_max": 1.192,
+          "l0_base_dist_min": -0.255,
+          "loose_mutation_leaked_le12_count": 7,
+          "m35_unlock_count": 12,
+          "min3_5ma_count": 5,
+          "min3_5ma_dist_max": 1.502,
+          "min3_5ma_dist_min": 1.228,
+          "passed": true,
+          "total_signals": 104
+        },
+        "DCE.p": {
+          "entry_idx_overlap": 0,
+          "l0_base_count": 95,
+          "l0_base_dist_max": 1.166,
+          "l0_base_dist_min": -0.264,
+          "loose_mutation_leaked_le12_count": 1,
+          "m35_unlock_count": 15,
+          "min3_5ma_count": 6,
+          "min3_5ma_dist_max": 1.727,
+          "min3_5ma_dist_min": 1.248,
+          "passed": true,
+          "total_signals": 116
+        }
+      },
+      "synthetic_fixture": {
+        "l0_base_count": 30,
+        "loose_mutation_leaked_le12_count": 3,
+        "min3_5ma_count": 2,
+        "overlap": 0
+      }
+    },
+    "test_14_martingale_zero_mean_analysis": {
+      "core_v1_0_1002_root_cause": "Under no_stop=True, antithetic post-entry reflection cancels pathwise to exact 0.0 (<=1e-12) for every pair. Under X2_stag48_unlim_runner, the stopping time is nonlinear and right-skewed (-1R stop vs +2R scale + unlimited runner), so although E[ret_r]=0 by Doob's Optional Stopping Theorem on a zero-drift martingale, each antithetic pair average 0.5*(X+X') retains substantial finite-sample variance (pair SD ~ 0.8-1.2R). On core_v1's short ~16-month (2,400-bar) window with only n_seeds=8, few signal pairs occur and SE ~ 0.110935R, making |mean|=0.1002 a routine ~1-1.5 sigma fluctuation rather than a lookahead/code bias.",
+      "core_v2_tightened_contract": {
+        "n_seeds": 32,
+        "tighter_than_core_v1_0_10": true,
+        "tol_abs_z_x2": 2.5,
+        "tol_mean_nostop_r": 1e-12,
+        "tol_mean_x2_r": 0.05
+      },
+      "positive_drift_negative_mutation": {
+        "caught": true,
+        "drift_atr_per_bar": 0.15,
+        "mean_x2_r": 2.662236,
+        "passed_should_be_false": false,
+        "z_x2": 6.4026
+      },
+      "real_d10_czce_oi_32seed": {
+        "max_abs_pair_nostop_r": 0.0,
+        "mean_nostop_r": 0.0,
+        "mean_ret_r": 0.013871,
+        "mean_x2_r": 0.013871,
+        "n_pairs": 2201,
+        "n_seeds": 32,
+        "n_seeds_with_signals": 32,
+        "passed": true,
+        "se_x2_pair_r": 0.021207,
+        "se_x2_r": 0.021207,
+        "se_x2_seed_r": 0.021081,
+        "tol_nostop": 1e-12,
+        "tol_x2": 0.05,
+        "tol_z": 2.5,
+        "total_trades": 4402,
+        "z_x2": 0.6541
+      },
+      "real_d10_dce_p_32seed": {
+        "max_abs_pair_nostop_r": 0.0,
+        "mean_nostop_r": 0.0,
+        "mean_ret_r": 0.006753,
+        "mean_x2_r": 0.006753,
+        "n_pairs": 1809,
+        "n_seeds": 32,
+        "n_seeds_with_signals": 32,
+        "passed": true,
+        "se_x2_pair_r": 0.022366,
+        "se_x2_r": 0.023903,
+        "se_x2_seed_r": 0.023903,
+        "tol_nostop": 1e-12,
+        "tol_x2": 0.05,
+        "tol_z": 2.5,
+        "total_trades": 3618,
+        "z_x2": 0.2825
+      },
+      "short_window_2400bar_8seed_diagnostic_pre2024_dce_p": {
+        "mean_se_x2_r": 0.110935,
+        "replicates": [
+          {
+            "mean_nostop_r": 0.0,
+            "mean_x2_r": 0.104364,
+            "n_pairs": 90,
+            "rep": 0,
+            "se_x2_r": 0.092613,
+            "z_x2": 1.1269
+          },
+          {
+            "mean_nostop_r": 0.0,
+            "mean_x2_r": 0.134774,
+            "n_pairs": 98,
+            "rep": 1,
+            "se_x2_r": 0.120396,
+            "z_x2": 1.1194
+          },
+          {
+            "mean_nostop_r": 0.0,
+            "mean_x2_r": -0.087698,
+            "n_pairs": 115,
+            "rep": 2,
+            "se_x2_r": 0.113181,
+            "z_x2": -0.7748
+          },
+          {
+            "mean_nostop_r": 0.0,
+            "mean_x2_r": 0.057427,
+            "n_pairs": 98,
+            "rep": 3,
+            "se_x2_r": 0.11755,
+            "z_x2": 0.4885
+          }
+        ]
+      },
+      "synthetic_martingale_32seed": {
+        "max_abs_pair_nostop_r": 0.0,
+        "mean_nostop_r": 0.0,
+        "mean_ret_r": 0.010222,
+        "mean_x2_r": 0.010222,
+        "n_pairs": 577,
+        "n_seeds": 32,
+        "n_seeds_with_signals": 32,
+        "passed": true,
+        "se_x2_pair_r": 0.033451,
+        "se_x2_r": 0.03597,
+        "se_x2_seed_r": 0.03597,
+        "tol_nostop": 1e-12,
+        "tol_x2": 0.05,
+        "tol_z": 2.5,
+        "total_trades": 1154,
+        "z_x2": 0.2842
+      }
+    }
+  },
+  "legacy_core_v1_static_audit": {
+    "all_17_blocked_by_setupclass": true,
+    "audited_file": "e08_backtest/core_v1/tests/test_core_v1.py",
+    "direct_tainted_tests": [
+      {
+        "end_lineno": 239,
+        "lineno": 66,
+        "live_monitor_literals": [],
+        "post2023_date_literals": [
+          "2026-11-09T15:00:00+08:00",
+          "2025-03-12T10:37:00+08:00",
+          "2025-11-20T21:45:00+08:00",
+          "2026-08-05T14:20:00+08:00"
+        ],
+        "post2023_int_timestamps": [],
+        "t5_symbol_literals": [
+          "CFFEX.IM",
+          "GFEX.lc"
+        ],
+        "test_name": "test_01_no_lookahead_truncation_invariance"
+      },
+      {
+        "end_lineno": 484,
+        "lineno": 472,
+        "live_monitor_literals": [],
+        "post2023_date_literals": [],
+        "post2023_int_timestamps": [],
+        "t5_symbol_literals": [
+          "KQ.i@CFFEX.IM",
+          "KQ.i@GFEX.lc"
+        ],
+        "test_name": "test_09_per_symbol_real_tick_size_no_hardcoded_2"
+      },
+      {
+        "end_lineno": 709,
+        "lineno": 647,
+        "live_monitor_literals": [],
+        "post2023_date_literals": [],
+        "post2023_int_timestamps": [
+          1710003600
+        ],
+        "t5_symbol_literals": [
+          "KQ.i@CFFEX.IM"
+        ],
+        "test_name": "test_15_shared_account_cross_tf_dedup_and_max_total_r"
+      },
+      {
+        "end_lineno": 770,
+        "lineno": 711,
+        "live_monitor_literals": [
+          "Test 16 (与 live_monitor 一致): On the same bars, `core_v1` matches `live_monitor`'s `evaluate_pair_with_run_module` trade-for-trade.",
+          "live_monitor"
+        ],
+        "post2023_date_literals": [],
+        "post2023_int_timestamps": [],
+        "t5_symbol_literals": [],
+        "test_name": "test_16_live_monitor_trade_for_trade_parity"
+      },
+      {
+        "end_lineno": 839,
+        "lineno": 772,
+        "live_monitor_literals": [],
+        "post2023_date_literals": [
+          "2026-11-09T15:00:00+08:00"
+        ],
+        "post2023_int_timestamps": [],
+        "t5_symbol_literals": [],
+        "test_name": "test_17_report_numbers_all_present_in_json_and_engine_parity"
+      }
+    ],
+    "executed": false,
+    "historical_incident_footnote": {
+      "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+      "ev02_02a_new_post_2023_exposure": 0,
+      "incident_id": "INC-E01-S2-01",
+      "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+      "symbol": "DCE.p"
+    },
+    "imported": false,
+    "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "setupclass_finding": {
+      "class_name": "TestCoreV1Spec17",
+      "end_lineno": 64,
+      "has_2026_cutoff": true,
+      "lineno": 54,
+      "method_name": "setUpClass",
+      "string_literals": [
+        "KQ.i@DCE.p",
+        "240m",
+        "60m",
+        "2026-11-09T15:00:00+08:00"
+      ],
+      "symbol_literal": "KQ.i@DCE.p"
+    },
+    "sha256": "0a80af54272fec0cd0f92759c240fd0a42a709cf0163b2fa3cc5d77b0abfb904",
+    "total_test_methods": 17
+  },
+  "real_parquet_pushdown_access_log": [
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 5177,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 3775,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/CZCE_OI/240m.parquet",
+      "symbol": "CZCE.OI",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 8766,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 6653,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/CZCE_OI/120m.parquet",
+      "symbol": "CZCE.OI",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 16597,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 12371,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/CZCE_OI/60m.parquet",
+      "symbol": "CZCE.OI",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 32259,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 23807,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/CZCE_OI/30m.parquet",
+      "symbol": "CZCE.OI",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 61863,
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1703861100,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 45670,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_index/CZCE_OI/15m.parquet",
+      "symbol": "CZCE.OI",
+      "time_col": "datetime"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 94122,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 69477,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/CZCE_OI/10m.parquet",
+      "symbol": "CZCE.OI",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 5177,
+      "historical_incident_footnote": {
+        "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+        "ev02_02a_new_post_2023_exposure": 0,
+        "incident_id": "INC-E01-S2-01",
+        "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+        "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+        "symbol": "DCE.p"
+      },
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 3775,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_p/240m.parquet",
+      "symbol": "DCE.p",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 8599,
+      "historical_incident_footnote": {
+        "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+        "ev02_02a_new_post_2023_exposure": 0,
+        "incident_id": "INC-E01-S2-01",
+        "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+        "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+        "symbol": "DCE.p"
+      },
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 6486,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_p/120m.parquet",
+      "symbol": "DCE.p",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 16430,
+      "historical_incident_footnote": {
+        "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+        "ev02_02a_new_post_2023_exposure": 0,
+        "incident_id": "INC-E01-S2-01",
+        "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+        "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+        "symbol": "DCE.p"
+      },
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 12204,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_p/60m.parquet",
+      "symbol": "DCE.p",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 32092,
+      "historical_incident_footnote": {
+        "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+        "ev02_02a_new_post_2023_exposure": 0,
+        "incident_id": "INC-E01-S2-01",
+        "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+        "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+        "symbol": "DCE.p"
+      },
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 23640,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_p/30m.parquet",
+      "symbol": "DCE.p",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 61529,
+      "historical_incident_footnote": {
+        "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+        "ev02_02a_new_post_2023_exposure": 0,
+        "incident_id": "INC-E01-S2-01",
+        "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+        "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+        "symbol": "DCE.p"
+      },
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1703861100,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 45336,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_index/DCE_p/15m.parquet",
+      "symbol": "DCE.p",
+      "time_col": "datetime"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 93621,
+      "historical_incident_footnote": {
+        "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+        "ev02_02a_new_post_2023_exposure": 0,
+        "incident_id": "INC-E01-S2-01",
+        "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+        "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+        "symbol": "DCE.p"
+      },
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 68976,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_p/10m.parquet",
+      "symbol": "DCE.p",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 6100,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 4007,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/INE_sc/240m.parquet",
+      "symbol": "INE.sc",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 10207,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 6712,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/INE_sc/120m.parquet",
+      "symbol": "INE.sc",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 20414,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 13424,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/INE_sc/60m.parquet",
+      "symbol": "INE.sc",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 38835,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 25546,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/INE_sc/30m.parquet",
+      "symbol": "INE.sc",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 75557,
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1703861100,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 49690,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_index/INE_sc/15m.parquet",
+      "symbol": "INE.sc",
+      "time_col": "datetime"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 114392,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 75236,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/INE_sc/10m.parquet",
+      "symbol": "INE.sc",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 5177,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 3775,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/SHFE_ni/240m.parquet",
+      "symbol": "SHFE.ni",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 10354,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 7550,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/SHFE_ni/120m.parquet",
+      "symbol": "SHFE.ni",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 20707,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 15099,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/SHFE_ni/60m.parquet",
+      "symbol": "SHFE.ni",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 41413,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 30197,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/SHFE_ni/30m.parquet",
+      "symbol": "SHFE.ni",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 80171,
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1703861100,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 58450,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_index/SHFE_ni/15m.parquet",
+      "symbol": "SHFE.ni",
+      "time_col": "datetime"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 121584,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 88647,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/SHFE_ni/10m.parquet",
+      "symbol": "SHFE.ni",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 5177,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 3775,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_jm/240m.parquet",
+      "symbol": "DCE.jm",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 8599,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 6486,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_jm/120m.parquet",
+      "symbol": "DCE.jm",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 16430,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 12204,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_jm/60m.parquet",
+      "symbol": "DCE.jm",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 32092,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 23640,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_jm/30m.parquet",
+      "symbol": "DCE.jm",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 61529,
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1703861100,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 45336,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_index/DCE_jm/15m.parquet",
+      "symbol": "DCE.jm",
+      "time_col": "datetime"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 93621,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 68976,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_jm/10m.parquet",
+      "symbol": "DCE.jm",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 1433,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 722,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_lh/240m.parquet",
+      "symbol": "DCE.lh",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "open_ts",
+        "close_ts",
+        "bar_minutes",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 5732,
+      "inferred_ts_encoding": "UTC_SECONDS_INT64",
+      "max_ts_shanghai": 1703862000,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('close_ts', '<', 1704038400), ('close_ts', '<=', 1704038399)]",
+      "rows_materialized": 2888,
+      "source_path": "market-data/tq-pro-archive/session_bars/futures_index/DCE_lh/60m.parquet",
+      "symbol": "DCE.lh",
+      "time_col": "close_ts"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 51150,
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1682693940,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 51150,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_OI/CZCE_OI305/1m.parquet",
+      "symbol": "CZCE.OI",
+      "time_col": "datetime"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 51150,
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1682693940,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 51150,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_OI/CZCE_OI305/1m.parquet",
+      "symbol": "CZCE.OI",
+      "time_col": "datetime"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 50235,
+      "historical_incident_footnote": {
+        "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+        "ev02_02a_new_post_2023_exposure": 0,
+        "incident_id": "INC-E01-S2-01",
+        "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+        "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+        "symbol": "DCE.p"
+      },
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1693004340,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 50235,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_contracts/DCE_p/DCE_p2309/1m.parquet",
+      "symbol": "DCE.p",
+      "time_col": "datetime"
+    },
+    {
+      "columns_projected": [
+        "datetime",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "cutoff_enforced_iso": "2023-12-31T23:59:59+08:00",
+      "cutoff_enforced_shanghai": 1704067199,
+      "d_ceiling_shanghai_exclusive": 1704067200,
+      "footer_total_rows": 50235,
+      "historical_incident_footnote": {
+        "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+        "ev02_02a_new_post_2023_exposure": 0,
+        "incident_id": "INC-E01-S2-01",
+        "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+        "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+        "symbol": "DCE.p"
+      },
+      "inferred_ts_encoding": "TRUE_UTC_NANOSECONDS_INT64",
+      "max_ts_shanghai": 1693004340,
+      "outcome_columns_projected": [],
+      "post_2023_rows_materialized": 0,
+      "pushdown_predicate": "[('datetime', '<', 1704038400000000000), ('datetime', '<=', 1704038399000000000)]",
+      "rows_materialized": 50235,
+      "source_path": "market-data/tq-pro-archive/raw_tq/futures_contracts/DCE_p/DCE_p2309/1m.parquet",
+      "symbol": "DCE.p",
+      "time_col": "datetime"
+    }
+  ],
+  "regression_hash": "913c22c30d5ed75d3a12321218010e1e75950e9ce464495db007b1f8ba4bba69",
+  "schema_version": "EV02_02A_REGRESSION_DIFF_V1"
+}

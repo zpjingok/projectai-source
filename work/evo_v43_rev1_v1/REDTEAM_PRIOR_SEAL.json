@@ -1,0 +1,75 @@
+{
+  "cases": [
+    [
+      "tails",
+      "A and B endpoints, n=500, q=0.1",
+      "exact rational circular-product oracle and 0.0004072 / 0.007353268495669425 with abs error strictly below 1e-12"
+    ],
+    [
+      "midpoint",
+      "n=2,4,6; opposite endpoint impulses separated by n/2, q=0.25",
+      "variance 2/n * (1-(3/4)**(n/2)); no extra midpoint factor"
+    ],
+    [
+      "odd",
+      "n=5 with offset and asymmetric signs, q=0.375 and 1.0",
+      "oracle match and exact lag zero at q=1"
+    ],
+    [
+      "domain",
+      "invalid q incl bool, zero, nonfinite; short or nonfinite series; budget n-2",
+      "reject malformed; insufficient budget HOLD"
+    ],
+    [
+      "degeneracy",
+      "positive constant, negative and zero constants, near-constant",
+      "block positive, keep nonpositive with zero score, HOLD unstable"
+    ],
+    [
+      "substitution",
+      "change one comparable loser value by one representable step with fixed count; refresh caller commitments",
+      "reject vs immutable external root"
+    ],
+    [
+      "exclusion",
+      "delete loser or relabel it as excluded with plausible justification",
+      "reject both"
+    ],
+    [
+      "partition",
+      "duplicate stream or trial-arm, drop arm, rewrite expected count or leave empty K without evidence",
+      "reject or HOLD, never infer significance"
+    ],
+    [
+      "metadata",
+      "alter benchmark or cost, shift date, change version",
+      "reject each"
+    ],
+    [
+      "repack",
+      "change result or report independently and refresh internal manifest lengths and digests",
+      "public verify must fail on both"
+    ],
+    [
+      "types",
+      "boolean for integer count, nonfinite JSON",
+      "semantic failure"
+    ],
+    [
+      "archive",
+      "two offline clean extractions and three mandated commands",
+      "zero return codes and compare raw bytes; disclose timing differences separately"
+    ]
+  ],
+  "contract_sha256": {
+    "ANTIGRAVITY": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+    "CLOSE": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775"
+  },
+  "id": "V43-REV1",
+  "oracle": "def independent(values, q):\n    from fractions import Fraction as F\n    n=len(values)\n    exact=list(map(F, values))\n    mean=sum(exact)/n\n    centered=[x-mean for x in exact]\n    residual=1-F(str(q))\n    terms=[]\n    for shift in range(n):\n        circular=sum(centered[i]*centered[(i+shift)%n] for i in range(n))\n        terms.append(circular*(n-shift)*residual**shift*(1 if shift==0 else 2)/(n*n))\n    return float(sum(terms)), list(map(float,terms))\n",
+  "parent": "03ccc0567eedb54b70c8c1f445a52cd4004923ff",
+  "scope": "Synthetic tool and permitted metadata only",
+  "stage": "PRE_OPEN",
+  "stop": "NEXT_NONE",
+  "utc": "2026-12-19T10:21:45.967488+00:00"
+}

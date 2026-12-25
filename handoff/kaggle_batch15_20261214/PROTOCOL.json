@@ -1,0 +1,397 @@
+{
+  "schema": "batch15_zero_gpu_protocol_v1",
+  "frozen_at_utc": "2026-12-15T03:52:27.633070+00:00",
+  "baseline_repo": "zpjingok/projectai-source",
+  "baseline_branch": "codex/batch1-stage1-zeroatr-checkpoint",
+  "baseline_commit": "7a5eaaf1911e78b08419e77d558a53c193cd28c3",
+  "execution_branch": "codex/batch1-5-zero-gpu",
+  "batch1_legal_verdict_immutable": "INSUFFICIENT_EVIDENCE_STOP",
+  "gpu_budget_hours": 0.0,
+  "cpu_threads_locked": 2,
+  "hypotheses_under_test": {
+    "H1_finetune_damage": "Full-layer 30-epoch supervised fine-tuning destroyed useful pretrained representations; frozen 128D readout should beat both Init-Frozen and Pretrained-Finetuned on 2020-2023 4-fold OOF.",
+    "H2_missing_direction_alignment": "Batch 1 A' and clustering used only 112D z_even, discarding direction-aligned process order encoded in 16D z_odd.",
+    "H3_representation_insufficiency": "Existing W128 TCN pretraining objective/channels/window genuinely fail to retain sufficient MA dynamic cascade information, whereas an explicit white-box event grammar (W1) captures it."
+  },
+  "failure_criteria_and_hard_gates": {
+    "data_boundary": "Zero 2025/2026 rows materialized (Parquet pushdown <2025-01-01 / <2020-01-01); zero transfer symbol reads; zero 2025-2026 sample JSON opens in D3.",
+    "freeze_integrity": "0 changes across 170 r3 protected files, r4 PROTOCOL.json, Batch 1 weights/OOF/Holm90.",
+    "mirror_symmetry": "D1 end-to-end LR probability mirror error <= 1e-5 per fold; W1 feature mirror error <= 1e-6.",
+    "causality": "W1 future perturbation error == 0.0 and prefix truncation error == 0.0; Block F parity vs context_extensions <= 1e-12 with F_5,5 = NaN (k_ge_p_degenerate).",
+    "blind_seal": "W2-A contains zero outcome imports/fields; W2-B verifies every sealed SHA256 before joining outcomes."
+  },
+  "data_locks": {
+    "cutoff_2020_shanghai": 1577836800,
+    "cutoff_2024_shanghai": 1704067200,
+    "cutoff_2025_shanghai": 1735689600,
+    "transfer_symbols_blocked": [
+      "CFFEX.IM",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ],
+    "w2_domestic_allowed_10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "2024_policy": "Marked already_viewed; NEVER used for design choice, parameter selection, or adjudication."
+  },
+  "random_seeds": {
+    "primary_seed": 20261214,
+    "d1_bootstrap_seed_inherited_r3": 20261213,
+    "d1_bootstrap_draws": 20000,
+    "d2_iaaft_null_seeds": [
+      202612141,
+      202612142,
+      202612143,
+      202612144,
+      202612145
+    ],
+    "d2_triplet_bootstrap_draws": 2000,
+    "d2_bprime_bootstrap_draws": 1000,
+    "d2_kmeans_20inits_formula": "20261214 + j*17 + encoder_seed (j=0..19)"
+  },
+  "modules": {
+    "D1_FROZEN_GRID": {
+      "cohorts": {
+        "5025_pre2020_finetune_train": "Training set ONLY, never generalization eval",
+        "4336_2020_2023_research_diagnostic": "Primary research diagnostic cohort for H1",
+        "1121_2024_already_viewed": "Descriptive only",
+        "5457_2020_2024_reconcile": "Historical comparability vs Batch 1 Holm90",
+        "fold_counts": {
+          "2020": [
+            5025,
+            983
+          ],
+          "2021": [
+            6009,
+            1104
+          ],
+          "2022": [
+            7115,
+            1093
+          ],
+          "2023": [
+            8210,
+            1156
+          ],
+          "2024": [
+            9366,
+            1121
+          ]
+        }
+      },
+      "readout": "Per-fold train-only StandardScaler + LogisticRegression(C=1.0, penalty=L2, max_iter=1000, random_state=42); z_aligned = concat(z_even, event_side * z_odd) + 112D z_even ablation; zero encoder weight updates.",
+      "h1_criteria_2020_2023_only": {
+        "c1_vs_init_frozen": "all 3 M3 seeds > 0 AND 3-seed avg delta_AUC >= 0.010",
+        "c2_vs_pretrained_finetuned": "all 3 M3 seeds > 0 AND 3-seed avg delta_AUC >= 0.005",
+        "c3_brier": "3-seed avg Brier <= 0.240"
+      },
+      "bootstrap": "20,000 draws, seed 20261213, wave_id paired resampling stratified by outer fold (exact foundation_r3 resampling_matrix)."
+    },
+    "D2_PROCESS_AND_GEOMETRY": {
+      "direction_unification": "s_ref = sign(v*_60(t) + 0.5*v*_120(t)); fallback sign(v*_120(t)); else 0 (direction_undefined), where v*_p(t) = ((MA_p(t)-MA_p(t-1))/ATR14(t))*sqrt(p/20). Applied identically to S0, S1, S3, W1.",
+      "A_double_prime": {
+        "domain": "<=2019 valid W256 endpoints (shared identically with W1.7 W64/W128/W256)",
+        "pairs": [
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            60
+          ],
+          [
+            60,
+            120
+          ]
+        ],
+        "turn_window_bars": 32,
+        "min_turn_gap_bars": 2,
+        "series_non_overlap_bars": 32,
+        "terminal_match_vec": "5D empirical quantiles within (pair, timeframe): dir-unified (C-MA_p)/ATR, (C-MA_q)/ATR, (MA_p-MA_q)/ATR, v*_p, v*_q",
+        "terminal_l2_limit": 0.15,
+        "disjoint_matching": "Strict 1-to-1 disjoint windows across (Q, P, N) per pair; target 1,200 (>=1,000); never relax threshold or allow reuse.",
+        "spaces": [
+          "S0_terminal_83d_dir",
+          "S1_slope_traj32_224d",
+          "S2_frozen_112d_even",
+          "S3_frozen_128d_aligned"
+        ],
+        "distance": "Cosine distance on <=2019 rank4096-centered features; ties scored 0.5.",
+        "bootstrap": "2,000 draws over (symbol_Q, 30-day block_Q) clusters; equal-weight 4-pair macro average."
+      },
+      "B_prime_same_cohort": {
+        "domain": "<=2019, 2 timeframes per symbol across 28 symbols",
+        "triplets": [
+          [
+            5,
+            10,
+            20
+          ],
+          [
+            10,
+            20,
+            35
+          ],
+          [
+            20,
+            35,
+            50
+          ],
+          [
+            35,
+            50,
+            60
+          ],
+          [
+            60,
+            120,
+            168
+          ]
+        ],
+        "null_method": "OHLC-valid 20-iter IAAFT surrogate preserving exact marginal log-return tuple distribution and approximate power spectrum / ACF(1..10)",
+        "n_null_seeds": 5,
+        "cohort_alignment": "Exact (series_id, bar_idx) eligible endpoint intersection between real & null, identical 32-bar dedup, identical 5-fold GroupKFold(symbol) LR, identical s_ref direction unification.",
+        "estimand": "Delta_B'_net = (BA_model_real - BA_bar_real) - (BA_model_null - BA_bar_null), 1,000 paired (symbol, 60-day block) bootstrap draws."
+      },
+      "D2_4_geometry": {
+        "windows": "Frozen 4,096 <=2019 rank windows (rank4096_index.npy)",
+        "spaces": [
+          "112D_even",
+          "128D_aligned"
+        ],
+        "svd_thresholds": {
+          "primary": 0.99,
+          "historical_reference": 0.999
+        },
+        "clustering": "Single-encoder 20-init KMeans(K=32, n_init=1) pairwise ARI; cross-seed KMeans(K=32, n_init=10) ARI; cross-seed Ward(K=32) ARI; Linear CKA; Top-20 kNN Jaccard; mutual-kNN20 edge Jaccard; NMI(Cluster, Symbol x TF)."
+      }
+    },
+    "D3_SAMPLE_INVENTORY": {
+      "sources": [
+        "strategy-research-v2/index.json",
+        "STR-V2-0010/0012/0013/0014/0015 current-index.json"
+      ],
+      "lock_policy": "Index-metadata partition FIRST; NEVER open 2025-2026, cross-boundary, transfer-symbol, or missing-index-time full sample JSONs; NEVER open market data or screenshots.",
+      "natural_wave_merge": "Deduplicate highest revision per (strategy, sample_id); drop deleted; single-linkage connected components on event_group, linked_samples, and same-(symbol,tf) interval overlap intersection/min(len_a,len_b) >= 0.50 (anchor-only fallback +-6*tf_sec)."
+    },
+    "W1_WHITEBOX_GRAMMAR": {
+      "ma_pool": [
+        5,
+        10,
+        20,
+        35,
+        50,
+        60,
+        120
+      ],
+      "windows_compared": [
+        64,
+        128,
+        256
+      ],
+      "free_parameters": {
+        "turn_deadzone_atr": 0.08,
+        "turn_min_pos_bars": 2,
+        "subwave_dip_atr": 0.08,
+        "subwave_neg_vel": -0.05,
+        "accel_deadzone": 0.01,
+        "cascade_pairs": [
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            35
+          ],
+          [
+            35,
+            60
+          ],
+          [
+            20,
+            60
+          ],
+          [
+            60,
+            120
+          ]
+        ],
+        "delta_tau_clip": [
+          -24,
+          24
+        ],
+        "rail_pairs": [
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            35
+          ],
+          [
+            35,
+            60
+          ]
+        ],
+        "rail_lookback_Lq": {
+          "20": 12,
+          "35": 16,
+          "60": 21
+        },
+        "rail_lookback_rationale": "L_20=12 fixed by work order; L_q=round(12*sqrt(q/20)) matches diffusive sqrt(p/20) velocity scaling and stays < W64.",
+        "rail_thresholds": {
+          "v_mean_min": 0.04,
+          "v_min_floor": -0.02,
+          "gap_band": [
+            -0.15,
+            0.6
+          ],
+          "damping_max": 0.75,
+          "damping_zero_denom_eps": 1e-06,
+          "breach_atr": -0.25,
+          "tailwind_f_q3_min": 0.5
+        },
+        "fan_specs": {
+          "short": [
+            5,
+            10,
+            20
+          ],
+          "long": [
+            20,
+            60,
+            120
+          ]
+        },
+        "fan_thresholds": {
+          "dw_deadzone": 0.01,
+          "cycle_contract_mult": 1.25,
+          "cycle_min_peak_atr": 0.3
+        },
+        "block_f_horizons": [
+          1,
+          3,
+          5
+        ],
+        "block_f_source": "quant_lib.self_learner.phase3_atlas.context_extensions.project_single_ma"
+      },
+      "anti_self_proof_partitions": {
+        "W1_full_dim": 194,
+        "W1_no_order_dim": 143,
+        "W1_no_order_excluded_groups": [
+          "block_a_timing (all turn ages/impulses/confirmed)",
+          "block_b_order (all delta_tau, order_sign, EventOrderSignature)"
+        ],
+        "W1_pair_masked_no_order": "Drops tested pair (p,q) timing/order + EventOrderSignature while retaining other lines."
+      }
+    },
+    "W2_BLIND_SEAL": {
+      "pools_included": {
+        "A2_SB1_MainTF": {
+          "core": "SB1_NoW25",
+          "timeframes": [
+            "30m",
+            "60m",
+            "240m"
+          ]
+        },
+        "B2_Evo2A_MainTF": {
+          "core": "Evo2_Tier_A",
+          "timeframes": [
+            "30m",
+            "60m",
+            "120m",
+            "240m"
+          ]
+        },
+        "A1_SB1_ShortTF": {
+          "core": "SB1_NoW25",
+          "timeframes": [
+            "10m",
+            "15m"
+          ]
+        }
+      },
+      "pools_excluded": [
+        "B1_Evo2A_15m"
+      ],
+      "symbols": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "phase_a": "Trigger-time-only scan (zero outcome imports/fields, zero future fillability/P3/P6 filters), freeze W1 + M3 128D (3 seeds) + SHA256 receipt.",
+      "phase_b": "Separate process verifies every sealed SHA256 first, then joins NetAdvance_H = (MFE_H - cost_2t_price)/ATR14_signal for H in {8,16,32,48} and project L1-L4 forensics (<=2023 ref; 2024 separate). Descriptive only.",
+      "high_net_advance_h32_threshold_atr": 1.5,
+      "indep_event_cooldown_bars": 16
+    }
+  },
+  "stop1_decision_tree_priority": [
+    "HARD_GATE_FAIL -> INVALID / HOLD",
+    "Branch 0: S1 < 60% -> TEST_REPAIR_NEEDED",
+    "GreyZone 0: 60% <= S1 < 68% -> HOLD (insufficient positive control)",
+    "Branch 1: S1 >= 68% AND S3 A'' >= 62% AND S3-S0 >= +8pp AND Jaccard@20 >= 0.25 AND cross-seed ARI@32 >= 0.50 AND NMI <= 0.25 -> RECOMMEND_ZERO_GPU_BATCH2",
+    "Branch 2: S1 >= 68% AND S3 A'' >= 62% AND S3-S0 >= +8pp AND cross-seed ARI@32 < 0.50 AND single-encoder 20-init ARI < 0.45 -> RECOMMEND_UPGRADE_CLUSTERING_PROTOCOL",
+    "Branch 3: S1 >= 68% AND (both 112D and 128D have A'' < 58% OR delta_S0 < +5pp) AND W1 A'' >= 70% AND W1-S0 >= +10pp -> RECOMMEND_STAGE3_APPLICATION (must disclose W1-no-order)",
+    "Otherwise -> HOLD (grey zone for Muse adjudication)"
+  ],
+  "code_sha256": {
+    "__init__.py": "f57efd702699914743d92b2e40e234de3c77b552f6cf2fa0e5463f23a8856d7e",
+    "cloud_recompute_verify.py": "46f2248843b81c14a113fa24f8a600b2fb786788d442acca7bc0642030ca829c",
+    "common.py": "76fbeb4fc58c28396fdac1eb4a3016687c6adf531cfc9118c659c64a44ef2eec",
+    "d1_frozen_grid.py": "93eec40e1c297f11df3a39340ddfd05afda5292365335802681e6a0f68d5beab",
+    "d2_process_and_geometry.py": "110c0a58106f06731b869ee1b53017318b639d6e6580a9d330ba1f9504bf6d95",
+    "d3_sample_inventory.py": "22b5a18d54571d00d0f0cc8596d903b7c0a18e35bc53abfa2aa18535e5eb88ff",
+    "isolated_data.py": "dff62e4c5c634546405450bda9a2ca8836caf7da2292ef4d996e71aef77549e3",
+    "protocol_freeze.py": "1b6719c2f8710d115ece167a92f2ec4f3a61d0d46c626e89d1124c1cb1536c0e",
+    "report_and_decide.py": "72760f43c936411176eed568fee54914783a38abffe657bf236b964c956cbb31",
+    "test_batch15.py": "de1d988820ce1f47c0a430be193c5f6ed8c285ee8085461cbe26323a8c1f8b24",
+    "w1_grammar.py": "761525ec16675fddd6df15a1689bc5b82f32f4b117d6037d40f7e3adb06d8c23",
+    "w2_phase_a_seal.py": "3d49f06dac2e1cc51c3f7e78722a0526d426990e5114157d12c5f11d3ef1ee59",
+    "w2_phase_b_unseal.py": "815461a9983280cb9ee991c7b832a530d45d8eb658342b4724f78505f76f2c85"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "torch": "2.15.0",
+    "torch_num_threads": 2,
+    "cuda_available": 0,
+    "mps_used": 0,
+    "gpu_hours_used": 0.0,
+    "numpy": "2.5.4",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "git_branch": "codex/batch1-5-zero-gpu",
+    "git_head": "7a5eaaf1911e78b08419e77d558a53c193cd28c3"
+  }
+}

@@ -1,0 +1,589 @@
+{
+  "authorized_symbols_d10": [
+    "CZCE.OI",
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "blocked_out_of_scope_and_locked_domains": [
+    {
+      "detail": "Physically blocked by PyArrow pushdown < 1704038400 UTC / < 1704067200 Shanghai and core_v2.guards.",
+      "item_id": "OOT_2025_AND_VAULT_2026_DATA",
+      "status": "BLOCKED_HARD_CUTOFF_LT_1704067200_AND_NO_ZPJ_RELEASE"
+    },
+    {
+      "detail": "Forbidden T5 symbols (CFFEX.IM, CZCE.SH, GFEX.lc, SHFE.ao, SHFE.br), MT4, SHFE.au/ag denied before open.",
+      "item_id": "T5_TRANSFER_SYMBOLS_AND_MT4_AND_GOLD_SILVER",
+      "status": "BLOCKED_D10_WHITELIST_ONLY_P53_NOT_SIGNED"
+    },
+    {
+      "detail": "Zero hand-drawn cards, zero MA/old-strategy screening, zero W2/R2/local_cache inputs.",
+      "item_id": "H20_HAND_DRAWN_AND_OLD_STRATEGY_POOLS",
+      "status": "BLOCKED_PURE_U_DOMAIN_ISOLATION"
+    },
+    {
+      "detail": "Dual-lock column guard forbids volume, open_interest, turnover, amount, and outcome/fp_* columns in market loads.",
+      "item_id": "VOLUME_AND_OPEN_INTEREST_COLUMNS",
+      "status": "BLOCKED_PURE_OHLC_IRON_LAW"
+    },
+    {
+      "detail": "e08_backtest/core_v1/** is 100% read-only; test_core_v1.py is NEVER imported or executed.",
+      "item_id": "LEGACY_CORE_V1_TEST_SUITE",
+      "status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED"
+    },
+    {
+      "detail": "U20 is a non-voting MOTHER_BASELINE_ANCHOR (0 promotion slots); no X20/V41/live promotion.",
+      "item_id": "LIVE_MONITOR_CUTOVER_AND_X20_PROMOTION",
+      "status": "BLOCKED_U20_MOTHER_ANCHOR_ZERO_PROMOTION_SLOTS"
+    }
+  ],
+  "budget_contract": {
+    "builder_u20_target_core_hours": 38.0,
+    "builder_u20_target_wall_minutes": 380.0,
+    "cloud_gemini_min_reserve_pct": 25.0,
+    "container_id": "3A",
+    "container_total_core_hours": 72.0,
+    "container_total_wall_minutes": 720.0,
+    "local_cap_core_hours": 54.0,
+    "local_cap_wall_minutes": 540.0,
+    "max_review_zip_mb": 5.0,
+    "max_worker_processes": 4,
+    "peak_ram_gb_cap": 4.0,
+    "tier": "L"
+  },
+  "card": "U20",
+  "ceiling_self_report": {
+    "next_authority": "NEXT_NONE",
+    "promotion_slots_consumed": 0,
+    "role": "U20_MOTHER_BASELINE_ANCHOR_ONLY"
+  },
+  "checkpoint": "CP-3",
+  "clock_cutoff_contract": {
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "d_cutoff_utc_exclusive": 1704038400,
+    "h32_purge_buffer_bars": 4,
+    "inner_walk_forward_start_year": 2018,
+    "outer_val_years": [
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "p_train_end_shanghai_exclusive": 1577836800,
+    "whole_cluster_block32_non_splitting": true
+  },
+  "exact_01c_count_reconciliation": {
+    "illustrative_vs_actual_reconciliation_note": "Reconciles verified 01c D10 60m actuals (107,685 active bars, 107,092 eligible U_60m bars / 214,184 bidirectional endpoints, 3,350 anchored 32-bar blocks, 3,314 strictly in-fold, 36 fold-straddling blocks, 3,244 H32+4-purged blocks, 809 symbol x 30d, 98 sync 30d) against illustrative pre-census estimates in D1.2/RC2.1 text (e.g. nominal 500 waves/yr synthetic default vs actual 414..495 anchored 32-bar blocks/outer-year and 12..13 sync 30d blocks/outer-year).",
+    "source_artifact": "work/evo_ev01_01c_d10_v1/evidence/coverage_by_fold.json",
+    "verified_01c_actuals": {
+      "active_main_source_bars": 107685,
+      "atr240_missing_eligible_bars": 1982,
+      "atr240_valid_eligible_bars": 105110,
+      "cross_symbol_sync_30d_calendar_blocks_anchor": 98,
+      "eligible_bidirectional_endpoints": 214184,
+      "eligible_u60_bars": 107092,
+      "fold_straddling_32bar_blocks": 36,
+      "non_overlapping_32bar_blocks_anchor": 3350,
+      "strict_interior_32bar_blocks_no_straddle": 3314,
+      "symbol_x_30d_calendar_blocks_anchor": 809,
+      "u20_purged_interior_32bar_blocks_h32_plus4": 3244
+    }
+  },
+  "exclusive_sandbox_dir": "work/evo_u20_mother_baseline_v1",
+  "family_manifest_ref": {
+    "m_U": 6,
+    "path": "evidence/family_manifest.json",
+    "sha256": "bd3a2abb0d368a7c4ce1573f6d6c5f8c1e82fb1215779c99c77eff16676cc96a"
+  },
+  "forbidden_symbols_t5": [
+    "CFFEX.IM",
+    "CZCE.SH",
+    "GFEX.lc",
+    "SHFE.ao",
+    "SHFE.br"
+  ],
+  "historical_incident_footnote": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "incident_id": "INC-E01-S2-01",
+    "new_post_2023_exposure": 0,
+    "symbol": "DCE.p"
+  },
+  "mother_baselines_contract": {
+    "c_grid": [
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "c_selection_criterion": "Inner walk-forward 2018..v-1 wave-weighted Brier score (tie -> smaller C)",
+    "explicit_free_parameter_accounting": {
+      "c_grid_points": 6,
+      "fixed_protocol_hyperparams_zero_search": [
+        "H=32",
+        "up=1.5A",
+        "dn=1.0A",
+        "purge=4",
+        "block_len=32",
+        "pos_win=20",
+        "path_win=16"
+      ],
+      "g1_calibrator_params": 2,
+      "g2_temperature_params": 1
+    },
+    "g1_model": "Damped Newton-IRLS L2 logistic regression + inner walk-forward OOF logistic calibration",
+    "g2_model": "Damped Newton-IRLS 4-state L2 multinomial softmax + inner walk-forward single temperature T in [0.5, 2.0] minimizing wave-weighted log-loss (tie -> closest to 1.0)",
+    "mirror_symmetry_invariant": "100% invariant under (O'=2Ct-O, H'=2Ct-L, L'=2Ct-H, C'=2Ct-C, s'=-s) to < 1e-12",
+    "missing_atr240_policy": "Explicit mask_missing_atr240 + train-fold mean standardization fallback; raw parquet stores NaN (ZERO fake-zero)",
+    "temp_bounds": [
+      0.5,
+      2.0
+    ],
+    "u1_deduplicated_overlap_with_v1": [
+      "disp_1",
+      "disp_4",
+      "disp_16"
+    ],
+    "u1_extra_features": [
+      "signed_body",
+      "signed_open_gap",
+      "signed_wick_asym",
+      "bar_range_atr",
+      "signed_pos20",
+      "path_eff_16",
+      "mean_range_16_atr",
+      "mask_zero_range20",
+      "mask_zero_path16"
+    ],
+    "u1_features_total": 34,
+    "v0_features": [
+      "sym_CZCE_OI",
+      "sym_CZCE_SA",
+      "sym_DCE_jm",
+      "sym_DCE_lh",
+      "sym_DCE_p",
+      "sym_INE_sc",
+      "sym_SHFE_ni",
+      "sym_SHFE_ru",
+      "sym_SHFE_sn",
+      "sym_SHFE_sp",
+      "sess_night_open",
+      "sess_late_night",
+      "sess_day_morning",
+      "sess_day_afternoon"
+    ],
+    "v1_extra_features": [
+      "b_log_atr60_atr240",
+      "mask_missing_atr240",
+      "q_log_atr14_atr60",
+      "b_sq",
+      "q_sq",
+      "b_q",
+      "log_atr24_atr60",
+      "disp_1",
+      "disp_4",
+      "disp_16",
+      "abs_disp_16"
+    ],
+    "v1_features_total": 25,
+    "wave_weight_rule": "1 / n_wave within fixed scorable block_32 cluster"
+  },
+  "protocol_id": "LC5-EVO-D1.2-CP3-3A-U20-MOTHER-BASELINE-V1",
+  "registered_at_utc": "2026-12-18T04:44:47Z",
+  "registered_before_first_data_read": true,
+  "reproduction_snapshot": {
+    "build_compute_python": {
+      "executable": "./.venv/bin/python3 -B",
+      "key_libraries": {
+        "numpy": "2.5.4",
+        "pandas": "2.3.3",
+        "pyarrow": "25.0.1",
+        "scikit_learn": "1.9.1",
+        "scipy": "1.18.1"
+      },
+      "max_workers": 4,
+      "omp_num_threads": 1,
+      "openblas_num_threads": 1,
+      "version": "3.12.10"
+    },
+    "exact_offline_replay_commands": [
+      "/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/verify_u20.py verify --bundle-dir .",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/verify_u20.py tamper-test --bundle-dir . --tmp-dir /tmp/u20_tamper_replay",
+      "/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only"
+    ],
+    "fixed_random_seeds": {
+      "p1_calibration_n_rounds": 2000,
+      "p2_paired_block_bootstrap_b": 20000,
+      "seed_root": 20261216,
+      "wilson_z_95": 1.95996398454
+    },
+    "offline_replay_python": {
+      "executable": "/usr/bin/python3 -B -W error::ResourceWarning",
+      "stdlib_only": true,
+      "third_party_dependencies": [],
+      "version": "3.9.6"
+    }
+  },
+  "role": "MOTHER_BASELINE_ANCHOR",
+  "schema_version": "LC5_EVO_D1_2_CP3_3A_U20_PROTOCOL_V1",
+  "three_stage_lock_contract": {
+    "P0": "Blind precheck on <= 2019 ONLY (physically forbids reading >= 1577836800 Y); verifies 01c counts, prefix invariance, mirror symmetry, SUBBRANCH_05 class counts, real <=2019 residual ICC, H32+4 purge + whole-cluster block_32 proof, 5-round wiring smoke, 1% timing x 1.25 budget extrapolation.",
+    "P1": "Control-N3_v3 formal calibration at N=2,000 independent full-reselection rounds (seed_root=20261216, ZERO >=1577836800 Y); G1 (v3A, v3B, N0..N4, P1(delta=+0.015, 2delta=+0.030), P2) & G2 coherent OHLC path generator (N0..N4, P1(delta, 2delta), P2). HARD GATE: P2 runs ONLY if P1 == CALIBRATION_PASS.",
+    "P2": "Step 2a walk-forward fit & SHA-256 lock of d_only_local/u20_outer_forecasts.parquet (evidence/forecasts_manifest.json); Step 2b separate read-only score_p2_u20.py ONCE on 2020..2023 path_truth with B=20,000 paired block bootstrap across block_32, symbol x 30d, sync 30d.",
+    "wilson_95_gates_n2000": {
+      "fp_fail_ge": 174,
+      "fp_hold": [
+        127,
+        173
+      ],
+      "fp_pass": [
+        0,
+        126
+      ],
+      "power_fail_le": 1564,
+      "power_hold": [
+        1565,
+        1635
+      ],
+      "power_pass_ge": 1636,
+      "z_95": 1.95996398454
+    }
+  },
+  "unified_h32_target_contract": {
+    "additional_saved_mother_pool_targets": [
+      "D8_entry",
+      "D32",
+      "g_gap",
+      "h_post_open",
+      "DD8_peak",
+      "peak_r",
+      "peak_bar",
+      "recovery_bar",
+      "bar_shock_d8"
+    ],
+    "bidirectional_sides": [
+      1,
+      -1
+    ],
+    "first_passage_walls": {
+      "down_atr60": 1.0,
+      "horizon_bars": 32,
+      "up_atr60": 1.5
+    },
+    "four_state_codes": {
+      "-1": "RIGHT_CENSORED",
+      "0": "CLEAN_ADVANCE",
+      "1": "EARLY_BREAKDOWN",
+      "2": "UNRESOLVED_DRIFT",
+      "3": "AMBIGUOUS_SAME_BAR"
+    },
+    "g1_binary_target": "Y_clean_adv = 1{state == CLEAN_ADVANCE} (+ ambiguous-all-up / all-down / drop-ambig sensitivity)",
+    "intrabar_tie_break": "causal closed 5m sub-bars (sub_open_ts >= bar_open_ts and sub_close_ts <= bar_close_ts; 15m fallback only on CZCE.OI701 where pre-2024 1m/5m empty); unresolved -> AMBIGUOUS_SAME_BAR",
+    "origin": "WORLD_CLOSE",
+    "right_censoring_rule": "rem_same_contract_lt2024 < 32 cleanly separated and excluded identically across ALL baselines and candidates to avoid informative censoring bias",
+    "roundtrip_cost_c": 0.0,
+    "scale_denominator": "A = ATR60(t) > 0 (STRICT_SINGLE_CONTRACT_OWN_BARS)",
+    "single_contract_no_stitching": true,
+    "terminal_3state_target": "r = s*(C_{t+32}-C_t)/A: 0=UP(r>=+1), 1=FLAT(-1<r<+1), 2=DOWN(r<=-1)"
+  },
+  "upstream_work_order_dependencies": {
+    "01a_rev2_EV00": {
+      "artifact_manifest": {
+        "path": "work/evo_ev00_sandbox_v2/pack01/ARTIFACT_MANIFEST.json",
+        "sha256": "4f5278276f3faf4d51b2a30a173228fd69d0311074f654fd7923333965a16afb",
+        "size_bytes": 6936
+      },
+      "commit_sha": "161900c5dbdd7d720db636d33b6de5c28fc71814",
+      "review_zip": {
+        "path": "work/evo_ev00_sandbox_v2/EV00_01A_REV2_REVIEW.zip",
+        "sha256": "5f011649bb72d362c7d1ec9c13bc9312bd86e7b414039072ad71d00c4c688f5e",
+        "size_bytes": 90917
+      },
+      "status": "ACCEPT_INTERFACE_ONLY (ADV-EV30-01 recorded)"
+    },
+    "01b_EV01": {
+      "artifact_manifest": {
+        "path": "work/evo_ev01_01b_pilot_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "14d8231e138dce337ddc4e881558fbfad7d41de0f416a58371f18bae9bfc0260",
+        "size_bytes": 4858
+      },
+      "commit_sha": "5fd654fc80e99e40b8a78670613e6efed08e4142",
+      "review_zip": {
+        "path": "work/evo_ev01_01b_pilot_v1/EV01_01B_REVIEW.zip",
+        "sha256": "04b1222a85c1cce7f0e53e6e1734baf07ff2a5dfbe9e3331b3f34d4b76c52f8c",
+        "size_bytes": 91075
+      },
+      "status": "PASS_LOCAL_REDTEAM / ACCEPT_EV01_01B_PILOT"
+    },
+    "01c_EV01": {
+      "artifact_manifest": {
+        "path": "work/evo_ev01_01c_d10_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "b8139fc0937a2362626ed55485a7351ce84a1c5c2c6576da5842fec12dfdffdb",
+        "size_bytes": 4875
+      },
+      "commit_sha": "df29943beeeaf802469b59fcaa1273bd23842a56",
+      "cost_envelope": {
+        "path": "work/evo_ev01_01c_d10_v1/evidence/cost_envelope.json",
+        "sha256": "9a3839320dcf43a38680c443caef215214acfe8b092a32ae2118668553e20517",
+        "size_bytes": 147176
+      },
+      "coverage_by_fold": {
+        "path": "work/evo_ev01_01c_d10_v1/evidence/coverage_by_fold.json",
+        "sha256": "10e56eaf4621eab22df91ae1a100d0befb751a94d57d91b0558485d71b32d997",
+        "size_bytes": 451721
+      },
+      "fold_proof": {
+        "path": "work/evo_ev01_01c_d10_v1/FOLD_PROOF.json",
+        "sha256": "49f1b79999c655c48cd73802b336e56b979cfddbde6b47ff932a24be77d1c310",
+        "size_bytes": 4416
+      },
+      "independent_review_local_md": {
+        "path": "work/evo_ev01_01c_d10_v1/INDEPENDENT_REVIEW_LOCAL.md",
+        "sha256": "79490acadc0a14f9d064ca7f32c81776790ea119d868b51cad4a7d2d21c02ac2",
+        "size_bytes": 17690
+      },
+      "input_manifest": {
+        "path": "work/evo_ev01_01c_d10_v1/INPUT_MANIFEST.json",
+        "sha256": "bd00078fe8d5e56a2d0b27796b0c0d7bf118cac1695a318cb864bc5efdcaa806",
+        "size_bytes": 181311
+      },
+      "review_zip": {
+        "path": "work/evo_ev01_01c_d10_v1/EV01_01C_REVIEW.zip",
+        "sha256": "23e51bd7222b240d11d9d2bf848079d16471695ca3f00caadba3c4d0633aad90",
+        "size_bytes": 261680
+      },
+      "roll_window_audit": {
+        "path": "work/evo_ev01_01c_d10_v1/evidence/roll_window_audit.json",
+        "sha256": "740a906f530f700ac826443d5c1aff2d81d70523b3729fad42fc25db4aa370d2",
+        "size_bytes": 184141
+      },
+      "status": "PASS_LOCAL_REDTEAM / ACCEPTED_BY_CLOUD_GEMINI",
+      "summary_md": {
+        "path": "work/evo_ev01_01c_d10_v1/EV01_01C_SUMMARY.md",
+        "sha256": "78a167ba3a658c5364eadd32260865fe59296f4b8970439a53ca70d54efc5a66",
+        "size_bytes": 3992
+      }
+    },
+    "02a_EV02": {
+      "artifact_manifest": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "86332783584257555ad32827b0a605651b7b7cb60f7303d3352a32b6a4212442",
+        "size_bytes": 7151
+      },
+      "budget_json": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/BUDGET.json",
+        "sha256": "5ef28cc67457e098d6bfa3f38a67b0ad710260a46c42d1ace33ca068ee777f40",
+        "size_bytes": 1613
+      },
+      "commit_sha": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+      "core_v2_source_sha256": {
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/__init__.py": "9f3905b4a2c06d9fd5c803bc0f47550f6f5dd93147cb8a1d086245426768b670",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/baselines.py": "f87122ba55d483089e82ad59686492ccf69638990c337df960798040ab4da01a",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/data.py": "4af9ad17748fd8dd78c004e3960bd294318d9c22546c509451399d3f62fb4e38",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/features.py": "05d65d62897030f9bc07bd0d8c343cb885e9169ced40c8c783f027f9799a0713",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/guards.py": "8e30cd374b2173f37fe32d4df4116e3c2dacbfbf65887e4e8aca6ca7be980d03",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/portfolio.py": "976754256db91d21352797e6d788221fb616ca0ee3194b297bad6f791c4b9eb5",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/report.py": "cdbd25a1e8b01680b69b1c67c5e500ac7f03b449e847d9d04fc3b9d4675bd6bd",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/sim.py": "7c17c4b0060cd81dbc08570c31a9c15833ea40df68b084b2570690d0b9d002bd",
+        "work/evo_ev02_core_v2_isolation_v1/src/core_v2/timeline.py": "a0ad6683be669247b0fe46ddec7b6219b1519480e36a254849ece9ca413c559a"
+      },
+      "core_v2_version": "core_v2.0.0",
+      "independent_review_local_md": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/INDEPENDENT_REVIEW_LOCAL.md",
+        "sha256": "389cc37085dcce1383161f12ba69fa9274da984309fb504648e737afcf153dd8",
+        "size_bytes": 18055
+      },
+      "local_redteam_verdict": "PASS_LOCAL_REDTEAM (17/17, 0 locked-domain opens)",
+      "redteam_prior_seal": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/REDTEAM_PRIOR_SEAL.json",
+        "sha256": "120a7c4b0926875a9eeb5884d25b3ec4853f14d51f4aa7c8a53d940f698e1073",
+        "size_bytes": 14031
+      },
+      "review_zip": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/EV02_REVIEW.zip",
+        "sha256": "b1e60f2c0db42598e375af87b9dc609cade7f8b3b964c5141c9647ac2f522afd",
+        "size_bytes": 180435
+      },
+      "sandbox_dir": "work/evo_ev02_core_v2_isolation_v1",
+      "status": "PASS_LOCAL_REDTEAM / ACCEPTED_BY_CLOUD_GEMINI",
+      "summary_md": {
+        "path": "work/evo_ev02_core_v2_isolation_v1/EV02_SUMMARY.md",
+        "sha256": "f946603e4202ff5882383ee107522cb6a02aaa1968d5a7ddb44dc9865a91dc24",
+        "size_bytes": 4511
+      }
+    },
+    "02b_EV03": {
+      "artifact_manifest": {
+        "path": "work/evo_ev03_fill_bridge_v1/ARTIFACT_MANIFEST.json",
+        "sha256": "6547e3485f1f69822c30759f65154b5c5d50f52d228857fc9c9632ee55ddf5f2",
+        "size_bytes": 6945
+      },
+      "budget_json": {
+        "path": "work/evo_ev03_fill_bridge_v1/BUDGET.json",
+        "sha256": "5c5857661899a5fd82ef4e9c7aacdc4d3a3bf3dfe8a12a59418861bb35c77d4f",
+        "size_bytes": 2249
+      },
+      "commit_sha": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+      "fill_bridge_g0_json": {
+        "path": "work/evo_ev03_fill_bridge_v1/evidence/FILL_BRIDGE_G0.json",
+        "sha256": "46b51ca49d0d79b9209d38f0827232f1e327f962c9274602d952433f1ce145c2",
+        "size_bytes": 9621
+      },
+      "independent_review_local_md": {
+        "path": "work/evo_ev03_fill_bridge_v1/INDEPENDENT_REVIEW_LOCAL.md",
+        "sha256": "377447c4a179adaffb5432e101434ef12e5a4c97ecdafd952ef06924055dd961",
+        "size_bytes": 17448
+      },
+      "input_manifest": {
+        "path": "work/evo_ev03_fill_bridge_v1/INPUT_MANIFEST.json",
+        "sha256": "0824964538b1f3d837222e38aeee048fe4ac1e9561b80a13441eaa2e653fdef7",
+        "size_bytes": 494922
+      },
+      "redteam_prior_seal": {
+        "path": "work/evo_ev03_fill_bridge_v1/REDTEAM_PRIOR_SEAL.json",
+        "sha256": "de7193806fe286f551590641eb7b356fe0cb29f95be478f3e939afbe45f98929",
+        "size_bytes": 16822
+      },
+      "review_zip": {
+        "path": "work/evo_ev03_fill_bridge_v1/EV03_REVIEW.zip",
+        "sha256": "fd4bde637cdf182ba842de5820be194abdf83ec50fb691684f7bc42ef1d69e41",
+        "size_bytes": 431023
+      },
+      "sandbox_dir": "work/evo_ev03_fill_bridge_v1",
+      "status": "PASS_LOCAL_REDTEAM / ACCEPTED_BY_CLOUD_GEMINI",
+      "summary_md": {
+        "path": "work/evo_ev03_fill_bridge_v1/EV03_SUMMARY.md",
+        "sha256": "31d0b9a8337d688b1ff0f24a0df393d67bc28ecedafcf92f0fd6552ff30d1677",
+        "size_bytes": 3672
+      }
+    },
+    "CP1_cloud_gemini_acceptance": {
+      "sealed_commit_sha": "df29943beeeaf802469b59fcaa1273bd23842a56",
+      "unlocks": "CP-2 / Package 02 (02a EV02 -> 02b EV03)",
+      "verdict": "ACCEPT_EV01_PACKAGE_01_BLIND_G0"
+    },
+    "CP2_cloud_gemini_acceptance": {
+      "advisories_absorbed_in_3A": [
+        "ADV-CP2-GEM-01: core_v2/data.py REPO_ROOT = HERE.parents[min(3, len(HERE.parents) - 1)]",
+        "ADV-CP2-GEM-02: verify_u20.py explicitly asserts str(item['status']).startswith('BLOCKED_') on every blocked_* entry",
+        "ADV-RT-EV02-02: core_v2/guards.py verifies intermediate parent directories contain no escaping symlinks",
+        "ADV-RT-EV02-04: zero 1e-6 dead-zone or 3-decimal rounding on tight feature bounds",
+        "ADV-01C-RT-01: strict causal sub_close_ts <= bar_close_ts and parent availability",
+        "ADV-01C-RT-03: whole-cluster block_32 non-splitting (drop every straddling block_32)",
+        "ADV-01C-RT-04: real <=2019 paired-difference residual ICC on block_32, symbol x 30d, sync 30d"
+      ],
+      "sealed_commit_sha": "787ee7f8b3a13e69f2dcbb5226e7c2e4c2f0083c",
+      "unlocks": "CP-3 Container 3A (U20 Mother Baseline) -> 3B (EV10/EV11/EV12) -> 3C (EV16)",
+      "verdict": "ACCEPT_PACKAGE_02_CORE_V2_AND_FILL_BRIDGE_G0"
+    },
+    "baseline_anchor": {
+      "agents_md": {
+        "path": "AGENTS.md",
+        "sha256": "e503801f407dbdce365ef2af61ad904080b3c111f2f56de709fb4d2f73352be2",
+        "size_bytes": 8034
+      },
+      "branch": "origin/codex/stop-r2p1-closure-archive",
+      "commit_sha": "ac93aefb6fe14dd1941b3144b2221b010fc1f209"
+    },
+    "core_v1_frozen_reference_static_only": {
+      "core_v1_spec_md": {
+        "path": "knowledge/CORE_V1_SPEC.md",
+        "sha256": "39009bcc25d433bc93787a0b9d737acc91c0d889db5b3c17bc7e4a308cc8ef91",
+        "size_bytes": 6387
+      },
+      "frozen_11_files_sha256": {
+        "e08_backtest/core_v1/README.md": "f1d3f2bf9e7b48b3d5e8ec33218746af9c8f3b8bed78df5a027a5c7e771f68cf",
+        "e08_backtest/core_v1/__init__.py": "6841054e96d54210dfc01d26ea92ffdf51cc8c73850986fe48de45dc69127434",
+        "e08_backtest/core_v1/baselines.py": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8",
+        "e08_backtest/core_v1/data.py": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241",
+        "e08_backtest/core_v1/features.py": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61",
+        "e08_backtest/core_v1/portfolio.py": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e",
+        "e08_backtest/core_v1/report.py": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d",
+        "e08_backtest/core_v1/sim.py": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d",
+        "e08_backtest/core_v1/tests/__init__.py": "f8f4d24b1886ee48256af08b2bb295d23446183ba85d6652fae9088e16c3ffff",
+        "e08_backtest/core_v1/tests/test_core_v1.py": "0a80af54272fec0cd0f92759c240fd0a42a709cf0163b2fa3cc5d77b0abfb904",
+        "e08_backtest/core_v1/timeline.py": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a"
+      },
+      "frozen_md_file": {
+        "path": "e08_backtest/core_v1/FROZEN.md",
+        "sha256": "26d2025a7eeb4aa82ad0d0562014c5ecbdf63d3461de88115e04645d3a356cf6",
+        "size_bytes": 1751
+      },
+      "frozen_sha256_file": {
+        "path": "e08_backtest/core_v1/FROZEN.sha256",
+        "sha256": "d38c22d0c89a88e6bd9775afae8cf9d06427c605ac5de89caa0c0868bb4b633b",
+        "size_bytes": 863
+      },
+      "runtime_import_forbidden": true,
+      "test_core_v1_execution_forbidden": true
+    },
+    "e01_data_bridge_readonly_artifacts": {
+      "artifact_manifest_step3": {
+        "path": "work/e01_data_bridge_v1/ARTIFACT_MANIFEST_STEP3.json",
+        "sha256": "a26b5477827a3cfab17f84b99f556951142edbc9743cadc950e0fb73e45c706b",
+        "size_bytes": 7088
+      },
+      "capacity_json": {
+        "path": "work/e01_data_bridge_v1/evidence/capacity.json",
+        "sha256": "887318f48798090b0e5a36229b8610650f0a3bfb0322bece98b0ce928407d66b",
+        "size_bytes": 2334
+      },
+      "cost_table_json": {
+        "path": "e08_backtest/runs/2026-11-11_77_cost_table_claude/cost_table.json",
+        "sha256": "5007268568fb6648898d83aa9009142a9c3d8f8fd99810141f93e474ced14af9",
+        "size_bytes": 9551
+      },
+      "data_access_log_step3": {
+        "path": "work/e01_data_bridge_v1/data_access_log_step3.jsonl",
+        "sha256": "c6be62d019e50aa62bc36495e3a4d992c79086ba412f35ced562905479beab41",
+        "size_bytes": 648359
+      },
+      "endpoint_index_summary": {
+        "path": "work/e01_data_bridge_v1/evidence/endpoint_index_summary.json",
+        "sha256": "cb5efa78b2e383d4defc03bb49a6ee636e81ef2e540271827d54556513549c15",
+        "size_bytes": 2297
+      },
+      "fill_bridge_g0_audit": {
+        "path": "work/e01_data_bridge_v1/evidence/fill_bridge_g0_audit.json",
+        "sha256": "13df1b0f5732692c721f16f78ad5ae16219a6f9224d0bbb87eefd439e53d7b19",
+        "size_bytes": 6916
+      },
+      "protocol_step3": {
+        "path": "work/e01_data_bridge_v1/PROTOCOL_STEP3.json",
+        "sha256": "a1af2d52df996efa56272580d99e686e36dd480bc388cf621f77ca990246fb05",
+        "size_bytes": 3554
+      },
+      "results_step3": {
+        "path": "work/e01_data_bridge_v1/results_step3.json",
+        "sha256": "b4bc6b4044fa586482ba2e698de251bc0a8841c6e8eb4edf326eba43dc8e57d0",
+        "size_bytes": 1906
+      },
+      "w2_endpoint_and_path_index_d_only": {
+        "path": "work/e01_data_bridge_v1/d_only_cache/w2_endpoint_and_path_index_D_only.parquet",
+        "sha256": "d0dd6723f28593730c1a97cbbd0773ca41ecdb3b28281e9f623626cdabcbc429",
+        "size_bytes": 3118078
+      },
+      "work_order": "E01 (ACCEPT_E01_DATA_BRIDGE @ 127101bd)"
+    },
+    "superseded_pre_order_drafts_strictly_unused": {
+      "commit_sha": "9d260d7298781255184d320e781ac062ed0e3711",
+      "dirs": [
+        "work/evo_ev02_02a_core_v2_v1",
+        "work/evo_ev03_02b_fill_bridge_v1"
+      ],
+      "status": "SUPERSEDED_PRE_ORDER_DRAFT (READ_FORBIDDEN / IMPORT_FORBIDDEN / ZERO_REUSE)",
+      "sunk_cost_core_hours_ceiling": 0.5202,
+      "sunk_cost_wall_minutes": 87.85
+    }
+  },
+  "voting_slots_consumed": 0,
+  "work_order": "CP-3 / Container 3A / U20"
+}

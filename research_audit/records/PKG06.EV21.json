@@ -1,0 +1,54 @@
+{
+  "indexed_utc": "2026-12-20T12:35:37.842318+00:00",
+  "record": {
+    "commit": "c264fe5ab54d125020e3a882fc8731bb47465103",
+    "components": [
+      "pkg06_ev21_exit@c264fe5a",
+      "fill_bridge_g0@787ee7f8",
+      "ev30_capabilities@c264fe5a"
+    ],
+    "dependencies": {
+      "EV03": "对拍 E1 1088/1088 离场原因与 0.000000 CNY 盈亏守恒",
+      "PKG07.EV30": "依赖 EV30 能力印章与风控口径",
+      "X20": "继承 4C 单向只读诊断上限与冻结 1088 episodes"
+    },
+    "evidence": {
+      "work/evo_pkg06_ev21_exit_v1/ARTIFACT_MANIFEST.json": "12a849d5ec23b5dd236ec98b6554c119ec6d0e3ea4e44023340761a259b13b9e",
+      "work/evo_pkg06_ev21_exit_v1/AUTHORIZATION.md": "678be05522873b115f82ecf3972db1a7e4f52173a55d3bd1fdc79b1640a48340",
+      "work/evo_pkg06_ev21_exit_v1/BUDGET.json": "c5ac523b1f4131c222f9e5e96b8fdd649bc0284f8158a4bfdfa58786c1e28238",
+      "work/evo_pkg06_ev21_exit_v1/EV21_SUMMARY.md": "f6b819460f30a8d407b1337281fb11ef3ff652714f8fd6542932381548231389",
+      "work/evo_pkg06_ev21_exit_v1/EXPOSURE.json": "fdd66549b04620159703211190f1c7bc60e97b86e427f914609e5d1a31b6648a",
+      "work/evo_pkg06_ev21_exit_v1/FOLD_PROOF.json": "c15e490d984b577c85f268d4673654e9892b4ebdd1318f243f7fc41e9b52466e",
+      "work/evo_pkg06_ev21_exit_v1/INDEPENDENT_REVIEW_LOCAL.md": "bce31289f745a00e3724e8c46a7f3d2bc8f7b864ca428458a7b8af5de3b2b021",
+      "work/evo_pkg06_ev21_exit_v1/INPUT_MANIFEST.json": "d10ae4de4caf34a8d815c555e72a6f56092d887d559ac36fc8d918a28a112f9d",
+      "work/evo_pkg06_ev21_exit_v1/PROTOCOL.json": "831db5f0ba1235a53a39ce27a3e455b532d29df76d71715594d2abbbec3423ce",
+      "work/evo_pkg06_ev21_exit_v1/REDTEAM_PRIOR_SEAL.json": "5695b4b6c9a64b2c1a5dc50f0599f1368f569d24f7430273dd0988f209096e87",
+      "work/evo_pkg06_ev21_exit_v1/REPORT.md": "ab4096b943c9479702e666619fc61c6967c73029cb37af6f5caf6b29ad4f0568",
+      "work/evo_pkg06_ev21_exit_v1/commands.txt": "df6ce3acd35655c2708ab0953b54709569bb22516680f3c965cb620816b11179"
+    },
+    "id": "PKG06.EV21",
+    "rationale": "与 EV03 E1 对拍 1088/1088 精确 0 误差；Suite 1 序贯误离场校准通过，但 Suite 2 Control-N3_v3 功效不足 (P1_delta=33/2000, P1_2delta=154/2000 失败；盲外折 80% MDE=0.0976 R_ref 达 delta=0.02 的 4.9 倍)，外折 2020..2023 锁死未揭盲；trial_id 429–432 入账。",
+    "reasons": [
+      "UNDERPOWERED"
+    ],
+    "replay": {
+      "alternatives": "按 P1 停机机制不揭盲外折，并将 SEC10_6_3_4 依 D1.2 §8.3 L632 延后",
+      "authorization": "LC5-EVO-D1.2 / D-88 CP-4 / Container 4D 授权 (见 AUTHORIZATION.md)",
+      "code_version": "c264fe5ab54d125020e3a882fc8731bb47465103 (branch codex/stop-r2p1-closure-archive)",
+      "commands": "/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev21.py verify --bundle-dir . (全流程见 commands.txt)",
+      "data_cutoff": "Shanghai < 1704067200; max_close_ts = 1703675700; outer_2020_2023_unblinded = False",
+      "data_version": "D10 <1704067200 1088 固定入场段 (继承 X20 与 EV03 E1 对拍; 见 INPUT_MANIFEST.json)",
+      "dependencies_lock": "UNKNOWN (归档使用 .venv/bin/python3，未存独立 pip-freeze 锁文件)",
+      "environment": "macOS Darwin arm64; /usr/bin/python3 -B 与 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B (见 commands.txt)",
+      "model_versions": "exit_suite=PKG06_EV21_v1; executor_llm=UNKNOWN",
+      "parameters": "m_action=12 (alpha/12=0.004167 禁缩水), sync30d, delta=0.02 R_ref, 实测盲 MDE=0.0976 R_ref (见 PROTOCOL.json)",
+      "seeds": "seed_root=20261216 (完整表见 PROTOCOL.json fixed_random_seeds)"
+    },
+    "review": "本地独立红队 PASS_LOCAL_REDTEAM (INDEPENDENT_REVIEW_LOCAL.md) + 云端 Gemini CP-4 终验签收 (snapshot_registry CP4_4D_PKG06_EV21)。",
+    "science": "EV21_P1_CALIBRATION_FAIL_NO_UNBLIND (p=1.0); SEC10_6_3_4=DEFERRED_PREREQ_AND_P1_STOP(p=1.0)",
+    "scope": "LC5-EVO-D1.2 / CP-4 / Container 4D / Package 06 (EV21 固定入场自适应离场 vs 持有; G4; m_action=12)",
+    "verdict": "ACCEPTED_CP4_EV21_P1_STOP_NO_UNBLIND"
+  },
+  "sha256": "e53eb4e6eb5b3f6a07d736272b1ed0b6a0b97fb3692c77b68a4cd0fea9cdb02f",
+  "version": 1
+}

@@ -1,0 +1,52 @@
+{
+  "indexed_utc": "2026-12-20T12:35:39.533826+00:00",
+  "record": {
+    "commit": "eff341a2ac42abec57324e7cc11cce37447d74aa",
+    "components": [
+      "w20_first_pinch@eff341a2",
+      "d10_clock_bridge@df29943b"
+    ],
+    "dependencies": {
+      "V43-REV1": "父提交链锚点 2f4144a2",
+      "W20.v1": "只读复用 W20.v1 封存统计表与源协议 9ecba314...，仅修复规范化哈希"
+    },
+    "evidence": {
+      "work/evo_w20_first_pinch_v2/ARTIFACT_MANIFEST.json": "b6ad6e44709a46319cec6eb06f6c9e4d4144e19de54b1a17095d98643d785212",
+      "work/evo_w20_first_pinch_v2/DELIVERY.json": "12036088f06a2b0bee5abe54d6ad3c5d487215b75f51ee5f14133076a9cb9eea",
+      "work/evo_w20_first_pinch_v2/INDEPENDENT_REVIEW_LOCAL.md": "8cc564d462d8fd7b18721a33894c104784382300e4239c8bdd8b5be8bcb1111c",
+      "work/evo_w20_first_pinch_v2/REDTEAM_PRIOR_SEAL.json": "6d08b33be87fe08e5253a39627bd472c095a208d952ecbd935487e3f0775088c",
+      "work/evo_w20_first_pinch_v2/REPORT.md": "9045d3c9db153faa98e557d41762d9eaa14ab632e7ecfb6b118e33b3c374a2d8",
+      "work/evo_w20_first_pinch_v2/SCOPE.json": "9631fed17592d2937a8787f13c5f618e616b5b909ad72a30a1b0aa9d23240d9b",
+      "work/evo_w20_first_pinch_v2/commands.txt": "d8b1673250f097ba327b9e2ca214d12af7b7c54dd409a9b5ffde64df19e0561d",
+      "work/evo_w20_first_pinch_v2/contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+      "work/evo_w20_first_pinch_v2/contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_w20_first_pinch_v2/evidence/audit.json": "a5c189a09e4607e659ce515189ef05a918d84ed28c41f6ae2fa92bf91ac6a528",
+      "work/evo_w20_first_pinch_v2/evidence/checks.json": "71f7b6d38810486d9d08a94384aa1a3934faa5771874ae96afca2251ac73c9d8",
+      "work/evo_w20_first_pinch_v2/evidence/summary.json": "62e59157ad199b08eeeaeb5a5a8b5bc332e1fdea426cd8c4084f2838ee755633"
+    },
+    "id": "W20-REV1",
+    "rationale": "在零新增行情读取前提下，仅对 W20.v1 封存统计表与 JSON/JSONL 承诺做规范化返修并完整保留所有计数与折分布；2020–2023 外折容量 310/381/356/372 未达门槛维持 HOLD_CAPACITY，冻结下游 W21。",
+    "reasons": [
+      "DATA_LIMITED"
+    ],
+    "replay": {
+      "alternatives": "按容量不足诚实判 HOLD_CAPACITY 并冻结 W21，不放宽缩口口径硬凑样本量",
+      "authorization": "ZPJ 书面返修授权 W20-REV1 (见 DELIVERY.json & 本地 AUTHORIZATION.md)",
+      "code_version": "eff341a2ac42abec57324e7cc11cce37447d74aa (父提交 2f4144a2; 签收记录提交 8486a39f)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test ; python3 -I -B -m unittest discover -s tests -v",
+      "data_cutoff": "Shanghai < 1704067200 (UTC < 1704038400); 0 新市场数据读取、0 未来结局 Y",
+      "data_version": "只读继承 W20.v1 封存 D10 2016–2023 汇总表，本轮 0 新增行情读取 (见 DELIVERY.json)",
+      "dependencies_lock": "NA (Python 3.9.6 纯标准库, 0 第三方依赖)",
+      "environment": "macOS Darwin arm64; Python 3.9.6 (-I -B, 见本机 PROTOCOL.json & INDEPENDENT_REVIEW_LOCAL.md)",
+      "model_versions": "rule_spec=w20_first_pinch_rev1; executor_llm=UNKNOWN",
+      "parameters": "H32 外折容量 310/381/356/372, position_coverage_status=NOT_MEASURED_NO_POSITION_SOURCE, protocol_hash=b257a7aa...",
+      "seeds": "NA (确定性规范化 JSON/JSONL 重算与校验)"
+    },
+    "review": "本地独立红队 PASS (2026-12-19T15:01:45Z; 保留 v1 REVISE_LOCAL 原裁决) + 云端 Gemini 接受勘误复算/重放 REPLAYED、原封存 UNVERIFIED (见 NOW.md 提交 8486a39f)。",
+    "science": "HOLD_CAPACITY (2020-2023 外折 H32 310/381/356/372; W21 冻结; NOT_MEASURED_NO_Y)",
+    "scope": "LC5-EVO-D1.2.1 / W20-REV1 首次缩口 G0 盲容量盘点规范化返修版 (W21 冻结)",
+    "verdict": "ACCEPTED(W20-REV1, G0_BLIND_CENSUS)"
+  },
+  "sha256": "7f659b21542dac784460ea942508852d66e6578d75ccb5486315b528733e9770",
+  "version": 1
+}

@@ -1,0 +1,4 @@
+PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/work/evo_d13_l_flare_funnel_1617_v1/private_local/tmp" .venv/bin/python3 work/evo_d13_l_flare_funnel_1617_v1/src/run_all.py
+PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/work/evo_d13_l_flare_funnel_1617_v1/private_local/tmp" .venv/bin/pytest -q work/evo_d13_l_flare_funnel_1617_v1/tests/test_flare_funnel_1617.py
+PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/work/evo_d13_l_flare_funnel_1617_v1/private_local/tmp" .venv/bin/python3 work/evo_d13_l_flare_funnel_1617_v1/verify.py --local --public --tamper-test
+python3 scripts/check_d121_public_whitelist.py

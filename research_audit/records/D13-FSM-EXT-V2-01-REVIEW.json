@@ -1,0 +1,44 @@
+{
+  "indexed_utc": "2026-12-23T15:45:52.209175+00:00",
+  "record": {
+    "commit": "f5cc8747121fd81cf68d030b63ac6e36c3dbc897",
+    "components": [
+      "d13_fsm_ext_v2@3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde",
+      "d13_fsm_core_s_blind@09ca3a54cc908d6df54d51a1a5e260a9bc78751b73532467a4d4d8ff5c26128d",
+      "d13_fsm_ext_blind@829b2b7df54608ac7b6863c826964b4da92671638e1db41e25b0f95cd48b9c47",
+      "d13_fsm_ext_v2_gov_archive@1.0"
+    ],
+    "dependencies": {
+      "D13-FSM-EXT-V2-01-DELIVERY": "Cloud L3 independent cleanroom audit VERIFIED_PASS and FINAL_SEAL_FROZEN governance registration"
+    },
+    "evidence": {
+      "shotcut/conversations/2026-12-23_d13_fsm_ext_v2_closure_archive.md": "9c581f90fa793f1d3a781ae0b4b5b906633558ab176f6dfebf888f43ed0f9fe8",
+      "work/evo_d13_fsm_ext_v2/ARTIFACT_MANIFEST.json": "5f57928551cbeb86aebdf7133d5a6a848c7c7b26bc82409f3a6f948a9047835e",
+      "work/evo_d13_fsm_ext_v2/DELIVERY.json": "45f23583833f7941e2fff039dec2730c684215bbd470e482f4175167b64d2209",
+      "work/evo_d13_fsm_ext_v2/REPORT.md": "650192eccd4c5565798c8a146b40c57498d461738c917be219d79fc530b60d0e",
+      "work/evo_d13_fsm_ext_v2/evidence/s4_closeout_summary.json": "a3dea9dd5ee1fadba5c3e1b31ff2fa4bbc560501d80191761c29a0d780da2a80"
+    },
+    "id": "D13-FSM-EXT-V2-01-REVIEW",
+    "rationale": "Cloud L3 independent cleanroom final audit issued VERIFIED_PASS and formally sealed D13-FSM-EXT-V2-01 (V1.1) as FINAL_SEAL_FROZEN at commit f5cc8747121fd81cf68d030b63ac6e36c3dbc897. Verified: 27/27 added public files under work/evo_d13_fsm_ext_v2/ with 0 outside changes and 0 private/parquet/npz leakage; check_d121_public_whitelist.py 27/27 PASS; independent recomputation of proto_seed -> card_protocol_hash (3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde) exact match; 3-way SHA-256 closure across remote files, ARTIFACT_MANIFEST.json, and DELIVERY.json; 10/10 upstream CORE_V1/EXT_V1 file SHA-256 parity and runs/evolution_ledger.jsonl untouched (347 lines, 247712 bytes, 705bd062...); AST-verified zero ML or network imports; 135 ALLOWED vs 22 V8_AUDIT_ONLY routing (direction and 11 *_obs_idx blocked); independent pure-Python Stage 1 active-drop identity (1.665e-16) and Stage 2 symmetric V-bottom mechanical group-delay ratios (1.200000, 1.000000, 0.933333) exact match; Stage 3 causal ebb chain and local-A_tau 7-slot phase warp zero leakage; 4/4 in-memory tamper tests passed. Recorded 2 non-blocking memos for future cards (NB-L3-EXTV2-01 lazy pyarrow import for --public-only; NB-L3-EXTV2-02 in-function proto_seed recomputation) without modifying frozen commit f5cc8747.",
+    "reasons": [],
+    "replay": {
+      "alternatives": "Retains f5cc8747121fd81cf68d030b63ac6e36c3dbc897 strictly immutable (FINAL_SEAL_FROZEN); defers NB-L3-EXTV2-01 and NB-L3-EXTV2-02 to future work orders only.",
+      "authorization": "CLOUD_L3_VERDICT=VERIFIED_PASS (FINAL_SEAL_FROZEN) and ZPJ Option 1 approval for NOW.md, shotcut/conversations, and research_audit governance archive registration.",
+      "code_version": "f5cc8747121fd81cf68d030b63ac6e36c3dbc897 (archived on codex/stop-r2p1-closure-archive)",
+      "commands": ".venv/bin/python -B research_audit/audit.py check ; .venv/bin/python -B research_audit/test_audit.py -v ; .venv/bin/python work/evo_d13_fsm_ext_v2/verify.py --local --tamper-test",
+      "data_cutoff": "PRE20 strict cutoff close_ts < 1577836800 (max_close_ts=1577804400); governance closure reads zero market data and zero real Y.",
+      "data_version": "Governance closure zero private data mutation; main ledger runs/evolution_ledger.jsonl untouched at 347 lines / 247712 bytes (705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429).",
+      "dependencies_lock": "Python 3 standard library only for research_audit/audit.py and scripts/check_d121_public_whitelist.py; local verify.py runs in .venv Python 3.12.10.",
+      "environment": "Cloud L3 isolated cleanroom audit plus macOS Darwin 27.2.0 arm64 local governance registration.",
+      "model_versions": "NA (blind deterministic PRE20 foundation; zero model execution).",
+      "parameters": "card_protocol_hash=3908e0d6788ffa44ee44864d0b47fd830963a0e47fd22a5cf8aacf1b13e04cde; research_audit_records=36; new_real_y=0; new_scientific_tickets=0; gpu_hours=0.",
+      "seeds": "Governance closure consumes 0 seeds."
+    },
+    "review": "Cloud L3 independent cleanroom final audit VERIFIED_PASS (FINAL_SEAL_FROZEN at commit f5cc8747121fd81cf68d030b63ac6e36c3dbc897); recorded in shotcut/conversations/2026-12-23_d13_fsm_ext_v2_closure_archive.md.",
+    "science": "NA_BLIND_PRE20_FOUNDATION_FINAL_SEAL_FROZEN",
+    "scope": "D13-FSM-EXT-V2-01 (V1.1) Cloud L3 independent cleanroom final audit VERIFIED_PASS and FINAL_SEAL_FROZEN governance archive registration",
+    "verdict": "VERIFIED_PASS"
+  },
+  "sha256": "5cb5e0fd9e4d25acefbe91056c28f8a8139cde9aeec29988f9afe7802fcc997e",
+  "version": 1
+}

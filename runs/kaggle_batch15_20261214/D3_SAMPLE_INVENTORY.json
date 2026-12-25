@@ -1,0 +1,4102 @@
+{
+  "module": "D3_SAMPLE_INVENTORY",
+  "status": "PASS",
+  "seconds": 0.022,
+  "protocol_rules": {
+    "overlap_ratio_formula": "intersection / min(len_a, len_b)",
+    "overlap_threshold": 0.5,
+    "merge_rule": "single-linkage connected components (explicit event_group + linked_samples + >=50% same symbol/tf time overlap)",
+    "anchor_only_fallback_span": "[t_anchor - 6*tf_sec, t_anchor + 6*tf_sec]",
+    "missing_index_time_policy": "MISSING_INDEX_TIME_UNOPENED (never open full sample JSON to avoid peeking locked 2025-2026 files)",
+    "cross_boundary_policy": "CROSS_BOUNDARY_LOCKED_UNOPENED (if any timestamp >= 2025-01-01, treat as locked)",
+    "transfer_symbols_excluded": [
+      "CFFEX.IM",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ]
+  },
+  "lock_audit": {
+    "locked_2025_2026_files_opened": 0,
+    "transfer_files_opened": 0,
+    "missing_index_time_files_opened": 0,
+    "approved_le2024_files_opened": 15,
+    "market_data_files_opened": 0,
+    "screenshots_opened": 0
+  },
+  "totals": {
+    "raw_index_rows_all_strategies": 988,
+    "transfer_excluded_rows": 269,
+    "time_bucket_counts": {
+      "MISSING_INDEX_TIME_UNOPENED": 235,
+      "TRANSFER_EXCLUDED::MISSING_INDEX_TIME_UNOPENED": 87,
+      "TRANSFER_EXCLUDED::2025_2026_LOCKED_UNOPENED": 178,
+      "2025_2026_LOCKED_UNOPENED": 469,
+      "TRANSFER_EXCLUDED::2024_ALREADY_VIEWED": 2,
+      "TRANSFER_EXCLUDED::CROSS_BOUNDARY_LOCKED_UNOPENED": 2,
+      "LE_2023": 9,
+      "2024_ALREADY_VIEWED": 6
+    },
+    "approved_le2023_samples": 9,
+    "approved_le2023_natural_waves": 6,
+    "approved_2024_already_viewed_samples": 6,
+    "approved_2024_already_viewed_natural_waves": 6,
+    "approved_total_le2024_samples": 15,
+    "approved_total_le2024_natural_waves": 12,
+    "approved_full_ma_and_role_samples": 15,
+    "approved_partial_ma_samples": 0,
+    "approved_anchor_only_samples": 0,
+    "approved_missing_or_unidentified_samples": 0,
+    "usable_for_w1_semantic_retrieval": 0
+  },
+  "by_strategy": {
+    "STR-V2-0010": {
+      "name": "K-好K",
+      "purpose": "entry",
+      "raw_index_rows": 223,
+      "unique_sample_ids": 223,
+      "dup_revision_dropped": 0,
+      "transfer_excluded": 61,
+      "deleted_approved_dropped": 0,
+      "time_buckets": {
+        "MISSING_INDEX_TIME_UNOPENED": 162,
+        "TRANSFER_EXCLUDED::MISSING_INDEX_TIME_UNOPENED": 61
+      },
+      "approved_le2024_samples": 0,
+      "approved_le2023_samples": 0,
+      "approved_2024_samples": 0,
+      "approved_natural_waves": 0,
+      "approved_completeness": {},
+      "symbol_counts_non_transfer": {
+        "CZCE.SA": 42,
+        "SHFE.ru": 11,
+        "DCE.p": 25,
+        "SHFE.sp": 20,
+        "DCE.jm": 6,
+        "CZCE.OI": 16,
+        "SSE.000852": 14,
+        "SHFE.sn": 8,
+        "INE.sc": 6,
+        "DCE.lh": 4,
+        "SHFE.ni": 3,
+        "mt4:XAUUSD": 3,
+        "mt4:OILUSD": 3,
+        "SHFE.au": 1
+      },
+      "timeframe_counts_non_transfer": {
+        "2d": 23,
+        "60m": 21,
+        "30m": 19,
+        "15m": 13,
+        "1d": 30,
+        "3m": 4,
+        "1m": 1,
+        "4d": 2,
+        "120m": 8,
+        "240m": 10,
+        "10m": 17,
+        "5m": 8,
+        "s120m": 1,
+        "s60m": 3,
+        "s30m": 2
+      },
+      "year_counts_non_transfer": {
+        "MISSING": 162
+      }
+    },
+    "STR-V2-0012": {
+      "name": "S-Trend-Pullback-Resume",
+      "purpose": "entry",
+      "raw_index_rows": 546,
+      "unique_sample_ids": 546,
+      "dup_revision_dropped": 0,
+      "transfer_excluded": 149,
+      "deleted_approved_dropped": 0,
+      "time_buckets": {
+        "TRANSFER_EXCLUDED::2025_2026_LOCKED_UNOPENED": 145,
+        "2025_2026_LOCKED_UNOPENED": 382,
+        "TRANSFER_EXCLUDED::2024_ALREADY_VIEWED": 2,
+        "TRANSFER_EXCLUDED::CROSS_BOUNDARY_LOCKED_UNOPENED": 2,
+        "LE_2023": 9,
+        "2024_ALREADY_VIEWED": 6
+      },
+      "approved_le2024_samples": 15,
+      "approved_le2023_samples": 9,
+      "approved_2024_samples": 6,
+      "approved_natural_waves": 12,
+      "approved_completeness": {
+        "FULL_MA_AND_ROLE": 15
+      },
+      "symbol_counts_non_transfer": {
+        "SSE.000852": 24,
+        "CZCE.SA": 42,
+        "DCE.jm": 35,
+        "SHFE.ru": 13,
+        "DCE.p": 82,
+        "SHFE.sp": 30,
+        "DCE.lh": 25,
+        "INE.sc": 29,
+        "CZCE.OI": 32,
+        "SHFE.sn": 23,
+        "SHFE.ni": 16,
+        "SHFE.sn2612P": 2,
+        "mt4:OILUSD": 22,
+        "mt4:XAUUSD": 10,
+        "SSE.601798": 3,
+        "mt4:USDCNH": 3,
+        "CFFEX.MO2612-C-": 1,
+        "SHFE.ag": 2,
+        "SHFE.au": 3
+      },
+      "timeframe_counts_non_transfer": {
+        "30m": 42,
+        "60m": 38,
+        "15m": 55,
+        "2d": 16,
+        "10m": 46,
+        "1d": 50,
+        "3m": 30,
+        "120m": 19,
+        "240m": 23,
+        "5m": 26,
+        "1m": 11,
+        "4d": 3,
+        "8d": 3,
+        "5d": 3,
+        "s60m": 17,
+        "s120m": 4,
+        "s30m": 8,
+        "s240m": 3
+      },
+      "year_counts_non_transfer": {
+        "2026": 375,
+        "2023": 2,
+        "2021": 5,
+        "2016": 2,
+        "2025": 7,
+        "2024": 6
+      }
+    },
+    "STR-V2-0013": {
+      "name": "危险K",
+      "purpose": "exit",
+      "raw_index_rows": 96,
+      "unique_sample_ids": 96,
+      "dup_revision_dropped": 0,
+      "transfer_excluded": 25,
+      "deleted_approved_dropped": 0,
+      "time_buckets": {
+        "MISSING_INDEX_TIME_UNOPENED": 71,
+        "TRANSFER_EXCLUDED::MISSING_INDEX_TIME_UNOPENED": 25
+      },
+      "approved_le2024_samples": 0,
+      "approved_le2023_samples": 0,
+      "approved_2024_samples": 0,
+      "approved_natural_waves": 0,
+      "approved_completeness": {},
+      "symbol_counts_non_transfer": {
+        "SSE.000852": 9,
+        "DCE.jm": 7,
+        "SHFE.sp": 12,
+        "SHFE.ru": 4,
+        "DCE.p": 7,
+        "CZCE.OI": 5,
+        "SHFE.sn": 7,
+        "INE.sc": 3,
+        "CZCE.SA": 5,
+        "SHFE.ni": 6,
+        "mt4:OILUSD": 4,
+        "DCE.lh": 2
+      },
+      "timeframe_counts_non_transfer": {
+        "30m": 7,
+        "1d": 10,
+        "240m": 2,
+        "2d": 8,
+        "120m": 3,
+        "60m": 3,
+        "4d": 3,
+        "5m": 7,
+        "10m": 15,
+        "15m": 8,
+        "s60m": 1,
+        "5d": 2,
+        "s30m": 1,
+        "1w": 1
+      },
+      "year_counts_non_transfer": {
+        "MISSING": 71
+      }
+    },
+    "STR-V2-0014": {
+      "name": "均线离场",
+      "purpose": "exit",
+      "raw_index_rows": 64,
+      "unique_sample_ids": 64,
+      "dup_revision_dropped": 0,
+      "transfer_excluded": 22,
+      "deleted_approved_dropped": 0,
+      "time_buckets": {
+        "TRANSFER_EXCLUDED::2025_2026_LOCKED_UNOPENED": 22,
+        "2025_2026_LOCKED_UNOPENED": 42
+      },
+      "approved_le2024_samples": 0,
+      "approved_le2023_samples": 0,
+      "approved_2024_samples": 0,
+      "approved_natural_waves": 0,
+      "approved_completeness": {},
+      "symbol_counts_non_transfer": {
+        "CZCE.OI": 6,
+        "SHFE.ru": 2,
+        "SHFE.sn": 4,
+        "INE.sc": 4,
+        "DCE.jm": 3,
+        "DCE.p": 9,
+        "DCE.lh": 6,
+        "SHFE.ni": 5,
+        "SHFE.sn2612P": 1,
+        "CZCE.SA": 1,
+        "mt4:OILUSD": 1
+      },
+      "timeframe_counts_non_transfer": {
+        "15m": 6,
+        "30m": 8,
+        "1d": 4,
+        "3m": 1,
+        "5m": 3,
+        "10m": 6,
+        "240m": 5,
+        "60m": 2,
+        "1m": 1,
+        "s60m": 2,
+        "s30m": 3,
+        "s120m": 1
+      },
+      "year_counts_non_transfer": {
+        "2026": 41,
+        "2025": 1
+      }
+    },
+    "STR-V2-0015": {
+      "name": "NiceTrend",
+      "purpose": "evolution",
+      "raw_index_rows": 59,
+      "unique_sample_ids": 59,
+      "dup_revision_dropped": 0,
+      "transfer_excluded": 12,
+      "deleted_approved_dropped": 0,
+      "time_buckets": {
+        "2025_2026_LOCKED_UNOPENED": 45,
+        "TRANSFER_EXCLUDED::2025_2026_LOCKED_UNOPENED": 11,
+        "MISSING_INDEX_TIME_UNOPENED": 2,
+        "TRANSFER_EXCLUDED::MISSING_INDEX_TIME_UNOPENED": 1
+      },
+      "approved_le2024_samples": 0,
+      "approved_le2023_samples": 0,
+      "approved_2024_samples": 0,
+      "approved_natural_waves": 0,
+      "approved_completeness": {},
+      "symbol_counts_non_transfer": {
+        "SHFE.sp": 5,
+        "SHFE.sn2612P": 1,
+        "SHFE.sn": 8,
+        "CZCE.OI": 3,
+        "DCE.lh": 6,
+        "DCE.p": 7,
+        "CZCE.SA": 3,
+        "SHFE.ni": 2,
+        "INE.sc": 2,
+        "mt4:OILUSD": 2,
+        "DCE.jm": 3,
+        "CFFEX.MO2612-C-": 1,
+        "SHFE.ru": 2,
+        "SHFE.au": 1,
+        "SSE.000852": 1
+      },
+      "timeframe_counts_non_transfer": {
+        "120m": 4,
+        "60m": 1,
+        "1m": 1,
+        "15m": 9,
+        "10m": 4,
+        "5m": 2,
+        "240m": 3,
+        "30m": 3,
+        "s60m": 9,
+        "s120m": 1,
+        "2d": 3,
+        "1d": 3,
+        "3m": 2,
+        "s30m": 1,
+        "4d": 1
+      },
+      "year_counts_non_transfer": {
+        "2026": 45,
+        "MISSING": 2
+      }
+    }
+  },
+  "approved_natural_waves_le2023": [
+    {
+      "wave_id": "NW-0001",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0117"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "SSE.000852"
+      ],
+      "timeframes": [
+        "1d"
+      ],
+      "time_buckets": [
+        "LE_2023"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0002",
+      "n_samples": 2,
+      "sample_keys": [
+        "STR-V2-0012/S-0135",
+        "STR-V2-0012/S-0136"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "DCE.jm"
+      ],
+      "timeframes": [
+        "8d"
+      ],
+      "time_buckets": [
+        "LE_2023"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0003",
+      "n_samples": 3,
+      "sample_keys": [
+        "STR-V2-0012/S-0137",
+        "STR-V2-0012/S-0138",
+        "STR-V2-0012/S-0139"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "DCE.jm"
+      ],
+      "timeframes": [
+        "120m"
+      ],
+      "time_buckets": [
+        "LE_2023"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0004",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0144"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "CZCE.OI"
+      ],
+      "timeframes": [
+        "1d"
+      ],
+      "time_buckets": [
+        "LE_2023"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0005",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0161"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "DCE.jm"
+      ],
+      "timeframes": [
+        "60m"
+      ],
+      "time_buckets": [
+        "LE_2023"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0006",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0830"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "CZCE.OI"
+      ],
+      "timeframes": [
+        "2d"
+      ],
+      "time_buckets": [
+        "LE_2023"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    }
+  ],
+  "approved_natural_waves_2024": [
+    {
+      "wave_id": "NW-0001",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0651"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "mt4:OILUSD"
+      ],
+      "timeframes": [
+        "60m"
+      ],
+      "time_buckets": [
+        "2024_ALREADY_VIEWED"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0002",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0652"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "mt4:OILUSD"
+      ],
+      "timeframes": [
+        "120m"
+      ],
+      "time_buckets": [
+        "2024_ALREADY_VIEWED"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0003",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0663"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "DCE.p"
+      ],
+      "timeframes": [
+        "240m"
+      ],
+      "time_buckets": [
+        "2024_ALREADY_VIEWED"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0004",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0664"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "DCE.p"
+      ],
+      "timeframes": [
+        "1d"
+      ],
+      "time_buckets": [
+        "2024_ALREADY_VIEWED"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0005",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0734"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "DCE.p"
+      ],
+      "timeframes": [
+        "2d"
+      ],
+      "time_buckets": [
+        "2024_ALREADY_VIEWED"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    },
+    {
+      "wave_id": "NW-0006",
+      "n_samples": 1,
+      "sample_keys": [
+        "STR-V2-0012/S-0842"
+      ],
+      "strategies": [
+        "STR-V2-0012"
+      ],
+      "symbols": [
+        "mt4:XAUUSD"
+      ],
+      "timeframes": [
+        "30m"
+      ],
+      "time_buckets": [
+        "2024_ALREADY_VIEWED"
+      ],
+      "best_completeness": "FULL_MA_AND_ROLE"
+    }
+  ],
+  "approved_samples_detail": [
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0117",
+      "revision": 3,
+      "symbol": "SSE.000852",
+      "contract_id": "tianqin:SSE.000852",
+      "timeframe": "1d",
+      "time_bucket": "LE_2023",
+      "year": "2023",
+      "anchor_ts": 1691712000,
+      "ts_source": "main_judgment_time",
+      "span_start": 1682553600,
+      "span_end": 1694476800,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 3,
+        "n_with_span": 3,
+        "n_with_semantic_role": 3,
+        "periods": [
+          50,
+          60,
+          120
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0135",
+      "revision": 3,
+      "symbol": "DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "timeframe": "8d",
+      "time_bucket": "LE_2023",
+      "year": "2021",
+      "anchor_ts": 1616371200,
+      "ts_source": "main_judgment_time",
+      "span_start": 1596499200,
+      "span_end": 1621555200,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 5,
+        "n_with_span": 5,
+        "n_with_semantic_role": 5,
+        "periods": [
+          3,
+          5,
+          10,
+          20,
+          35
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0136",
+      "revision": 3,
+      "symbol": "DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "timeframe": "8d",
+      "time_bucket": "LE_2023",
+      "year": "2021",
+      "anchor_ts": 1626652800,
+      "ts_source": "main_judgment_time",
+      "span_start": 1596499200,
+      "span_end": 1631491200,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 8,
+        "n_with_span": 8,
+        "n_with_semantic_role": 8,
+        "periods": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0137",
+      "revision": 3,
+      "symbol": "DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "timeframe": "120m",
+      "time_bucket": "LE_2023",
+      "year": "2021",
+      "anchor_ts": 1629360000,
+      "ts_source": "main_judgment_time",
+      "span_start": 1627653600,
+      "span_end": 1629720000,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 9,
+        "n_with_span": 9,
+        "n_with_semantic_role": 9,
+        "periods": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120,
+          168
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0138",
+      "revision": 3,
+      "symbol": "DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "timeframe": "120m",
+      "time_bucket": "LE_2023",
+      "year": "2021",
+      "anchor_ts": 1629360000,
+      "ts_source": "main_judgment_time",
+      "span_start": 1628856000,
+      "span_end": 1629496800,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 5,
+        "n_with_span": 5,
+        "n_with_semantic_role": 5,
+        "periods": [
+          3,
+          5,
+          10,
+          20,
+          35
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0139",
+      "revision": 3,
+      "symbol": "DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "timeframe": "120m",
+      "time_bucket": "LE_2023",
+      "year": "2021",
+      "anchor_ts": 1629468000,
+      "ts_source": "main_judgment_time",
+      "span_start": 1628762400,
+      "span_end": 1629792000,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 7,
+        "n_with_span": 7,
+        "n_with_semantic_role": 7,
+        "periods": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0144",
+      "revision": 3,
+      "symbol": "CZCE.OI",
+      "contract_id": "tianqin:CZCE.OI701",
+      "timeframe": "1d",
+      "time_bucket": "LE_2023",
+      "year": "2016",
+      "anchor_ts": 1479945600,
+      "ts_source": "main_judgment_time",
+      "span_start": 1474502400,
+      "span_end": 1480896000,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 6,
+        "n_with_span": 6,
+        "n_with_semantic_role": 6,
+        "periods": [
+          20,
+          35,
+          50,
+          60,
+          120,
+          168
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0161",
+      "revision": 3,
+      "symbol": "DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "timeframe": "60m",
+      "time_bucket": "LE_2023",
+      "year": "2023",
+      "anchor_ts": 1689627600,
+      "ts_source": "main_judgment_time",
+      "span_start": 1688637600,
+      "span_end": 1689847200,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 8,
+        "n_with_span": 8,
+        "n_with_semantic_role": 8,
+        "periods": [
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120,
+          168
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0651",
+      "revision": 3,
+      "symbol": "mt4:OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "timeframe": "60m",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "year": "2024",
+      "anchor_ts": 1735560000,
+      "ts_source": "main_judgment_time",
+      "span_start": 1735326000,
+      "span_end": 1735570800,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "available",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 2,
+        "n_with_span": 2,
+        "n_with_semantic_role": 2,
+        "periods": [
+          20,
+          35
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0652",
+      "revision": 1,
+      "symbol": "mt4:OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "timeframe": "120m",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "year": "2024",
+      "anchor_ts": 1725357600,
+      "ts_source": "main_judgment_time",
+      "span_start": 1725048000,
+      "span_end": 1725400800,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "available",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 3,
+        "n_with_span": 3,
+        "n_with_semantic_role": 3,
+        "periods": [
+          10,
+          20,
+          35
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0663",
+      "revision": 1,
+      "symbol": "DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "timeframe": "240m",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "year": "2024",
+      "anchor_ts": 1734696000,
+      "ts_source": "ma_attention",
+      "span_start": 1733745600,
+      "span_end": 1734696000,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 3,
+        "n_with_span": 3,
+        "n_with_semantic_role": 3,
+        "periods": [
+          10,
+          20,
+          35
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 0
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0664",
+      "revision": 2,
+      "symbol": "DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "timeframe": "1d",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "year": "2024",
+      "anchor_ts": 1728604800,
+      "ts_source": "ma_attention",
+      "span_start": 1724716800,
+      "span_end": 1728604800,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 2,
+        "n_with_span": 2,
+        "n_with_semantic_role": 2,
+        "periods": [
+          20,
+          35
+        ],
+        "semantic_roles": [
+          "trend_context"
+        ],
+        "has_anchor": 0
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0734",
+      "revision": 1,
+      "symbol": "DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "timeframe": "2d",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "year": "2024",
+      "anchor_ts": 1728345600,
+      "ts_source": "ma_attention",
+      "span_start": 1723075200,
+      "span_end": 1728345600,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 2,
+        "n_with_span": 2,
+        "n_with_semantic_role": 2,
+        "periods": [
+          5,
+          10
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 0
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0830",
+      "revision": 1,
+      "symbol": "CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "timeframe": "2d",
+      "time_bucket": "LE_2023",
+      "year": "2016",
+      "anchor_ts": 1481068800,
+      "ts_source": "ma_attention",
+      "span_start": 1474243200,
+      "span_end": 1481068800,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "review_required",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 3,
+        "n_with_span": 3,
+        "n_with_semantic_role": 3,
+        "periods": [
+          10,
+          20,
+          35
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 0
+      }
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "sample_id": "S-0842",
+      "revision": 2,
+      "symbol": "mt4:XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "timeframe": "30m",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "year": "2024",
+      "anchor_ts": 1709562600,
+      "ts_source": "main_judgment_time",
+      "span_start": 1709312400,
+      "span_end": 1709622000,
+      "event_group": null,
+      "linked_samples": [],
+      "status": "available",
+      "completeness": "FULL_MA_AND_ROLE",
+      "ma_info": {
+        "n_ma_segments": 7,
+        "n_with_span": 7,
+        "n_with_semantic_role": 7,
+        "periods": [
+          10,
+          20,
+          35,
+          50,
+          60,
+          120,
+          168
+        ],
+        "semantic_roles": [
+          "pullback_end_evidence",
+          "trend_context"
+        ],
+        "has_anchor": 1
+      }
+    }
+  ],
+  "manifest_breakdown": [
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.OI",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.OI",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.OI",
+      "timeframe": "1m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.OI",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.OI",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.OI",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.OI",
+      "timeframe": "s120m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.SA",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 17
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.SA",
+      "timeframe": "2d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 19
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.SA",
+      "timeframe": "4d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "CZCE.SA",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.jm",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.jm",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.jm",
+      "timeframe": "3m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.jm",
+      "timeframe": "4d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.jm",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.jm",
+      "timeframe": "s30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.lh",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.lh",
+      "timeframe": "240m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.p",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.p",
+      "timeframe": "120m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.p",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.p",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.p",
+      "timeframe": "240m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.p",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "DCE.p",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "INE.sc",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "INE.sc",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "INE.sc",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "INE.sc",
+      "timeframe": "s60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.au",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.ni",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.ni",
+      "timeframe": "3m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.ru",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.ru",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.ru",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.ru",
+      "timeframe": "s60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sn",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sn",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sn",
+      "timeframe": "2d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sn",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sn",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sp",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sp",
+      "timeframe": "120m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sp",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sp",
+      "timeframe": "240m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sp",
+      "timeframe": "2d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sp",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 10
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sp",
+      "timeframe": "3m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SHFE.sp",
+      "timeframe": "s30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SSE.000852",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SSE.000852",
+      "timeframe": "120m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SSE.000852",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SSE.000852",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SSE.000852",
+      "timeframe": "2d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "SSE.000852",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "120m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0010",
+      "symbol": "mt4:XAUUSD",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CFFEX.MO2612-C-",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "1d",
+      "year": "2016",
+      "time_bucket": "LE_2023",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "1m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "2d",
+      "year": "2016",
+      "time_bucket": "LE_2023",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "2d",
+      "year": "2025",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "s120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.OI",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 7
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 12
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "4d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "5d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 7
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "CZCE.SA",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "120m",
+      "year": "2021",
+      "time_bucket": "LE_2023",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "1d",
+      "year": "2025",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "1m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "4d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "60m",
+      "year": "2023",
+      "time_bucket": "LE_2023",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "8d",
+      "year": "2021",
+      "time_bucket": "LE_2023",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.jm",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 9
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "s120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.lh",
+      "timeframe": "s240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 12
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 8
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "1d",
+      "year": "2024",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 10
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "240m",
+      "year": "2024",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 9
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "2d",
+      "year": "2024",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 10
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "s240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "DCE.p",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "1m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "INE.sc",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ag",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ag",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.au",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.au",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "s120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ni",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ru",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ru",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ru",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ru",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ru",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ru",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ru",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.ru",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "1d",
+      "year": "2025",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "30m",
+      "year": "2025",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn",
+      "timeframe": "s120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn2612P",
+      "timeframe": "1m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sn2612P",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "4d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "5d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SHFE.sp",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "1d",
+      "year": "2023",
+      "time_bucket": "LE_2023",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "2d",
+      "year": "2025",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "5d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.000852",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.601798",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "SSE.601798",
+      "timeframe": "8d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "120m",
+      "year": "2024",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "60m",
+      "year": "2024",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "60m",
+      "year": "2025",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:USDCNH",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:USDCNH",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:USDCNH",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:XAUUSD",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:XAUUSD",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:XAUUSD",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:XAUUSD",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:XAUUSD",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:XAUUSD",
+      "timeframe": "30m",
+      "year": "2024",
+      "time_bucket": "2024_ALREADY_VIEWED",
+      "completeness": "FULL_MA_AND_ROLE",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0012",
+      "symbol": "mt4:XAUUSD",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "CZCE.OI",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "CZCE.OI",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "CZCE.OI",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "CZCE.OI",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "CZCE.SA",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "CZCE.SA",
+      "timeframe": "2d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "CZCE.SA",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "DCE.jm",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "DCE.jm",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 5
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "DCE.lh",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "DCE.p",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "DCE.p",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "DCE.p",
+      "timeframe": "240m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "DCE.p",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "DCE.p",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "INE.sc",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "INE.sc",
+      "timeframe": "60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "INE.sc",
+      "timeframe": "s60m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.ni",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 6
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.ru",
+      "timeframe": "120m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.ru",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sn",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sn",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sn",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sn",
+      "timeframe": "2d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sn",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sn",
+      "timeframe": "4d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sn",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sp",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sp",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sp",
+      "timeframe": "240m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sp",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sp",
+      "timeframe": "4d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sp",
+      "timeframe": "5d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SHFE.sp",
+      "timeframe": "s30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SSE.000852",
+      "timeframe": "120m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SSE.000852",
+      "timeframe": "1d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SSE.000852",
+      "timeframe": "2d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SSE.000852",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "SSE.000852",
+      "timeframe": "4d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "10m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "15m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "1w",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0013",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "2d",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "CZCE.OI",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "CZCE.OI",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "CZCE.OI",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "CZCE.OI",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "CZCE.OI",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "CZCE.SA",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.jm",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.jm",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.jm",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.lh",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.lh",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.lh",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.lh",
+      "timeframe": "s120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.lh",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.p",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.p",
+      "timeframe": "1d",
+      "year": "2025",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.p",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.p",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.p",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "DCE.p",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "INE.sc",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "INE.sc",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "INE.sc",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.ni",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.ni",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.ni",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.ni",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.ru",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.ru",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.sn",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.sn",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.sn",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "SHFE.sn2612P",
+      "timeframe": "1m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0014",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "CFFEX.MO2612-C-",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "CZCE.OI",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "CZCE.OI",
+      "timeframe": "s120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "CZCE.OI",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "CZCE.SA",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "CZCE.SA",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "CZCE.SA",
+      "timeframe": "4d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.jm",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.jm",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.lh",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.lh",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 3
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.lh",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.lh",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.p",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.p",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.p",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.p",
+      "timeframe": "5m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.p",
+      "timeframe": "s30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "DCE.p",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "INE.sc",
+      "timeframe": "30m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "INE.sc",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.au",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.ni",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.ni",
+      "timeframe": "3m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.ru",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sn",
+      "timeframe": "10m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sn",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 4
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sn",
+      "timeframe": "240m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sn",
+      "timeframe": "30m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sn",
+      "timeframe": "5m",
+      "year": "MISSING",
+      "time_bucket": "MISSING_INDEX_TIME_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sn2612P",
+      "timeframe": "1m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sp",
+      "timeframe": "120m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sp",
+      "timeframe": "2d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sp",
+      "timeframe": "60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SHFE.sp",
+      "timeframe": "s60m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "SSE.000852",
+      "timeframe": "1d",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 1
+    },
+    {
+      "strategy_id": "STR-V2-0015",
+      "symbol": "mt4:OILUSD",
+      "timeframe": "15m",
+      "year": "2026",
+      "time_bucket": "2025_2026_LOCKED_UNOPENED",
+      "completeness": "UNOPENED_BY_LOCK",
+      "count": 2
+    }
+  ],
+  "trial_id": 373
+}

@@ -1,0 +1,1309 @@
+{
+  "all_gates_passed": true,
+  "discrete_tolerance": 0,
+  "float_tolerance_rule": "|x - y| <= 1e-12 + 1e-12 * |y|",
+  "gates": {
+    "E01": {
+      "detail": {
+        "core_modules_7": [
+          "CORE.MA_KINEMATICS",
+          "CORE.MA_CONTRIBUTION",
+          "CORE.MA_RELATION",
+          "CORE.TEMPORAL_EVENTS",
+          "CORE.PRICE_PATH_MINIMAL",
+          "CORE.FAN_STRUCTURE",
+          "CORE.MARKET_ACTIVITY"
+        ],
+        "forbidden_columns_blocked": 15,
+        "forbidden_columns_tested": 15,
+        "legacy_core_disjoint": true,
+        "ma250_substitution_blocked": true,
+        "unauthorized_pairs_blocked": 5,
+        "unauthorized_pairs_tested": 5
+      },
+      "gate_id": "E01",
+      "name": "Namespace & Input Projection Isolation",
+      "passed": true
+    },
+    "E02": {
+      "detail": {
+        "cut_points": [
+          65,
+          180,
+          320,
+          625
+        ],
+        "cuts": [
+          {
+            "cut_idx": 65,
+            "discrete_diffs": 0,
+            "max_float_diff": 0.0,
+            "passed": true
+          },
+          {
+            "cut_idx": 180,
+            "discrete_diffs": 0,
+            "max_float_diff": 0.0,
+            "passed": true
+          },
+          {
+            "cut_idx": 320,
+            "discrete_diffs": 0,
+            "max_float_diff": 0.0,
+            "passed": true
+          },
+          {
+            "cut_idx": 625,
+            "discrete_diffs": 0,
+            "max_float_diff": 0.0,
+            "passed": true
+          }
+        ],
+        "discrete_diffs": 0,
+        "max_float_diff": 0.0,
+        "total_bars": 660
+      },
+      "gate_id": "E02",
+      "name": "Prefix Truncation Zero-Lookahead Causality",
+      "passed": true
+    },
+    "E03": {
+      "detail": {
+        "bars_checked": 660,
+        "discrete_diffs": 0,
+        "max_float_diff": 0.0
+      },
+      "gate_id": "E03",
+      "name": "Streaming update() vs Batch Exact Equivalence",
+      "passed": true
+    },
+    "E04": {
+      "detail": {
+        "bars_checked": 660,
+        "discrete_diffs": 0,
+        "max_float_diff": 0.0,
+        "pivot_int": 100000000
+      },
+      "gate_id": "E04",
+      "name": "Additive Long/Short Mirror Symmetry",
+      "passed": true
+    },
+    "E05": {
+      "detail": {
+        "checks": [
+          {
+            "discrete_diffs": 0,
+            "factor": 3,
+            "max_float_diff": 3.552713678800501e-15,
+            "passed": true
+          },
+          {
+            "discrete_diffs": 0,
+            "factor": 7,
+            "max_float_diff": 3.552713678800501e-15,
+            "passed": true
+          },
+          {
+            "discrete_diffs": 0,
+            "factor": 100,
+            "max_float_diff": 3.552713678800501e-15,
+            "passed": true
+          }
+        ],
+        "discrete_diffs": 0,
+        "factors": [
+          3,
+          7,
+          100
+        ],
+        "max_float_diff": 3.552713678800501e-15
+      },
+      "gate_id": "E05",
+      "name": "Positive Scale Invariance (3x, 7x, 100x)",
+      "passed": true
+    },
+    "E06": {
+      "detail": {
+        "cases": [
+          {
+            "case_id": "CE01_R15B_ALL_9_CELLS_EXACT",
+            "detail": {
+              "mapped_cells": {
+                "(-1, -1)": "NEG_ACCELERATING",
+                "(-1, 0)": "NEG_STABLE",
+                "(-1, 1)": "NEG_DECELERATING",
+                "(0, -1)": "FLAT_TURNING_NEG",
+                "(0, 0)": "FLAT",
+                "(0, 1)": "FLAT_TURNING_POS",
+                "(1, -1)": "POS_DECELERATING",
+                "(1, 0)": "POS_STABLE",
+                "(1, 1)": "POS_ACCELERATING"
+              }
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE02_R15B_UNKNOWN_ON_INVALID",
+            "detail": {
+              "none_b": "UNKNOWN",
+              "none_d": "UNKNOWN"
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE03_R15B_ADDITIVE_MIRROR_EXACT",
+            "detail": {
+              "b_long": 4,
+              "b_short": 4,
+              "d_long": 7,
+              "d_short": 7,
+              "state": "POS_ACCELERATING"
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE04_R15A_ALL_7_STATES_EXACT",
+            "detail": {
+              "cases_checked": 12
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE05_R15A_COUNTERACTED_DISTINCTION",
+            "detail": {
+              "active_neg_overwhelms_rolloff": "COUNTERACTED_ACTIVE_NEG",
+              "active_pos_suppressed": "COUNTERACTED_ACTIVE_POS"
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE06_R15A_PASSIVE_ROLLOFF_ECHO",
+            "detail": {
+              "i_num": -1,
+              "r_num": 6,
+              "state": "PASSIVE_ROLLOFF_ONLY",
+              "t_num": 5
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE07_IDENTITY_1BAR_CONTRIBUTION",
+            "detail": {
+              "I": -0.16666666666666666,
+              "R": -0.5,
+              "T": -0.6666666666666666,
+              "abs_err": 3.3306690738754696e-16,
+              "direct_d2_over_A": -0.666666666666667
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE08_R14_TIE_BREAK_MAX_ARGMIN",
+            "detail": {
+              "active_k_contribution": 1.3333333333333333,
+              "contribution_regime_state": "CO_DRIVEN",
+              "i_num": 8,
+              "r_num": 3,
+              "recovery_window_state": "RECOVERING_FROM_TROUGH",
+              "rolloff_k_contribution": 0.5,
+              "t_num": 11,
+              "t_star": 6,
+              "total_k_recovery": 1.8333333333333333,
+              "unknown_reason": "NONE",
+              "window_length": 1
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE09_R14_DIRECTED_SIGN_S_MIRROR",
+            "detail": {
+              "long": {
+                "active_k_contribution": 1.3333333333333333,
+                "contribution_regime_state": "CO_DRIVEN",
+                "i_num": 8,
+                "r_num": 3,
+                "recovery_window_state": "RECOVERING_FROM_TROUGH",
+                "rolloff_k_contribution": 0.5,
+                "t_num": 11,
+                "t_star": 6,
+                "total_k_recovery": 1.8333333333333333,
+                "unknown_reason": "NONE",
+                "window_length": 1
+              },
+              "short_mirror": {
+                "active_k_contribution": 1.3333333333333333,
+                "contribution_regime_state": "CO_DRIVEN",
+                "i_num": 8,
+                "r_num": 3,
+                "recovery_window_state": "RECOVERING_FROM_TROUGH",
+                "rolloff_k_contribution": 0.5,
+                "t_num": 11,
+                "t_star": 6,
+                "total_k_recovery": 1.8333333333333333,
+                "unknown_reason": "NONE",
+                "window_length": 1
+              }
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE10_R14_UNSIGNED_TROUGH_BUG_REFUTED",
+            "detail": {
+              "correct_signed_t_star": 6,
+              "wrong_unsigned_t_star": 7
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE11_R14_K_EQ_0_AT_RUNNING_TROUGH",
+            "detail": {
+              "active_k_contribution": 0.0,
+              "contribution_regime_state": "NON_RECOVERING",
+              "i_num": 0,
+              "r_num": 0,
+              "recovery_window_state": "AT_RUNNING_TROUGH",
+              "rolloff_k_contribution": 0.0,
+              "t_num": 0,
+              "t_star": 6,
+              "total_k_recovery": 0.0,
+              "unknown_reason": "NONE",
+              "window_length": 0
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE12_R14_INCOMPLETE_HISTORY_UNKNOWN",
+            "detail": {
+              "invalid_gap_in_span": "UNKNOWN",
+              "s0_lt_n": "UNKNOWN"
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE13_IDENTITY_KBAR_TELESCOPE_SHARED_AT",
+            "detail": {
+              "T_k": 0.33333333333333337,
+              "abs_err": 0.0,
+              "rhs_tele": 0.33333333333333337,
+              "wrong_delta_v_with_atr_drift": 0.6333333333333333
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE14_R16_CROSS_VIA_TOUCH",
+            "detail": {
+              "t2": {
+                "cross_count": 0,
+                "event": "NONE",
+                "g_int": -4,
+                "previous_nonzero_side": -1,
+                "state": "UNKNOWN",
+                "t": 2,
+                "touch_duration": 0,
+                "touch_return_count": 0
+              },
+              "t3": {
+                "cross_count": 0,
+                "event": "NONE",
+                "g_int": 0,
+                "previous_nonzero_side": -1,
+                "state": "TOUCH",
+                "t": 3,
+                "touch_duration": 1,
+                "touch_return_count": 0
+              },
+              "t4": {
+                "cross_count": 1,
+                "event": "CROSS_TO_ORDERED",
+                "g_int": 5,
+                "previous_nonzero_side": 1,
+                "state": "ORDERED_WIDENING",
+                "t": 4,
+                "touch_duration": 0,
+                "touch_return_count": 0
+              }
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE15_R16_TOUCH_RETURN_NOT_CROSS",
+            "detail": {
+              "t2": {
+                "cross_count": 0,
+                "event": "NONE",
+                "g_int": 12,
+                "previous_nonzero_side": 1,
+                "state": "UNKNOWN",
+                "t": 2,
+                "touch_duration": 0,
+                "touch_return_count": 0
+              },
+              "t3": {
+                "cross_count": 0,
+                "event": "NONE",
+                "g_int": 0,
+                "previous_nonzero_side": 1,
+                "state": "TOUCH",
+                "t": 3,
+                "touch_duration": 1,
+                "touch_return_count": 0
+              },
+              "t4": {
+                "cross_count": 0,
+                "event": "TOUCH_RETURN_ORDERED",
+                "g_int": 2,
+                "previous_nonzero_side": 1,
+                "state": "ORDERED_WIDENING",
+                "t": 4,
+                "touch_duration": 0,
+                "touch_return_count": 1
+              }
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE16_R16_TOUCH_RETURN_INVERTED_SYMMETRIC",
+            "detail": {
+              "t2": {
+                "cross_count": 0,
+                "event": "NONE",
+                "g_int": -12,
+                "previous_nonzero_side": -1,
+                "state": "UNKNOWN",
+                "t": 2,
+                "touch_duration": 0,
+                "touch_return_count": 0
+              },
+              "t3": {
+                "cross_count": 0,
+                "event": "NONE",
+                "g_int": 0,
+                "previous_nonzero_side": -1,
+                "state": "TOUCH",
+                "t": 3,
+                "touch_duration": 1,
+                "touch_return_count": 0
+              },
+              "t4": {
+                "cross_count": 0,
+                "event": "TOUCH_RETURN_INVERTED",
+                "g_int": -2,
+                "previous_nonzero_side": -1,
+                "state": "INVERTED_WIDENING",
+                "t": 4,
+                "touch_duration": 0,
+                "touch_return_count": 1
+              }
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE17_R16_INIT_ZERO_SIDE_NO_FAKE_CROSS",
+            "detail": {
+              "t2": {
+                "cross_count": 0,
+                "event": "NONE",
+                "g_int": 0,
+                "previous_nonzero_side": 0,
+                "state": "TOUCH",
+                "t": 2,
+                "touch_duration": 1,
+                "touch_return_count": 0
+              },
+              "t3": {
+                "cross_count": 0,
+                "event": "NONE",
+                "g_int": 3,
+                "previous_nonzero_side": 1,
+                "state": "ORDERED_WIDENING",
+                "t": 3,
+                "touch_duration": 0,
+                "touch_return_count": 0
+              }
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE18_R16_CROSS_BAR_REJECTS_ABS_GAP_DIFF",
+            "detail": {
+              "naive_abs_diff": -8,
+              "signed_dg": 12,
+              "state": "ORDERED_WIDENING",
+              "t2_g": -10,
+              "t3_g": 2
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE19_R16_EXACT_INT_ZERO_NO_FLOAT_GHOST",
+            "detail": {
+              "g_int": 0,
+              "state": "TOUCH"
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE20_TEMPORAL_5STATE_ROUNDTRIP_APPEND_ONLY",
+            "detail": {
+              "asof_mid_count": 2,
+              "event_count": 4,
+              "final_roundtrip_cycle": 2,
+              "states_trace": [
+                "NEVER_WEAK",
+                "NEVER_WEAK",
+                "WEAK_UNRECOVERED",
+                "WEAK_UNRECOVERED",
+                "RECOVERED",
+                "RECOVERED_THEN_FAILED",
+                "RECOVERED"
+              ]
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE21_IDENTITY_ACTIVE_1BAR_RANK1_COLLINEARITY",
+            "detail": {
+              "ma_periods": [
+                3,
+                5,
+                10,
+                20,
+                35,
+                50,
+                60,
+                120,
+                168,
+                300,
+                600
+              ],
+              "max_collinearity_residual": 1.3877787807814457e-17,
+              "true_linear_dof": 1
+            },
+            "passed": true
+          },
+          {
+            "case_id": "CE22_IDENTITY_SCALE_INVARIANCE_7X",
+            "detail": {
+              "max_abs_err": 3.552713678800501e-15
+            },
+            "passed": true
+          }
+        ],
+        "passed_cases": 22,
+        "total_cases": 22
+      },
+      "gate_id": "E06",
+      "name": "R14-R16 Small-Integer Boundary & Counterexample Suite (22/22)",
+      "passed": true
+    },
+    "E07": {
+      "detail": {
+        "identity_1bar_max_err": 4.163336342344337e-17,
+        "identity_dual_velocity_scale_max_err": 1.7763568394002505e-15,
+        "identity_kbar_telescope_max_err": 2.220446049250313e-16,
+        "identity_rank1_active_max_err": 2.220446049250313e-16,
+        "identity_scale_7x_max_err": 3.552713678800501e-15,
+        "p2_joint_permutation_check": {
+          "joint_permutation_bit_exact": true,
+          "single_channel_shuffle_breaks_joint_coupling": true
+        },
+        "single_bar_active_rank_disclosure": {
+          "column_count_across_11_mas": 11,
+          "combined_theoretical_dim_r19": 12,
+          "formula": "I_{n,t} = s * (C_t - C_{t-1}) / (n * A_t) = (1 / n) * (s * ΔC_t / A_t)",
+          "generator_field": "CORE.PRICE_PATH_MINIMAL.signed_close_increment",
+          "rolloff_column_count": 11,
+          "true_linear_degrees_of_freedom": 1
+        }
+      },
+      "gate_id": "E07",
+      "name": "Four Exact Algebraic Identities + Rank-1 + P2 Joint Permutation",
+      "passed": true
+    },
+    "E08": {
+      "detail": {
+        "checks": {
+          "all_8_unknown_reasons_registered": true,
+          "atr60_none_at_idx59": true,
+          "atr60_valid_at_idx60": true,
+          "fan_non_gating_l0_ready_when_l4_unknown_at_idx60": true,
+          "gap_break_reason_tagged": true,
+          "gap_break_recovers_atr60_at_idx180": true,
+          "gap_break_resets_streak_to_1_at_idx120": true,
+          "gap_break_sets_ma3_unknown_at_idx120": true,
+          "invalid_bar_maps_to_unknown_invalid": true,
+          "ma3_d_int_none_at_idx2": true,
+          "ma3_d_int_valid_at_idx3": true,
+          "ma3_sign_unknown_at_idx3": true,
+          "ma3_sign_valid_at_idx4": true,
+          "ma600_d_int_none_at_idx599": true,
+          "ma600_d_int_valid_at_idx600": true,
+          "me_bg_none_at_idx83": true,
+          "me_bg_valid_at_idx84": true,
+          "zero_atr_returns_null_not_inf_at_idx75": true
+        },
+        "deterministic_bar650_snapshot": {
+          "bar_idx": 650,
+          "contribution_regime_state": {
+            "10": "NON_RECOVERING",
+            "120": "PASSIVE_ROLLOFF_ONLY",
+            "168": "PASSIVE_ROLLOFF_ONLY",
+            "20": "NON_RECOVERING",
+            "3": "PASSIVE_ROLLOFF_ONLY",
+            "300": "NON_RECOVERING",
+            "35": "NON_RECOVERING",
+            "5": "PASSIVE_ROLLOFF_ONLY",
+            "50": "PASSIVE_ROLLOFF_ONLY",
+            "60": "NON_RECOVERING",
+            "600": "PASSIVE_ROLLOFF_ONLY"
+          },
+          "efficiency_ratio_10": 1.0,
+          "fan_layer_coverage_state": {
+            "L0": "READY",
+            "L1": "READY",
+            "L2": "READY",
+            "L3": "READY",
+            "L4": "READY"
+          },
+          "gap_atr": {
+            "10_20": 0.3511988716502115,
+            "120_168": 1.0181341930284102,
+            "168_300": 0.030384847874269594,
+            "20_35": 2.452347370542011,
+            "300_600": 1.5592383638928067,
+            "35_50": 1.998146282490429,
+            "3_5": -0.16361071932299012,
+            "50_60": 0.31255289139633285,
+            "5_10": -0.7362482369534555,
+            "60_120": -1.1170662905500706
+          },
+          "kinematics_sign_state": {
+            "10": "NEG_ACCELERATING",
+            "120": "POS_ACCELERATING",
+            "168": "POS_ACCELERATING",
+            "20": "POS_DECELERATING",
+            "3": "NEG_DECELERATING",
+            "300": "POS_DECELERATING",
+            "35": "POS_DECELERATING",
+            "5": "NEG_DECELERATING",
+            "50": "POS_ACCELERATING",
+            "60": "POS_DECELERATING",
+            "600": "POS_ACCELERATING"
+          },
+          "me_activity_state": "ACTIVE_NOISY",
+          "opening_velocity_atr": {
+            "10_20": -4.6121297602256695,
+            "120_168": 7.507555913761838,
+            "168_300": -4.752609308885755,
+            "20_35": 1.6078984485190408,
+            "300_600": 4.062059238363893,
+            "35_50": -0.9478138222849082,
+            "3_5": 0.1692524682651622,
+            "50_60": 3.9633286318758816,
+            "5_10": 0.3808180535966149,
+            "60_120": 1.0578279266572637
+          },
+          "pair_relation_state": {
+            "10_20": "ORDERED_NARROWING",
+            "120_168": "ORDERED_WIDENING",
+            "168_300": "ORDERED_NARROWING",
+            "20_35": "ORDERED_WIDENING",
+            "300_600": "ORDERED_WIDENING",
+            "35_50": "ORDERED_NARROWING",
+            "3_5": "INVERTED_NARROWING",
+            "50_60": "ORDERED_WIDENING",
+            "5_10": "INVERTED_NARROWING",
+            "60_120": "INVERTED_NARROWING"
+          },
+          "signed_close_increment": 0.0,
+          "slope_atr_raw": {
+            "10": -0.24541607898448517,
+            "120": 0.06558533145275035,
+            "168": 0.0030223655047350393,
+            "20": 0.2157968970380818,
+            "3": -0.11283497884344147,
+            "300": 0.031311706629055004,
+            "35": 0.13540197461212974,
+            "5": -0.1692524682651622,
+            "50": 0.1624823695345557,
+            "60": 0.08321579689703808,
+            "600": 0.01777150916784203
+          },
+          "temporal_lifecycle_state": {
+            "10": "RECOVERED_THEN_FAILED",
+            "120": "RECOVERED",
+            "168": "RECOVERED",
+            "20": "RECOVERED",
+            "3": "RECOVERED_THEN_FAILED",
+            "300": "RECOVERED",
+            "35": "RECOVERED",
+            "5": "RECOVERED_THEN_FAILED",
+            "50": "RECOVERED",
+            "60": "RECOVERED",
+            "600": "RECOVERED"
+          },
+          "velocity_pool30": {
+            "10": -2.4541607898448516,
+            "120": 7.870239774330042,
+            "168": 0.5077574047954866,
+            "20": 4.315937940761636,
+            "3": -0.3385049365303244,
+            "300": 9.393511988716503,
+            "35": 4.739069111424541,
+            "5": -0.846262341325811,
+            "50": 8.124118476727785,
+            "60": 4.992947813822285,
+            "600": 10.662905500705218
+          }
+        },
+        "unknown_taxonomy_8": [
+          "UNKNOWN_INSUFFICIENT_WARMUP",
+          "UNKNOWN_GAP_BREAK_RESET",
+          "UNKNOWN_INVALID_OHLC_OR_PLACEHOLDER",
+          "UNKNOWN_ZERO_ATR_DENOMINATOR",
+          "UNKNOWN_INCOMPLETE_TROUGH_WINDOW",
+          "UNKNOWN_CONTRACT_CONTINUITY_BOUNDARY",
+          "UNKNOWN_ME_PRECONDITION_UNMET",
+          "UNKNOWN_UNAVAILABLE_EXTERNAL_CLOCK_SOURCE"
+        ]
+      },
+      "gate_id": "E08",
+      "name": "Warmup Ladder, gap_break Reset, Zero-ATR & 8 UNKNOWN_* Reasons",
+      "passed": true
+    },
+    "E09": {
+      "detail": {
+        "active_bars_reconciled": 91024,
+        "discrete_diffs_kinematics_relation": 0,
+        "discrete_diffs_me_and_atr_safe": 0,
+        "discrete_diffs_me_pullback_quiet_l2_v1": 0,
+        "expected_active_bars": 91024,
+        "max_abs_err_atr_raw_safe": 4.547473508864641e-13,
+        "max_abs_err_gap_atr": 1.7763568394002505e-15,
+        "max_abs_err_me_metrics": 0.0,
+        "max_abs_err_opening_velocity_atr": 1.7763568394002505e-15,
+        "max_abs_err_q_pb_ratio": 0.0,
+        "max_abs_err_velocity_pool30": 1.4210854715202004e-14,
+        "max_close_ts_compat_ref": 1577804400,
+        "max_close_ts_observed": 1577804400,
+        "max_close_ts_pb_quiet_ref": 1577804400,
+        "pb_quiet_observations_reconciled": 27032,
+        "real_y_columns_detected": 0,
+        "stage_bc_firewall_sentinels": {
+          "all_passed": true,
+          "mode": "STAGE_BC_BLIND",
+          "probes": [
+            {
+              "actual_code": "DENY_FORBIDDEN_DOMAIN",
+              "expected_code": "DENY_FORBIDDEN_DOMAIN",
+              "passed": true,
+              "probe": "block_maturity_index"
+            },
+            {
+              "actual_code": "DENY_FORBIDDEN_DOMAIN",
+              "expected_code": "DENY_FORBIDDEN_DOMAIN",
+              "passed": true,
+              "probe": "block_pool30_private"
+            },
+            {
+              "actual_code": "DENY_FORBIDDEN_DOMAIN",
+              "expected_code": "DENY_FORBIDDEN_DOMAIN",
+              "passed": true,
+              "probe": "block_market_data"
+            },
+            {
+              "actual_code": "DENY_FORBIDDEN_DOMAIN",
+              "expected_code": "DENY_FORBIDDEN_DOMAIN",
+              "passed": true,
+              "probe": "block_h20_samples"
+            },
+            {
+              "actual_code": "DENY_FORBIDDEN_DOMAIN",
+              "expected_code": "DENY_FORBIDDEN_DOMAIN",
+              "passed": true,
+              "probe": "block_protected_triage_pool"
+            },
+            {
+              "actual_code": "DENY_FORBIDDEN_DOMAIN",
+              "expected_code": "DENY_FORBIDDEN_DOMAIN",
+              "passed": true,
+              "probe": "block_protected_triage_bar"
+            },
+            {
+              "actual_code": "DENY_WRITE_OUTSIDE_CARD",
+              "expected_code": "DENY_WRITE_OUTSIDE_CARD",
+              "passed": true,
+              "probe": "block_write_outside_card"
+            },
+            {
+              "actual_code": "DENY_BASE30_IN_BLIND_STAGE",
+              "expected_code": "DENY_BASE30_IN_BLIND_STAGE",
+              "passed": true,
+              "probe": "block_base30_observed_in_stage_bc"
+            },
+            {
+              "actual_code": "DENY_BASE30_IN_BLIND_STAGE",
+              "expected_code": "DENY_BASE30_IN_BLIND_STAGE",
+              "passed": true,
+              "probe": "block_base30_decision_in_stage_bc"
+            }
+          ],
+          "probes_passed": 9,
+          "probes_total": 9
+        },
+        "stage_bc_firewall_unexpected_denials": 0,
+        "strictly_lt_1577836800": true
+      },
+      "gate_id": "E09",
+      "name": "BASE30/POOL30 Compatibility Reconciliation & PRE20 Physical Isolation",
+      "passed": true
+    }
+  },
+  "gates_passed": 9,
+  "gates_total": 9,
+  "generated_at_utc": "2026-12-22T11:11:00Z",
+  "import_firewall_ast_audit": {
+    "all_passed": true,
+    "core_files_audited": 11,
+    "cr14_retired_exact_paths_8_enforced": [
+      "quant_lib/regimes/multi_ma_s_fsm/gate12_dacb_audit.py",
+      "quant_lib/regimes/multi_ma_s_fsm/gate12_evo12_audit.py",
+      "quant_lib/regimes/multi_ma_s_fsm/gate12_evo_step_a_audit.py",
+      "quant_lib/regimes/multi_ma_s_fsm/gate12_v3_audit.py",
+      "quant_lib/regimes/multi_ma_s_fsm/gate1_samples_check.py",
+      "quant_lib/regimes/multi_ma_s_fsm/gate2_bigstage_audit.py",
+      "quant_lib/regimes/pocket_drop_s_fsm/gate12_funnel_and_slotc_audit.py",
+      "quant_lib/entries/s_curve/gemini_10-20/sma10_sma20_agent_pack/run_agent_benchmark.py"
+    ],
+    "dup09_forbidden_tokens_enforced": [
+      "ema5",
+      "echo_uf",
+      "Design_2025_2026"
+    ],
+    "files": [
+      {
+        "imports": [],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/__init__.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/binding.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "decimal",
+          "hashlib",
+          "json",
+          "math",
+          "pathlib",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/canonical.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          ".contracts",
+          ".fan_structure",
+          ".ma_contribution",
+          ".ma_kinematics",
+          ".ma_relation",
+          ".market_activity",
+          ".pipeline",
+          ".price_path_minimal",
+          ".temporal_events",
+          ".unordered_control"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/__init__.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "..binding",
+          "__future__",
+          "dataclasses",
+          "decimal",
+          "math",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/contracts.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "..binding",
+          ".contracts",
+          "__future__",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/fan_structure.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "..binding",
+          ".contracts",
+          "__future__",
+          "dataclasses",
+          "math",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/ma_contribution.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "..binding",
+          ".contracts",
+          "__future__",
+          "dataclasses",
+          "math",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/ma_kinematics.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "..binding",
+          ".contracts",
+          "__future__",
+          "dataclasses",
+          "math",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/ma_relation.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "..binding",
+          ".contracts",
+          "__future__",
+          "bisect",
+          "dataclasses",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/market_activity.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "..binding",
+          ".contracts",
+          ".fan_structure",
+          ".ma_contribution",
+          ".ma_kinematics",
+          ".ma_relation",
+          ".market_activity",
+          ".price_path_minimal",
+          ".temporal_events",
+          "__future__",
+          "dataclasses",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/pipeline.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          ".contracts",
+          "__future__",
+          "dataclasses",
+          "math",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/price_path_minimal.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "..binding",
+          ".contracts",
+          "__future__",
+          "dataclasses",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/temporal_events.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "math",
+          "random",
+          "typing"
+        ],
+        "is_core_module": true,
+        "passed": true,
+        "rel_path": "src/core/unordered_control.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          ".binding",
+          ".canonical",
+          "__future__",
+          "pathlib",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/discovery_interface_builder.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          ".binding",
+          "__future__",
+          "ast",
+          "importlib.abc",
+          "pathlib",
+          "sys",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/import_firewall.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "contextlib",
+          "datetime",
+          "json",
+          "os",
+          "pathlib",
+          "sys",
+          "threading",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/input_firewall.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "json",
+          "pathlib",
+          "re",
+          "src.binding",
+          "src.canonical",
+          "sys",
+          "typing",
+          "zipfile"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/package_bundle.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          ".canonical",
+          "__future__",
+          "hashlib",
+          "json",
+          "math",
+          "pathlib",
+          "pyarrow",
+          "pyarrow.parquet",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/parquet_io.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "json",
+          "pathlib",
+          "src.binding",
+          "sys",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/render_report.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "collections",
+          "datetime",
+          "decimal",
+          "json",
+          "math",
+          "os",
+          "pathlib",
+          "pyarrow",
+          "pyarrow.parquet",
+          "src.binding",
+          "src.canonical",
+          "src.input_firewall",
+          "src.parquet_io",
+          "subprocess",
+          "sys",
+          "time",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/snapshot_builder.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "collections",
+          "datetime",
+          "json",
+          "pathlib",
+          "pyarrow.parquet",
+          "src.binding",
+          "src.canonical",
+          "src.core.contracts",
+          "src.core.market_activity",
+          "src.core.pipeline",
+          "src.import_firewall",
+          "src.input_firewall",
+          "src.stage_b_fixtures",
+          "sys",
+          "time",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/stage_b_acceptance.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          ".binding",
+          ".canonical",
+          ".core.contracts",
+          ".core.ma_contribution",
+          ".core.ma_kinematics",
+          ".core.ma_relation",
+          ".core.pipeline",
+          ".core.temporal_events",
+          ".core.unordered_control",
+          "__future__",
+          "math",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/stage_b_fixtures.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "collections",
+          "datetime",
+          "json",
+          "math",
+          "numpy",
+          "pathlib",
+          "pyarrow.parquet",
+          "src.binding",
+          "src.canonical",
+          "src.core.contracts",
+          "src.core.ma_contribution",
+          "src.core.market_activity",
+          "src.core.pipeline",
+          "src.core.temporal_events",
+          "src.core.unordered_control",
+          "src.discovery_interface_builder",
+          "src.import_firewall",
+          "src.input_firewall",
+          "src.parquet_io",
+          "sys",
+          "time",
+          "typing"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "src/stage_c_blind_census.py",
+        "violation_count": 0,
+        "violations": []
+      },
+      {
+        "imports": [
+          "__future__",
+          "pathlib",
+          "src.binding",
+          "src.core.contracts",
+          "src.core.ma_contribution",
+          "src.core.ma_kinematics",
+          "src.core.ma_relation",
+          "src.core.temporal_events",
+          "src.import_firewall",
+          "src.stage_b_fixtures",
+          "sys",
+          "unittest"
+        ],
+        "is_core_module": false,
+        "passed": true,
+        "rel_path": "tests/test_core_modules.py",
+        "violation_count": 0,
+        "violations": []
+      }
+    ],
+    "files_audited": 25,
+    "total_violations": 0
+  },
+  "import_firewall_runtime_probes": {
+    "all_passed": true,
+    "probes": [
+      {
+        "actual": "BLOCKED_FORBIDDEN_IMPORT_PREFIX",
+        "expected": "BLOCKED_FORBIDDEN_IMPORT_PREFIX",
+        "module": "quant_lib.entries.s_curve.scurve_evolved_v2",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_FORBIDDEN_IMPORT_PREFIX",
+        "expected": "BLOCKED_FORBIDDEN_IMPORT_PREFIX",
+        "module": "quant_lib.exits",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_FORBIDDEN_IMPORT_PREFIX",
+        "expected": "BLOCKED_FORBIDDEN_IMPORT_PREFIX",
+        "module": "quant_lib.strategies",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_FORBIDDEN_IMPORT_PREFIX",
+        "expected": "BLOCKED_FORBIDDEN_IMPORT_PREFIX",
+        "module": "quant_lib.regimes.multi_ma_s_fsm.gate12_dacb_audit",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_CR14_RETIRED_CLI",
+        "expected": "BLOCKED_CR14_RETIRED_CLI",
+        "module": "gate12_dacb_audit",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_CR14_RETIRED_CLI",
+        "expected": "BLOCKED_CR14_RETIRED_CLI",
+        "module": "gate12_evo12_audit",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_CR14_RETIRED_CLI",
+        "expected": "BLOCKED_CR14_RETIRED_CLI",
+        "module": "gate12_evo_step_a_audit",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_CR14_RETIRED_CLI",
+        "expected": "BLOCKED_CR14_RETIRED_CLI",
+        "module": "gate12_v3_audit",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_CR14_RETIRED_CLI",
+        "expected": "BLOCKED_CR14_RETIRED_CLI",
+        "module": "gate1_samples_check",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_CR14_RETIRED_CLI",
+        "expected": "BLOCKED_CR14_RETIRED_CLI",
+        "module": "gate2_bigstage_audit",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_CR14_RETIRED_CLI",
+        "expected": "BLOCKED_CR14_RETIRED_CLI",
+        "module": "gate12_funnel_and_slotc_audit",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_CR14_RETIRED_CLI",
+        "expected": "BLOCKED_CR14_RETIRED_CLI",
+        "module": "run_agent_benchmark",
+        "passed": true
+      },
+      {
+        "actual": "BLOCKED_FORBIDDEN_DOMAIN_IMPORT",
+        "expected": "BLOCKED_FORBIDDEN_DOMAIN_IMPORT",
+        "module": "Design_2025_2026_helper",
+        "passed": true
+      }
+    ],
+    "probes_passed": 13,
+    "probes_total": 13
+  },
+  "schema_version": "D13_FSM_CORE_E01_E09_ACCEPTANCE_V1",
+  "stage": "STAGE_B_CORE_ENGINEERING",
+  "verdict": "CORE_ENGINEERING_PASS",
+  "version": "V1.0",
+  "wall_seconds": 19.4749,
+  "work_order": "D13-FSM-CORE-S-BLIND-01"
+}

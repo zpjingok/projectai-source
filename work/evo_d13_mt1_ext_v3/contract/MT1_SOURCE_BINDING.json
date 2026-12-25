@@ -1,0 +1,837 @@
+{
+  "base_spec_version": "V2.1",
+  "core_v1_30m_reference": {
+    "bar_index_rel": "work/evo_d13_fsm_core_s_blind_v1/private_local/core_tables/bar_index.parquet",
+    "decision_bars_rows": 91024,
+    "max_close_ts": 1577804400,
+    "observed_bars_rel": "work/evo_d13_fsm_core_s_blind_v1/private_local/pre20_snapshot/observed_bars.parquet",
+    "observed_bars_rows": 173439,
+    "strictly_pre20": true
+  },
+  "domestic_futures_d10": {
+    "CZCE.OI": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/CZCE_OI.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_OI",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 24056,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_OI/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451952000,
+          "pre20_bars": 974,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_OI/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1451937600,
+          "pre20_bars": 2896,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_OI/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 12515,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_OI/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 72168,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_OI/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 7699,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_OI/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 29,
+      "pre20_dominant_contracts_on_disk": [
+        "CZCE.OI101",
+        "CZCE.OI105",
+        "CZCE.OI109",
+        "CZCE.OI201",
+        "CZCE.OI205",
+        "CZCE.OI209",
+        "CZCE.OI301",
+        "CZCE.OI305",
+        "CZCE.OI309",
+        "CZCE.OI401",
+        "CZCE.OI405",
+        "CZCE.OI409",
+        "CZCE.OI501",
+        "CZCE.OI505",
+        "CZCE.OI509",
+        "CZCE.OI601",
+        "CZCE.OI701",
+        "CZCE.OI705",
+        "CZCE.OI709",
+        "CZCE.OI801",
+        "CZCE.OI805",
+        "CZCE.OI809",
+        "CZCE.OI901",
+        "CZCE.OI905",
+        "CZCE.OI909",
+        "CZCE.OI001",
+        "CZCE.OI005"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 27,
+      "single_contract_tf_files_on_disk": {
+        "15m": 27,
+        "1d": 27,
+        "240m": 26,
+        "30m": 26,
+        "5m": 27,
+        "60m": 26
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "CZCE_OI",
+      "tick_int": 10000,
+      "tick_size": 1.0
+    },
+    "CZCE.SA": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/CZCE_SA.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_SA",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1575622800,
+          "pre20_bars": 406,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_SA/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1575590400,
+          "pre20_bars": 18,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_SA/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1575619200,
+          "pre20_bars": 53,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_SA/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1575622800,
+          "pre20_bars": 212,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_SA/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1575622800,
+          "pre20_bars": 1218,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_SA/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1575622800,
+          "pre20_bars": 126,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/CZCE_SA/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 1,
+      "pre20_dominant_contracts_on_disk": [
+        "CZCE.SA005"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 1,
+      "single_contract_tf_files_on_disk": {
+        "15m": 1,
+        "1d": 1,
+        "240m": 1,
+        "30m": 1,
+        "5m": 1,
+        "60m": 1
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "CZCE_SA",
+      "tick_int": 10000,
+      "tick_size": 1.0
+    },
+    "DCE.jm": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/DCE_jm.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/DCE_jm",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 23722,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_jm/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451952000,
+          "pre20_bars": 974,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_jm/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1451937600,
+          "pre20_bars": 2896,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_jm/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 12348,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_jm/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 71166,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_jm/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 7532,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_jm/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 21,
+      "pre20_dominant_contracts_on_disk": [
+        "DCE.jm1605",
+        "DCE.jm1609",
+        "DCE.jm1701",
+        "DCE.jm1705",
+        "DCE.jm1709",
+        "DCE.jm1801",
+        "DCE.jm1805",
+        "DCE.jm1809",
+        "DCE.jm1901",
+        "DCE.jm1905",
+        "DCE.jm1909",
+        "DCE.jm2001",
+        "DCE.jm2005"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 13,
+      "single_contract_tf_files_on_disk": {
+        "15m": 13,
+        "1d": 13,
+        "240m": 13,
+        "30m": 13,
+        "5m": 13,
+        "60m": 13
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "DCE_jm",
+      "tick_int": 5000,
+      "tick_size": 0.5
+    },
+    "DCE.lh": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/DCE_lh.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/DCE_lh",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": null,
+          "min_open_ts": null,
+          "pre20_bars": 0,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_lh/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": null,
+          "min_open_ts": null,
+          "pre20_bars": 0,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_lh/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": null,
+          "min_open_ts": null,
+          "pre20_bars": 0,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_lh/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": null,
+          "min_open_ts": null,
+          "pre20_bars": 0,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_lh/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": null,
+          "min_open_ts": null,
+          "pre20_bars": 0,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_lh/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": null,
+          "min_open_ts": null,
+          "pre20_bars": 0,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_lh/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 0,
+      "pre20_dominant_contracts_on_disk": [],
+      "pre20_dominant_contracts_on_disk_count": 0,
+      "single_contract_tf_files_on_disk": {
+        "15m": 0,
+        "1d": 0,
+        "240m": 0,
+        "30m": 0,
+        "5m": 0,
+        "60m": 0
+      },
+      "status": "NOT_LISTED_PRE20",
+      "symbol_dir": "DCE_lh",
+      "tick_int": 50000,
+      "tick_size": 5.0
+    },
+    "DCE.p": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/DCE_p.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/DCE_p",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 23722,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_p/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451952000,
+          "pre20_bars": 974,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_p/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1451937600,
+          "pre20_bars": 2896,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_p/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 12348,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_p/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 71166,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_p/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 7532,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/DCE_p/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 29,
+      "pre20_dominant_contracts_on_disk": [
+        "DCE.p1605",
+        "DCE.p1609",
+        "DCE.p1701",
+        "DCE.p1705",
+        "DCE.p1709",
+        "DCE.p1801",
+        "DCE.p1805",
+        "DCE.p1809",
+        "DCE.p1901",
+        "DCE.p1905",
+        "DCE.p1909",
+        "DCE.p2001",
+        "DCE.p2005"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 13,
+      "single_contract_tf_files_on_disk": {
+        "15m": 13,
+        "1d": 13,
+        "240m": 13,
+        "30m": 13,
+        "5m": 13,
+        "60m": 13
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "DCE_p",
+      "tick_int": 20000,
+      "tick_size": 2.0
+    },
+    "INE.sc": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/INE_sc.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/INE_sc",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1522098000,
+          "pre20_bars": 15714,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/INE_sc/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1522108800,
+          "pre20_bars": 432,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/INE_sc/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1522094400,
+          "pre20_bars": 1704,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/INE_sc/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1522098000,
+          "pre20_bars": 8073,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/INE_sc/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1522098000,
+          "pre20_bars": 47142,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/INE_sc/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1522098000,
+          "pre20_bars": 4679,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/INE_sc/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 15,
+      "pre20_dominant_contracts_on_disk": [
+        "INE.sc1809",
+        "INE.sc1812",
+        "INE.sc1901",
+        "INE.sc1903",
+        "INE.sc1904",
+        "INE.sc1905",
+        "INE.sc1906",
+        "INE.sc1907",
+        "INE.sc1908",
+        "INE.sc1909",
+        "INE.sc1910",
+        "INE.sc1911",
+        "INE.sc1912",
+        "INE.sc2001",
+        "INE.sc2002"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 15,
+      "single_contract_tf_files_on_disk": {
+        "15m": 15,
+        "1d": 15,
+        "240m": 15,
+        "30m": 15,
+        "5m": 15,
+        "60m": 15
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "INE_sc",
+      "tick_int": 1000,
+      "tick_size": 0.1
+    },
+    "SHFE.ni": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/SHFE_ni.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ni",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 29772,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ni/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451952000,
+          "pre20_bars": 974,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ni/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1451937600,
+          "pre20_bars": 3844,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ni/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 15373,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ni/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 89316,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ni/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 8661,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ni/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 23,
+      "pre20_dominant_contracts_on_disk": [
+        "SHFE.ni1605",
+        "SHFE.ni1609",
+        "SHFE.ni1701",
+        "SHFE.ni1705",
+        "SHFE.ni1709",
+        "SHFE.ni1801",
+        "SHFE.ni1805",
+        "SHFE.ni1807",
+        "SHFE.ni1809",
+        "SHFE.ni1811",
+        "SHFE.ni1901",
+        "SHFE.ni1905",
+        "SHFE.ni1906",
+        "SHFE.ni1907",
+        "SHFE.ni1908",
+        "SHFE.ni1910",
+        "SHFE.ni1911",
+        "SHFE.ni1912",
+        "SHFE.ni2002",
+        "SHFE.ni2003"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 20,
+      "single_contract_tf_files_on_disk": {
+        "15m": 20,
+        "1d": 20,
+        "240m": 20,
+        "30m": 20,
+        "5m": 20,
+        "60m": 20
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "SHFE_ni",
+      "tick_int": 100000,
+      "tick_size": 10.0
+    },
+    "SHFE.ru": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/SHFE_ru.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_ru",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 22188,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ru/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451952000,
+          "pre20_bars": 974,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ru/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1451937600,
+          "pre20_bars": 2896,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ru/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 11581,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ru/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 66564,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ru/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 6765,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_ru/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 32,
+      "pre20_dominant_contracts_on_disk": [
+        "SHFE.ru1605",
+        "SHFE.ru1609",
+        "SHFE.ru1701",
+        "SHFE.ru1705",
+        "SHFE.ru1709",
+        "SHFE.ru1801",
+        "SHFE.ru1805",
+        "SHFE.ru1809",
+        "SHFE.ru1901",
+        "SHFE.ru1905",
+        "SHFE.ru1909",
+        "SHFE.ru2001",
+        "SHFE.ru2005"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 13,
+      "single_contract_tf_files_on_disk": {
+        "15m": 13,
+        "1d": 13,
+        "240m": 13,
+        "30m": 13,
+        "5m": 13,
+        "60m": 13
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "SHFE_ru",
+      "tick_int": 50000,
+      "tick_size": 5.0
+    },
+    "SHFE.sn": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/SHFE_sn.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_sn",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 29772,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sn/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451952000,
+          "pre20_bars": 974,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sn/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1451937600,
+          "pre20_bars": 3844,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sn/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 15373,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sn/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 89316,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sn/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1451941200,
+          "pre20_bars": 8661,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sn/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 17,
+      "pre20_dominant_contracts_on_disk": [
+        "SHFE.sn1605",
+        "SHFE.sn1609",
+        "SHFE.sn1701",
+        "SHFE.sn1705",
+        "SHFE.sn1709",
+        "SHFE.sn1801",
+        "SHFE.sn1805",
+        "SHFE.sn1809",
+        "SHFE.sn1901",
+        "SHFE.sn1905",
+        "SHFE.sn1909",
+        "SHFE.sn2001",
+        "SHFE.sn2005",
+        "SHFE.sn2006"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 14,
+      "single_contract_tf_files_on_disk": {
+        "15m": 14,
+        "1d": 14,
+        "240m": 14,
+        "30m": 14,
+        "5m": 14,
+        "60m": 14
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "SHFE_sn",
+      "tick_int": 100000,
+      "tick_size": 10.0
+    },
+    "SHFE.sp": {
+      "cont_quotes_rel": "market-data/tq-pro-archive/manifests/cont_quotes/SHFE_sp.json",
+      "contracts_root_rel": "market-data/tq-pro-archive/raw_tq/futures_contracts/SHFE_sp",
+      "main_cont_pre20_summary": {
+        "15m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1543309200,
+          "pre20_bars": 6094,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sp/15m.parquet"
+        },
+        "1d": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1543276800,
+          "pre20_bars": 268,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sp/1d.parquet"
+        },
+        "240m": {
+          "max_close_ts": 1577808000,
+          "min_open_ts": 1543305600,
+          "pre20_bars": 796,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sp/240m.parquet"
+        },
+        "30m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1543309200,
+          "pre20_bars": 3181,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sp/30m.parquet"
+        },
+        "5m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1543309200,
+          "pre20_bars": 18282,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sp/5m.parquet"
+        },
+        "60m": {
+          "max_close_ts": 1577804400,
+          "min_open_ts": 1543309200,
+          "pre20_bars": 1859,
+          "rel_path": "market-data/tq-pro-archive/raw_tq/futures_main_cont/SHFE_sp/60m.parquet"
+        }
+      },
+      "market_profile": "CN_FUTURES",
+      "pre20_dominant_contracts_count": 4,
+      "pre20_dominant_contracts_on_disk": [
+        "SHFE.sp1906",
+        "SHFE.sp1909",
+        "SHFE.sp2001",
+        "SHFE.sp2005"
+      ],
+      "pre20_dominant_contracts_on_disk_count": 4,
+      "single_contract_tf_files_on_disk": {
+        "15m": 4,
+        "1d": 4,
+        "240m": 4,
+        "30m": 4,
+        "5m": 4,
+        "60m": 4
+      },
+      "status": "ACTIVE_PRE20",
+      "symbol_dir": "SHFE_sp",
+      "tick_int": 20000,
+      "tick_size": 2.0
+    }
+  },
+  "domestic_futures_pre20_dominant_contracts_on_disk_total": 120,
+  "external_sample_stream_interface": {
+    "OILUSD": {
+      "market_profile": "FX_CFD_DAILY_SETTLE",
+      "mt4_look_consumed": 0,
+      "note": "Read-only pre-2020 schema/count discovery only; intraday M5/M15/M30/H1 have 0 pre-2020 bars on disk and are NOT fabricated.",
+      "pre20_timeframes_on_disk": {
+        "2d": {
+          "bar_sec": 172800,
+          "max_close_ts": 1577577600,
+          "min_open_ts": 1402358400,
+          "pre20_bars": 716
+        },
+        "D1": {
+          "bar_sec": 86400,
+          "max_close_ts": 1577750400,
+          "min_open_ts": 1402358400,
+          "pre20_bars": 1432
+        },
+        "H4": {
+          "bar_sec": 14400,
+          "max_close_ts": 1577822400,
+          "min_open_ts": 1564560000,
+          "pre20_bars": 644
+        },
+        "W1": {
+          "bar_sec": 604800,
+          "max_close_ts": 1577577600,
+          "min_open_ts": 1402185600,
+          "pre20_bars": 288
+        }
+      },
+      "source_rel": "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
+      "symbol": "OILUSD",
+      "tick_int": 100,
+      "tick_size": 0.01,
+      "unavailable_pre20_timeframes_on_disk": [
+        "M5",
+        "M15",
+        "M30",
+        "H1"
+      ]
+    }
+  },
+  "generated_utc": "2026-12-23T18:48:30Z",
+  "governance_locks": {
+    "all_strictly_pre20": true,
+    "authorized_cn_symbols_d10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "forbidden_symbols_gold_silver": [
+      "SHFE.ag",
+      "SHFE.au"
+    ],
+    "forbidden_symbols_t5": [
+      "CFFEX.IM",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ],
+    "gpu_hours": 0,
+    "mt4_look_consumed": 0,
+    "new_real_y": 0,
+    "new_scientific_tickets": 0,
+    "strict_max_close_ts_observed": 1577822400
+  },
+  "locked_constants": {
+    "ETA_MAX_DEFAULT": 0.5,
+    "MAX_SCHEDULED_CLOSURE_SEC": 1382400,
+    "MA_PERIODS_11": [
+      3,
+      5,
+      10,
+      20,
+      35,
+      50,
+      60,
+      120,
+      168,
+      300,
+      600
+    ],
+    "PRE20_CUTOFF_TS": 1577836800,
+    "PRICE_SCALE": 10000,
+    "SHANGHAI_UTC_OFFSET_SEC": 28800
+  },
+  "schema_version": "D13_MT1_EXT_V3_SOURCE_BINDING_V2_2",
+  "upstream_readonly_file_count": 13,
+  "upstream_readonly_sha256": {
+    "runs/evolution_ledger.jsonl": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+    "work/evo_d13_fsm_core_s_blind_v1/DELIVERY.json": "ee0c448d32f9b1fcbd08f5ea6af04f9f1e1ab2c363b3d67a63b1f18c41820d55",
+    "work/evo_d13_fsm_core_s_blind_v1/contract/DISCOVERY_INTERFACE.json": "c821a554dfbaa17b0790a871aefa14458a2ff3bf4b371f4a36229f3904c8ce04",
+    "work/evo_d13_fsm_core_s_blind_v1/contract/UPSTREAM_CONTRACT_BINDING.json": "53cb8e10ac05a4a498749dae8037118506cd88c7522b32d973c56a017851c078",
+    "work/evo_d13_fsm_core_s_blind_v1/private_local/core_tables/bar_index.parquet": "57656feb2d86f18c13b8d4c55a40125bf92d8c8a82291377c233513b1765701d",
+    "work/evo_d13_fsm_core_s_blind_v1/private_local/pre20_snapshot/observed_bars.parquet": "e713ffacac54140674a9e6b4cd4e6084895daeab19878fb06564840149736d13",
+    "work/evo_d13_fsm_ext_blind_v1/DELIVERY.json": "b7036caf1f36e568925419a22eb9880537a9afcb95d60e71ba0b4e05e4e660cb",
+    "work/evo_d13_fsm_ext_blind_v1/contract/DISCOVERY_INTERFACE_V2.json": "d182561d6287e93882f3c8d05ae0631de0423a28ddadadfbd8eed9d2e2ebe3c8",
+    "work/evo_d13_fsm_ext_blind_v1/contract/EXT_TABLE_SCHEMAS.json": "ae16477d578393f8b2a97283c89bba22de1d92e7a8453a716b4b951998527144",
+    "work/evo_d13_fsm_ext_v2/DELIVERY.json": "45f23583833f7941e2fff039dec2730c684215bbd470e482f4175167b64d2209",
+    "work/evo_d13_fsm_ext_v2/contract/DISCOVERY_INTERFACE_EXT_V2.json": "eb9b80cd945c42e5587b5f1974291fafa345013d36d85811bfd3bbac8857d5a2",
+    "work/evo_d13_fsm_ext_v2/contract/EXT_V2_ARTIFACTS_SCHEMA.json": "5f49201d8bce1497609b88ec3fcec2b75b4148136d7bdf5b1d00c7384eb005d9",
+    "work/evo_d13_fsm_ext_v2/contract/UPSTREAM_BINDING_EXT_V2.json": "e06f469e9385a3328eace2107726ec500755b0b73d50721fa13dbad1b35ab48e"
+  },
+  "version": "V2.2",
+  "work_order_id": "D13-MT1-EXT-V3-01"
+}

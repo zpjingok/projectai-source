@@ -1,0 +1,144 @@
+{
+  "schema_version": "redteam_prior_seal_v1",
+  "order_id": "LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0",
+  "reviewer": "redteam-02b",
+  "sealed_at_utc": "2026-12-18T02:30:35Z",
+  "isolation_attestation": {
+    "fresh_blank_context": true,
+    "board_msg_12_read_before_seal": false,
+    "builder_summary_read_before_seal": false,
+    "builder_artifacts_listed_or_read_before_seal": false,
+    "builder_transcript_read": false,
+    "zip_inspected_before_seal": false
+  },
+  "contract_baselines": {
+    "evolution_addendum_d1_2": {
+      "ref": "ac93aefb6fe14dd1941b3144b2221b010fc1f209:handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md",
+      "git_blob_sha1": "8a6ba63a82491515e5fa4d39d2d456d0da046aab",
+      "sections": ["§3", "§4 (EV03)", "§7.1-7.2", "§8.2-8.4"]
+    },
+    "blueprint_rc2_1": {
+      "path": "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md",
+      "sha256": "8496663e3e46f5491ae38f09ca81cda5b52b89029e774b7fcc2329f25a24a5fd",
+      "lines": ["L331", "L591-637"]
+    },
+    "checkpoint_gate": {
+      "path": "work/LC5_EVO_CHECKPOINT_GATE.md",
+      "sha256": "1f41ff0e9f280aff6ec9e1d5d7918110594934a7d115b4196d4ae58b9f88c59a"
+    },
+    "cost_table": {
+      "path": "e08_backtest/runs/2026-11-11_77_cost_table_claude/cost_table.json",
+      "sha256": "5007268568fb6648898d83aa9009142a9c3d8f8fd99810141f93e474ced14af9"
+    },
+    "prior_advisories": {
+      "source_02a_review_sha256": "c71d58a18052524f001192238e0eecf6b0e7b9123abf88192e6116c349c0289",
+      "advisory_ids": [
+        "ADV-CP1-GEM-01",
+        "ADV-02A-RT-01",
+        "ADV-02A-RT-02",
+        "ADV-02A-RT-03",
+        "ADV-02A-RT-04",
+        "ADV-02A-RT-05",
+        "ADV-EV30-01"
+      ]
+    }
+  },
+  "fill_bridge_hard_contracts": [
+    {
+      "id": "HC-01",
+      "name": "Review Zip Security & Manifest Integrity",
+      "requirement": "EV03_02B_REVIEW.zip must have 0 symlinks, 0 path traversal entries, 0 host personal path strings (/Users/ or /home/), 0 forbidden data extensions (.parquet/.npz/.npy/.pkl/.csv), size < 5 MB, and 100% SHA-256 match with ARTIFACT_MANIFEST.json and workspace files."
+    },
+    {
+      "id": "HC-02",
+      "name": "Dual Isolated Offline Deterministic Replay",
+      "requirement": "Unzipping into clean empty directories /tmp/ev03_02b_rt_replay/r1 and r2 and running all packaged commands (unittest, verify_02b.py, tamper-test, render_report.py) with pure /usr/bin/python3 -B and PYTHONHASHSEED=0 must succeed and produce 100% byte-identical outputs matching packaged evidence/."
+    },
+    {
+      "id": "HC-03",
+      "name": "Static & Dynamic Import Isolation + Runtime Hook Hardening (ADV-02A-RT-01/05)",
+      "requirement": "Independent static + dynamic AST scan (including __import__ and importlib.import_module) across all src/ev03/ and src/ files must find 0 imports of e08_backtest, quant_lib, data_adapter, live_monitor, socket, urllib, http, requests. evidence/file_access_trace.jsonl must prove repo_other_allowed == 0 and 0 out-of-bounds opens in parent + child processes."
+    },
+    {
+      "id": "HC-04",
+      "name": "From-Scratch Dual-Layer Cash Conservation & Friction Monotonicity",
+      "requirement": "Independent line-by-line recomputation from evidence/account_ledger_sanitized.jsonl (without calling Builder aggregation helpers) must verify gross_pnl_yuan, fee_yuan (against cost_table.json and settlement-day intraday/overnight classification), 0t/1t/2t slippage yuan, per-trade strict monotonicity 0 < cost_0t < cost_1t < cost_2t, and terminal cash conservation residual <= 1e-6 yuan across all three tiers."
+    },
+    {
+      "id": "HC-05",
+      "name": "From-Scratch Top-3 Worst Penetration Hand-Calculation",
+      "requirement": "Independent recomputation from OHLC, 5m slice, multiplier, tick, lots, and fee rates in evidence/cash_ledger_reconcile.json (top_3_worst_penetration_fills) must match penetration points, penetration R, and net yuan PnL."
+    },
+    {
+      "id": "HC-06",
+      "name": "Local Parquet Audit & Signal-Layer Parity",
+      "requirement": "Full scan of .gitignored work/evo_ev03_02b_fill_bridge_v1/d_only_local/fills_diff.parquet must verify SHA-256 matches FILL_BRIDGE_G0.json, all timestamps < 1704067200, only D10 symbols present, and exact signal-layer key count parity with summary tables."
+    },
+    {
+      "id": "HC-07",
+      "name": "Reason Coverage, Legacy Bug Honesty & Action Certification Governance",
+      "requirement": "evidence/reason_coverage.json must achieve 100% coverage of mandatory reasons and list legacy engine defects separately without replicating defects to fake parity. evidence/FILL_BRIDGE_G0.json must include complete fingerprints (02a core_v2, E01, cost_table.json, contracts, tests), separate certified_actions from blocked_uncertified_actions honestly, and preserve INC-E01-S2-01 (DCE.p) and BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED."
+    },
+    {
+      "id": "HC-08",
+      "name": "Protected Assets Immutability",
+      "requirement": "e08_backtest/core_v1/FROZEN.sha256 (11/11 OK), work/evo_ev02_02a_core_v2_v1/, and runs/evolution_ledger.jsonl (319 lines) must remain byte-for-byte untouched."
+    }
+  ],
+  "adversarial_counterexamples": [
+    {
+      "id": "RT02B-CE-01",
+      "category": "settlement_day_intraday_overnight_and_mixed_fifo",
+      "description": "Chinese futures settlement-day boundary and mixed intraday/overnight FIFO partial close: (a) Friday night session open (e.g. Fri 21:30 CST) -> Monday afternoon close (Mon 14:00 CST) belongs to the SAME Monday settlement day and MUST be classified intraday (平今); (b) Friday day session open (Fri 14:00 CST) -> Monday morning close (Mon 09:30 CST) crosses settlement days and MUST be classified overnight (平昨); (c) Friday night open (Fri 21:30 CST) -> Saturday post-midnight night session close (Sat 01:30 CST, INE.sc/SHFE.ni/SHFE.sn) is same Monday settlement day -> intraday; (d) Mixed lot FIFO partial close: 2 overnight lots + 2 intraday lots, partial close 3 lots -> FIFO closes 2 overnight + 1 intraday (leaving 1 intraday lot), fee equals exact sum of leg fees rather than uniform intraday or overnight fee.",
+      "expected_behavior": "Exact settlement-day mapping handles Fri night -> Mon day as intraday, Fri day -> Mon morning as overnight, Fri night -> Sat 01:30 as intraday, and FIFO partial close splits close fees accurately across lot cohorts without misusing adjacent-bar _is_new_settlement_day heuristics."
+    },
+    {
+      "id": "RT02B-CE-02",
+      "category": "per_leg_0t_1t_2t_cost_monotonicity_and_bidirectional_intraday_fees",
+      "description": "Per-leg 0t/1t/2t cost accounting with no fake-zero, no double-charging, and no naive half-splitting of preset round-trip tiers. Test across symbols with opposite intraday-vs-overnight fee directions from cost_table.json: INE.sc (fee_intraday=20 < fee_overnight=40, tick_yuan=100), SHFE.ru (fee_intraday=3 < fee_overnight=6, tick_yuan=50), SHFE.sp (0.938 < 1.877, tick_yuan=20), vs DCE.lh (fee_intraday=49.536 > fee_overnight=33.024, tick_yuan=80).",
+      "expected_behavior": "For every trade: cost_0t == true_fee_yuan > 0 (never 0.0 and never falling back to 1t preset), cost_1t == fee_yuan + 1t_slippage_yuan, cost_2t == fee_yuan + 2t_slippage_yuan, strict monotonicity 0 < cost_0t < cost_1t < cost_2t, exact increment cost_2t - cost_1t == cost_1t - cost_0t > 0, no double-charging of fees or naive 50/50 split of asymmetric intraday/overnight round-trip presets."
+    },
+    {
+      "id": "RT02B-CE-03",
+      "category": "dual_leg_overnight_3a_gap_penetration_after_breakeven_T12",
+      "description": "T12 / X05 overnight -3A gap penetration after Leg-1 breakeven protection: Leg 1 (long at P0, A=20, initial SL at P0-1A) moves stop to breakeven (covering round-trip cost); concurrent/second leg also held overnight; next bar gaps open at P0-3A (below both stops). Also test symmetric short mirror (+3A upward gap).",
+      "expected_behavior": "Breakeven stop does NOT shield against overnight gap. Both legs fill at actual tradeable gap open (with adverse slippage), booking full real gap penetration loss (penetration_pts > 0, no clamping to 0 or -1R), cash decreases by full actual loss + cost, and long/short reflection is symmetric."
+    },
+    {
+      "id": "RT02B-CE-04",
+      "category": "mother_bar_dual_touch_5m_disambiguation_vs_ambiguity_bounds",
+      "description": "Mother-bar simultaneous SL+TP touch: (a) two 5m sub-bar paths sharing identical 60m OHLC where path-A hits SL first and path-B hits TP first; (b) single 5m sub-bar still touching both SL and TP (or missing 5m slice).",
+      "expected_behavior": "Resolvable 5m paths produce opposite deterministic exits matching exact 5m chronological order and fill timestamp. Unresolvable 5m dual-touch outputs conservative worst-case (SL first) as main outcome AND explicitly provides optimistic upper bound (TP first) + ambiguity flag; never silently defaults to optimistic."
+    },
+    {
+      "id": "RT02B-CE-05",
+      "category": "next_bar_protection_limit_lock_forced_roll_single_lot",
+      "description": "Four operational execution constraints: (a) intraday protection/stop update issued on bar t takes effect ONLY from bar t+1 (cannot retroactively rescue bar t's own low/high); (b) limit-up/limit-down locked bar rejects new entry and delays triggered exit/stop until next tradeable bar open with risk carried and true delayed loss booked; (c) dominant contract switch triggers forced_roll closing old contract on old contract's legal price without cross-contract price stitching to new contract's level; (d) 1-lot partial-close / split-sleeve request triggers SINGLE_LOT_LIMITED without fractional lots, negative lots, or phantom split fees.",
+      "expected_behavior": "All four execution guards enforce exact causality, liquidity, contract continuity, and integer-lot constraints with explicit auditable reason codes."
+    },
+    {
+      "id": "RT02B-CE-06",
+      "category": "raw_reader_dual_lock_and_audit_hook_hardening",
+      "description": "ADV-CP1-GEM-01 + ADV-02A-RT-01 + ADV-02A-RT-02 + ADV-02A-RT-05: inject cutoff=None, cutoff>=1704067200 (1704067200 and 2024/2025 rows), non-D10 (SHFE.rb), T5 (CFFEX.IM/GFEX.lc/SHFE.ao/SHFE.br/CZCE.SH), and bare un-underscored outcome columns (label, target, outcome, d8, fp_strict_r2_1t) in a synthetic Parquet schema even when caller requests clean OHLC only; verify runtime audit hook blocks unwhitelisted repo paths (repo_other_allowed==0) and AST scanner catches dynamic __import__/importlib.import_module.",
+      "expected_behavior": "100% rejection across all forbidden cutoff/symbol/column/schema/dynamic-import/file-access injections."
+    },
+    {
+      "id": "RT02B-CE-07",
+      "category": "adv_ev30_01_independent_symbol_release_and_cash_conservation_formula",
+      "description": "ADV-EV30-01 per-symbol independent held_symbols release + cash conservation & penetration formula verification: concurrently hold Symbol A (CZCE.OI) and Symbol B (DCE.p); close Symbol A while Symbol B stays open; verify Symbol A immediately releases for valid re-entry while Symbol B stays blocked; independently verify cash_end == cash_start + sum(gross_pnl_yuan) - sum(fee_yuan) - sum(slippage_yuan) within 1e-6 yuan and verify penetration points / R / net yuan formulas.",
+      "expected_behavior": "Per-symbol release works independently of other open symbols' risk exposure; cash conservation holds to <= 1e-6 yuan across 0t/1t/2t; penetration formulas reconcile exactly."
+    },
+    {
+      "id": "RT02B-CE-08",
+      "category": "additive_price_reflection_long_short_mirror_symmetry",
+      "description": "Apply exact additive reflection P' = M - P (swapping H/L, reflecting 5m sub-bars, flipping side -> -side) across normal fill, gap penetration, and same-bar dual-touch scenarios.",
+      "expected_behavior": "Gross PnL, slippage, penetration points, exit reason, and fill timestamp are strictly invariant (diff <= 1e-9) between long and reflected short under fixed yuan-per-lot fees (with explicit disclosure if notional-proportional fee varies with reflected price level)."
+    },
+    {
+      "id": "RT02B-CE-09",
+      "category": "action_certification_scope_honesty_and_fingerprint_completeness",
+      "description": "Verify FILL_BRIDGE_G0.json cleanly separates certified_actions from blocked_uncertified_actions (e.g. ADD_PROTECTED, SPLIT_SLEEVE, REOPEN_SAME_WAVE or unapproved EV30+ actions cannot masquerade as certified), locks all dependency fingerprints, and preserves INC-E01-S2-01 and BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED.",
+      "expected_behavior": "Uncertified actions are explicitly blocked; all dependency SHA-256 fingerprints are present and match disk/upstream artifacts."
+    }
+  ]
+}

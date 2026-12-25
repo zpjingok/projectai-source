@@ -1,0 +1,50 @@
+{
+  "indexed_utc": "2026-12-20T12:35:38.893766+00:00",
+  "record": {
+    "commit": "af9fe598dd0a12981cbe676f371bca7131bb6cab",
+    "components": [
+      "cal_v2_tool@af9fe598",
+      "core_v1_frozen@d38c22d0c89a"
+    ],
+    "dependencies": {
+      "CAL-REV1.v2": "在 R1 (6a360726) 基础上修复云端 5 项阻断缺陷",
+      "P55": "继承 CP-5 封板基线 8d65cf6a"
+    },
+    "evidence": {
+      "work/evo_cal_rev1_v3/ARTIFACT_MANIFEST.json": "0d0c94f536b15612c0e1776c2a1520abe79ed66aed5dd732a859136f826e935c",
+      "work/evo_cal_rev1_v3/DELIVERY.json": "7045f5083746712a78f429fd43c31c2163fa270d2249a27b1cbf7d90d50c9860",
+      "work/evo_cal_rev1_v3/INDEPENDENT_REVIEW_LOCAL.md": "e6ada103cf627a455f3290738b0dbfddf2e56e6fab5bd76801f70395bf9fec29",
+      "work/evo_cal_rev1_v3/REDTEAM_PRIOR_SEAL.json": "5b122456e7af26a090393bb9a11ce38f5d135b3d1d02a3b0d839464d0e7e6216",
+      "work/evo_cal_rev1_v3/REPORT.md": "7aa1b71ab426eae7e471ad749424b7ad394f3745e2ab35b16b740896f862f939",
+      "work/evo_cal_rev1_v3/SCOPE.json": "a2d770a023db295ed19fbab9e477f1911f3de104e24338d8c6f644ec87526a25",
+      "work/evo_cal_rev1_v3/commands.txt": "b975324943ffa1b55fa8773e7aaef58963463df6bc9510b8ead987a8320dfcd7",
+      "work/evo_cal_rev1_v3/contract/D1_2_1_ANTIGRAVITY.md": "7296d0f00818b55c4c932516c382409b86edd876380c52eb09660faa15da75a7",
+      "work/evo_cal_rev1_v3/contract/D1_2_1_CLOSE.md": "1d3964917a0d8a881ec584431d1feaef211f797391021709f2830ad7976f5775",
+      "work/evo_cal_rev1_v3/evidence/audit.json": "b358eb2bdb25f88d0739c85d0ff2b8716d4efb8241acf074e6faa3a299710081",
+      "work/evo_cal_rev1_v3/evidence/checks.json": "9d8b7aa76b6c554bacad246ab77a3b454b2e513cf0fe09aad729e2c68e1e82a4",
+      "work/evo_cal_rev1_v3/evidence/summary.json": "ab4c6702475e5d0d5e6bac90f5bb0f47bbc702cc1faec925e6ca475baf6211b2"
+    },
+    "id": "CAL-REV1.v3",
+    "rationale": "彻底修复 BLK-CAL-CLOUD-01..03/05 与 BLK-CAL-CODEX-04（规范化 receipt 哈希、嵌套语义比较、Wilson 全量 0..2000 边界精度 <1e-12、防重签篡改），成为后续 W23-P0 等校准接线唯一正式工具基线；0 科学投票，未证明下游实盘有效。",
+    "reasons": [],
+    "replay": {
+      "alternatives": "替代 v1/v2；仅获合成工具签收，未放行下游真实数据 P1/P2",
+      "authorization": "ZPJ 书面授权转交 Codex 独立单次返修并经云端 Gemini 终验签收 (见 DELIVERY.json & handoff/README.md)",
+      "code_version": "af9fe598dd0a12981cbe676f371bca7131bb6cab (封板同步提交 03ccc056; 父提交 975a8e4c)",
+      "commands": "python3 -I -B verify.py --public ; python3 -I -B verify.py --tamper-test ; python3 -I -B -m unittest discover -s tests -v",
+      "data_cutoff": "N/A_SYNTHETIC_ONLY (实际父提交 975a8e4c)",
+      "data_version": "NA (纯 S 域合成工具卡, 0 真实行情读取)",
+      "dependencies_lock": "NA (Python 3.9.6 纯标准库, third_party_python_imports=false, AST 核实)",
+      "environment": "macOS Darwin arm64 本地 (/usr/bin/python3 3.9.6 -I -B) + 云端 Gemini Linux /tmp 双目录复验",
+      "model_versions": "tool=cal_rev1_r2_v3; builder_platform=Codex+Subagents, cloud_verifier=Gemini (精确模型 build 版本 UNKNOWN)",
+      "parameters": "Wilson N=2000 零假设边界 126/127 & 173/174、功效边界 1564/1565 & 1635/1636、1e-12 误差门 (见 INDEPENDENT_REVIEW_LOCAL.md)",
+      "seeds": "seed_disjointness_all_ok=true (见 evidence/checks.json)"
+    },
+    "review": "本地零上下文红队 PASS_LOCAL_REDTEAM (Codex 独立 Builder/RedTeam 分离) + 云端 Gemini 真实 Linux /tmp 双空白目录重放独验签收 ACCEPTED(CAL-REV1-R2) (见 NOW.md & handoff/README.md)。",
+    "science": "SYNTHETIC_TOOL_ONLY_0_SCIENCE_VOTES",
+    "scope": "LC5-EVO-D1.2.1 / CAL-REV1-R2 终验通过版合成统计校准器 (S 域工具正式基线)",
+    "verdict": "ACCEPTED(CAL-REV1-R2)"
+  },
+  "sha256": "2cedf75cbee987d9d32f256e61f2b4d51cf619040d7151759b8a689c65687253",
+  "version": 1
+}

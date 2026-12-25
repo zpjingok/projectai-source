@@ -1,0 +1,96 @@
+{
+  "authorized_stage": "STEP_1_ONLY",
+  "d10_symbols": [
+    "CZCE.OI",
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "d_cutoff_shanghai_exclusive": 1704067200,
+  "d_only_a2_a1_atr60_join_sha256": "c40462440ba25e87d31d67c214e2d2465cb94038361adb385279ce09fd837e3c",
+  "enforced_guardrails": [
+    "E02-G1",
+    "E02-G2",
+    "E02-G3",
+    "E02-G4",
+    "OBS-E02-01",
+    "OBS-E02-02",
+    "OBS-E02-03",
+    "OBS-E02-04",
+    "REV-S1-01",
+    "REV-S1-02",
+    "REV-S1-03",
+    "REV-S1-04"
+  ],
+  "feature_parent_graph_hash": "6f6c4a11e8e1caa270124141bf03482ecda1d35d4c7b7544d68189715ad7656e",
+  "fold_purge_proof_hash": "aca3424ad5e2e55af7fd4ecefd299085d2c6be9d81f1ce35e53ed66e1a478111",
+  "frozen_model_and_gate_hyperparameters": {
+    "c_selection_metric": "INNER_OOF_WAVE_WEIGHTED_BRIER_TIE_SMALLER_C",
+    "cluster_bootstrap_draws": 20000,
+    "formal_n": 2000,
+    "g1_ci_and_decision_rule": {
+      "decision_lower_bound_formula": "ONE_SIDED_BONFERRONI_QUANTILE_0P05_OVER_M_GT_0",
+      "display_interval_quantiles": [
+        0.025,
+        0.975
+      ],
+      "e02_primary_m1_decision_quantile": 0.05,
+      "holm_bonferroni_alpha": 0.05
+    },
+    "g1_delta_auc_target": 0.01,
+    "lr_c_grid": [
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "obs03_v3a_donor_tiebreak": "SORTED_DON_GIDS_INDEX_0",
+    "p1_05_explicit_proxy_exp_q_domain": "RAW_UNSTANDARDIZED_Q_LOG_ATR14_OVER_ATR60",
+    "p1_05_shallow_tree_fixed": {
+      "l2_regularization": 10.0,
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "max_iter": 100,
+      "min_samples_leaf": 50,
+      "seed": 17
+    },
+    "p1_05_spline_quantiles": [
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "p1_calibrated_beta_2delta_0p020": 0.36328125,
+    "p1_calibrated_beta_delta_0p010": 0.22265625,
+    "ridge_residualizer_alpha": 1.0,
+    "sparse_tiebreak": "FULL_ASCII_COLUMN_NAME_ASCENDING",
+    "sparse_topk_max": 5,
+    "top30_tiebreak": "EVENT_UID_ASCENDING",
+    "v3b_icc_calibration_method": "MEHLER_HERMITE_ORDER12_TRAIN_LE_2019_BINARY_RESIDUAL_INVERSION_WITH_WAVE_PURGED_CROSSFIT",
+    "wilson_z_95": 1.95996398454
+  },
+  "global_evolution_ledger_permission": "READONLY_317_LINES_SANDBOX_ATTEMPT_LEDGER_ONLY",
+  "parent_step1_v1_commit": "73ed538441f7af87f67ec909eb413233f3a12680",
+  "path_choice": "PATH_1A_READONLY_D_ONLY_CACHE_ZERO_REEXTRACTION_ZERO_IMPUTATION",
+  "protocol_hash": "2adab93f90f167ac0510ca4ccdd2894645764fd39aecb1eb9b82bf5817002e41",
+  "remediated_findings": [
+    "REV-S1-01",
+    "REV-S1-02",
+    "REV-S1-03",
+    "REV-S1-04"
+  ],
+  "revision_id": "E02_STEP1_REV2",
+  "schema_version": "E02_PROTOCOL_PATH_1A_STEP1_REV2_LOCKED_V1",
+  "step2_n2000_executed": false,
+  "step3_outer_fold_y_unblinded": false,
+  "subtitle": "WO-R2-ATR60-02_A_DENOMINATOR_ATTRIBUTION_PATH_1A",
+  "work_order_id": "E02"
+}

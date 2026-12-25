@@ -1,0 +1,115 @@
+{
+  "all_detected": true,
+  "attacks": [
+    {
+      "attack_id": "T01_DELETE_FOLD_ROW",
+      "description": "Delete 1 row from fold_proof.json",
+      "detected_semantic_without_manifest": true,
+      "detected_with_manifest": true,
+      "exit_code": 2,
+      "failed_checks": [
+        "artifact_manifest",
+        "fold_proof_integrity"
+      ],
+      "passed_tamper_test": true,
+      "semantic_failed_checks": [
+        "fold_proof_integrity"
+      ]
+    },
+    {
+      "attack_id": "T02_DUP_KEY_SAME_ROWCOUNT",
+      "description": "Replace last row in fold_proof.json with duplicate key (total row count unchanged)",
+      "detected_semantic_without_manifest": true,
+      "detected_with_manifest": true,
+      "exit_code": 2,
+      "failed_checks": [
+        "artifact_manifest",
+        "fold_proof_integrity"
+      ],
+      "passed_tamper_test": true,
+      "semantic_failed_checks": [
+        "fold_proof_integrity"
+      ]
+    },
+    {
+      "attack_id": "T03_FLIP_FIXTURE_LABEL",
+      "description": "Flip Fixture 08 sweep state in evidence/fixtures_evidence.json",
+      "detected_semantic_without_manifest": true,
+      "detected_with_manifest": true,
+      "exit_code": 2,
+      "failed_checks": [
+        "artifact_manifest",
+        "wilson_and_fp_math",
+        "fixtures_14_integrity"
+      ],
+      "passed_tamper_test": true,
+      "semantic_failed_checks": [
+        "wilson_and_fp_math",
+        "fixtures_14_integrity"
+      ]
+    },
+    {
+      "attack_id": "T04_CORRUPT_DONOR_YEAR",
+      "description": "Inject wrong-year + future maturity donor in evidence/donor_traces.json",
+      "detected_semantic_without_manifest": true,
+      "detected_with_manifest": true,
+      "exit_code": 2,
+      "failed_checks": [
+        "artifact_manifest",
+        "smoke_40_and_donors"
+      ],
+      "passed_tamper_test": true,
+      "semantic_failed_checks": [
+        "smoke_40_and_donors"
+      ]
+    },
+    {
+      "attack_id": "T05_RIBBON_RESLICE_DONOR",
+      "description": "Mix two donor groups inside one recipient wave in evidence/donor_traces.json",
+      "detected_semantic_without_manifest": true,
+      "detected_with_manifest": true,
+      "exit_code": 2,
+      "failed_checks": [
+        "artifact_manifest",
+        "smoke_40_and_donors"
+      ],
+      "passed_tamper_test": true,
+      "semantic_failed_checks": [
+        "smoke_40_and_donors"
+      ]
+    },
+    {
+      "attack_id": "T06_INFLATE_VERDICT",
+      "description": "Tamper results.json verdict to claim CALIBRATION_PASS",
+      "detected_semantic_without_manifest": true,
+      "detected_with_manifest": true,
+      "exit_code": 2,
+      "failed_checks": [
+        "artifact_manifest",
+        "protocol_and_verdict"
+      ],
+      "passed_tamper_test": true,
+      "semantic_failed_checks": [
+        "protocol_and_verdict"
+      ]
+    },
+    {
+      "attack_id": "T07_CORRUPT_PROTOCOL_MANIFEST",
+      "description": "Modify PROTOCOL.json without updating ARTIFACT_MANIFEST.json",
+      "detected_semantic_without_manifest": true,
+      "detected_with_manifest": true,
+      "exit_code": 2,
+      "failed_checks": [
+        "artifact_manifest",
+        "protocol_and_verdict"
+      ],
+      "passed_tamper_test": true,
+      "semantic_failed_checks": [
+        "protocol_and_verdict"
+      ]
+    }
+  ],
+  "n_attacks": 7,
+  "n_detected": 7,
+  "schema_version": "E00_TAMPER_TESTS_V1"
+}

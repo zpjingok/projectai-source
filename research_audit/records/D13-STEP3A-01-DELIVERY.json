@@ -1,0 +1,51 @@
+{
+  "indexed_utc": "2026-12-22T08:44:09.354601+00:00",
+  "record": {
+    "commit": "bd0db1f7a822fe0896d03916e33a3678eefc91b9",
+    "components": [
+      "d13_step3a_entry30@1.0",
+      "cal30_scope_engine@1.0",
+      "pool30_l4_common_age4@1.0",
+      "base30_d10_30m@1.0"
+    ],
+    "dependencies": {
+      "D13-STEP3A-01-PLAN": "executes sealed Step 3A preregistration D13-L2-STEP3A-ENTRY30-01-TKT01"
+    },
+    "evidence": {
+      "work/evo_d13_l2_step3a_entry30_v1/ARTIFACT_MANIFEST.json": "19061f6fe7a43bcfd17957fc4b8c56ee80d6c1beca84c19a6ba92fc429c5257d",
+      "work/evo_d13_l2_step3a_entry30_v1/DELIVERY.json": "26b7b27d02fd0cbd23b6834afd45d9648626e7f1a77c964b3b7a367a20b72ad6",
+      "work/evo_d13_l2_step3a_entry30_v1/REPORT.md": "7d164fe778950b67be961dcefd6ebbd19a60657d5151c5f4e4eb32c0451e4ffe",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/alarm_budget_diagnostic.json": "e201214969d87d0f99fb6d231b9e2d6f561f8f007d1f26c4d7a08c5555136897",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/cluster_inference.json": "21e5b9970d827e8637e3524e60dbf056f142237020aeb9aca00096ae026adf22",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/inner_h12_strict_check.json": "2432a298e39b6a3d1aa8f974548bcf72f01355aaabf1a1ce2a19e5d762a62774",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/ordered_disagreement.json": "e3c5bcad9ba3a4ae0bf6ef822dc6dbcfba6ebd5d6977e5a1be4437a3cfa94a56",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/prediction_seal_chain.json": "145f5ed107ffd4999e623862cfc85afbd6e6ca796a243d91d7f3b52b12290fb6",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/scientific_trial_receipt.json": "82a8a2b49b3633d4a6631aa1a5533b5777d6a929c41a3f70595faf9d157a93dd",
+      "work/evo_d13_l2_step3a_entry30_v1/evidence/summary.json": "f181fd9e4af04495d003d65f5f06852ffb1bcbd268792a50eee63d77c39feaf7"
+    },
+    "id": "D13-STEP3A-01-DELIVERY",
+    "rationale": "Consumed 1 real entry-ranking scientific ticket (D13-L2-STEP3A-ENTRY30-01-TKT01, reserved trial_id 437/438) under 6-fold prediction-before-label seal chain (f57b600980687e06b578b488acd18f23ce6c1872db40667f4070db27909ccbcf) with disclosed scorer-only resume after fixing post-seal key filtering in _verify_seal_chain (zero retrain, zero re-prediction, zero label re-read). Outer 2020-2023 pool (3776 H12 clean events / 2086 waves) yielded 48.12% event base rate (1817 CLEAN_ADVANCE, 1802 EARLY_BREAKDOWN, 0 AMBIGUOUS_SAME_BAR, 157 UNRESOLVED_DRIFT, 0 CENSORED), inside calibrated high-power span (0.20, 0.50]. Four-fold AUCs: M0=0.498710 (3 Platt constant fallbacks causing q=0.20 alarm rate 85.12%), M1_unordered=0.517413, M1_L2_01(S1)=0.517640, M1_L2_02(S2)=0.515406. S1 vs M0=+0.018929, S1 vs Unordered=+0.000227 (calendar_5d conservative 95% CI [-0.004591, +0.005140], gates 3/8, first fail G1_NOMINAL_HOLM); S2 vs M0=+0.016696, S2 vs Unordered=-0.002007 (95% CI [-0.006293, +0.002345], gates 1/8, first fail G1_NOMINAL_HOLM). Zero reversals across long_block, ambiguity_direction, and inner_h12_strict (inner_wallclock_vs_bar12_diff_count=2). Fixed AGE4 slots halted without rescue; failure mechanism hypotheses (H-A..H-D, T03=0 NEVER_WEAK degeneration, B x S) remain unseparated.",
+    "reasons": [
+      "INCONCLUSIVE"
+    ],
+    "replay": {
+      "alternatives": "Zero post-unblind rescue; inner_h12_strict, long_block (10d/30d), and ambiguity_direction sensitivity checks executed with 0 reversals",
+      "authorization": "ZPJ dispatch of D13-L2-STEP3A-ENTRY30-01 V1.0; 1 scientific ticket consumed (D13-L2-STEP3A-ENTRY30-01-TKT01); main ledger held at 345 lines pending post-L3 governance sync",
+      "code_version": "bd0db1f7a822fe0896d03916e33a3678eefc91b9 (parent 47ca702526c544ab4f2bb36a32afcf687ad6def9)",
+      "commands": "python3 -B work/evo_d13_l2_step3a_entry30_v1/verify.py --public ; python3 -B work/evo_d13_l2_step3a_entry30_v1/verify.py --tamper-test ; python3 -B -m unittest discover -s work/evo_d13_l2_step3a_entry30_v1/tests -v",
+      "data_cutoff": "2024-01-01 00:00:00 CST exclusive (Shanghai close_ts < 1704067200); 2024(A24), T5, OOT_2025, Vault_2026, SHFE.au/ag, MT4, hand-drawn outcomes, and l1_equal_weight real labels zero-opened",
+      "data_version": "D10 x 30m l4_common_age4 2016-2023 real WORLD_CLOSE_H8_CLEAN_ADVANCE labels (6537 unique labeled events; 3776 outer events / 2086 waves; 63 sub-bar ordering calls, 0 OHLC mismatches)",
+      "dependencies_lock": "Offline verify.py uses Python 3 standard library only (zero third-party deps); Stage B uses frozen upstream engine binding in work/evo_d13_l2_step3a_entry30_v1/evidence/upstream_binding.json",
+      "environment": "macOS Darwin arm64; Stage B executed in repo .venv Python 3.12 (OMP/OPENBLAS/MKL_NUM_THREADS=1); offline verification uses /usr/bin/python3 -I -B pure stdlib",
+      "model_versions": "M0 (8 cols), M1_unordered (59 cols), M1_L2_01 (63 cols), M1_L2_02 (63 cols); logistic L2 + inner-OOF Platt calibration",
+      "parameters": "protocol_hash=343cefb2c266bdfc67285163e5d71b887a8d9a8e90616bee9d6801f695bc359b; final_prediction_seal_sha256=f57b600980687e06b578b488acd18f23ce6c1872db40667f4070db27909ccbcf; primary_sync=calendar_5d; stress=calendar_10d/30d; q=0.20 (aux 0.10/0.30)",
+      "seeds": "Seed namespace D13-L2-STEP3A-ENTRY30-01; B=20000 cluster bootstrap seeds recorded per scheme in work/evo_d13_l2_step3a_entry30_v1/evidence/cluster_inference.json"
+    },
+    "review": "Local deterministic gates PASS (verify.py --public 63 manifest files + 21 NB-L3 strict-int mirrors, --tamper-test 20/20, dual /tmp cleanrooms, unittest 16/16, public whitelist rc=0) plus 1x1 read-only local auditor RT-01..RT-05 5/5 PASS (work/evo_d13_l2_step3a_entry30_v1/INDEPENDENT_REVIEW_LOCAL.md).",
+    "science": "G1_ENTRY_RANKING_NOT_ESTABLISHED",
+    "scope": "LC5-EVO-D1.3 Step 3A (D13-L2-STEP3A-ENTRY30-01 V1.0) one-shot real historical unblinding delivery on D10 x 30m x H8 x AGE4 (2020-2023 outer folds)",
+    "verdict": "ENGINEERING_PASS_PENDING_L3"
+  },
+  "sha256": "d3c409e3bbc28c66a0f3ba05246b07853899e15bf055ff9216d6f8d05b247668",
+  "version": 1
+}

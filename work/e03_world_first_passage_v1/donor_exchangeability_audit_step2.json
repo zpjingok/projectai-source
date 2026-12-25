@@ -1,0 +1,66 @@
+{
+  "all_v3a_passed": true,
+  "donor_audit_hash": "ed9a791941a28e9b00307b12241058657918243547bfcfc61b9a17ec3fbfebfc",
+  "max_allowed_abs_mean_or_median_drift": 0.003,
+  "min_required_exchangeable_weight_share": 0.8,
+  "schema_version": "E03_STEP2_V3A_COUPLED_DONOR_EXCHANGEABILITY_AUDIT_V1",
+  "v3a_environments": {
+    "SYNTH_N0_V3A": {
+      "abs_mean_le_0p003": true,
+      "abs_median_le_0p003": true,
+      "coupled_6tuple_bijection": true,
+      "mean_delta_auc": -0.000253,
+      "mean_effective_swap_rate": 0.991949,
+      "mean_exchangeable_weight_share": 1.0,
+      "mean_singleton_bucket_count": 0.0,
+      "median_delta_auc": -0.000437,
+      "min_exchangeable_weight_share": 1.0,
+      "n_draws": 2000,
+      "obs03_all_2000_passed": true,
+      "passed": true,
+      "sample_donor_trace_hashes": [
+        "1daf731ef87163ffab43188d7ff0d453473aca8600e678a988bc5da6c772efd7",
+        "d0e29049f274f1bcab15ef7779eecb715c75c5a95a3c6f09eb53a429d4ef155f"
+      ],
+      "stratum_definition": "YEAR_X_WAVELEN"
+    },
+    "SYNTH_N1_V3A": {
+      "abs_mean_le_0p003": true,
+      "abs_median_le_0p003": true,
+      "coupled_6tuple_bijection": true,
+      "mean_delta_auc": -0.000106,
+      "mean_effective_swap_rate": 0.991983,
+      "mean_exchangeable_weight_share": 1.0,
+      "mean_singleton_bucket_count": 0.0,
+      "median_delta_auc": 7.2e-05,
+      "min_exchangeable_weight_share": 1.0,
+      "n_draws": 2000,
+      "obs03_all_2000_passed": true,
+      "passed": true,
+      "sample_donor_trace_hashes": [
+        "1384eb547d9af077262111301a0118be0117f4407aa47ec3c77dd89b2b1c0f0f",
+        "1904312eae27c0b80d4428119e2a24127a2736814305c39f6c83d66e01900c68"
+      ],
+      "stratum_definition": "YEAR_X_WAVELEN"
+    },
+    "SYNTH_N3_V3A": {
+      "abs_mean_le_0p003": true,
+      "abs_median_le_0p003": true,
+      "coupled_6tuple_bijection": true,
+      "mean_delta_auc": -7.4e-05,
+      "mean_effective_swap_rate": 0.912217,
+      "mean_exchangeable_weight_share": 0.999997,
+      "mean_singleton_bucket_count": 0.011,
+      "median_delta_auc": -0.000273,
+      "min_exchangeable_weight_share": 0.99975,
+      "n_draws": 2000,
+      "obs03_all_2000_passed": true,
+      "passed": true,
+      "sample_donor_trace_hashes": [
+        "afa8c6bbdc5680714759e491a8fc601d51e16e39568bd46d6d377ad8b0b2112b",
+        "329feaf61e20e4ddc72d758b9cec78c2a7246fc8c3a277af91039c08b83fb9f6"
+      ],
+      "stratum_definition": "YEAR_X_SYNC_30D_BLOCK_X_WAVELEN"
+    }
+  }
+}

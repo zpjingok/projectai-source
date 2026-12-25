@@ -1,0 +1,98 @@
+{
+  "bar_tables_4_row_count_exact": 91024,
+  "d10_group_bars": {
+    "ALL": {
+      "DECISION_BARS": 91024
+    },
+    "MATURE_8": {
+      "DECISION_BARS": 90812
+    },
+    "NOT_LISTED_PRE20": {
+      "DECISION_BARS": 0
+    },
+    "SHORT_HISTORY": {
+      "DECISION_BARS": 212
+    }
+  },
+  "discrete_diffs": 0,
+  "event_table_1_to_n_no_mother_inflation": true,
+  "event_table_row_count": 402834,
+  "ext_tables": {
+    "fluid_micro_derived_v1": {
+      "canonical_sha256": "eb4ece1979f9b7011fa1d66213e46abcb72a22041b3fbe35efaf762d7badf2a1",
+      "column_count": 66,
+      "duplicate_count": 0,
+      "physical_file_bytes": 29915323,
+      "physical_file_sha256": "6601f65fa87b4ddab1d39309c0edbbfbc82a278e6826ab6a95ab369ba6937119",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "relative_private_path": "private_local/ext_tables/fluid_micro_derived_v1.parquet",
+      "row_count": 91024,
+      "unique_key_count": 91024
+    },
+    "htf_daily_alignment_v1": {
+      "canonical_sha256": "fd73487e3d1a1d1250704331431315d7ce2c0fab7104171e9a5c2226fdf0c06e",
+      "column_count": 43,
+      "duplicate_count": 0,
+      "physical_file_bytes": 1295800,
+      "physical_file_sha256": "f1422378e571cc24aeaea96fc8a37943f2d882f4ca092bdcc2d01f7676ce2a33",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "relative_private_path": "private_local/ext_tables/htf_daily_alignment_v1.parquet",
+      "row_count": 91024,
+      "unique_key_count": 91024
+    },
+    "ma_deduction_projection_v1": {
+      "canonical_sha256": "f7f33ac04c5115b03a6769cac42c27dc6cc39316d32b839a8e2f6cbb8c228f85",
+      "column_count": 148,
+      "duplicate_count": 0,
+      "physical_file_bytes": 47250215,
+      "physical_file_sha256": "0345243b47bcb5f478357087a36dcc7bac2279524b8c128db88810d2c7204953",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "relative_private_path": "private_local/ext_tables/ma_deduction_projection_v1.parquet",
+      "row_count": 91024,
+      "unique_key_count": 91024
+    },
+    "price_path_extended_v1": {
+      "canonical_sha256": "96ffeb8fda35cad303589586100022fd9668312f639243b9678409f9610b73a4",
+      "column_count": 38,
+      "duplicate_count": 0,
+      "physical_file_bytes": 17735459,
+      "physical_file_sha256": "1ae6d884a1859da7609f37b756b84e51f9cd5ab4fe6949db7bfc0209cfa321be",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "relative_private_path": "private_local/ext_tables/price_path_extended_v1.parquet",
+      "row_count": 91024,
+      "unique_key_count": 91024
+    },
+    "unified_event_stream_ext_v1": {
+      "canonical_sha256": "cd7a6cb32b8acf810b793913dd62523ee69f66de043e33139a3abbb4fd393988",
+      "column_count": 25,
+      "duplicate_count": 0,
+      "physical_file_bytes": 8459308,
+      "physical_file_sha256": "3c209bfa3aac30a2c8af13c91dbf29c0a7adfd562f06a007f28c6242cbc5f01d",
+      "primary_key": [
+        "event_uid"
+      ],
+      "relative_private_path": "private_local/ext_tables/unified_event_stream_ext_v1.parquet",
+      "row_count": 402834,
+      "unique_key_count": 402834
+    }
+  },
+  "ext_tables_physical_count": 5,
+  "passed": true,
+  "schema_version": "D13_FSM_EXT_PK_RECONCILIATION_V1"
+}

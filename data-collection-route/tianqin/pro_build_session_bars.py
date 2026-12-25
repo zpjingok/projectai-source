@@ -13,9 +13,12 @@ import numpy as np
 import pandas as pd
 
 from session_bars_core import (
+    PRE20_CUTOFF_UTC_SEC,
     SESSION_BAR_MINUTES as TARGET_MINS,
     aggregate_df_to_session_bars as _aggregate_session_bars,
     assign_trading_session_ids as _assign_trading_session_ids,
+    incremental_update_session_bars as _incremental_update_session_bars,
+    write_parquet_guarded,
 )
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
@@ -27,10 +30,7 @@ MANIFEST_PATH = ARCHIVE_DIR / "manifests" / "session_bars_manifest.json"
 
 
 def _write_parquet_atomic(df: pd.DataFrame, target: Path) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_suffix(".tmp.parquet")
-    df.to_parquet(tmp, index=False, compression="zstd")
-    os.replace(tmp, target)
+    write_parquet_guarded(df, target, enforce_pre20_prefix=True, is_contract_dir=False)
 
 
 def main() -> int:
@@ -51,7 +51,15 @@ def main() -> int:
         for m in TARGET_MINS:
             tf = f"{m}m"
             out_f = out_dir / f"{tf}.parquet"
-            agg = _aggregate_session_bars(df_1m, m)
+            existing_sb = pd.read_parquet(out_f) if (out_f.is_file() and out_f.stat().st_size > 0) else None
+            agg = _incremental_update_session_bars(
+                existing_sb,
+                df_1m,
+                m,
+                sub_minutes=1,
+                rollback_trading_days=2,
+                min_rollback_utc_sec=PRE20_CUTOFF_UTC_SEC,
+            )
             _write_parquet_atomic(agg, out_f)
             full_ratio = float((agg["bar_minutes"] == m).mean()) if len(agg) > 0 else 0.0
             sym_stat["tfs"][tf] = {
@@ -60,7 +68,7 @@ def main() -> int:
                 "bytes": out_f.stat().st_size,
             }
         summary["symbols"][s_dir.name] = sym_stat
-        print(f"[SessionBars {idx}/{len(sym_dirs)}] {s_dir.name} ({len(df_1m):,} 1m) -> 5个周期合成完成 ({time.time()-t0:.1f}s)", flush=True)
+        print(f"[SessionBars {idx}/{len(sym_dirs)}] {s_dir.name} ({len(df_1m):,} 1m) -> {len(TARGET_MINS)}个周期合成完成 ({time.time()-t0:.1f}s)", flush=True)
 
     MANIFEST_PATH.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[SessionBars 全部完成] 清单: {MANIFEST_PATH}", flush=True)

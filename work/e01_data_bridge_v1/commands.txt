@@ -1,0 +1,13 @@
+# E01 Step 1 Copy-Pasteable Replay Commands (Pure Python >= 3.9 stdlib, zero third-party deps)
+
+# Command 1: Run pure-stdlib unit tests (5 sentinels, zero-I/M NPZ header, prewarm mask, OBS-01, OBS-02, 0t cost trap)
+OMP_NUM_THREADS=1 PYTHONPATH=src python3 -B -m unittest discover -s tests -v
+
+# Command 2: Run independent Step 1 bundle verifier (manifest SHA256, zero raw data/symlinks/abs paths, zero-payload log audit, OBS-01/02 recompute)
+OMP_NUM_THREADS=1 PYTHONPATH=src python3 -B src/e01_verify.py verify --bundle-dir .
+
+# Command 3: Run 6 isolated tamper attacks (all 6 must trigger non-zero exit code)
+OMP_NUM_THREADS=1 PYTHONPATH=src python3 -B src/e01_verify.py tamper-test --bundle-dir . --tmp-dir ../e01_tamper_tmp
+
+# Command 4: Re-render REPORT.md from JSON into fresh file and assert exact match
+OMP_NUM_THREADS=1 PYTHONPATH=src python3 -B -c "from pathlib import Path; from render_step1_report import render_step1_report; p = render_step1_report(Path('.'), Path('../rebuilt_REPORT.md')); assert p.read_text() == Path('REPORT.md').read_text(); print('REPORT_EXACT_MATCH: True')"

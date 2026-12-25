@@ -1,0 +1,62 @@
+{
+  "AUTHORITY": "ZPJ",
+  "BUDGET_BLOCKER": "RESOLVED_BY_ZPJ_SANDBOX_AUTHORIZATION",
+  "EFFECTIVE_SCOPE": "STRICT_2016_2017_ONLY",
+  "FORMAL_BUDGET_RESET": false,
+  "HISTORICAL_CONTACTS_RETAINED": true,
+  "NEW_SANDBOX_CUMULATIVE_CAP": "UNBOUNDED",
+  "OUTER_UNLOCK": false,
+  "PREVIOUS_CAP": 2000,
+  "domain_role_table": {
+    "2016_2017": {
+      "role": "EXPLORATION_SANDBOX_1617",
+      "status": "AUTHORIZED_UNBOUNDED_COUNT_COMPUTE_CAPPED"
+    },
+    "2018_2019": {
+      "role": "TEMPORAL_TRANSFER_SCREEN",
+      "status": "LOCKED"
+    },
+    "2020_2023": {
+      "role": "FORMAL_OUTER_VALIDATION",
+      "status": "LOCKED"
+    },
+    "2024": {
+      "role": "RESERVED_FUTURE",
+      "status": "LOCKED"
+    },
+    "2025": {
+      "role": "OOT",
+      "status": "LOCKED"
+    },
+    "2026": {
+      "role": "VAULT",
+      "status": "LOCKED"
+    },
+    "TRANSFER_SYMBOLS_5": {
+      "role": "CROSS_SYMBOL_TRANSFER_HOLD",
+      "status": "LOCKED"
+    }
+  },
+  "governance_id": "GOV-D13-EXPLORATION-SANDBOX-01",
+  "issued_utc": "2026-12-23T03:15:41Z",
+  "mandatory_retained_constraints": {
+    "ACCOUNT_BACKTEST": "NOT_AUTHORIZED",
+    "CAUSAL_PREFIX_AND_MIRROR_DISCIPLINE": "REQUIRED",
+    "COMPUTE_RESOURCE_CAP": "12H_CPU_ONLY_L_TIER",
+    "EXTERNAL_UPLOAD": false,
+    "FAILED_TRIAL_RETENTION": "REQUIRED",
+    "FORMAL_SCIENTIFIC_CLAIM": "PROHIBITED",
+    "GPU_HOURS": 0,
+    "NEW_OUTER_SCIENTIFIC_TICKETS": 0,
+    "POST_SELECTION_BIAS_DISCLOSURE": "REQUIRED",
+    "RESULT_CONTACT_LOGGING": "REQUIRED"
+  },
+  "revision": "V1.1-RESUME",
+  "schema_version": "D13_EXPLORATION_SANDBOX_1617_ADDENDUM_V1_1",
+  "upstream_contract_untouched": {
+    "note": "Original EXT contract preserved byte-for-byte; this addendum establishes scope precedence strictly for 2016-2017.",
+    "path": "work/evo_d13_fsm_ext_blind_v1/contract/DISCOVERY_BUDGET_AND_MDE_CONTRACT.json",
+    "sha256": "87f261d754f4d69a884ed27da255f1fc524796f80fe43f4082f0a56d516d17d6"
+  },
+  "work_order": "D13-LOCAL-LEG-DISCOVERY-1617-01"
+}

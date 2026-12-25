@@ -1,0 +1,34 @@
+{
+  "audit_scope": "1_count_x_1_round_readonly_private_parquet_audit",
+  "auditor_role": "independent_zero_context_local_redteam",
+  "hypotheses": {
+    "H1": {
+      "falsification": "Any mismatch in physical SHA-256, logical canonical SHA-256, row count, column schema, or PK duplicate count > 0 on any of the 10 tables.",
+      "statement": "All 10 private_local/tables/*.parquet physical SHA-256, row counts, primary-key uniqueness (0 duplicates), column schemas, and logical canonical SHA-256 (D13_CANON_PARQUET_LOGICAL_V1: header JSON + sorted-PK row JSONL with .12f ROUND_HALF_EVEN and -0.0 -> 0.000000000000) match public commitments in evidence/audit.json and evidence/summary.json.",
+      "title": "10 private parquet physical/logical canonical integrity and PK uniqueness"
+    },
+    "H2": {
+      "falsification": "Any BASE30 denominator count mismatch, any observation_trace (symbol, close_ts) missing from BASE30 decision_base, any timestamp violating 1451606400 <= open_ts and close_ts < 1704067200, or any real_y / future price outcome column in any of the 10 tables.",
+      "statement": "Against read-only work/evo_d13_g0_base30_v1/private_local/tables/{decision_base,contract_segments}.parquet (211602 active bars, 331 segments): 100% of (symbol, close_ts) in observation_trace.parquet belong to BASE30 decision_base, 1451606400 <= open_ts and close_ts < 1704067200, 0 rows >= 2024, and 0 real_y or future price outcome columns in any of the 10 tables.",
+      "title": "Exact BASE30 denominator mapping, pre-2024 lock, and zero leakage columns"
+    },
+    "H3": {
+      "falsification": "Any row/PK set mismatch across the 5 L1 observation tables, any l4_common_age4 row with pullback_age != 4 or per-symbol consecutive symbol_decision_bar_idx diff < 8, any NaN/null in the 67 feature columns of blind_feature_matrix, any subopportunity_id l1_equal_weight sum deviating from 1.0 by > 1e-9, or any mismatch between subopportunity_index l4_common_status partition, l4_common_age4, and evidence/conservation.json.",
+      "statement": "Directly from parquet files: observation_trace == blind_feature_matrix == me_l2_evidence == fold_purge_index == cluster_index on exact row/PK set; l4_common_age4 has pullback_age == 4 on 100% of rows, per-symbol symbol_decision_bar_idx consecutive spacing >= 8 on 100% of pairs, and 0 NaN/null across all 67 feature columns in blind_feature_matrix; l1_equal_weight sums to 1.0 per unique subopportunity_id within 1e-9; subopportunity_index l4_common_status partition equals l4_common_age4 + reject buckets and matches evidence/conservation.json.",
+      "title": "Independent Layer 1-4 conservation, age4 spacing, feature completeness, and weight sum"
+    },
+    "H4": {
+      "falsification": "Any row in me_l2_evidence.parquet where base30_me_pullback_quiet_preserved != 'UNKNOWN_DEFERRED_TO_STEP_1B', or any OHLC/price/indicator/outcome column in fold_purge_index.parquet.",
+      "statement": "me_l2_evidence.parquet preserves base30_me_pullback_quiet_preserved == 'UNKNOWN_DEFERRED_TO_STEP_1B' on 100% of rows, and fold_purge_index.parquet contains 0 OHLC/price/indicator/outcome columns.",
+      "title": "Preserved BASE30 quiet-deferred sentinel and blind fold_purge_index schema"
+    }
+  },
+  "schema_version": "REDTEAM_PRIOR_SEAL_V1",
+  "seal_body_canon": "sha256_utf8_json_sort_keys_compact_excluding_seal_body_sha256",
+  "seal_body_sha256": "db0f9cf8ce69f667042c14d7246ffc97a5896675fee24863d1f36b655cbe28d8",
+  "sealed_at_utc": "2026-12-21T04:12:41Z",
+  "target_rel": "work/evo_d13_l2_pool30_v1",
+  "upstream_rel": "work/evo_d13_g0_base30_v1",
+  "work_order": "D13-L2-POOL30-01",
+  "zero_shared_src_imports": true
+}
