@@ -1,0 +1,1435 @@
+{
+  "physical_table_count": 5,
+  "schema_version": "D13_FSM_EXT_TABLE_SCHEMAS_V1",
+  "tables": {
+    "fluid_micro_derived_v1": {
+      "columns": [
+        {
+          "dtype": "string",
+          "name": "bar_id"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol_group"
+        },
+        {
+          "dtype": "string",
+          "name": "contract_id"
+        },
+        {
+          "dtype": "string",
+          "name": "segment_id"
+        },
+        {
+          "dtype": "int64",
+          "name": "bar_idx_in_segment"
+        },
+        {
+          "dtype": "int64",
+          "name": "close_ts"
+        },
+        {
+          "dtype": "int64",
+          "name": "available_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "decision_at"
+        },
+        {
+          "dtype": "int32",
+          "name": "year"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma3_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma3_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma3_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma5_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma5_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma5_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma10_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma10_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma10_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma20_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma20_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma20_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma35_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma35_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma35_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma50_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma50_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma50_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma60_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma60_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma60_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma120_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma120_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma120_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma168_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma168_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma168_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma300_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma300_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma300_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_close_ma600_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_extreme_ma600_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "dist_adverse_ma600_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "nu_fric_atr60"
+        },
+        {
+          "dtype": "float64",
+          "name": "gap_open_atr"
+        },
+        {
+          "dtype": "float64",
+          "name": "bar_body_atr"
+        },
+        {
+          "dtype": "float64",
+          "name": "bar_body_to_range"
+        },
+        {
+          "dtype": "float64",
+          "name": "bar_close_pos_clv"
+        },
+        {
+          "dtype": "float64",
+          "name": "bar_upper_wick_ratio"
+        },
+        {
+          "dtype": "float64",
+          "name": "bar_lower_wick_ratio"
+        },
+        {
+          "dtype": "string",
+          "name": "bar_geometry_status"
+        },
+        {
+          "dtype": "float64",
+          "name": "fan_kendall_tau_11"
+        },
+        {
+          "dtype": "int32",
+          "name": "valid_ma_count"
+        },
+        {
+          "dtype": "int32",
+          "name": "valid_ma_mask"
+        },
+        {
+          "dtype": "int32",
+          "name": "valid_pair_count"
+        },
+        {
+          "dtype": "int32",
+          "name": "tied_pair_count"
+        },
+        {
+          "dtype": "bool",
+          "name": "full_11_ready"
+        },
+        {
+          "dtype": "float64",
+          "name": "vol_ratio_14_60"
+        },
+        {
+          "dtype": "float64",
+          "name": "atr60_pct_rank_w240"
+        },
+        {
+          "dtype": "float64",
+          "name": "atr60_pct_rank_w600"
+        },
+        {
+          "dtype": "float64",
+          "name": "atr60_over_median_w600"
+        },
+        {
+          "dtype": "bool",
+          "name": "is_night_session"
+        },
+        {
+          "dtype": "int32",
+          "name": "bars_since_session_open"
+        },
+        {
+          "dtype": "int32",
+          "name": "bars_since_trading_day_open"
+        },
+        {
+          "dtype": "bool",
+          "name": "is_session_open_bar"
+        },
+        {
+          "dtype": "string",
+          "name": "session_clock_status"
+        }
+      ],
+      "field_level_exceptions": {
+        "bars_since_session_open": {
+          "learning_permission": "CLOCK_METADATA_ONLY",
+          "view_v2": "V8_AUDIT_ONLY"
+        },
+        "bars_since_trading_day_open": {
+          "learning_permission": "CLOCK_METADATA_ONLY",
+          "view_v2": "V8_AUDIT_ONLY"
+        },
+        "fan_kendall_tau_11": {
+          "semantic_layer": "REFERENCE_AGGREGATION",
+          "view_v2": "V6_REFERENCE_VIEWS"
+        },
+        "is_night_session": {
+          "learning_permission": "CLOCK_METADATA_ONLY",
+          "view_v2": "V8_AUDIT_ONLY"
+        },
+        "is_session_open_bar": {
+          "learning_permission": "CLOCK_METADATA_ONLY",
+          "view_v2": "V8_AUDIT_ONLY"
+        },
+        "session_clock_status": {
+          "learning_permission": "CLOCK_METADATA_ONLY",
+          "view_v2": "V8_AUDIT_ONLY"
+        }
+      },
+      "module_id": "CORE.FLUID_MICRO_DERIVED",
+      "on_demand_operators": {
+        "kendall(ma_set, direction)": "arbitrary subset S <= P",
+        "rolling_dispersion(x, W)": "full-window population std, DERIVED_ON_DEMAND only"
+      },
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "version": "v1"
+    },
+    "htf_daily_alignment_v1": {
+      "columns": [
+        {
+          "dtype": "string",
+          "name": "bar_id"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol_group"
+        },
+        {
+          "dtype": "string",
+          "name": "contract_id"
+        },
+        {
+          "dtype": "string",
+          "name": "segment_id"
+        },
+        {
+          "dtype": "int64",
+          "name": "bar_idx_in_segment"
+        },
+        {
+          "dtype": "int64",
+          "name": "close_ts"
+        },
+        {
+          "dtype": "int64",
+          "name": "available_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "decision_at"
+        },
+        {
+          "dtype": "int32",
+          "name": "year"
+        },
+        {
+          "dtype": "string",
+          "name": "closed_trading_date"
+        },
+        {
+          "dtype": "int64",
+          "name": "htf_confirmed_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "htf_available_at"
+        },
+        {
+          "dtype": "string",
+          "name": "htf_source_segment_id"
+        },
+        {
+          "dtype": "int32",
+          "name": "htf_daily_valid_count"
+        },
+        {
+          "dtype": "string",
+          "name": "htf_daily_status"
+        },
+        {
+          "dtype": "float64",
+          "name": "htf_daily_atr14_raw"
+        },
+        {
+          "dtype": "int8",
+          "name": "daily_ma5_direction"
+        },
+        {
+          "dtype": "float64",
+          "name": "daily_ma5_slope_atr14"
+        },
+        {
+          "dtype": "bool",
+          "name": "daily_ma5_ready"
+        },
+        {
+          "dtype": "bool",
+          "name": "daily_ma5_slope_ready"
+        },
+        {
+          "dtype": "int8",
+          "name": "daily_ma10_direction"
+        },
+        {
+          "dtype": "float64",
+          "name": "daily_ma10_slope_atr14"
+        },
+        {
+          "dtype": "bool",
+          "name": "daily_ma10_ready"
+        },
+        {
+          "dtype": "bool",
+          "name": "daily_ma10_slope_ready"
+        },
+        {
+          "dtype": "int8",
+          "name": "daily_ma20_direction"
+        },
+        {
+          "dtype": "float64",
+          "name": "daily_ma20_slope_atr14"
+        },
+        {
+          "dtype": "bool",
+          "name": "daily_ma20_ready"
+        },
+        {
+          "dtype": "bool",
+          "name": "daily_ma20_slope_ready"
+        },
+        {
+          "dtype": "int8",
+          "name": "daily_ma60_direction"
+        },
+        {
+          "dtype": "float64",
+          "name": "daily_ma60_slope_atr14"
+        },
+        {
+          "dtype": "bool",
+          "name": "daily_ma60_ready"
+        },
+        {
+          "dtype": "bool",
+          "name": "daily_ma60_slope_ready"
+        },
+        {
+          "dtype": "float64",
+          "name": "htf_alignment_L0"
+        },
+        {
+          "dtype": "int32",
+          "name": "htf_alignment_valid_count_L0"
+        },
+        {
+          "dtype": "float64",
+          "name": "htf_alignment_L1"
+        },
+        {
+          "dtype": "int32",
+          "name": "htf_alignment_valid_count_L1"
+        },
+        {
+          "dtype": "float64",
+          "name": "htf_alignment_L2"
+        },
+        {
+          "dtype": "int32",
+          "name": "htf_alignment_valid_count_L2"
+        },
+        {
+          "dtype": "float64",
+          "name": "htf_alignment_L3"
+        },
+        {
+          "dtype": "int32",
+          "name": "htf_alignment_valid_count_L3"
+        },
+        {
+          "dtype": "float64",
+          "name": "htf_alignment_L4"
+        },
+        {
+          "dtype": "int32",
+          "name": "htf_alignment_valid_count_L4"
+        }
+      ],
+      "field_level_exceptions": {
+        "htf_alignment_L0": {
+          "semantic_layer": "REFERENCE_AGGREGATION",
+          "view_v2": "V6_REFERENCE_VIEWS"
+        },
+        "htf_alignment_L1": {
+          "semantic_layer": "REFERENCE_AGGREGATION",
+          "view_v2": "V6_REFERENCE_VIEWS"
+        },
+        "htf_alignment_L2": {
+          "semantic_layer": "REFERENCE_AGGREGATION",
+          "view_v2": "V6_REFERENCE_VIEWS"
+        },
+        "htf_alignment_L3": {
+          "semantic_layer": "REFERENCE_AGGREGATION",
+          "view_v2": "V6_REFERENCE_VIEWS"
+        },
+        "htf_alignment_L4": {
+          "semantic_layer": "REFERENCE_AGGREGATION",
+          "view_v2": "V6_REFERENCE_VIEWS"
+        }
+      },
+      "module_id": "CORE.HTF_DAILY_ALIGNMENT",
+      "on_demand_operators": {
+        "alignment(source_tf, source_ma_set, target_tf, target_ma_set)": "arbitrary legal MA sets",
+        "htf_ma_acceleration(period)": "DERIVED_ON_DEMAND for all 11 periods in P; not materialized"
+      },
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "version": "v1"
+    },
+    "ma_deduction_projection_v1": {
+      "columns": [
+        {
+          "dtype": "string",
+          "name": "bar_id"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol_group"
+        },
+        {
+          "dtype": "string",
+          "name": "contract_id"
+        },
+        {
+          "dtype": "string",
+          "name": "segment_id"
+        },
+        {
+          "dtype": "int64",
+          "name": "bar_idx_in_segment"
+        },
+        {
+          "dtype": "int64",
+          "name": "close_ts"
+        },
+        {
+          "dtype": "int64",
+          "name": "available_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "decision_at"
+        },
+        {
+          "dtype": "int32",
+          "name": "year"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma3_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma3_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma3_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma3_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma3_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma3_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma5_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma5_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma5_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma5_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma5_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma5_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma10_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma10_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma10_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma10_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma10_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma10_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma20_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma20_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma20_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma20_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma20_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma20_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma35_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma35_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma35_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma35_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma35_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma35_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma50_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma50_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma50_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma50_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma50_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma50_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma60_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma60_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma60_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma60_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma60_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma60_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma120_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma120_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma120_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma120_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma120_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma120_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma168_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma168_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma168_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma168_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma168_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma168_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma300_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma300_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma300_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma300_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma300_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma300_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma600_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma600_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma600_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma600_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "deduct_threshold_atr60_ma600_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "deduct_status_ma600_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "rollout_directional_share_k1"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_eligible_count_k1"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_directional_count_k1"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_equal_count_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "rollout_directional_share_k3"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_eligible_count_k3"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_directional_count_k3"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_equal_count_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "rollout_directional_share_k5"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_eligible_count_k5"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_directional_count_k5"
+        },
+        {
+          "dtype": "int32",
+          "name": "rollout_equal_count_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_3_5_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_3_5_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_3_5_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_3_5_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_3_5_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_3_5_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_5_10_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_5_10_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_5_10_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_5_10_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_5_10_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_5_10_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_10_20_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_10_20_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_10_20_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_10_20_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_10_20_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_10_20_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_20_35_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_20_35_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_20_35_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_20_35_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_20_35_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_20_35_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_35_50_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_35_50_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_35_50_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_35_50_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_35_50_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_35_50_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_50_60_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_50_60_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_50_60_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_50_60_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_50_60_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_50_60_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_60_120_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_60_120_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_60_120_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_60_120_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_60_120_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_60_120_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_120_168_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_120_168_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_120_168_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_120_168_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_120_168_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_120_168_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_168_300_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_168_300_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_168_300_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_168_300_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_168_300_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_168_300_k5"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_300_600_k1"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_300_600_k1"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_300_600_k3"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_300_600_k3"
+        },
+        {
+          "dtype": "float64",
+          "name": "projected_absolute_gap_contraction_300_600_k5"
+        },
+        {
+          "dtype": "string",
+          "name": "projected_cross_state_300_600_k5"
+        }
+      ],
+      "historical_alias_mappings": {
+        "deduct_pinch_risk": "projected_absolute_gap_contraction_{a}_{b}_k{k}",
+        "deduct_tailwind_share": "rollout_directional_share_k{k}"
+      },
+      "module_id": "CORE.MA_DEDUCTION_PROJECTION",
+      "on_demand_operators": {
+        "arbitrary_pair_gap_opening": [
+          "gap_atr(a,b)",
+          "opening_raw_atr(a,b)",
+          "opening_period_scaled_atr(a,b)"
+        ],
+        "gaussian_deduction_ref": {
+          "DETERMINISTIC_TRANSFORM": true,
+          "MARKET_PROBABILITY_CALIBRATED": false,
+          "MODEL_COMPLEXITY_INCREMENT": "MODEL_DEPENDENT",
+          "RAW_INFORMATION_INCREMENT": 0,
+          "formula": "Phi(-D_{p,k}/sqrt(k))",
+          "materialization": "DERIVED_ON_DEMAND"
+        }
+      },
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "version": "v1"
+    },
+    "price_path_extended_v1": {
+      "columns": [
+        {
+          "dtype": "string",
+          "name": "bar_id"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol_group"
+        },
+        {
+          "dtype": "string",
+          "name": "contract_id"
+        },
+        {
+          "dtype": "string",
+          "name": "segment_id"
+        },
+        {
+          "dtype": "int64",
+          "name": "bar_idx_in_segment"
+        },
+        {
+          "dtype": "int64",
+          "name": "close_ts"
+        },
+        {
+          "dtype": "int64",
+          "name": "available_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "decision_at"
+        },
+        {
+          "dtype": "int32",
+          "name": "year"
+        },
+        {
+          "dtype": "float64",
+          "name": "disp_w120"
+        },
+        {
+          "dtype": "float64",
+          "name": "plen_w120"
+        },
+        {
+          "dtype": "float64",
+          "name": "er_w120"
+        },
+        {
+          "dtype": "float64",
+          "name": "mae_w120"
+        },
+        {
+          "dtype": "float64",
+          "name": "dd_w120"
+        },
+        {
+          "dtype": "float64",
+          "name": "rec_w120"
+        },
+        {
+          "dtype": "int32",
+          "name": "ret_dur_w120"
+        },
+        {
+          "dtype": "float64",
+          "name": "disp_w168"
+        },
+        {
+          "dtype": "float64",
+          "name": "plen_w168"
+        },
+        {
+          "dtype": "float64",
+          "name": "er_w168"
+        },
+        {
+          "dtype": "float64",
+          "name": "mae_w168"
+        },
+        {
+          "dtype": "float64",
+          "name": "dd_w168"
+        },
+        {
+          "dtype": "float64",
+          "name": "rec_w168"
+        },
+        {
+          "dtype": "int32",
+          "name": "ret_dur_w168"
+        },
+        {
+          "dtype": "float64",
+          "name": "disp_w300"
+        },
+        {
+          "dtype": "float64",
+          "name": "plen_w300"
+        },
+        {
+          "dtype": "float64",
+          "name": "er_w300"
+        },
+        {
+          "dtype": "float64",
+          "name": "mae_w300"
+        },
+        {
+          "dtype": "float64",
+          "name": "dd_w300"
+        },
+        {
+          "dtype": "float64",
+          "name": "rec_w300"
+        },
+        {
+          "dtype": "int32",
+          "name": "ret_dur_w300"
+        },
+        {
+          "dtype": "float64",
+          "name": "disp_w600"
+        },
+        {
+          "dtype": "float64",
+          "name": "plen_w600"
+        },
+        {
+          "dtype": "float64",
+          "name": "er_w600"
+        },
+        {
+          "dtype": "float64",
+          "name": "mae_w600"
+        },
+        {
+          "dtype": "float64",
+          "name": "dd_w600"
+        },
+        {
+          "dtype": "float64",
+          "name": "rec_w600"
+        },
+        {
+          "dtype": "int32",
+          "name": "ret_dur_w600"
+        }
+      ],
+      "module_id": "CORE.PRICE_PATH_EXTENDED",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "version": "v1",
+      "zero_ma_dependency": true
+    },
+    "unified_event_stream_ext_v1": {
+      "columns": [
+        {
+          "dtype": "int64",
+          "name": "event_uid"
+        },
+        {
+          "dtype": "int64",
+          "name": "source_event_uid"
+        },
+        {
+          "dtype": "string",
+          "name": "source_module"
+        },
+        {
+          "dtype": "string",
+          "name": "source_version"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol"
+        },
+        {
+          "dtype": "string",
+          "name": "contract_id"
+        },
+        {
+          "dtype": "string",
+          "name": "segment_id"
+        },
+        {
+          "dtype": "int64",
+          "name": "bar_idx_in_segment"
+        },
+        {
+          "dtype": "int64",
+          "name": "event_bar_idx"
+        },
+        {
+          "dtype": "int64",
+          "name": "confirmation_bar_idx"
+        },
+        {
+          "dtype": "string",
+          "name": "timeframe"
+        },
+        {
+          "dtype": "string",
+          "name": "parent_timeframe"
+        },
+        {
+          "dtype": "string",
+          "name": "subject_type"
+        },
+        {
+          "dtype": "string",
+          "name": "subject_id"
+        },
+        {
+          "dtype": "string",
+          "name": "event_type"
+        },
+        {
+          "dtype": "int8",
+          "name": "direction_s"
+        },
+        {
+          "dtype": "string",
+          "name": "transition_origin"
+        },
+        {
+          "dtype": "int64",
+          "name": "event_seq_id"
+        },
+        {
+          "dtype": "int64",
+          "name": "event_time"
+        },
+        {
+          "dtype": "int64",
+          "name": "observed_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "confirmed_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "available_at"
+        },
+        {
+          "dtype": "string",
+          "name": "payload_schema_version"
+        },
+        {
+          "dtype": "string",
+          "name": "payload"
+        },
+        {
+          "dtype": "string",
+          "name": "unknown_reason"
+        }
+      ],
+      "foreign_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "module_id": "CORE.UNIFIED_EVENT_STREAM_EXT",
+      "on_demand_operators": {
+        "ACCELERATION_SIGN_CHANGE": {
+          "forbid_table5_materialization": true,
+          "materialization": "DERIVED_ON_DEMAND",
+          "streak_lock": "streak >= n + 2 for B_n(t); streak == n + 1 yields UNKNOWN_INSUFFICIENT_WARMUP"
+        },
+        "compute_p2_unordered_v2": "whole-bar joint permutation with sequential-leak field rejection",
+        "rebuild_anchor_window": [
+          "FIXED_CAUSAL_K",
+          "RUNNING_TROUGH_ASOF",
+          "EXPLICIT_CAUSAL_WINDOW"
+        ]
+      },
+      "primary_key": [
+        "event_uid"
+      ],
+      "version": "v1"
+    }
+  },
+  "version": "V1.1",
+  "work_order": "D13-FSM-EXT-BLIND-01"
+}

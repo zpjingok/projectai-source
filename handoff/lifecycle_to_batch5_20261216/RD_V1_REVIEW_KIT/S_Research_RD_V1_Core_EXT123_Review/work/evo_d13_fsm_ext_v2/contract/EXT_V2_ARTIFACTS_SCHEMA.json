@@ -1,0 +1,1054 @@
+{
+  "artifacts": {
+    "adj10_pair_dynamics_v2.parquet": {
+      "columns": [
+        {
+          "dtype": "string",
+          "name": "bar_id"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol_group"
+        },
+        {
+          "dtype": "string",
+          "name": "contract_id"
+        },
+        {
+          "dtype": "string",
+          "name": "segment_id"
+        },
+        {
+          "dtype": "int64",
+          "name": "bar_idx_in_segment"
+        },
+        {
+          "dtype": "int64",
+          "name": "close_ts"
+        },
+        {
+          "dtype": "int64",
+          "name": "available_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "decision_at"
+        },
+        {
+          "dtype": "int32",
+          "name": "year"
+        },
+        {
+          "dtype": "int8",
+          "name": "direction"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_3_5_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_3_5_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_3_5_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_3_5_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_5_10_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_5_10_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_5_10_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_5_10_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_10_20_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_10_20_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_10_20_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_10_20_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_20_35_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_20_35_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_20_35_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_20_35_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_35_50_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_35_50_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_35_50_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_35_50_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_50_60_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_50_60_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_50_60_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_50_60_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_60_120_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_60_120_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_60_120_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_60_120_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_120_168_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_120_168_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_120_168_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_120_168_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_168_300_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_168_300_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_168_300_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_168_300_turn_wait_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_300_600_ordered_age_norm"
+        },
+        {
+          "dtype": "string",
+          "name": "pair_300_600_turn_state"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_300_600_turn_lag_ratio"
+        },
+        {
+          "dtype": "double",
+          "name": "pair_300_600_turn_wait_ratio"
+        }
+      ],
+      "columns_count": 51,
+      "feature_columns_count": 40,
+      "identity_columns_count": 11,
+      "kind": "parquet",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment",
+        "direction"
+      ],
+      "rel_path": "private_local/ext_v2_tables/adj10_pair_dynamics_v2.parquet",
+      "rows": 182048,
+      "sha256": "e11490d7ca766d11e77d5f2cb9b57d54a33ff92a72c0726dad9233a1ad935bb1",
+      "size_bytes": 2911121
+    },
+    "ma11_line_dynamics_v2.parquet": {
+      "columns": [
+        {
+          "dtype": "string",
+          "name": "bar_id"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol"
+        },
+        {
+          "dtype": "string",
+          "name": "symbol_group"
+        },
+        {
+          "dtype": "string",
+          "name": "contract_id"
+        },
+        {
+          "dtype": "string",
+          "name": "segment_id"
+        },
+        {
+          "dtype": "int64",
+          "name": "bar_idx_in_segment"
+        },
+        {
+          "dtype": "int64",
+          "name": "close_ts"
+        },
+        {
+          "dtype": "int64",
+          "name": "available_at"
+        },
+        {
+          "dtype": "int64",
+          "name": "decision_at"
+        },
+        {
+          "dtype": "int32",
+          "name": "year"
+        },
+        {
+          "dtype": "int8",
+          "name": "direction"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma3_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma3_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma3_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma3_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma3_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma3_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma3_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma3_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma3_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma5_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma5_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma5_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma5_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma5_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma5_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma5_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma5_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma5_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma10_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma10_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma10_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma10_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma10_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma10_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma10_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma10_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma10_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma20_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma20_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma20_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma20_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma20_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma20_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma20_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma20_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma20_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma35_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma35_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma35_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma35_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma35_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma35_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma35_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma35_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma35_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma50_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma50_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma50_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma50_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma50_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma50_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma50_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma50_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma50_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma60_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma60_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma60_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma60_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma60_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma60_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma60_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma60_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma60_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma120_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma120_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma120_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma120_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma120_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma120_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma120_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma120_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma120_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma168_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma168_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma168_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma168_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma168_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma168_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma168_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma168_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma168_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma300_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma300_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma300_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma300_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma300_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma300_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma300_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma300_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma300_neg_feedback"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma600_ready"
+        },
+        {
+          "dtype": "double",
+          "name": "ma600_act_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma600_drop_imp_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma600_dist_c_atr60"
+        },
+        {
+          "dtype": "double",
+          "name": "ma600_dist_adv_atr60"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma600_vel_streak"
+        },
+        {
+          "dtype": "int32",
+          "name": "ma600_last_turn_up_obs_idx"
+        },
+        {
+          "dtype": "bool",
+          "name": "ma600_laminar_never_weak"
+        },
+        {
+          "dtype": "double",
+          "name": "ma600_neg_feedback"
+        },
+        {
+          "dtype": "double",
+          "name": "ma5_deduct_tw_k3"
+        },
+        {
+          "dtype": "double",
+          "name": "ma10_deduct_tw_k3"
+        },
+        {
+          "dtype": "double",
+          "name": "ma20_deduct_tw_k3"
+        },
+        {
+          "dtype": "double",
+          "name": "ma35_deduct_tw_k3"
+        },
+        {
+          "dtype": "double",
+          "name": "ma50_deduct_tw_k3"
+        },
+        {
+          "dtype": "double",
+          "name": "ma60_deduct_tw_k3"
+        },
+        {
+          "dtype": "double",
+          "name": "ma120_deduct_tw_k3"
+        }
+      ],
+      "columns_count": 117,
+      "feature_columns_count": 106,
+      "identity_columns_count": 11,
+      "kind": "parquet",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment",
+        "direction"
+      ],
+      "rel_path": "private_local/ext_v2_tables/ma11_line_dynamics_v2.parquet",
+      "rows": 182048,
+      "sha256": "005f7900515b631c9610737ca79964d58e4aa23820319d9acb0e11979e3fdf30",
+      "size_bytes": 71371222
+    },
+    "ma11_local_kinematics_cum_v2.npz": {
+      "array_count": 41,
+      "arrays": {
+        "act_imp_pos": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "block_offsets": {
+          "dtype": "int64",
+          "shape": [
+            109
+          ]
+        },
+        "cum_abs_slope": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "cum_act_imp_pos": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "cum_dist_adv_bilat": {
+          "dtype": "float64",
+          "shape": [
+            2,
+            173439,
+            11
+          ]
+        },
+        "cum_dist_adv_breach_bilat": {
+          "dtype": "float64",
+          "shape": [
+            2,
+            173439,
+            11
+          ]
+        },
+        "cum_dist_c_pos": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "cum_drop_imp_pos": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "cum_neg_feedback_bilat": {
+          "dtype": "float64",
+          "shape": [
+            2,
+            173439,
+            11
+          ]
+        },
+        "cum_ready_count": {
+          "dtype": "int32",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "cum_slope_pos": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "cum_vel_neg_count_bilat": {
+          "dtype": "int32",
+          "shape": [
+            2,
+            173439,
+            11
+          ]
+        },
+        "cum_vel_pos_count_bilat": {
+          "dtype": "int32",
+          "shape": [
+            2,
+            173439,
+            11
+          ]
+        },
+        "directions": {
+          "dtype": "int8",
+          "shape": [
+            2
+          ]
+        },
+        "dist_adv_bilat": {
+          "dtype": "float64",
+          "shape": [
+            2,
+            173439,
+            11
+          ]
+        },
+        "dist_c_pos": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "drop_imp_pos": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "ma_periods": {
+          "dtype": "int32",
+          "shape": [
+            11
+          ]
+        },
+        "neg_feedback_bilat": {
+          "dtype": "float64",
+          "shape": [
+            2,
+            173439,
+            11
+          ]
+        },
+        "obs_atr14_int": {
+          "dtype": "float64",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_atr60_int": {
+          "dtype": "float64",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_bar_idx_in_segment": {
+          "dtype": "int32",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_block_start": {
+          "dtype": "int32",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_close_int": {
+          "dtype": "int64",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_close_ts": {
+          "dtype": "int64",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_decision_eligible": {
+          "dtype": "bool",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_high_int": {
+          "dtype": "int64",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_is_zero_atr60": {
+          "dtype": "bool",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_low_int": {
+          "dtype": "int64",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_open_int": {
+          "dtype": "int64",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_run_id": {
+          "dtype": "int32",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_safe_atr60_int": {
+          "dtype": "float64",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_segment_idx": {
+          "dtype": "int32",
+          "shape": [
+            173439
+          ]
+        },
+        "obs_streak_valid": {
+          "dtype": "int32",
+          "shape": [
+            173439
+          ]
+        },
+        "ready_mask": {
+          "dtype": "bool",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "segment_d10_seq": {
+          "dtype": "int64",
+          "shape": [
+            106
+          ]
+        },
+        "segment_ids": {
+          "dtype": "<U64",
+          "shape": [
+            106
+          ]
+        },
+        "segment_offsets": {
+          "dtype": "int64",
+          "shape": [
+            107
+          ]
+        },
+        "segment_tick_int": {
+          "dtype": "int64",
+          "shape": [
+            106
+          ]
+        },
+        "slope_pos": {
+          "dtype": "float64",
+          "shape": [
+            173439,
+            11
+          ]
+        },
+        "vel_sign_pos": {
+          "dtype": "int8",
+          "shape": [
+            173439,
+            11
+          ]
+        }
+      },
+      "kind": "npz",
+      "rel_path": "private_local/ext_v2_tables/ma11_local_kinematics_cum_v2.npz",
+      "sha256": "1cd53a381ae175c24c474116350c78e909d3a889391fb512a87bec006c2043bc",
+      "size_bytes": 346919346
+    },
+    "pair55_clocks_v2.npz": {
+      "array_count": 6,
+      "arrays": {
+        "channel_names": {
+          "dtype": "<U32",
+          "shape": [
+            3
+          ]
+        },
+        "decision_local_obs_idx": {
+          "dtype": "int32",
+          "shape": [
+            91024
+          ]
+        },
+        "directions": {
+          "dtype": "int8",
+          "shape": [
+            2
+          ]
+        },
+        "pair55_clocks": {
+          "dtype": "int32",
+          "shape": [
+            91024,
+            2,
+            55,
+            3
+          ]
+        },
+        "pair55_ready": {
+          "dtype": "bool",
+          "shape": [
+            91024,
+            55
+          ]
+        },
+        "pairs_55": {
+          "dtype": "int32",
+          "shape": [
+            55,
+            2
+          ]
+        }
+      },
+      "kind": "npz",
+      "rel_path": "private_local/ext_v2_tables/pair55_clocks_v2.npz",
+      "sha256": "5b4aa6297c54f32415a3626616228d3b96e7cc82d1c98a952aeb7d47ca821aa9",
+      "size_bytes": 17346059
+    }
+  },
+  "forbid_55_pair_parquet_materialization": true,
+  "materialized_non_identity_feature_count": 146,
+  "parametric_k_range": [
+    2,
+    11
+  ],
+  "physical_npz_artifact_count": 2,
+  "physical_parquet_table_count": 2,
+  "schema_version": "D13_FSM_EXT_V2_ARTIFACTS_SCHEMA_V1",
+  "version": "V1.1",
+  "work_order_id": "D13-FSM-EXT-V2-01"
+}

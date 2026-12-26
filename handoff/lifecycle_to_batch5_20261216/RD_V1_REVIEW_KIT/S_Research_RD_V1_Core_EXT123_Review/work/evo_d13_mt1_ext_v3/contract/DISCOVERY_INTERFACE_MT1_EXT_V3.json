@@ -1,0 +1,1479 @@
+{
+  "base_spec_version": "V2.1",
+  "coherent_ma_tuples_contains_50_60": true,
+  "coherent_ma_tuples_count": 192,
+  "field_registry_mt1_ext_v3": {
+    "bar_body_atr60": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_RESOLUTION_IMPULSE"
+    },
+    "close_ts": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "clv_dir": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "clv_ratio",
+      "view": "VIEW_RESOLUTION_IMPULSE"
+    },
+    "contract_id": {
+      "dimensionless": false,
+      "dtype": "string",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "direction": {
+      "dimensionless": false,
+      "dtype": "int8",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "eta_t": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "tick_over_atr60",
+      "view": "VIEW_RESOLUTION_IMPULSE"
+    },
+    "has_running_htf": {
+      "dimensionless": false,
+      "dtype": "bool",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "htf_ma10_dist_c_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma10_i_act_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma10_i_drop_open": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma10_vel_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma20_dist_c_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma20_i_act_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma20_i_drop_open": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma20_vel_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma60_dist_c_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma60_i_act_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma60_i_drop_open": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_ma60_vel_run": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "htf_atr60_units",
+      "view": "VIEW_HTF_CAUSAL_BRIDGE"
+    },
+    "htf_timeframe": {
+      "dimensionless": false,
+      "dtype": "string",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma10_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma10_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma10_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma10_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma120_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma120_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma120_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma168_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma168_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma168_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma20_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma20_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma20_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma300_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma300_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma300_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma35_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma35_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma35_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma3_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma3_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma3_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma50_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma50_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma50_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma5_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma5_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma5_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma600_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma600_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma600_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_l_act": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "binary_latch",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_passive_dropoff_drift": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_flag",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_tau_act_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma60_tau_weak_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "ma60_z_act": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_z_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_z_close": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_z_curv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_z_past": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_z_tw_m3": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_z_tw_prop": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "ma60_z_vel": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_sigma",
+      "view": "VIEW_MA11_HOMOGENEOUS"
+    },
+    "obs_block_id": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "obs_idx_in_block": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "open_ts": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_10_20_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_10_20_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_10_20_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_10_20_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_120_168_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_120_168_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_120_168_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_120_168_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_168_300_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_168_300_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_168_300_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_168_300_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_20_35_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_20_35_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_20_35_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_20_35_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_300_600_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_300_600_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_300_600_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_300_600_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_35_50_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_35_50_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_35_50_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_35_50_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_3_5_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_3_5_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_3_5_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_3_5_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_50_60_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_50_60_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_50_60_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_50_60_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_5_10_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_5_10_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_5_10_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_5_10_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "pair_60_120_gap_g": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "atr60_units",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_60_120_ratio": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "delay_ratio",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_60_120_state": {
+      "dimensionless": true,
+      "dtype": "int8",
+      "prediction_input_allowed": true,
+      "unit": "fsm_state_0_to_7",
+      "view": "VIEW_ADJ10_CONDUCTION"
+    },
+    "pair_60_120_tau_break_obs_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "bar_index",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "rail_10_20_break": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_gate",
+      "view": "VIEW_RAIL_COIL"
+    },
+    "rail_10_20_open": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_gate",
+      "view": "VIEW_RAIL_COIL"
+    },
+    "rail_10_20_rho_adv": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "rail_depth_ratio",
+      "view": "VIEW_RAIL_COIL"
+    },
+    "rail_10_20_touch_valid": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_gate",
+      "view": "VIEW_RAIL_COIL"
+    },
+    "streak_valid": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "symbol": {
+      "dimensionless": false,
+      "dtype": "string",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "timeframe": {
+      "dimensionless": false,
+      "dtype": "string",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "u_last_htf_idx": {
+      "dimensionless": false,
+      "dtype": "int64",
+      "prediction_input_allowed": false,
+      "unit": "identity_or_audit",
+      "view": "V8_AUDIT_ONLY"
+    },
+    "v_valid": {
+      "dimensionless": true,
+      "dtype": "bool",
+      "prediction_input_allowed": true,
+      "unit": "bool_gate",
+      "view": "VIEW_RESOLUTION_IMPULSE"
+    },
+    "w_coil_tilde_5_10_20": {
+      "dimensionless": true,
+      "dtype": "float32",
+      "prediction_input_allowed": true,
+      "unit": "brownian_coil_ratio",
+      "view": "VIEW_RAIL_COIL"
+    }
+  },
+  "forbid_55_pair_parquet_materialization": true,
+  "hard_quotas": {
+    "all_strictly_pre20": true,
+    "gpu_hours": 0,
+    "max_close_ts": 1577822400,
+    "mt4_look_consumed": 0,
+    "new_real_y": 0,
+    "new_scientific_tickets": 0,
+    "pre20_cutoff_ts": 1577836800
+  },
+  "routing_policy": {
+    "audit_only_rules": [
+      "All identity primary keys (symbol, contract_id, timeframe, obs_block_id, obs_idx_in_block, open_ts, close_ts) MUST be V8_AUDIT_ONLY and prediction_input_allowed=false.",
+      "direction MUST be V8_AUDIT_ONLY and prediction_input_allowed=false.",
+      "u_last_htf_idx and all *_obs_idx raw bar clock indices MUST be V8_AUDIT_ONLY and prediction_input_allowed=false.",
+      "Every prediction_input_allowed=true column MUST be dimensionless=true."
+    ],
+    "audit_only_view": "V8_AUDIT_ONLY"
+  },
+  "schema_version": "D13_MT1_EXT_V3_DISCOVERY_INTERFACE_V2_2",
+  "summary": {
+    "audit_only_columns": 44,
+    "partition_count": 10,
+    "prediction_input_allowed_columns": 161,
+    "total_bilateral_rows": 3525012,
+    "total_columns": 205,
+    "views_breakdown": {
+      "V8_AUDIT_ONLY": 44,
+      "VIEW_ADJ10_CONDUCTION": 30,
+      "VIEW_HTF_CAUSAL_BRIDGE": 12,
+      "VIEW_MA11_HOMOGENEOUS": 110,
+      "VIEW_RAIL_COIL": 5,
+      "VIEW_RESOLUTION_IMPULSE": 4
+    }
+  },
+  "version": "V2.2",
+  "work_order_id": "D13-MT1-EXT-V3-01"
+}

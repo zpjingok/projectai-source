@@ -1,0 +1,69 @@
+{
+  "ACTUAL_STATISTICAL_MDE": "NOT_YET_ESTIMATED",
+  "APPLIES_TO": "FUTURE_DISCOVERY_AND_VALIDATION",
+  "APPLIES_TO_FOUNDATION_RETENTION": false,
+  "MINIMUM_EFFECT_OF_INTEREST": "LOCKED",
+  "POWER_CALIBRATION": "REQUIRED_AT_APPLICABLE_STAGE",
+  "approved_minimum_effects_of_interest": {
+    "delta_auc_vs_m0_min": 0.025,
+    "high_score_bucket_independent_waves_min": 200,
+    "net_er_after_2t_min": 0.04,
+    "net_pf_after_2t_min": 1.15,
+    "note_scope_separation": "AUC applies to future predictive discovery; R/winrate/PF apply to separately authorized fixed-risk action evaluation.",
+    "ordered_delta_auc_vs_p2_min": 0.01,
+    "ordered_delta_er_vs_p2_min": 0.03,
+    "same_rr_winrate_lift_pp_min": 4.0,
+    "same_sign_mature_symbols_min": "6/8",
+    "same_sign_years_min": "3/4"
+  },
+  "cpu_event_relay_discovery": {
+    "MATURE_SYMBOL_SUPPORT_MIN": "5/8",
+    "SUPPORT_MIN": 100,
+    "YEAR_SUPPORT_MIN": "3/4",
+    "independent_support_basis": "mother_wave_subopportunity_frozen_dedup",
+    "preregistered_lag_bins": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        9,
+        20
+      ],
+      [
+        21,
+        60
+      ]
+    ],
+    "unordered_cooccurrence_control_required": true
+  },
+  "gpu_governance": {
+    "GPU_EXECUTION": "LOCKED",
+    "GPU_HOURS": 0,
+    "ZERO_MARKET_STAGE0": "REQUIRED",
+    "ZPJ_EXPLICIT_APPROVAL": "REQUIRED"
+  },
+  "h20_governance": {
+    "H20_SUPERVISED_GROUND_TRUTH": false,
+    "ZERO_HUMAN_CHART_REVIEW": "LOCKED"
+  },
+  "schema_version": "D13_FSM_EXT_DISCOVERY_BUDGET_AND_MDE_V1",
+  "search_budget": {
+    "DISCOVERY_BH_FDR_Q_MAX": 0.05,
+    "FORMAL_FWER_METHOD": "HOLM_OR_ROMANO_WOLF",
+    "K_FORMAL_MAX_PER_BATCH": 10,
+    "M_DISC_MAX": 2000,
+    "adaptive_search_requires_post_selection_inference": true,
+    "all_post_outcome_revisions_counted": true
+  },
+  "version": "V1.1",
+  "work_order": "D13-FSM-EXT-BLIND-01"
+}

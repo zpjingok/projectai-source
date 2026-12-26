@@ -1,0 +1,553 @@
+{
+  "discovery_layer_reserved_names": [
+    "DISCOVERY.PRICE_EXCURSION_PATTERN"
+  ],
+  "max_fields_per_module": 20,
+  "modules": [
+    {
+      "availability_rule": "close_ts <= decision_at; streak >= n+1 (vel), n+2 (accel)",
+      "definition_sha256": "77b356ba83f3f11b96e2b4a3b6815136ee7bbc1c7aac458214f722e2dc9661e2",
+      "dependencies": [
+        "observed_bars@pre20"
+      ],
+      "flags": {
+        "learning_permission": "ALLOWED",
+        "raw_11_ma_access": true,
+        "requires_specific_ma_role": false
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "315d36d6bb39b5587c2b3f922762f27f26ca125ff047b116da1672d02ffaddf9",
+      "module_id": "CORE.MA_KINEMATICS",
+      "parameter_ref": "PARAMETER_REGISTRY.json#ma_periods_11",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "1f58f0c5ab1cfee00acb3e92ed399666910bb23e4d47dab9f2cc1bd6897a46f5",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "00d17d89c3a8d82d6ddd7bb0a704cf8b50e3f426ac88960025a1191429749161",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "close_ts <= decision_at; 1-bar primitive, k-bar anchor-dependent",
+      "definition_sha256": "3c397219dd9988001eb1675d5a752b1a14accd6ae2295a1590959f5f7815c3b7",
+      "dependencies": [
+        "CORE.MA_KINEMATICS@v1"
+      ],
+      "flags": {
+        "k_bar_anchor_dependent": true,
+        "learning_permission": "ALLOWED",
+        "single_bar_active_dof": 1
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "151b1e2d2cc3df4a71fd0011500e30094954917168602637885931cbe01f19e1",
+      "module_id": "CORE.MA_CONTRIBUTION",
+      "parameter_ref": "PARAMETER_REGISTRY.json#ma_periods_11",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "86d9de78712b11837222282f7f1a0975b1283c4f8788c6b958e5bbbd0ca54bbf",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "00d17d89c3a8d82d6ddd7bb0a704cf8b50e3f426ac88960025a1191429749161",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "close_ts <= decision_at; 10 adjacent pairs materialized",
+      "definition_sha256": "b98a253ab2e198234decee5868974e5994b6a8af8171480fb12f51ec6531019d",
+      "dependencies": [
+        "observed_bars@pre20"
+      ],
+      "flags": {
+        "arbitrary_pair_on_demand": true,
+        "opening_scale": "PERIOD_SCALED_BY_A",
+        "physical_pairs": 10
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "6df9ec922b7321884cca300ecda6a5567250bee3a260edebe0524f44ab70e9a9",
+      "module_id": "CORE.MA_RELATION",
+      "parameter_ref": "PARAMETER_REGISTRY.json#authorized_adjacent_pairs_10",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "fd0142a2db91476bcb34d304c08632f6756002a26b233781e05c3337ccb59447",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "00d17d89c3a8d82d6ddd7bb0a704cf8b50e3f426ac88960025a1191429749161",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "confirmed_at <= tau AND available_at <= tau",
+      "definition_sha256": "9076e7c350630875781f4c346fbf32013a9d99c0195595125a3f973a2dcf323e",
+      "dependencies": [
+        "CORE.MA_KINEMATICS@v1"
+      ],
+      "flags": {
+        "raw_event_sequence_required": true,
+        "reference_lifecycle": true,
+        "topology_coverage_assumption": "OPEN_SET",
+        "topology_dictionary_role": "REFERENCE_ONLY"
+      },
+      "foreign_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "implementation_sha256": "7930c64e6244f799b08668c1b098d978f3a5b87f9c3ab08ab54eaa19594a77af",
+      "module_id": "CORE.TEMPORAL_EVENTS",
+      "parameter_ref": "PARAMETER_REGISTRY.json#ma_periods_11",
+      "primary_key": [
+        "event_uid"
+      ],
+      "schema_sha256": "6ae446762718d0dee3ac29a3bf1d7aaa416a14a6831a58182ed6aa1f6e687f0c",
+      "semantic_layer": "ANCHOR_DEPENDENT_VIEW",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "6d610065d6a0a7a36dcd610a7356bb23d8be30945edeffe4ff89ea64baf49031",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "close_ts <= decision_at; zero MA dependency",
+      "definition_sha256": "1569a81cf9c012451dc096293fd714af8259ed170f863a8e89f142c921be4055",
+      "dependencies": [
+        "observed_bars@pre20"
+      ],
+      "flags": {
+        "learning_permission": "ALLOWED",
+        "zero_ma_dependency": true
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "f992eb29fbe5a4c3d83aafe725e99b6a632066e2214674042d3ba8b344639b50",
+      "module_id": "CORE.PRICE_PATH_MINIMAL",
+      "parameter_ref": "PARAMETER_REGISTRY.json#price_path_legacy_horizons_6",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "76a232b868477c82e8efe6392cfdde920a8d3ba471e7cdb29d4d20b33d735241",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "00d17d89c3a8d82d6ddd7bb0a704cf8b50e3f426ac88960025a1191429749161",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "close_ts <= decision_at; non-gating reference view",
+      "definition_sha256": "fc8d89d61aa18b26eed8dbf24e45dedf4c5e07bf9d57eb08c6a73aebd935035c",
+      "dependencies": [
+        "CORE.MA_KINEMATICS@v1",
+        "CORE.MA_RELATION@v1"
+      ],
+      "flags": {
+        "exclusive_grouping": false,
+        "learning_permission": "ALLOWED",
+        "materialization": "PHYSICAL_DEFAULT_VIEW",
+        "raw_11_ma_access": true,
+        "requires_specific_ma_role": false,
+        "semantic_role": "REFERENCE_GROUP_VIEW"
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "0a791057eb8e9cc7fb51e46a38fbb300558c0853a8ddaf75e6c3b6e6cbf27100",
+      "module_id": "CORE.FAN_STRUCTURE",
+      "parameter_ref": "PARAMETER_REGISTRY.json#fan_layers_5",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "9bc7cc2a81a42904bc2c5e62ceb175da2805c3a2ac9c59aa403b3e80a954395c",
+      "semantic_layer": "REFERENCE_AGGREGATION",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "c8146def8b7211eff679cd1a8ff3d9c0cfb8910f301649431a00ddc7573d1a1f",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "close_ts <= decision_at; R36 stratified into primitive / reference / anchor-dependent",
+      "definition_sha256": "345c815ba53c4f570c931646f1e4131dbddb89593eea6333505c7d4384fc159c",
+      "dependencies": [
+        "observed_bars@pre20"
+      ],
+      "flags": {
+        "anchor_dependency": "POOL30_L2_V1",
+        "anchor_dependent_view": "me_pullback_quiet_l2_v1",
+        "primitives": [
+          "r_ticks",
+          "tr_raw",
+          "atr14_raw",
+          "atr60_raw"
+        ],
+        "reference_states": [
+          "me_bg_dormant",
+          "me_limit_lock_status",
+          "me_local_quiet_in_active_bg"
+        ],
+        "universal_market_state": false
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "f7ea7c87f30f2b504e2344b0b0f1ae7d08b4659b1b9778b25c603af8344a2c87",
+      "module_id": "CORE.MARKET_ACTIVITY",
+      "parameter_ref": "PARAMETER_REGISTRY.json#vol_reference_windows_2",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "145e3f2bb280e7ce3bc8e290c7186b12feb90841e3fd05880eb2d21099aae107",
+      "semantic_layer": "REFERENCE_AGGREGATION",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "9686c163ad8b0dcc208e71568552c600b2d924a463950d5030170250d3013eb9",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "close_ts <= decision_at; k<=p & streak>=p & ATR60>0",
+      "definition_sha256": "62a38ab6e59b5ddf9b5dd9583c1a5ebc6a776ce3986ba819f4dea2a61b091d9f",
+      "dependencies": [
+        "CORE.MA_KINEMATICS@v1"
+      ],
+      "flags": {
+        "gaussian_ref_materialization": "DERIVED_ON_DEMAND",
+        "model_complexity_increment_gaussian": "MODEL_DEPENDENT",
+        "raw_11_ma_access": true,
+        "raw_information_increment_gaussian": 0,
+        "requires_specific_ma_role": false
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "d1e5d003e0e06d90b4d7d3bc6ca5178ba8c1a667918f3f5511dbc28f1d53cb3c",
+      "module_id": "CORE.MA_DEDUCTION_PROJECTION",
+      "parameter_ref": "PARAMETER_REGISTRY.json#deduction_horizons_3",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "3ca07064c01a613bb81bf043eb9cddfaecd18d843f8d9b691248e51b5860843b",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "0345243b47bcb5f478357087a36dcc7bac2279524b8c128db88810d2c7204953",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "close_ts <= decision_at; clock metadata restricted to V8_AUDIT_ONLY",
+      "definition_sha256": "9612bfeeec8a4c1bcad59c5b63554003ec7c82da520152e4fbbb0c2ac0c6b019",
+      "dependencies": [
+        "CORE.MA_KINEMATICS@v1",
+        "CORE.MARKET_ACTIVITY@v1"
+      ],
+      "flags": {
+        "clock_metadata_permission": "CLOCK_METADATA_ONLY",
+        "exclusive_market_scale": false,
+        "raw_11_ma_access": true,
+        "requires_specific_ma_role": false,
+        "rolling_dispersion_materialization": "DERIVED_ON_DEMAND"
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "7677b4e7873e9b80134e6b28094d903111b46effe7ae7739c036790c86d6c0be",
+      "module_id": "CORE.FLUID_MICRO_DERIVED",
+      "parameter_ref": "PARAMETER_REGISTRY.json#vol_reference_windows_2",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "73f339efe3c371cf7fa1f9dcec425085a9d51a7d960c3f7ed37cf272e0e45f22",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "6601f65fa87b4ddab1d39309c0edbbfbc82a278e6826ab6a95ab369ba6937119",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "close_ts <= decision_at; streak >= W+1; zero MA dependency",
+      "definition_sha256": "cdefcc310c267313b1d287f795e2fb4bae3c521f31676729c1567cf38ff496ea",
+      "dependencies": [
+        "CORE.PRICE_PATH_MINIMAL@v1"
+      ],
+      "flags": {
+        "learning_permission": "ALLOWED",
+        "zero_ma_dependency": true
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "a6fb949338a926c82cde42ae64b756db6e6bc485bbe38bf3cbc216f0ee8d97a3",
+      "module_id": "CORE.PRICE_PATH_EXTENDED",
+      "parameter_ref": "PARAMETER_REGISTRY.json#price_path_ext_horizons_4",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "69ea1de8bdef8be04955d843cfdd2f4379a413245747e532975ac166ba46ef81",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "1ae6d884a1859da7609f37b756b84e51f9cd5ab4fe6949db7bfc0209cfa321be",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "closed_trading_date < D AND htf_confirmed_at <= decision_at AND htf_available_at <= decision_at",
+      "definition_sha256": "68060537491c8dba258a246c93e1fa27d88f026d165bece984b4096990c320f1",
+      "dependencies": [
+        "CORE.MA_KINEMATICS@v1"
+      ],
+      "flags": {
+        "daily_accel_materialization": "DERIVED_ON_DEMAND",
+        "daily_ma_all_11_on_demand": true,
+        "htf_alignment_L0_L4_layer": "REFERENCE_AGGREGATION",
+        "rollover_days_isolated": 95
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "bdf379359862da896580b05d9554af22d98311f0156db48eb8aad05a2a868f10",
+      "module_id": "CORE.HTF_DAILY_ALIGNMENT",
+      "parameter_ref": "PARAMETER_REGISTRY.json#htf_daily_ma_periods_4",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "7afa48013936895516ef1e230a41758767d2ec0ab2447fa40741a5dcc517b884",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "f1422378e571cc24aeaea96fc8a37943f2d882f4ca092bdcc2d01f7676ce2a33",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "event_time <= observed_at <= confirmed_at <= available_at; as-of confirmed_at <= tau AND available_at <= tau",
+      "definition_sha256": "4d8eedab1b2d503fecac831b0d4621f1dc18cba96adcbf8dd5dfa9a3cfd4aa9f",
+      "dependencies": [
+        "CORE.TEMPORAL_EVENTS@v1",
+        "CORE.MA_KINEMATICS@v1",
+        "CORE.MA_RELATION@v1",
+        "CORE.HTF_DAILY_ALIGNMENT@v1"
+      ],
+      "flags": {
+        "acceleration_events_materialization": "DERIVED_ON_DEMAND",
+        "acceleration_streak_min": "n+2",
+        "same_bar_order": "UNRESOLVED",
+        "upstream_events_conserved": 239498
+      },
+      "foreign_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "implementation_sha256": "ea64ce864bd2429f6d16113c8ae5e0dfc57c7f440638ecc89df6f58f0982c62a",
+      "module_id": "CORE.UNIFIED_EVENT_STREAM_EXT",
+      "parameter_ref": "PARAMETER_REGISTRY.json#acceleration_streak_lock_l03",
+      "primary_key": [
+        "event_uid"
+      ],
+      "schema_sha256": "9f60951fe3e9ffab3bfad273d195eafd60a1d932d01292958a6bfef7bbb4a49a",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "ACTIVE",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": "3c209bfa3aac30a2c8af13c91dbf29c0a7adfd562f06a007f28c6242cbc5f01d",
+      "version": "v1"
+    },
+    {
+      "availability_rule": "RESERVED_UNMATERIALIZED_REQUIRES_FUTURE_WORK_ORDER",
+      "definition_sha256": "fa7a3d023bcc2bf90215d574e5e106f07d60e7d8d3ffcf5c171695afcad920ef",
+      "dependencies": [],
+      "flags": {
+        "materialized": false,
+        "reserved_only": true
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "module_id": "OPTIONAL.MULTITF_5M",
+      "parameter_ref": "RESERVED",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "fa4d999761473ad531609d7a5ec48ce7500a404c6c63d8c0d246b2411c5f73d3",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "OPTIONAL_CHANNEL_RESERVED",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": null,
+      "version": "v0"
+    },
+    {
+      "availability_rule": "RESERVED_UNMATERIALIZED_REQUIRES_FUTURE_WORK_ORDER",
+      "definition_sha256": "2c922ef9ea9cb4e1e61f0a6f6d5ab2cec13c078468a588ac45782e78da58172b",
+      "dependencies": [],
+      "flags": {
+        "materialized": false,
+        "reserved_only": true
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "module_id": "OPTIONAL.MULTITF_10M",
+      "parameter_ref": "RESERVED",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "ce062db905e3e134fe2b7a3402f22cc15da6a70feb3c36dfce6f2b9972b0356b",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "OPTIONAL_CHANNEL_RESERVED",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": null,
+      "version": "v0"
+    },
+    {
+      "availability_rule": "RESERVED_UNMATERIALIZED_REQUIRES_FUTURE_WORK_ORDER",
+      "definition_sha256": "5e32971a3e24aed083fd0a17b1782e1617acbd221f292a15a56e3972da8f087a",
+      "dependencies": [],
+      "flags": {
+        "materialized": false,
+        "reserved_only": true
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "module_id": "OPTIONAL.MULTITF_15M",
+      "parameter_ref": "RESERVED",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "47f1518089e5465843f1489ca96762e1d050bba5a176f6942ed81d52699da50b",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "OPTIONAL_CHANNEL_RESERVED",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": null,
+      "version": "v0"
+    },
+    {
+      "availability_rule": "RESERVED_UNMATERIALIZED_REQUIRES_FUTURE_WORK_ORDER",
+      "definition_sha256": "50ec94a7af2a930bb8c8669513e16e562e590f25fe24f6c494cc7288d42a083a",
+      "dependencies": [],
+      "flags": {
+        "materialized": false,
+        "reserved_only": true
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "module_id": "OPTIONAL.MULTITF_60M",
+      "parameter_ref": "RESERVED",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "fa6a911573f7980b94a2ac76269ca5f2b1ce880140e7d6d84ea500c7603f5be4",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "OPTIONAL_CHANNEL_RESERVED",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": null,
+      "version": "v0"
+    },
+    {
+      "availability_rule": "RESERVED_UNMATERIALIZED_REQUIRES_FUTURE_WORK_ORDER",
+      "definition_sha256": "a80f76e99309006a12a367f73c461b50c9a09529d895fb99c376388ddb114f67",
+      "dependencies": [],
+      "flags": {
+        "materialized": false,
+        "reserved_only": true
+      },
+      "foreign_key": [
+        "bar_index.bar_id"
+      ],
+      "implementation_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "module_id": "OPTIONAL.VOL_OI",
+      "parameter_ref": "RESERVED",
+      "primary_key": [
+        "symbol",
+        "contract_id",
+        "bar_idx_in_segment"
+      ],
+      "schema_sha256": "085efd7042fe0c81db6a229ad7fd58ec45b6599f7d219532b520065e0087d92c",
+      "semantic_layer": "FOUNDATION_PRIMITIVE",
+      "source_commit": "fe436f6d64bb4cd817c84c5d089afaa5862a76fe",
+      "status": "OPTIONAL_CHANNEL_RESERVED",
+      "superseded_by": null,
+      "supersedes": null,
+      "table_sha256": null,
+      "version": "v0"
+    }
+  ],
+  "schema_version": "D13_FSM_EXT_FOUNDATION_REGISTRY_V1",
+  "semantic_layers_enum_4": [
+    "FOUNDATION_PRIMITIVE",
+    "REFERENCE_AGGREGATION",
+    "ANCHOR_DEPENDENT_VIEW",
+    "COMPOSITE_PATTERN"
+  ],
+  "version": "V1.1",
+  "work_order": "D13-FSM-EXT-BLIND-01"
+}

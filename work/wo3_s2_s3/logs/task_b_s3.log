@@ -1,0 +1,23 @@
+[Task B S3] Loading unfiltered Core5 META (133,052 all / 58,846 primary) & S3 sidecar...
+[Task B S3] Streaming full PRE20 contract lifecycles across 25 symbols | RSS=233.9MB
+  [Task B S3]  5/25 symbols replayed | sidecar_max_diff=0.00e+00 | x0_max_diff=3.41e-13 | RSS=670.9MB
+  [Task B S3] 10/25 symbols replayed | sidecar_max_diff=0.00e+00 | x0_max_diff=1.36e-12 | RSS=670.9MB
+  [Task B S3] 15/25 symbols replayed | sidecar_max_diff=0.00e+00 | x0_max_diff=1.36e-12 | RSS=670.9MB
+  [Task B S3] 20/25 symbols replayed | sidecar_max_diff=0.00e+00 | x0_max_diff=1.36e-12 | RSS=708.2MB
+  [Task B S3] 25/25 symbols replayed | sidecar_max_diff=0.00e+00 | x0_max_diff=1.36e-12 | RSS=708.2MB
+
+=== [Task B S3] 8-Rule Paired Exit Leaderboard (Unfiltered Primary 58,846 Trades, N_eff=903) ===
+Rule            MeanNetR   Delta4Y      q_8    D17_19 Yr>=.035  FatRet%  DD_Red%  StrkRed%   G1/G2/G3/G4  PASS4
+---------------------------------------------------------------------------------------------------------------
+E0              -0.06883  +0.00000     -     +0.00000        0  100.00%   +0.00%    +0.00%         ref     ref 
+E0_1lot_equiv   -0.05822  +0.01061     -     +0.00758        0  107.88%   +2.81%    +0.00%         ref     ref 
+E1a             -0.07253  -0.00370   0.9155  -0.00325        0   93.08%   +0.96%    -3.18%       0/0/1/0  False
+E1b             -0.06996  -0.00113   0.9155  -0.00083        0   96.94%   +1.16%    -3.89%       0/0/1/0  False
+E2a             -0.07594  -0.00710   0.9155  -0.00831        0   73.55%   +0.55%   +33.77%       0/0/0/1  False
+E2b             -0.07390  -0.00507   0.9155  -0.00594        0   87.98%   -6.46%    +9.11%       0/0/1/0  False
+E3a             -0.06409  +0.00475   0.9155  +0.00888        0   91.33%   +0.44%   +46.67%       0/0/1/1  False
+E3b             -0.06654  +0.00229   0.9155  +0.00286        0   86.42%   +4.34%   +37.82%       0/0/1/1  False
+E4a             -0.07463  -0.00580   0.9155  -0.00443        0   80.83%   -1.74%   +37.57%       0/0/0/1  False
+E4b             -0.07277  -0.00394   0.9155  -0.00397        0   87.63%   -7.79%   +47.75%       0/0/1/1  False
+
+[Task B S3] COMPLETE in 138.19s | Locked E_best=E3a (all_4_gates=False, passing_rules=[]) | RSS=708.2MB <= 1100MB

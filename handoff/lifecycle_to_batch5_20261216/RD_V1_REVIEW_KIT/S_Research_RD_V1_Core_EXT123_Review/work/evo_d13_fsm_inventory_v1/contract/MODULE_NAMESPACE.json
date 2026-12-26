@@ -1,0 +1,116 @@
+{
+  "schema_version": "D13_FSM_CORE_MODULE_NAMESPACE_V1",
+  "work_order": "D13-FSM-INVENTORY-01",
+  "version": "V1.0",
+  "physical_isolation_rules": {
+    "legacy_core_namespace_disjoint": true,
+    "forbid_reuse_legacy_fsm_ids_for_core": true,
+    "legacy_registry_read_only": true,
+    "objective_description_separated_from_strategy_action": true,
+    "forbid_strategy_labels_in_core": [
+      "recommended_long",
+      "recommended_short",
+      "quality_entry",
+      "healthy_profit",
+      "entry_permission",
+      "stop_loss_action"
+    ]
+  },
+  "spectrum_and_grid_freeze": {
+    "ma_periods_11": [3, 5, 10, 20, 35, 50, 60, 120, 168, 300, 600],
+    "timeframe_parity_minutes": [5, 10, 15, 30, 60],
+    "first_engineering_verification_scene": "D10_X_30M_PRE20",
+    "authorized_adjacent_pairs_10": [
+      [3, 5],
+      [5, 10],
+      [10, 20],
+      [20, 35],
+      [35, 50],
+      [50, 60],
+      [60, 120],
+      [120, 168],
+      [168, 300],
+      [300, 600]
+    ],
+    "forbid_55_pair_free_search": true,
+    "five_layer_fan_partition": {
+      "L0": [3, 5, 10],
+      "L1": [20, 35],
+      "L2": [50, 60],
+      "L3": [120, 168],
+      "L4": [300, 600]
+    }
+  },
+  "streaming_interface_contract": {
+    "signature": "update(previous_state, visible_bar, causal_context, versioned_config) -> (layer_a_continuous, layer_b_discrete, layer_c_newly_confirmed_events)",
+    "streaming_batch_equivalence_required": true,
+    "float_tolerance": "|x - y| <= 1e-12 + 1e-12 * |y|",
+    "discrete_and_event_tolerance": 0
+  },
+  "core_modules": [
+    {
+      "module_id": "CORE.MA_KINEMATICS",
+      "tier": "P0_MINIMAL_CORE",
+      "spec_path": "contract/MA_KINEMATICS.md",
+      "core_free_parameter_count": 2,
+      "summary": "Exact-int 11-MA dual-scaled velocity/acceleration on ATR60_raw + R15-B 9-cell integer sign state + Layer-C velocity zero-cross events."
+    },
+    {
+      "module_id": "CORE.MA_CONTRIBUTION",
+      "tier": "P0_MINIMAL_CORE",
+      "spec_path": "contract/MA_CONTRIBUTION.md",
+      "core_free_parameter_count": 3,
+      "summary": "Exact 1-bar & k-bar telescoping active vs window-rolloff contribution on shared A_t + R14 directed running-trough anchor + R15-A 7-state classification."
+    },
+    {
+      "module_id": "CORE.MA_RELATION",
+      "tier": "P0_MINIMAL_CORE",
+      "spec_path": "contract/MA_RELATION.md",
+      "core_free_parameter_count": 2,
+      "summary": "10 authorized adjacent MA pairs gap/opening velocity + R16 exact integer G_int cross/touch states distinguishing CROSS_TO_* vs TOUCH_RETURN_*."
+    },
+    {
+      "module_id": "CORE.TEMPORAL_EVENTS",
+      "tier": "P0_MINIMAL_CORE",
+      "spec_path": "contract/TEMPORAL_EVENTS.md",
+      "core_free_parameter_count": 2,
+      "summary": "Per-MA 5-state objective lifecycle (NEVER_WEAK..UNKNOWN) + append-only round-trip causal event log enforcing event_time <= observed_at <= confirmed_at <= available_at."
+    },
+    {
+      "module_id": "CORE.PRICE_PATH_MINIMAL",
+      "tier": "P0_MINIMAL_CORE",
+      "spec_path": "contract/PRICE_PATH_MINIMAL.md",
+      "core_free_parameter_count": 2,
+      "summary": "Zero-MA pure-OHLC/TR/ATR multi-horizon displacement, path efficiency, MAE, drawdown/recovery, and impulse/retracement durations for P1 control."
+    },
+    {
+      "module_id": "CORE.FAN_STRUCTURE",
+      "tier": "THIN_WRAPPER",
+      "spec_path": "contract/FAN_ME_INTERFACE.md",
+      "core_free_parameter_count": 1,
+      "summary": "Read-only non-gating 5-layer (L0..L4) aggregator over already published member kinematics/relations with zero slow-MA admission gates."
+    },
+    {
+      "module_id": "CORE.MARKET_ACTIVITY",
+      "tier": "THIN_WRAPPER",
+      "spec_path": "contract/FAN_ME_INTERFACE.md",
+      "core_free_parameter_count": 5,
+      "summary": "Thin wrapper over BASE30 ME state & POOL30 me_pullback_quiet_l2_v1 preserving full UNKNOWN_* semantics and isolating ATR_safe from ATR60_raw."
+    }
+  ],
+  "legacy_namespace_prefix": "LEGACY.",
+  "legacy_registered_fsms_readonly": [
+    {"legacy_fsm_id": "LEGACY.FSM_01", "legacy_key": "trend_youth_vigor", "in_core4": true},
+    {"legacy_fsm_id": "LEGACY.FSM_02", "legacy_key": "seq_arc_cascade_v2", "in_core4": true},
+    {"legacy_fsm_id": "LEGACY.FSM_03", "legacy_key": "ma2035_orbit_v2", "in_core4": false},
+    {"legacy_fsm_id": "LEGACY.FSM_04", "legacy_key": "macro_trend_bg_v1", "in_core4": false},
+    {"legacy_fsm_id": "LEGACY.FSM_05", "legacy_key": "window_queue_pinch_v2", "in_core4": true},
+    {"legacy_fsm_id": "LEGACY.FSM_06", "legacy_key": "ma_puff_shrink_v1", "in_core4": false},
+    {"legacy_fsm_id": "LEGACY.FSM_07", "legacy_key": "single_ma_s_v1", "in_core4": false},
+    {"legacy_fsm_id": "LEGACY.FSM_08", "legacy_key": "kline_primitives_v1", "in_core4": false},
+    {"legacy_fsm_id": "LEGACY.FSM_09", "legacy_key": "box_ma_comp", "in_core4": true},
+    {"legacy_fsm_id": "LEGACY.FSM_10", "legacy_key": "climax_orbit_v2", "in_core4": false},
+    {"legacy_fsm_id": "LEGACY.FSM_11", "legacy_key": "turtle_soup_v4", "in_core4": false},
+    {"legacy_fsm_id": "LEGACY.FSM_12", "legacy_key": "slow_ma_spine", "in_core4": false}
+  ]
+}

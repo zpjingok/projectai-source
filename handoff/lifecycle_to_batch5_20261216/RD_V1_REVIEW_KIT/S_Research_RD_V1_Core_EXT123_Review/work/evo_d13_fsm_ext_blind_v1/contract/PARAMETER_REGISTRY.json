@@ -1,0 +1,163 @@
+{
+  "parameters": {
+    "acceleration_streak_lock_l03": {
+      "b_n_min_streak": "n + 2",
+      "d_n_min_streak": "n + 1",
+      "materialization": "DERIVED_ON_DEMAND"
+    },
+    "authorized_adjacent_pairs_10": {
+      "arbitrary_pair_on_demand_supported": true,
+      "forbid_55_pair_materialization": true,
+      "physical_materialization_only": true,
+      "values": [
+        [
+          3,
+          5
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          10,
+          20
+        ],
+        [
+          20,
+          35
+        ],
+        [
+          35,
+          50
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          120
+        ],
+        [
+          120,
+          168
+        ],
+        [
+          168,
+          300
+        ],
+        [
+          300,
+          600
+        ]
+      ],
+      "version": "CORE_V1"
+    },
+    "deduction_horizons_3": {
+      "arbitrary_horizon_on_demand": true,
+      "values": [
+        1,
+        3,
+        5
+      ],
+      "version": "EXT_V1"
+    },
+    "fan_layers_5": {
+      "exclusive_grouping": false,
+      "raw_11_ma_access": true,
+      "semantic_layer": "REFERENCE_AGGREGATION",
+      "values": {
+        "L0": [
+          3,
+          5,
+          10
+        ],
+        "L1": [
+          20,
+          35
+        ],
+        "L2": [
+          50,
+          60
+        ],
+        "L3": [
+          120,
+          168
+        ],
+        "L4": [
+          300,
+          600
+        ]
+      }
+    },
+    "htf_daily_atr_period": {
+      "isolated_from_30m_atr60": true,
+      "value": 14,
+      "version": "EXT_V1"
+    },
+    "htf_daily_ma_periods_4": {
+      "all_11_on_demand": true,
+      "values": [
+        5,
+        10,
+        20,
+        60
+      ],
+      "version": "EXT_V1"
+    },
+    "ma_periods_11": {
+      "equal_rights": true,
+      "fixed_roles_forbidden": true,
+      "values": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        50,
+        60,
+        120,
+        168,
+        300,
+        600
+      ],
+      "version": "CORE_V1"
+    },
+    "opening_velocity_scale_conversion": {
+      "core_formula": "O_CORE_{a,b} = s * a * Delta(MA_a - MA_b) / ATR60_raw",
+      "exact_relation": "O_CORE_{a,b} = a * O_raw_{a,b}",
+      "ext_formula": "O_raw_{a,b} = s * Delta(MA_a - MA_b) / ATR60_raw"
+    },
+    "price_path_ext_horizons_4": {
+      "values": [
+        120,
+        168,
+        300,
+        600
+      ],
+      "version": "EXT_V1"
+    },
+    "price_path_legacy_horizons_6": {
+      "values": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        60
+      ],
+      "version": "CORE_V1"
+    },
+    "vol_reference_windows_2": {
+      "exclusive_market_scale": false,
+      "values": [
+        240,
+        600
+      ],
+      "version": "EXT_V1"
+    }
+  },
+  "schema_version": "D13_FSM_EXT_PARAMETER_REGISTRY_V1",
+  "version": "V1.1",
+  "work_order": "D13-FSM-EXT-BLIND-01"
+}
