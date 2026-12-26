@@ -226,16 +226,39 @@ def fit_binary_l2_logit(
     w_train: np.ndarray,
     *,
     C: float = 0.1,
-    max_iter: int = 500,
+    max_iter: int = 200,
 ) -> LogisticRegression:
     y_int = np.asarray(y_train, dtype=np.int32)
     w_norm = normalize_fold_weights(w_train)
     clf = LogisticRegression(
         C=float(C),
-        l1_ratio=0.0,
-        solver="lbfgs",
+        solver="newton-cholesky",
         max_iter=int(max_iter),
-        tol=1e-6,
+        tol=1e-5,
+    )
+    clf.fit(Z_train, y_int, sample_weight=w_norm)
+    return clf
+
+
+def fit_binary_elasticnet_logit(
+    Z_train: np.ndarray,
+    y_train: np.ndarray,
+    w_train: np.ndarray,
+    *,
+    C: float = 0.05,
+    l1_ratio: float = 0.5,
+    max_iter: int = 500,
+    seed: int = 2026122603,
+) -> LogisticRegression:
+    y_int = np.asarray(y_train, dtype=np.int32)
+    w_norm = normalize_fold_weights(w_train)
+    clf = LogisticRegression(
+        C=float(C),
+        l1_ratio=float(l1_ratio),
+        solver="saga",
+        max_iter=int(max_iter),
+        tol=1e-4,
+        random_state=int(seed),
     )
     clf.fit(Z_train, y_int, sample_weight=w_norm)
     return clf
