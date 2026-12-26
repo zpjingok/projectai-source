@@ -1,0 +1,61 @@
+{
+  "work_order_id": "WO-3-S2-S3-20261225",
+  "sealed_utc": "2026-12-26T08:00:15Z",
+  "data_horizon_lock": "STRICT_PRE20_CLOSE_TS_LT_1577836800",
+  "max_observed_close_ts": 1577804400,
+  "s2_unified_discovery_ledger": {
+    "cap": 36,
+    "statutory_wo3_allocation": 15,
+    "total_consumed": 15,
+    "unaccounted_dark_tickets": 0,
+    "statutory_bh_fdr_denominator": 15,
+    "breakdown": {
+      "Task_A_D0_Diagnostic_Hypotheses": 3,
+      "Task_C_Level1_Linear_SAS": 4,
+      "Task_C_Level2_Shallow_HistGBDT_and_RankBlend": 4,
+      "Task_C_Level3_Seq64_Trajectory_Probes": 4,
+      "Zero_Ticket_Mandatory_Controls": [
+        "B0_Random_Stratum",
+        "M0_Stratum_Friction"
+      ]
+    }
+  },
+  "s3_paired_exit_ledger": {
+    "cap": 10,
+    "statutory_wo3_allocation": 8,
+    "total_consumed": 8,
+    "statutory_bh_fdr_denominator": 8,
+    "candidates": [
+      "E1a",
+      "E1b",
+      "E2a",
+      "E2b",
+      "E3a",
+      "E3b",
+      "E4a",
+      "E4b"
+    ],
+    "zero_ticket_baselines": [
+      "E0",
+      "E0_1lot_equiv",
+      "E1a_1lot_equiv",
+      "E1b_1lot_equiv"
+    ]
+  },
+  "task_d_assembly_and_dual_friction_audit": {
+    "tickets_consumed": 0,
+    "reselection_performed": false
+  },
+  "locked_zero_budget_zones": {
+    "M1_FullSpectrum_SSL_consumed": 0,
+    "M1_status": "M1_SSL_PERMANENTLY_CLOSED_AT_M0",
+    "Outer_2020_2023_K_formal_consumed": 0,
+    "Outer_2020_2023_status": "LOCKED_UNTOUCHED",
+    "A24_2024_consumed": 0,
+    "OOT_2025_consumed": 0,
+    "Vault_2026_consumed": 0,
+    "T5_forbidden_symbols_rows": 0,
+    "GPU_MPS_hours": 0.0
+  },
+  "final_statutory_verdict": "VERDICT_5_FALSIFIED_SURRENDER_SEAL_LINE"
+}

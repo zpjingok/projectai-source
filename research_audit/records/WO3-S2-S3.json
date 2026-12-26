@@ -1,0 +1,56 @@
+{
+  "indexed_utc": "2026-12-26T08:03:23.880519+00:00",
+  "record": {
+    "commit": "7bf05747058941ad6ee164ee97e6adac435e358a",
+    "components": [
+      "tq_session_bars_core@2286385e2389a017454c04559ec157eb1544d679",
+      "d13_mt1_ext_v3_u25@2571874bf4d2a1b0bb833c5cc4739de895a4ab6ef5bb050ddccebcbf6b43b79e",
+      "wo2_1_s1_pool_and_feature_kernel_v2_nested_exact@4b83d9d7342493526e99e599735a99c470953de02459e439898b88ddc1b2a928",
+      "wo3_s2_s3_assembly_and_smallcap_engine@5226a98085cf11b690b802bc70865ff8c81145ee60238f6bc10a5941035ef883"
+    ],
+    "dependencies": {
+      "D13-MT1-EXT-V3-02": "Frozen V2.3 Stage A+B decoupled kernels and eval_dynamic_htf_bridge foundation (8480e49d)",
+      "TQ-SESSION-CONV-20261224": "Canonical tq-pro-archive 1m/5m/1d streams and CZCE __2016 dominant-window contract routing (2286385e)",
+      "WO1-S0PRE-S0": "S0 25-symbol PRE20 trade census (17 tradable under 35k RMB), Pot-1_Core5 vs Pot-2 routing, and D3 near-miss inventory (81e45cfa)",
+      "WO2-S05-S1": "S0.5 U25 25-symbol x 8-TF V2.3 foundation + S1-Pool (W_max=10d N_eff=903, 58846 primary non-overlapping rows) & v2_nested_exact 197-feature / seq64 / S3 48-bar sidecars (f61a242f)"
+    },
+    "evidence": {
+      "handoff/workorders/WO-3-S2-S3-20261225.md": "82532c7a8bac3951288d373f14c34188d0919d52ca4ef8667e95cb58f7a93919",
+      "work/wo3_s2_s3/DELIVERY.json": "6e15750f286c558e48ea1798fec0edb2fa0f4eaaaa0de6486d98b6c9475f7afe",
+      "work/wo3_s2_s3/S2_S3_ASSEMBLY_REPORT.md": "2e656c5205509c3d54da3fa509c432717136d6b12aafc4daa063408daffd1f0c",
+      "work/wo3_s2_s3/SHA256_MANIFEST.json": "5226a98085cf11b690b802bc70865ff8c81145ee60238f6bc10a5941035ef883",
+      "work/wo3_s2_s3/evidence/pre20_budget_ledger.json": "142d5ffa7456b4c9a98a5aba5a4c300299f4bdb5216544050ee02e9476b57bc7",
+      "work/wo3_s2_s3/evidence/step0_preflight_receipt.json": "f4013f84d266f5280d2bc2d1cd9b9410167f15e44a030de870c6e04dc61ca512",
+      "work/wo3_s2_s3/evidence/task_a_d0_summary.json": "adab59c2c899f9e2e76c40436f365918d8aca953401edd852ecf03e72ab488b4",
+      "work/wo3_s2_s3/evidence/task_b_s3_summary.json": "59546a5a30ec4946129335c83ac68477a576b1797f15dacf2f2648fd8f6d98f7",
+      "work/wo3_s2_s3/evidence/task_c_s2_summary.json": "8caab753c120a8f82f235b4a94f801fc9eb7a6169bf8188f8d1cd4d4dec4f85e",
+      "work/wo3_s2_s3/evidence/task_d_assembly_summary.json": "55012e00ecafef7a14f5c1f0b21fd1070f3b50e6110eb5a9d3df53454cc00e84",
+      "work/wo3_s2_s3/evidence/wo3_verification_receipt.json": "b7df0c06e9dd7a1436d0afc0ef1e994db442f0da158d746117a43b9d20edee53"
+    },
+    "id": "WO3-S2-S3",
+    "rationale": "Executed WO-3-S2-S3-20261225 on single-trunk main (baseline 7bf057470589, frozen WO-2.1 v2_nested_exact features f61a242f; pure CPU OMP=1, GPU=0h, max RSS 868.2MB <= 1100MB, strict PRE20 close_ts <= 1577804400 < 1577836800, T5=0, Outer_2020_2023_K=0). Step 0 verified all 13 upstream SHA-256s and reconciled the 58846 primary non-overlapping denominator (N_eff=903, winrate 31.8135%, mean net -0.068833R, garbage 48.2786%, barrier fat-tail 18.7150%, realized fat-tail 6.5697% [3866 trades]). Task A (D0, M_D0=3/15) diagnosed: D0-1 S1 M149 AUC=0.519411 vs discrete-tick P_rand AUC=0.526480 (Delta=-0.007069, p=0.9650, right-censored 2/58846=0.0034%); D0-2 inner-2-fold whole-cluster OOF W=200 causal rolling quantile cut max yearly keep-rate drift to 0.4020pp <= 3.5pp vs static inner-OOF 5.5032pp (stratum max 18.9142pp, p=0.0005); D0-3 [4,8) ticks high-friction bucket (2775 trades, mean friction 0.3701R) swallowed gross +0.0455R -> +0.0760R into net -0.3246R vs <=0.25R healthy pool -0.0562R (+0.2685R gap, q_15=0.0075). Task B (S3, M_exit=8/10, blind unfiltered 58846 pool, 6242265 forward bars max diff 0.0 vs sidecar) found 0/8 rules passed 4 gates; locked E_best=E3a (mean -0.064088R, 4y paired Delta=+0.004745R, q_8=0.9155, 91.33% fat-tail R retention, -46.67% 35k 1-lot losing streak). Task C (S2, M_S2=12, unified M_S2_total=15/36, blind frozen E0, inner 2/3-fold whole-cluster OOF warmup & stacking) found 0/12 models passed 5 gates on both full (58846) and <=0.25R (56071) pools (max AUC=0.5382/0.5384, max garbage drop -1.55pp/-1.58pp > -2.50pp surrender line, all filtered net R < 0, none beat M0_Stratum_Friction WF +0.0288R); locked F_best=L1_Logit_L2_Dual and permanently closed M1_SSL_PERMANENTLY_CLOSED_AT_M0 (Seq2 Delta_AUC=-0.0007/+0.0018 << +0.015). Task D (M=0) quantified 2018-2019 Winner's Curse haircut at +0.022770R/trade, stratified zero-DOF dual friction gates (kappa_sl<=0.15 & kappa_atr60<=0.20: pass 37964/58846=64.51%, showing 5m DUAL_PASS +0.0114R -> +0.0265R CV4 / +0.0160R WF vs 10m 52.97% pass), and ran 35k/20k dual-event priority-queue integer-lot ledgers (35k WF joint 1044 accepted, -0.1704R, EndEq 11585.23 RMB, -66.90%, MaxDD 69.99%, exposing wide-stop 1.5% rejection adverse selection). Passed Gates W3-1..W3-4 and routed to statutory VERDICT_5_FALSIFIED_SURRENDER_SEAL_LINE, sealing the legacy Pot-1_Core5 post-hoc filter/exit assembly line in PRE20 with K_formal=0.",
+    "reasons": [
+      "MODEL_LIMITED",
+      "REFUTED"
+    ],
+    "replay": {
+      "alternatives": "Evaluated Branch B pre-registered low-friction domain (Friction_R <= 0.25R, 56071 rows), Branch A S3-only rule exits (8 rules + 1lot_equiv), A_Priori_Default (L2_EqualRankBlend_L1L2 + E4a), Causal_PriorYear_Selector (2018-2019), and non-gating zero-DOF DualFric_PreGate (kappa_sl<=0.15 & kappa_atr60<=0.20); pre-review draft WO-3-S2-S3-20261225-DRAFT-V1 (sha256=7849e21fd96949e1a3489a89f2ac588539524be80ef80867d814a5ed09c74bf3, unexecuted) superseded_by WO-3-S2-S3-20261225 (sha256=82532c7a8bac3951288d373f14c34188d0919d52ca4ef8667e95cb58f7a93919).",
+      "authorization": "WO-3-S2-S3-20261225 (Gemini Cloud L3 Final Adjudicator + Muse 7-clause review + Red-Team 7-patch lock, ZPJ approved on single-trunk main; M_S2_total=15<=36, M_exit=8<=10, M1=0, K_formal=0, GPU=0h).",
+      "code_version": "Single-trunk main baseline 7bf05747058941ad6ee164ee97e6adac435e358a (parent chain bc82b289, WO-2.1 f61a242fe31cbd1e3bab7505fa9481f77318c335, WO-1 81e45cfa8e2bbb3db29153074eabeb70e43ffa4e); mutable scripts/tests hashed in work/wo3_s2_s3/SHA256_MANIFEST.json (5226a98085cf11b690b802bc70865ff8c81145ee60238f6bc10a5941035ef883) and excluded from static audit evidence per Section 6.3.",
+      "commands": ".venv/bin/python work/wo3_s2_s3/scripts/step0_preflight_lock.py && .venv/bin/python work/wo3_s2_s3/scripts/run_task_a_d0_diagnostics.py && .venv/bin/python work/wo3_s2_s3/scripts/run_task_b_s3_paired_exits.py && .venv/bin/python work/wo3_s2_s3/scripts/run_task_c_s2_filter_ladder.py && .venv/bin/python work/wo3_s2_s3/scripts/run_task_d_assembly_and_smallcap.py && .venv/bin/python -B -m pytest -v work/wo3_s2_s3/tests && .venv/bin/python -B work/wo3_s2_s3/scripts/verify_and_seal_wo3.py && python3 -B research_audit/audit.py check",
+      "data_cutoff": "Strict PRE20 close_ts < 1577836800 (global_max_exit_close_ts=1577804400 across all 58846 x 12 full-lifecycle S3 replays and 375188 small-cap ledger rows); 2020-2023 (K_formal=0), 2024 (A24), T5, OOT_2025, Vault_2026, strategy-research-v2 untouched.",
+      "data_version": "13 upstream sealed artifacts verified in step0_preflight_receipt.json (f4013f84...), incl. WO-2.1 SHA256_MANIFEST.json (4b83d9d7...), U25 DELIVERY.json (a58ab91b...), WO-1 SHA256_MANIFEST.json (d4be9e29...), and untouched runs/evolution_ledger.jsonl (347 lines, 247712 B, 705bd062...); WO-3 36 outputs sealed in work/wo3_s2_s3/SHA256_MANIFEST.json (5226a980..., incl. 3 local gitignored predictions/*.parquet).",
+      "dependencies_lock": "Local .venv Python 3.12.10 (numpy==2.5.4, scipy==1.18.1, pandas==2.3.3, pyarrow==25.0.1, scikit-learn==1.9.1, torch==2.15.0 forced device='cpu'; OMP/OPENBLAS/MKL/VECLIB/NUMEXPR_NUM_THREADS=1; zero pip install).",
+      "environment": "macOS arm64; offline local execution in repo .venv Python 3.12.10 (pure CPU, single-thread BLAS lock, peak RSS 868.2 MB <= 1100 MB).",
+      "model_versions": "12 pre-registered S2 models (4 L1 linear/ElasticNet with 3-state pair_*_state expansion, 4 L2 shallow HistGBDT max_depth=3/max_leaf_nodes=8/min_samples_leaf=250 + inner-2-fold OOF Gaussian rank blend, 4 L3 cpu Conv1D/inner-3-fold-stacking/TimeShuffle/Memo45-ArcLen probes <=1890 params) + 8 pre-registered dimensionless S3 exit rules (E1a..E4b + 1lot_equiv).",
+      "parameters": "workorder_sha256=82532c7a8bac3951288d373f14c34188d0919d52ca4ef8667e95cb58f7a93919; superseded_draft_sha256=7849e21fd96949e1a3489a89f2ac588539524be80ef80867d814a5ed09c74bf3; primary_n=58846; train_primary_n=64373; weights=w_cand2_tag_equal_cluster_inv; strata=17; W_cal=200; p_work=0.65; cap3=[-1.2,3.0]; B_boot=2000; q_15<=0.05; q_8<=0.05; kappa_sl<=0.15; kappa_atr60<=0.20; capital_tiers=[35000,20000].",
+      "seeds": "D0-1 P_rand seed=2026122601; S3 paired cluster bootstrap seed=2026122602; S2 models/bootstrap seed=2026122603; Task D cluster MaxDD bootstrap seed=2026122605; Gate W3-1/W3-2 deterministic verification seeds=2026122691/2026122692."
+    },
+    "review": "Local 15/15 unit tests + 4-gate zero-trust verification passed 100% (work/wo3_s2_s3/evidence/wo3_verification_receipt.json b7df0c06..., SHA256_MANIFEST.json 5226a980...); PENDING Cloud Muse independent verification.",
+    "science": "VERDICT_5_FALSIFIED_SURRENDER_SEAL_LINE_AND_M1_SSL_PERMANENTLY_CLOSED_AT_M0",
+    "scope": "WO-3-S2-S3-20261225: D0 3-pathology quantitative diagnostics (M_D0=3) + S2 12-model causal entry-filter ladder & 64-frame trajectory probes (M_S2=12, unified q_15<=0.05) || S3 8-rule orthogonal paired exit engine (M_exit=8, q_8<=0.05) + zero-DOF dual-friction gate stratified audit + 35k/20k dual-event priority-queue survivability & rejection audit (M=0, K_formal=0)",
+    "verdict": "LOCAL_VERIFIED_PASS"
+  },
+  "sha256": "3e701e044cbbaf07ffee54327e0a2792a65e378579fad4c9e0d94df7ef1025c7",
+  "version": 1
+}

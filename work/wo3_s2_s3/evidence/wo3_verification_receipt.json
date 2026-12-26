@@ -1,0 +1,77 @@
+{
+  "work_order_id": "WO-3-S2-S3-20261225",
+  "verified_utc": "2026-12-26T08:00:15Z",
+  "all_4_gates_pass": true,
+  "statutory_verdict_code": "VERDICT_5_FALSIFIED_SURRENDER_SEAL_LINE",
+  "m1_ssl_verdict_code": "M1_SSL_PERMANENTLY_CLOSED_AT_M0",
+  "elapsed_sec": 40.04,
+  "peak_rss_mb": 868.23,
+  "gates": {
+    "gate_w3_1_causal_quantile_and_zero_insample_leakage": {
+      "passed": true,
+      "stratum_year_streams_tested": 15,
+      "max_abs_q35_future_tamper_diff": 0.0,
+      "max_abs_pass_p65_future_tamper_diff": 0,
+      "max_postwarmup_stored_q35_reconcile_diff": 0.0,
+      "cold_start_and_2016_warmup_uses_inner_oof_only": true,
+      "equal_rank_blend_uses_inner2fold_oof_only": true,
+      "seq2_stacking_uses_inner3fold_oof_only": true,
+      "ast_detected_inner_cluster_splits": [
+        2,
+        3
+      ],
+      "oof_total_rows_checked": 1431234,
+      "oof_is_near_miss_nonzero_count": 0,
+      "nearmiss_meta_test_fold_rows": 0,
+      "fold_train_test_wave_cluster_intersections": {
+        "cv4_2016_role": 0,
+        "cv4_2017_role": 0,
+        "cv4_2018_role": 0,
+        "cv4_2019_role": 0,
+        "wf_2017_role_temporal_overlap": 0,
+        "wf_2018_role_temporal_overlap": 0,
+        "wf_2019_role_temporal_overlap": 0
+      }
+    },
+    "gate_w3_2_s3_intrabar_and_2t_conservation": {
+      "passed": true,
+      "sampled_trades_replayed": 500,
+      "candidate_rule_evaluations_replayed": 4000,
+      "exit_idx_mismatches": 0,
+      "max_abs_recomputed_net_2t_r_diff": 2.220446049250313e-16,
+      "global_706152_friction_conservation_max_err": 4.39648317751562e-14,
+      "max_abs_sidecar_48bar_diff": 0.0,
+      "sl_gap_open_fills_verified_zero_3t": 416,
+      "adverse_stop_first_fills_verified": 1785,
+      "global_max_exit_close_ts": 1577804400,
+      "pre20_cutoff_ts": 1577836800
+    },
+    "gate_w3_3_smallcap_priority_queue_and_zero_future_interp": {
+      "passed": true,
+      "ledger_rows_audited": 375188,
+      "simulation_runs_audited": 22,
+      "all_accepted_integer_lots_ge1": true,
+      "all_rejected_zero_lots": true,
+      "run48_1lot_trades_audited": 2309,
+      "run48_1lot_100pct_routed_to_1lot_equiv": true,
+      "max_run48_1lot_net_r_diff": 0.0,
+      "max_abs_realized_equity_diff_zero_future_interp": 0.0,
+      "max_concurrent_same_symbol_side": 1,
+      "max_observed_open_risk_pct": 2.999803,
+      "max_observed_open_margin_pct": 44.999614,
+      "candidate_conservation_mismatches": 0
+    },
+    "gate_w3_4_ast_blind_isolation_and_upstream13": {
+      "passed": true,
+      "branch": "main",
+      "ast_cross_isolation_violations": 0,
+      "strategy_research_v2_references": 0,
+      "upstream_13_artifacts_verified": 13,
+      "upstream_13_all_unchanged": true,
+      "evolution_ledger_sha256": "705bd062bdf81f103468ab94a82477f40ac1060115b883f14f0f5a7f1dfea429",
+      "evolution_ledger_lines": 347,
+      "evolution_ledger_bytes": 247712,
+      "t5_symbols_found_across_all_wo3_outputs": 0
+    }
+  }
+}

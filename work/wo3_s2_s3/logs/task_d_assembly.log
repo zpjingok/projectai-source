@@ -1,0 +1,22 @@
+[Task D] Loading locked Stage 2 (E_best) & Stage 3 (F_best) artifacts (M = 0, zero re-selection)...
+  Locked F_best=L1_Logit_L2_Dual | Locked E_best=E3a | PriorSelector 2018=(L1_Logit_L2_AntiGarb, E3b), 2019=(L1_Logit_L2_AntiGarb, E3a)
+[Task D] Building Zero-DOF Dual-Friction Gate Stratified Audit (`dual_friction_gate_stratified_audit.csv`)...
+[Task D] Building Orthogonal 2x2 Assembly Table (`task_d_s2_x_s3_orthogonal_2x2.csv`)...
+[Task D] Running 35,000 RMB & 20,000 RMB Dual-Event Priority-Queue Survivability Ledgers...
+
+=== [Task D] Statutory Final Verdict: VERDICT_5_FALSIFIED_SURRENDER_SEAL_LINE | M1: M1_SSL_PERMANENTLY_CLOSED_AT_M0 ===
+  Winner's Curse Haircut (2018-2019 WF PostHoc vs CausalPriorYear): +0.022770 R/trade
+  DualFric PreGate (kappa_sl<=0.15 & kappa_atr60<=0.20): pass=37,964/58,846 (64.51%)
+
+=== [Task D] 35,000 RMB Real Integer-Lot Survivability (Rolling WF 2017-2019) ===
+  1_Raw_Pass_x_E0                                                | Acc= 753 ( 20.9/mo) | MeanR=-0.2761 | MoTotR= -5.78 | EndEq=  6361.7 (-81.82%) | MaxDD=84.92% | PASS=False
+  2_F_best(L1_Logit_L2_Dual)_p65_x_E0                            | Acc=1277 ( 35.5/mo) | MeanR=-0.1033 | MoTotR= -3.66 | EndEq= 13380.0 (-61.77%) | MaxDD=65.62% | PASS=False
+  3_Raw_Pass_x_E_best(E3a)                                       | Acc= 953 ( 26.5/mo) | MeanR=-0.2022 | MoTotR= -5.35 | EndEq=  6942.2 (-80.17%) | MaxDD=80.17% | PASS=False
+  4_F_best(L1_Logit_L2_Dual)_p65_x_E_best(E3a)                   | Acc=1044 ( 29.0/mo) | MeanR=-0.1704 | MoTotR= -4.94 | EndEq= 11585.2 (-66.90%) | MaxDD=69.99% | PASS=False
+  4b_BranchB_LowFric025_F_best_p65_x_E_best(E3a)                 | Acc=1268 ( 35.2/mo) | MeanR=-0.0719 | MoTotR= -2.53 | EndEq= 23483.9 (-32.90%) | MaxDD=53.00% | PASS=False
+  5_A_Priori_Default(L2_EqualRankBlend_L1L2_p65_x_E4a)           | Acc=1159 ( 32.2/mo) | MeanR=-0.1508 | MoTotR= -4.85 | EndEq=  7105.0 (-79.70%) | MaxDD=80.25% | PASS=False
+  6_Causal_PriorYear_Selector_p65_x_PriorYear_Exit               | Acc= 984 ( 41.0/mo) | MeanR=-0.0229 | MoTotR= -0.94 | EndEq= 33915.1 ( -3.10%) | MaxDD=26.25% | PASS=False
+  7_NonGating_DualFric_PreGate_plus_F_best_p65_x_E0_1lot_equiv   | Acc=1254 ( 34.8/mo) | MeanR=-0.0358 | MoTotR= -1.25 | EndEq= 23488.2 (-32.89%) | MaxDD=49.65% | PASS=False
+  8_NonGating_DualFric_PreGate_plus_F_best_p65_x_E_best(E3a)     | Acc=1117 ( 31.0/mo) | MeanR=-0.0501 | MoTotR= -1.55 | EndEq= 21233.8 (-39.33%) | MaxDD=56.48% | PASS=False
+
+[Task D] COMPLETE in 14.30s | RSS=783.0MB <= 1100MB

@@ -6,3 +6,45 @@
   [Fold CV4_2018] DONE in  930.9s | worker_rss=760.6MB | main_rss=752.4MB
   [Fold CV4_2019] DONE in  942.5s | worker_rss=719.8MB | main_rss=752.4MB
   [Fold WF_2017 ] DONE in  247.1s | worker_rss=760.6MB | main_rss=752.4MB
+  [Fold WF_2018 ] DONE in  452.7s | worker_rss=665.3MB | main_rss=752.4MB
+  [Fold WF_2019 ] DONE in  661.5s | worker_rss=814.9MB | main_rss=752.4MB
+[Task C S2] Running W=200 strict `< t` causal rolling quantile calibration & 5-Gate Bootstrap...
+[Task C S2] Writing predictions/oof_s2_all_models.parquet...
+
+=== [Task C S2] 12-Model + 2-Baseline 5-Gate Matrix: ALL_PRIMARY_GE4_TICKS (58,846) ===
+Model                         AUC_g   dGarb    dCap3   q15_j  fNetCV4   dNetWF     FatB/R%  G1/2/3/4/5  PASS5
+-------------------------------------------------------------------------------------------------------------
+B0_Random_Stratum            0.4989  +0.10p +0.00429    ref  -0.06583 -0.00214   66.2/65.8     ref       ref 
+M0_Stratum_Friction          0.5128  -0.45p +0.02590    ref  -0.04736 +0.02875   62.5/63.2     ref       ref 
+L1_Logit_L2_Dual             0.5326  -0.80p +0.01480  0.0135 -0.04230 +0.02233   66.4/66.6   0/0/0/0/0  False
+L1_Logit_L2_AntiGarb         0.5326  -1.26p +0.02286  0.0019 -0.04905 +0.01803   61.6/63.1   0/0/0/0/0  False
+L1_ElasticNet_SAS48_Dual     0.5364  -0.48p +0.00695  0.1262 -0.05131 +0.01086   66.6/66.8   0/0/0/0/0  False
+L1_Logit_L2_Dual_W3          0.5346  -0.58p +0.00785  0.1087 -0.04952 +0.01274   66.5/66.2   0/0/0/0/0  False
+L2_ShallowGBDT_Dual          0.5326  -0.47p +0.01032  0.0431 -0.04237 +0.01583   68.8/67.6   0/0/0/0/0  False
+L2_ShallowGBDT_AntiGarb      0.5326  -1.50p +0.02921  0.0019 -0.03964 +0.01312   62.8/63.5   0/0/0/0/0  False
+L2_ShallowGBDT_RealizedDual  0.5326  -1.55p +0.03189  0.0019 -0.03540 +0.02391   64.0/64.8   0/0/0/0/0  False
+L2_EqualRankBlend_L1L2       0.5382  -0.72p +0.01346  0.0175 -0.03825 +0.01544   68.2/67.7   0/0/0/0/0  False
+Seq1_Conv1D_TrajOnly_Dual    0.5224  -0.62p +0.01105  0.0246 -0.05365 +0.01291   65.4/64.5   0/0/0/0/0  False
+Seq2_Conv1D_PlusTab_Dual     0.5376  +0.22p -0.00485  0.9402 -0.04807 +0.01069   70.8/69.5   0/0/0/0/0  False
+Seq3_TimeShuffle_Placebo     0.4985  +0.17p +0.00216  0.9402 -0.06195 -0.00326   65.2/64.5   0/0/0/0/0  False
+Seq4_CausalArcLen_Dual       0.5232  -0.56p +0.00682  0.1104 -0.04885 +0.01663   66.3/66.1   0/0/0/0/0  False
+
+=== [Task C S2] 12-Model + 2-Baseline 5-Gate Matrix: MAIN_LOW_FRICTION_LE_025R (56,071) ===
+Model                         AUC_g   dGarb    dCap3   q15_j  fNetCV4   dNetWF     FatB/R%  G1/2/3/4/5  PASS5
+-------------------------------------------------------------------------------------------------------------
+B0_Random_Stratum            0.4987  +0.11p +0.00411    ref  -0.05252 -0.00140   66.1/66.0     ref       ref 
+M0_Stratum_Friction          0.5116  -0.42p +0.02593    ref  -0.04039 +0.02049   62.4/63.1     ref       ref 
+L1_Logit_L2_Dual             0.5324  -0.75p +0.01340  0.0150 -0.02919 +0.02063   66.3/66.7   0/0/0/0/0  False
+L1_Logit_L2_AntiGarb         0.5324  -1.31p +0.02368  0.0019 -0.03517 +0.01605   61.4/62.9   0/0/0/0/0  False
+L1_ElasticNet_SAS48_Dual     0.5363  -0.50p +0.00738  0.1417 -0.03511 +0.01281   66.5/66.8   0/0/0/0/0  False
+L1_Logit_L2_Dual_W3          0.5345  -0.52p +0.00629  0.1518 -0.03685 +0.01103   66.4/66.1   0/0/0/0/0  False
+L2_ShallowGBDT_Dual          0.5332  -0.49p +0.01200  0.0328 -0.02626 +0.01878   68.9/67.6   0/0/0/0/0  False
+L2_ShallowGBDT_AntiGarb      0.5332  -1.53p +0.03169  0.0019 -0.02405 +0.01501   62.7/63.5   0/0/0/0/0  False
+L2_ShallowGBDT_RealizedDual  0.5332  -1.58p +0.03366  0.0019 -0.02000 +0.02366   63.9/64.7   0/0/0/0/0  False
+L2_EqualRankBlend_L1L2       0.5384  -0.73p +0.01584  0.0090 -0.02123 +0.01535   68.5/67.8   0/0/0/0/0  False
+Seq1_Conv1D_TrajOnly_Dual    0.5232  -0.69p +0.01263  0.0150 -0.03795 +0.01539   65.3/64.6   0/0/0/0/0  False
+Seq2_Conv1D_PlusTab_Dual     0.5381  +0.23p -0.00231  0.9650 -0.03041 +0.01116   71.3/69.6   0/0/0/0/0  False
+Seq3_TimeShuffle_Placebo     0.4985  +0.25p +0.00089  0.9650 -0.05068 -0.00392   65.2/64.4   0/0/0/0/0  False
+Seq4_CausalArcLen_Dual       0.5239  -0.66p +0.00924  0.0525 -0.03183 +0.01882   66.6/66.2   0/0/0/0/0  False
+
+[Task C S2] COMPLETE in 1812.70s | Locked F_best=L1_Logit_L2_Dual | M1=M1_SSL_PERMANENTLY_CLOSED_AT_M0 | RSS=814.9MB <= 1100MB
