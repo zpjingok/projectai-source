@@ -1,5 +1,5 @@
 {
-  "indexed_utc": "2026-12-25T09:11:40.666336+00:00",
+  "indexed_utc": "2026-12-26T04:03:52.791636+00:00",
   "record": {
     "commit": "2286385e2389a017454c04559ec157eb1544d679",
     "components": [
@@ -11,10 +11,8 @@
       "data-collection-route/tianqin/REPORT_LIVE_COLLECTOR_ARCHIVE_APPEND_20261225.md": "9c5da73c4356dd8a7d62941205787717bf396a3bbbc1ac202c93ce001fd69dab",
       "data-collection-route/tianqin/archive_append.py": "2165d7c44c94cf19c5aa808cab204d058db28a5b4a7d23494441a3692fc89543",
       "data-collection-route/tianqin/index_scope.json": "b2426716e04839b7a197712ee7737d1cb2e9ee949d514a267554763b135dfe62",
-      "data-collection-route/tianqin/live_collector.py": "36c819cd7c1edddb5f8f3039417d62518022bba5890ca0ef3a2b21586bcf1762",
       "data-collection-route/tianqin/pro_build_session_bars.py": "a827ee40e41059edd0b25214b06b70ad255ee09bc1fd0896b0c9b737de0e79ec",
       "data-collection-route/tianqin/pro_daily_sync.py": "b4b8176caf138ea1eb6ebea201cfb30c24b3ee3b91ab6b7a43b1b956dec5aa18",
-      "data-collection-route/tianqin/session_bars_core.py": "d3b48a56dab9cfee9522ff49c7c36d05554fc5c8cd5e79f8cf45bcae57911d18",
       "data-collection-route/tianqin/test_c1_collector_and_session_bars.py": "e3552bdf5d9c62704ccebeeffb5cbbf5124927a5288fd62c7ea4b78f31935227",
       "data-collection-route/tianqin/test_d2_live_preload_and_archive_append.py": "caea09c89844bfcb290739e609589c82ca22d541d8f66e7d36aebebf452ef4dd"
     },
@@ -24,7 +22,7 @@
     "replay": {
       "alternatives": "Removed direct 15m subscription to eliminate live vs offline session-boundary drift and save 19 subscribed series.",
       "authorization": "ZPJ approved Tianqin collector convergence and daily archive_append deployment (2026-12-24).",
-      "code_version": "2286385e2389a017454c04559ec157eb1544d679 (merged to main at a291ceaa6746ab163bfd26ba077931ca54b9dafd)",
+      "code_version": "2286385e2389a017454c04559ec157eb1544d679 (merged to main at a291ceaa6746ab163bfd26ba077931ca54b9dafd; at 2286385e: live_collector.py sha256=36c819cd7c1edddb5f8f3039417d62518022bba5890ca0ef3a2b21586bcf1762, session_bars_core.py sha256=d3b48a56dab9cfee9522ff49c7c36d05554fc5c8cd5e79f8cf45bcae57911d18; both active source files subsequently evolved in-place under downstream node TQ-IS-COMPLETE-20261225 at 69d99748).",
       "commands": ".venv/bin/python -m pytest -v data-collection-route/tianqin/test_c1_collector_and_session_bars.py data-collection-route/tianqin/test_d2_live_preload_and_archive_append.py research-ui/tests/test_tq_pro_archive_cutover.py",
       "data_cutoff": "Infrastructure & archive pipeline; downstream research stages strictly enforce their own PRE20 (<1577836800) / <=2024-12-31 cutoffs.",
       "data_version": "market-data/tq-pro-archive/v1 (43 symbols x 6 canonical session_bars TFs; existing 215 5-TF parquets 0 SHA drift + 43 new 15m.parquet files totaling 2132189 bars).",
@@ -39,6 +37,6 @@
     "scope": "Tianqin live collector convergence to 4 atomic TFs (1m/3m/5m/1d), 43-symbol 6-TF canonical session_bars (10m..240m incl. 15m), and daily 15:30 archive_append (Stage C1+D1-D3)",
     "verdict": "VERIFIED_PASS"
   },
-  "sha256": "366955c5cf6292b6e3790c2e576041b093dc5936a43dd6137c601061d87d4e3f",
+  "sha256": "a3cc3c70353a3135279d954f9f3b7e22c9be6e9b58d9207f458cd618d5ce17b9",
   "version": 1
 }

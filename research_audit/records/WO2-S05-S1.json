@@ -1,12 +1,12 @@
 {
-  "indexed_utc": "2026-12-25T09:12:41.202231+00:00",
+  "indexed_utc": "2026-12-26T03:53:51.277274+00:00",
   "record": {
-    "commit": "81e45cfa8e2bbb3db29153074eabeb70e43ffa4e",
+    "commit": "f61a242fe31cbd1e3bab7505fa9481f77318c335",
     "components": [
       "tq_session_bars_core@2286385e2389a017454c04559ec157eb1544d679",
       "d13_mt1_ext_v3_v23@83dba00d13b93775ba50d31c5c023210234274209a21f8048738fb59f78cb0ba",
       "d13_mt1_ext_v3_u25@2571874bf4d2a1b0bb833c5cc4739de895a4ab6ef5bb050ddccebcbf6b43b79e",
-      "wo2_s1_pool_and_feature_kernel@c20d1cc5edf5913a18c78093306b0f73e13eabde30f5fc285765985942ab6f8d"
+      "wo2_1_s1_pool_and_feature_kernel_v2_nested_exact@4b83d9d7342493526e99e599735a99c470953de02459e439898b88ddc1b2a928"
     ],
     "dependencies": {
       "D13-MT1-EXT-V3-02": "Frozen V2.3 Stage A+B decoupled kernels and eval_dynamic_htf_bridge expanded to U25 (8480e49d)",
@@ -21,34 +21,34 @@
       "work/evo_d13_mt1_ext_v3_u25/REPORT.md": "2211ffc4cdf9c69ab0d3f7962af7ff8135761f5fa4a0bb17162eb9c30f6ec12e",
       "work/evo_d13_mt1_ext_v3_u25/SCOPE.json": "64a7cdd707a0781ae69dea000c726bcba78f0076b323c6dd0cd937d55b06e94d",
       "work/evo_d13_mt1_ext_v3_u25/evidence/u25_verification_summary.json": "dfa1baa3ffae71276ea5a23ea7bc5c7e308e26366eabbf2719962fbc3afb31ed",
-      "work/wo2_s05_s1/DELIVERY.json": "2adcb4ed8dc08cb77c2c75a22cac311301b2e2bc16fa542b65074460e3a1c68a",
-      "work/wo2_s05_s1/S1_BUILD_REPORT.md": "48acb1b012e4ed402ae3ecca5feb9a403e96f4fb5037763aebf8ca830b0b6f13",
-      "work/wo2_s05_s1/SHA256_MANIFEST.json": "c20d1cc5edf5913a18c78093306b0f73e13eabde30f5fc285765985942ab6f8d",
+      "work/wo2_s05_s1/DELIVERY.json": "07a71a3c84d5e8c8ec7ef67f6e506559b315c836ab3073a027681c48fc22276a",
+      "work/wo2_s05_s1/S1_BUILD_REPORT.md": "8b42aea0c61d60088d924607aa340c8302a7f01b200c403328a1be09510ace63",
+      "work/wo2_s05_s1/SHA256_MANIFEST.json": "4b83d9d7342493526e99e599735a99c470953de02459e439898b88ddc1b2a928",
       "work/wo2_s05_s1/evidence/task_b_pool_summary.json": "2299e440e7e2a4b617c66ec70556c4f573a2d12153d65de54cb73d4c8e637748",
-      "work/wo2_s05_s1/evidence/task_c_features_summary.json": "6312c31991d802a5f0803e5fbaef4c6f5ec727fc83e805559981aa193e8fbf7c",
-      "work/wo2_s05_s1/evidence/wo2_verification_receipt.json": "8aa128ade2b56d56c0cf8852060d83b161b4204502868cce1cfcc2f1d9eb2b03"
+      "work/wo2_s05_s1/evidence/task_c_features_summary.json": "4f117913fc0f860f54cab7bc580b0314a23f1ff450fee68588dc03b2d6fa99aa",
+      "work/wo2_s05_s1/evidence/wo2_verification_receipt.json": "033f5362ec82ef4eee24f6d0eec3f2c3a0860860240122296aa38a74ca13f97f"
     },
     "id": "WO2-S05-S1",
-    "rationale": "Completed WO-2 (M=0, GPU=0h) and Step-0 governance closeout. Task A expanded frozen V2.3 kernels with zero math modification to all 25 eligible CN symbols across 8 TFs (5m..1d) in work/evo_d13_mt1_ext_v3_u25/ (16031326 bilateral rows, max_close_ts=1577804400 < 1577836800, 0 T5 rows, 7 htf_anchor_cache.npz totaling 173.93MB <= 260MB; 3811598 r2 non-generation-routed intersection rows max_abs_diff=0.0; CZCE.OI605/609/701 __2016 recovered 4557 full-lifecycle / 2812 dominant-window 30m bars; 36 dynamic HTF probes 0.0 tamper diff; 49650 night 1d bars 0 violations). Task B sealed Pot-1_Core5 eval pool (133052 raw / 58846 primary non-overlapping rows = 44.23%, 100% is_near_miss==0, W_max=10d cluster N_eff=903 >= max single seat 900/902), D3 near-miss train-only auxiliary pool (5924 rows, 0 TEST fold rows), high-purity benchmark pool (601 rows: P-H05 437 + S-E2_2L3L 164), 5m WTA-Onset symbol breakdown (7799 raw / 4504 primary, 25/25 symbols, N_eff=791, -0.0278R), and Pot-2 deferred registry. Task C built 197-feature dimensionless matrix (F1=163 + F2=12 + F3=16 + F4=6, 100% U25 match), seq64 [139577,64,6] float32 (0 NaN/Inf), and S3 48-bar exit sidecar [133052,15], passing all 4 zero-trust gates (272-sample future tamper 0.0, 100-sequence mirror symmetry 0.0, schema/completeness 0 Inf & 138 core cols 100% valid, anti-percolation & denominator isolation 100%). Paused at M=0 awaiting Muse independent review and WO-3 issuance.",
+    "rationale": "Completed WO-2 (c7f3b899) and WO-2.1 v2_nested_exact feature kernel upgrade (f61a242f on single-trunk main; M=0, GPU=0h). Task A expanded frozen V2.3 kernels with zero math modification to all 25 eligible CN symbols across 8 TFs (5m..1d) in work/evo_d13_mt1_ext_v3_u25/ (DELIVERY a58ab91b..., 16031326 bilateral rows, max_close_ts=1577804400 < 1577836800, 0 T5 rows, 7 htf_anchor_cache.npz totaling 173.93MB <= 260MB; 3811598 r2 intersection rows max_abs_diff=0.0; CZCE.OI605/609/701 __2016 recovered 4557 full-lifecycle / 2812 dominant-window 30m bars; 36 dynamic HTF probes 0.0 tamper diff; 49650 night 1d bars 0 violations). Task B sealed Pot-1_Core5 eval pool (133052 raw / 58846 primary non-overlapping rows = 44.23%, 100% is_near_miss==0, W_max=10d cluster N_eff=903 > max single seat 900/902), D3 near-miss train-only auxiliary pool (5924 rows, 0 TEST fold rows), high-purity benchmark pool (601 rows: P-H05 437 + S-E2_2L3L 164), 5m WTA-Onset symbol breakdown (7799 raw / 4504 primary, 25/25 symbols, N_eff=791, -0.0278R), and Pot-2 deferred registry. Task C (upgraded in WO-2.1 f61a242f to kernel_mode=v2_nested_exact: two-branch deep-squat reclaim, RW-variance-homogeneous pocket hinge coupling, drop-off-immune HTF velocity, htf1/2_gap_fast_mid_z full-rank replacement, 60m->1d (20,35,60,120,168) dilated weekly bridge, smooth causal fan warmup, and RowGroup streaming peak RSS 489.22MB <= 1100MB) rebuilt the 197-feature dimensionless matrix (139577 x 198 with sample_hash_id, 100% U25 match) and seq64 [139577,64,6] float32 (0 NaN/Inf), verified & reused S3 48-bar exit sidecar [133052,15] (11c273ff...), and passed all 4 zero-trust gates (272-sample future tamper 0.0, 100-sequence mirror symmetry 0.0 <= 1e-11, schema/completeness 0 Inf & 48 engineered / 138 core cols 100% valid, anti-percolation & denominator isolation 100%). Sealed in SHA256_MANIFEST.json (4b83d9d7..., 30 files) and paused at M=0 awaiting Muse review and WO-3.",
     "reasons": [],
     "replay": {
       "alternatives": "Exported both all-event (133052) and primary non-overlapping (58846) views plus 5m WTA-Onset breakdown so Muse can lock seat weights and 5m bucketing in WO-3 without touching Y.",
       "authorization": "WO-2-S05-S1-20261225 + 2026-12-25 Step-0 Governance Closeout Addendum (ZPJ & Muse approved; M=0, GPU=0h).",
-      "code_version": "Baseline commit 81e45cfa8e2bbb3db29153074eabeb70e43ffa4e on codex/wo1-s0pre-s0 (closeout sealed on codex/wo1-s0pre-s0).",
-      "commands": ".venv/bin/python work/evo_d13_mt1_ext_v3_u25/src/build_u25_base.py && .venv/bin/python work/wo2_s05_s1/scripts/run_task_b_s1_pool.py && .venv/bin/python work/wo2_s05_s1/scripts/run_task_c_s1_features.py && .venv/bin/python work/wo2_s05_s1/scripts/verify_and_seal_wo2.py && python3 -B research_audit/audit.py check",
+      "code_version": "WO-2.1 sealed commit f61a242fe31cbd1e3bab7505fa9481f77318c335 on single-trunk main (merge baseline c7f3b8997b21ad6b5ea92acaf37a214fa2b5c385, WO-1 baseline 81e45cfa8e2bbb3db29153074eabeb70e43ffa4e).",
+      "commands": ".venv/bin/python -m pytest -v work/wo2_s05_s1/tests/test_nested_operators_zero_trust.py && .venv/bin/python work/wo2_s05_s1/scripts/run_task_c_s1_features.py && .venv/bin/python work/wo2_s05_s1/scripts/verify_and_seal_wo2.py && python3 -B research_audit/audit.py check",
       "data_cutoff": "Strict PRE20 close_ts < 1577836800 (global_max_close_ts=1577804400 across U25, signals, and 48-bar S3 forward exit paths); >=2020, T5, OOT_2025, Vault_2026, strategy-research-v2 untouched.",
-      "data_version": "U25 215 local artifacts in work/evo_d13_mt1_ext_v3_u25/ARTIFACT_MANIFEST.json (896809e7...) + S1 28 artifacts in work/wo2_s05_s1/SHA256_MANIFEST.json (c20d1cc5...); main ledger untouched at 347 lines / 247712 bytes (705bd062...).",
+      "data_version": "U25 215 local artifacts in work/evo_d13_mt1_ext_v3_u25/ARTIFACT_MANIFEST.json (896809e7..., DELIVERY a58ab91b...) + S1 30 artifacts in work/wo2_s05_s1/SHA256_MANIFEST.json (4b83d9d7..., DELIVERY 07a71a3c...); main ledger untouched at 347 lines / 247712 bytes (705bd062...).",
       "dependencies_lock": "Local .venv Python 3.12.10 (numpy==2.5.4, pyarrow==25.0.1, pandas==2.3.3; zero ML training or network calls).",
-      "environment": "macOS-27.2.1-arm64; offline local execution in repo .venv Python 3.12.10 (5 CPU workers, peak RSS 470.25 MB).",
+      "environment": "macOS arm64; offline local execution in repo .venv Python 3.12.10 (5 CPU workers, RowGroup streaming peak RSS 489.22 MB <= 1100 MB).",
       "model_versions": "NA (S2/S3 model training strictly forbidden under WO-2 boundary; M=0).",
-      "parameters": "raw_prompt_sha256=de7f6378c32f8ac709b0c86defdce3f2442058baa9051bedec990e4850a527d1; u25_protocol_hash=2571874bf4d2a1b0bb833c5cc4739de895a4ab6ef5bb050ddccebcbf6b43b79e; W_max=10 trading days; purge_bars=48; embargo_trading_days=5; features=197; seq64=[64,6]; budget_M=0; gpu_hours=0.",
+      "parameters": "raw_prompt_sha256=de7f6378c32f8ac709b0c86defdce3f2442058baa9051bedec990e4850a527d1; u25_protocol_hash=2571874bf4d2a1b0bb833c5cc4739de895a4ab6ef5bb050ddccebcbf6b43b79e; kernel_mode=v2_nested_exact; W_max=10 trading days; purge_bars=48; embargo_trading_days=5; features=197; seq64=[64,6]; budget_M=0; gpu_hours=0.",
       "seeds": "Deterministic pool/feature computation; Gate 1 (272 stratified signals) & Gate 2 (100 contract sequences) fixed deterministic seeds in verify_and_seal_wo2.py."
     },
-    "review": "Local 4-gate zero-trust verification passed 100% (work/wo2_s05_s1/evidence/wo2_verification_receipt.json, SHA256_MANIFEST.json c20d1cc5...); PENDING Cloud Muse independent review.",
+    "review": "Local 4-gate zero-trust verification + U25 60m dilated bridge unit tests passed 100% (work/wo2_s05_s1/evidence/wo2_verification_receipt.json, SHA256_MANIFEST.json 4b83d9d7...); PENDING Cloud Muse independent review.",
     "science": "S05_U25_AND_S1_DATASET_FROZEN_PENDING_MUSE_REVIEW_M0",
     "scope": "WO-2-S05-S1-20261225: S0.5 U25 25-symbol x 8-TF V2.3 foundation (16031326 rows) + S1-Pool (W_max=10d anti-percolation N_eff=903, non-overlapping despam, D3 near-miss train-only isolation) + S1-Features (139577 x 197 dimensionless causal mirror-symmetric matrix, seq64 & S3 48-bar exit sidecars, M=0) + AUDIT-00 v3 Step-0 closeout",
     "verdict": "LOCAL_VERIFIED_PASS"
   },
-  "sha256": "36406405747ba1d593e6b6313e5d898d1dfb5d7277154dde91c0cc454928c1e7",
+  "sha256": "fa2a0ecf16a50905a7ef6d942688c628296669280f43c40e87b0bd814fcf96c8",
   "version": 1
 }
